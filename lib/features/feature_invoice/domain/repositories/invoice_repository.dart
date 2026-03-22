@@ -1,0 +1,15 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
+
+/// Domain contract for invoice persistence.
+///
+/// The domain layer defines WHAT it needs; the data layer decides HOW.
+/// Returns `Either<Failure, T>` for explicit, composable error handling.
+// ignore: one_member_abstracts
+abstract class InvoiceRepository {
+  /// Creates and persists a new invoice with status [InvoiceStatus.issued].
+  Future<Either<Failure, Invoice>> issueInvoice({
+    required List<InvoiceLineItem> lineItems,
+  });
+}

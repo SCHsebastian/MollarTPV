@@ -1,0 +1,69 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mollar_tpv/core/core_data/database/app_database.dart';
+import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
+import 'package:mollar_tpv/features/feature_invoice/data/datasources/invoice_dao.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
+import 'package:uuid/uuid.dart';
+
+/// Concrete implementation of [InvoiceRepository].
+///
+/// Coordinates between domain expectations and the drift DAO.
+/// All infrastructure concerns (ID generation, record mapping, error handling)
+/// are encapsulated here — the domain stays clean.
+class InvoiceRepositoryImpl implements InvoiceRepository {
+  InvoiceRepositoryImpl({
+    required InvoiceDao invoiceDao,
+    Uuid? uuid,
+  })  : _invoiceDao = invoiceDao,
+        _uuid = uuid ?? const Uuid();
+
+  final InvoiceDao _invoiceDao;
+  final Uuid _uuid;
+
+  @override
+  Future<Either<Failure, Invoice>> issueInvoice({
+    required List<InvoiceLineItem> lineItems,
+  }) async {
+    try {
+      final invoiceId = _uuid.v4();
+      final now = DateTime.now();
+
+      final invoiceRecord = InvoiceRecord(
+        id: invoiceId,
+        issuedAt: now,
+        status: InvoiceStatus.issued.name,
+      );
+
+      final lineItemRecords = lineItems
+          .map(
+            (item) => LineItemRecord(
+              id: 0, // Auto-incremented by drift.
+              invoiceId: invoiceId,
+              description: item.description,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice,
+              ivaType: item.ivaType.name,
+              productId: item.productId,
+            ),
+          )
+          .toList();
+
+      await _invoiceDao.insertInvoiceWithItems(
+        invoice: invoiceRecord,
+        items: lineItemRecords,
+      );
+
+      return Right(
+        Invoice(
+          id: invoiceId,
+          lineItems: lineItems,
+          issuedAt: now,
+          status: InvoiceStatus.issued,
+        ),
+      );
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to issue invoice: $e'));
+    }
+  }
+}
