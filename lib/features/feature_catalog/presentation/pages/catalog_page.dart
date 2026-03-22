@@ -1,0 +1,1091 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mollar_tpv/core/core_domain/entities/category.dart';
+import 'package:mollar_tpv/core/core_domain/entities/product.dart';
+import 'package:mollar_tpv/core/core_domain/enums/iva_type.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/category_bloc.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/category_event.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/category_state.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_bloc.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_event.dart';
+import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_state.dart';
+
+/// Main catalog management page with tabs for Categories and Products.
+///
+/// This is a tablet-first POS management screen that allows staff to
+/// create, edit, and delete categories and products.
+class CatalogPage extends StatefulWidget {
+  const CatalogPage({super.key});
+
+  @override
+  State<CatalogPage> createState() => _CatalogPageState();
+}
+
+class _CatalogPageState extends State<CatalogPage>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<CategoryBloc, CategoryState>(
+      // When categories change after a delete, refresh products so that
+      // products whose category was removed show correctly.
+      listenWhen: (previous, current) =>
+          previous is CategoryLoading && current is CategorySuccess,
+      listener: (context, state) {
+        context.read<ProductBloc>().add(const ProductsRefreshRequested());
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Catalog'),
+          bottom: TabBar(
+            controller: _tabController,
+            tabs: const [
+              Tab(icon: Icon(Icons.category), text: 'Categories'),
+              Tab(icon: Icon(Icons.inventory_2), text: 'Products'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          controller: _tabController,
+          children: const [
+            _CategoriesTab(),
+            _ProductsTab(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Categories Tab
+// ---------------------------------------------------------------------------
+
+class _CategoriesTab extends StatelessWidget {
+  const _CategoriesTab();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<CategoryBloc, CategoryState>(
+      builder: (context, state) {
+        return switch (state) {
+          CategoryInitial() || CategoryLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+          CategoryError(:final message) => _ErrorView(message: message),
+          CategorySuccess(:final categories) => categories.isEmpty
+              ? const _EmptyView(
+                  icon: Icons.category_outlined,
+                  message: 'No categories yet.\nTap + to add one.',
+                )
+              : _CategoryGrid(categories: categories),
+        };
+      },
+    );
+  }
+}
+
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({required this.categories});
+
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        GridView.builder(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 200,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+          ),
+          itemCount: categories.length,
+          itemBuilder: (context, index) {
+            final category = categories[index];
+            return _CategoryCard(category: category);
+          },
+        ),
+        Positioned(
+          right: 24,
+          bottom: 24,
+          child: FloatingActionButton.extended(
+            heroTag: 'fab_categories',
+            onPressed: () => _showCategoryDialog(context),
+            icon: const Icon(Icons.add),
+            label: const Text('Add Category'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showCategoryDialog(BuildContext context) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => BlocProvider.value(
+          value: context.read<CategoryBloc>(),
+          child: const _CategoryFormDialog(),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({required this.category});
+
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) {
+    final categoryColor = Color(category.color);
+    // Choose white or black text depending on luminance for readability.
+    final onColor = categoryColor.computeLuminance() > 0.4
+        ? Colors.black87
+        : Colors.white;
+
+    return Dismissible(
+      key: ValueKey(category.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.error,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      confirmDismiss: (_) => _confirmDeleteCategory(context, category),
+      child: GestureDetector(
+        onLongPress: () => _showEditDialog(context),
+        child: Card(
+          elevation: 2,
+          clipBehavior: Clip.antiAlias,
+          child: Container(
+            color: categoryColor,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.all(8),
+            child: Text(
+              category.name,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: onColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _confirmDeleteCategory(
+    BuildContext context,
+    Category category,
+  ) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Delete "${category.name}"?'),
+        content: const Text(
+          'What should happen to products in this category?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<CategoryBloc>().add(
+                    CategoryDeleteRequested(
+                      categoryId: category.id,
+                      deleteProducts: false,
+                    ),
+                  );
+              Navigator.of(dialogContext).pop(false);
+            },
+            child: const Text('Remove only category'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () {
+              context.read<CategoryBloc>().add(
+                    CategoryDeleteRequested(
+                      categoryId: category.id,
+                      deleteProducts: true,
+                    ),
+                  );
+              Navigator.of(dialogContext).pop(false);
+            },
+            child: const Text('Remove category and products'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditDialog(BuildContext context) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => BlocProvider.value(
+          value: context.read<CategoryBloc>(),
+          child: _CategoryFormDialog(existing: category),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Category Form Dialog (shared between create and edit)
+// ---------------------------------------------------------------------------
+
+/// Preset palette of colours for categories.
+const List<Color> _kCategoryColors = [
+  Color(0xFFE53935), // red
+  Color(0xFFD81B60), // pink
+  Color(0xFF8E24AA), // purple
+  Color(0xFF3949AB), // indigo
+  Color(0xFF1E88E5), // blue
+  Color(0xFF00ACC1), // cyan
+  Color(0xFF00897B), // teal
+  Color(0xFF43A047), // green
+  Color(0xFFC0CA33), // lime
+  Color(0xFFFB8C00), // orange
+  Color(0xFF6D4C41), // brown
+  Color(0xFF546E7A), // blue-grey
+];
+
+class _CategoryFormDialog extends StatefulWidget {
+  const _CategoryFormDialog({this.existing});
+
+  /// When non-null this dialog is in edit mode.
+  final Category? existing;
+
+  @override
+  State<_CategoryFormDialog> createState() => _CategoryFormDialogState();
+}
+
+class _CategoryFormDialogState extends State<_CategoryFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late Color _selectedColor;
+
+  bool get _isEditing => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.existing?.name ?? '');
+    _selectedColor = widget.existing != null
+        ? Color(widget.existing!.color)
+        : _kCategoryColors.first;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final bloc = context.read<CategoryBloc>();
+    if (_isEditing) {
+      bloc.add(
+        CategoryUpdateRequested(
+          id: widget.existing!.id,
+          name: _nameCtrl.text.trim(),
+          color: _selectedColor.toARGB32(),
+        ),
+      );
+    } else {
+      bloc.add(
+        CategoryCreateRequested(
+          name: _nameCtrl.text.trim(),
+          color: _selectedColor.toARGB32(),
+        ),
+      );
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return AlertDialog(
+      title: Text(_isEditing ? 'Edit Category' : 'New Category'),
+      content: SizedBox(
+        width: 360,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Category name',
+                  prefixIcon: Icon(Icons.label_outline),
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                onFieldSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: 20),
+              Text('Color', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _kCategoryColors.map((color) {
+                  final isSelected =
+                      color.toARGB32() == _selectedColor.toARGB32();
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedColor = color),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        border: isSelected
+                            ? Border.all(
+                                color: theme.colorScheme.onSurface,
+                                width: 3,
+                              )
+                            : null,
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.6),
+                                  blurRadius: 6,
+                                  spreadRadius: 1,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: isSelected
+                          ? Icon(
+                              Icons.check,
+                              size: 18,
+                              color: color.computeLuminance() > 0.4
+                                  ? Colors.black87
+                                  : Colors.white,
+                            )
+                          : null,
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+              // Preview
+              Row(
+                children: [
+                  Text('Preview:', style: theme.textTheme.labelLarge),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: _selectedColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      _nameCtrl.text.trim().isEmpty
+                          ? 'Category'
+                          : _nameCtrl.text.trim(),
+                      style: TextStyle(
+                        color: _selectedColor.computeLuminance() > 0.4
+                            ? Colors.black87
+                            : Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(_isEditing ? 'Save' : 'Create'),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Products Tab
+// ---------------------------------------------------------------------------
+
+class _ProductsTab extends StatefulWidget {
+  const _ProductsTab();
+
+  @override
+  State<_ProductsTab> createState() => _ProductsTabState();
+}
+
+class _ProductsTabState extends State<_ProductsTab> {
+  String? _filterCategoryId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ProductBloc, ProductState>(
+      builder: (context, productState) {
+        return BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, categoryState) {
+            final categories = categoryState is CategorySuccess
+                ? categoryState.categories
+                : <Category>[];
+
+            return switch (productState) {
+              ProductInitial() || ProductLoading() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              ProductError(:final message) =>
+                _ErrorView(message: message),
+              ProductSuccess(:final products) => Stack(
+                  children: [
+                    Column(
+                      children: [
+                        if (categories.isNotEmpty)
+                          _CategoryFilterBar(
+                            categories: categories,
+                            selectedId: _filterCategoryId,
+                            onChanged: (id) {
+                              setState(() => _filterCategoryId = id);
+                              context.read<ProductBloc>().add(
+                                    ProductsLoadRequested(categoryId: id),
+                                  );
+                            },
+                          ),
+                        Expanded(
+                          child: products.isEmpty
+                              ? const _EmptyView(
+                                  icon: Icons.inventory_2_outlined,
+                                  message:
+                                      'No products yet.\nTap + to add one.',
+                                )
+                              : _ProductList(
+                                  products: products,
+                                  categories: categories,
+                                ),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      right: 24,
+                      bottom: 24,
+                      child: FloatingActionButton.extended(
+                        heroTag: 'fab_products',
+                        onPressed: () =>
+                            _showProductDialog(context, categories),
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Product'),
+                      ),
+                    ),
+                  ],
+                ),
+            };
+          },
+        );
+      },
+    );
+  }
+
+  void _showProductDialog(
+    BuildContext context,
+    List<Category> categories,
+  ) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: context.read<ProductBloc>()),
+            BlocProvider.value(value: context.read<CategoryBloc>()),
+          ],
+          child: _ProductFormDialog(categories: categories),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryFilterBar extends StatelessWidget {
+  const _CategoryFilterBar({
+    required this.categories,
+    required this.selectedId,
+    required this.onChanged,
+  });
+
+  final List<Category> categories;
+  final String? selectedId;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: DropdownButtonFormField<String?>(
+        initialValue: selectedId,
+        decoration: const InputDecoration(
+          labelText: 'Filter by category',
+          prefixIcon: Icon(Icons.filter_list),
+          isDense: true,
+        ),
+        items: [
+          const DropdownMenuItem(
+            child: Text('All categories'),
+          ),
+          ...categories.map(
+            (c) => DropdownMenuItem(
+              value: c.id,
+              child: Row(
+                children: [
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: Color(c.color),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(c.name),
+                ],
+              ),
+            ),
+          ),
+        ],
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class _ProductList extends StatelessWidget {
+  const _ProductList({
+    required this.products,
+    required this.categories,
+  });
+
+  final List<Product> products;
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+      itemCount: products.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 4),
+      itemBuilder: (context, index) {
+        final product = products[index];
+        return _ProductTile(product: product, categories: categories);
+      },
+    );
+  }
+}
+
+class _ProductTile extends StatelessWidget {
+  const _ProductTile({required this.product, required this.categories});
+
+  final Product product;
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final category = categories
+        .where((c) => c.id == product.categoryId)
+        .firstOrNull;
+
+    return Dismissible(
+      key: ValueKey(product.id),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.error,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      confirmDismiss: (_) => _confirmDelete(context),
+      child: Card(
+        child: ListTile(
+          onLongPress: () => _showEditDialog(context),
+          leading: category != null
+              ? CircleAvatar(
+                  backgroundColor: Color(category.color),
+                  child: Text(
+                    product.name.substring(0, 1).toUpperCase(),
+                    style: TextStyle(
+                      color: Color(category.color).computeLuminance() > 0.4
+                          ? Colors.black87
+                          : Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                )
+              : const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
+          title: Text(
+            product.name,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(
+            product.ticketName != product.name
+                ? 'Ticket: ${product.ticketName}'
+                : (category?.name ?? 'No category'),
+            style: theme.textTheme.bodySmall,
+          ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _IvaBadge(ivaType: product.ivaType),
+              const SizedBox(width: 12),
+              Text(
+                '€${product.pvp.toStringAsFixed(2)}',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _confirmDelete(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Delete "${product.name}"?'),
+        content: const Text('This action cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () {
+              context.read<ProductBloc>().add(
+                    ProductDeleteRequested(productId: product.id),
+                  );
+              Navigator.of(dialogContext).pop(false);
+            },
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showEditDialog(BuildContext context) {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: context.read<ProductBloc>()),
+            BlocProvider.value(value: context.read<CategoryBloc>()),
+          ],
+          child: _ProductFormDialog(
+            categories: categories,
+            existing: product,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IvaBadge extends StatelessWidget {
+  const _IvaBadge({required this.ivaType});
+
+  final IvaType ivaType;
+
+  String get _label => switch (ivaType) {
+        IvaType.general => '21% IVA',
+        IvaType.reducido => '10% IVA',
+        IvaType.superreducido => '4% IVA',
+        IvaType.exento => 'Exento',
+      };
+
+  Color get _color => switch (ivaType) {
+        IvaType.general => const Color(0xFFE53935),
+        IvaType.reducido => const Color(0xFFFB8C00),
+        IvaType.superreducido => const Color(0xFF43A047),
+        IvaType.exento => const Color(0xFF546E7A),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: _color.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _color.withValues(alpha: 0.5)),
+      ),
+      child: Text(
+        _label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: _color,
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Product Form Dialog (shared between create and edit)
+// ---------------------------------------------------------------------------
+
+class _ProductFormDialog extends StatefulWidget {
+  const _ProductFormDialog({
+    required this.categories,
+    this.existing,
+  });
+
+  final List<Category> categories;
+
+  /// When non-null this dialog is in edit mode.
+  final Product? existing;
+
+  @override
+  State<_ProductFormDialog> createState() => _ProductFormDialogState();
+}
+
+class _ProductFormDialogState extends State<_ProductFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _ticketNameCtrl;
+  late final TextEditingController _pvpCtrl;
+  late final TextEditingController _barcodeCtrl;
+  late IvaType _selectedIvaType;
+  String? _selectedCategoryId;
+
+  bool get _isEditing => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.existing;
+    _nameCtrl = TextEditingController(text: p?.name ?? '');
+    _ticketNameCtrl = TextEditingController(
+      text: (p != null && p.ticketName != p.name) ? p.ticketName : '',
+    );
+    _pvpCtrl = TextEditingController(
+      text: p != null ? p.pvp.toStringAsFixed(2) : '',
+    );
+    _barcodeCtrl = TextEditingController(text: p?.barcode ?? '');
+    _selectedIvaType = p?.ivaType ?? IvaType.general;
+    _selectedCategoryId = p?.categoryId;
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ticketNameCtrl.dispose();
+    _pvpCtrl.dispose();
+    _barcodeCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final bloc = context.read<ProductBloc>();
+    final pvp = double.tryParse(_pvpCtrl.text.replaceAll(',', '.')) ?? 0;
+    final ticketName = _ticketNameCtrl.text.trim();
+    final barcode =
+        _barcodeCtrl.text.trim().isEmpty ? null : _barcodeCtrl.text.trim();
+
+    if (_isEditing) {
+      bloc.add(
+        ProductUpdateRequested(
+          product: widget.existing!.copyWith(
+            name: _nameCtrl.text.trim(),
+            ticketName:
+                ticketName.isEmpty ? _nameCtrl.text.trim() : ticketName,
+            pvp: pvp,
+            ivaType: _selectedIvaType,
+            categoryId: _selectedCategoryId,
+            barcode: barcode,
+          ),
+        ),
+      );
+    } else {
+      bloc.add(
+        ProductCreateRequested(
+          name: _nameCtrl.text.trim(),
+          ticketName: ticketName.isEmpty ? null : ticketName,
+          pvp: pvp,
+          ivaType: _selectedIvaType,
+          categoryId: _selectedCategoryId,
+          barcode: barcode,
+        ),
+      );
+    }
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(_isEditing ? 'Edit Product' : 'New Product'),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Name
+                TextFormField(
+                  controller: _nameCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Product name *',
+                    prefixIcon: Icon(Icons.inventory_2_outlined),
+                  ),
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Name is required'
+                      : null,
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 12),
+
+                // Ticket name
+                TextFormField(
+                  controller: _ticketNameCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Ticket name (optional)',
+                    hintText: _nameCtrl.text.trim().isEmpty
+                        ? 'Defaults to product name'
+                        : 'Defaults to "${_nameCtrl.text.trim()}"',
+                    prefixIcon: const Icon(Icons.receipt_outlined),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // PVP
+                TextFormField(
+                  controller: _pvpCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'PVP (tax-inclusive price) *',
+                    prefixIcon: Icon(Icons.euro),
+                    prefixText: '€ ',
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return 'Price required';
+                    final parsed =
+                        double.tryParse(v.replaceAll(',', '.')) ?? -1;
+                    if (parsed <= 0) return 'Must be greater than 0';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // IVA type
+                DropdownButtonFormField<IvaType>(
+                  initialValue: _selectedIvaType,
+                  decoration: const InputDecoration(
+                    labelText: 'IVA type *',
+                    prefixIcon: Icon(Icons.percent),
+                  ),
+                  items: IvaType.values.map((type) {
+                    final label = switch (type) {
+                      IvaType.general => '21% IVA (General)',
+                      IvaType.reducido => '10% IVA (Reducido)',
+                      IvaType.superreducido => '4% IVA (Superreducido)',
+                      IvaType.exento => 'Exento (0%)',
+                    };
+                    return DropdownMenuItem(value: type, child: Text(label));
+                  }).toList(),
+                  onChanged: (v) =>
+                      setState(() => _selectedIvaType = v ?? IvaType.general),
+                ),
+                const SizedBox(height: 12),
+
+                // Category
+                if (widget.categories.isNotEmpty) ...[
+                  DropdownButtonFormField<String?>(
+                    initialValue: _selectedCategoryId,
+                    decoration: const InputDecoration(
+                      labelText: 'Category (optional)',
+                      prefixIcon: Icon(Icons.category_outlined),
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        child: Text('No category'),
+                      ),
+                      ...widget.categories.map(
+                        (c) => DropdownMenuItem(
+                          value: c.id,
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 14,
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: Color(c.color),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(c.name),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => _selectedCategoryId = v),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                // Barcode
+                TextFormField(
+                  controller: _barcodeCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Barcode (optional)',
+                    prefixIcon: Icon(Icons.barcode_reader),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(_isEditing ? 'Save' : 'Create'),
+        ),
+      ],
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
+
+class _EmptyView extends StatelessWidget {
+  const _EmptyView({required this.icon, required this.message});
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 64, color: theme.colorScheme.outlineVariant),
+          const SizedBox(height: 16),
+          Text(
+            message,
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(color: theme.colorScheme.outline),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 56,
+            color: theme.colorScheme.error,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: theme.textTheme.bodyLarge
+                ?.copyWith(color: theme.colorScheme.error),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
