@@ -1,6 +1,22 @@
 name: mollar_invoice_domain
+description: Shared domain contracts for invoice data
 publish_to: 'none'
 version: 0.0.1
+
 environment:
   sdk: ^3.11.0
+
+dependencies:
+  mollar_core:
+    path: ../mollar_core
+  fpdart: ^1.1.0
+  freezed_annotation: ^3.0.0
+
+dev_dependencies:
+  build_runner: any
+  freezed: any
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: any
+
 resolution: workspace
