@@ -99,7 +99,7 @@ class _MollarCurrencyFieldState extends State<MollarCurrencyField> {
                   ),
                 ),
               ),
-              prefixIconConstraints: const BoxConstraints(minWidth: 0),
+              prefixIconConstraints: const BoxConstraints(),
               filled: true,
               fillColor: fillColor,
               border: OutlineInputBorder(
