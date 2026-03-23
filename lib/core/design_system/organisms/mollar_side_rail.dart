@@ -23,7 +23,18 @@ class MollarSideRail extends StatelessWidget {
   final void Function(String routeName) onNavigate;
 
   bool _isActive(SideRailItem item) {
-    return currentLocation.startsWith(item.route);
+    // Special case: root route '/' only matches exactly.
+    if (item.route == '/') return currentLocation == '/';
+
+    final isMatch = currentLocation == item.route ||
+        currentLocation.startsWith('${item.route}/');
+    if (!isMatch) return false;
+
+    return !items.any((other) =>
+        other != item &&
+        other.route.length > item.route.length &&
+        (currentLocation == other.route ||
+            currentLocation.startsWith('${other.route}/')));
   }
 
   @override

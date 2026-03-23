@@ -60,7 +60,7 @@ class _EmptyView extends StatelessWidget {
           const Text('No invoices yet'),
           const SizedBox(height: 16),
           ElevatedButton(
-            onPressed: () => context.goNamed('issue_invoice'),
+            onPressed: () => context.goNamed('pos'),
             child: const Text('Create Invoice'),
           ),
         ],

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Navigation item for the side rail.
 class SideRailItem {
   const SideRailItem({
     required this.label,
@@ -9,14 +8,19 @@ class SideRailItem {
     required this.route,
   });
 
-  final String label;      // Display text (e.g., "Catalog")
-  final IconData icon;     // Material icon (e.g., Icons.inventory_2)
-  final String routeName;  // GoRouter route name (e.g., "catalog")
-  final String route;      // GoRouter path (e.g., "/catalog")
+  final String label;
+  final IconData icon;
+  final String routeName;
+  final String route;
 }
 
-/// Main navigation items for the app.
 const List<SideRailItem> navigationItems = [
+  SideRailItem(
+    label: 'POS',
+    icon: Icons.point_of_sale,
+    routeName: 'pos',
+    route: '/',
+  ),
   SideRailItem(
     label: 'Catalog',
     icon: Icons.inventory_2,
@@ -24,16 +28,10 @@ const List<SideRailItem> navigationItems = [
     route: '/catalog',
   ),
   SideRailItem(
-    label: 'Invoice',
-    icon: Icons.receipt_long,
-    routeName: 'issue_invoice',
-    route: '/invoice',
-  ),
-  SideRailItem(
     label: 'History',
     icon: Icons.history,
     routeName: 'invoice_history',
-    route: '/invoice/history',
+    route: '/history',
   ),
   SideRailItem(
     label: 'Settings',

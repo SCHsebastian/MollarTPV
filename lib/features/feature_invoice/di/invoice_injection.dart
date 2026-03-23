@@ -7,7 +7,6 @@ import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoice_
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoices_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/issue_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/void_invoice_use_case.dart';
-import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_bloc.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_bloc.dart';
 
@@ -18,9 +17,6 @@ import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_li
 void registerInvoiceFeature(GetIt sl) {
   sl
     // --- BLoCs (factory: new instance per screen) ---
-    ..registerFactory(
-      () => InvoiceBloc(issueInvoiceUseCase: sl()),
-    )
     ..registerFactory(
       () => InvoiceListBloc(getInvoicesUseCase: sl()),
     )
