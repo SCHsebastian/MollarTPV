@@ -78,6 +78,7 @@ class MollarButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       side: BorderSide(color: colors.outlineVariant),
+      disabledForegroundColor: colors.onSurface.withValues(alpha: 0.5),
       textStyle: Theme.of(
         context,
       ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),

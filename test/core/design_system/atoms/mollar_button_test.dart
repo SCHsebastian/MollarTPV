@@ -36,8 +36,7 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('does not call onPressed when disabled', (tester) async {
-      const tapped = false;
+    testWidgets('does not respond when disabled', (tester) async {
       await tester.pumpWidget(
         buildTestable(
           const MollarButton(
@@ -46,8 +45,11 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('DISABLED'));
-      expect(tapped, isFalse);
+      // FilledButton with null onPressed should be disabled
+      final button = tester.widget<FilledButton>(
+        find.byType(FilledButton),
+      );
+      expect(button.onPressed, isNull);
     });
 
     testWidgets('renders icon when provided', (tester) async {
