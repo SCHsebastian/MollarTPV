@@ -163,6 +163,27 @@ void main() {
     );
 
     blocTest<CartBloc, CartState>(
+      'newOrder switches to existing empty order instead of creating',
+      build: () => bloc,
+      seed: () => CartState(
+        orders: {
+          1: [const CartItem(product: testProduct, quantity: 1)],
+          2: const [], // already empty
+        },
+        activeOrderId: 1,
+        nextOrderId: 3,
+      ),
+      act: (b) => b.add(const CartNewOrder()),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.activeOrderId, 'activeOrderId', 2)
+            // nextOrderId should NOT have incremented
+            .having((s) => s.nextOrderId, 'nextOrderId', 3)
+            .having((s) => s.orders.length, 'still 2 orders', 2),
+      ],
+    );
+
+    blocTest<CartBloc, CartState>(
       'switchOrder changes the active order',
       build: () => bloc,
       seed: () => CartState(

@@ -45,7 +45,20 @@ class CartPanel extends StatelessWidget {
                       iconSize: 20,
                       visualDensity: VisualDensity.compact,
                     ),
-                    if (!state.isEmpty)
+                    // Delete order (when 2+) or Clear items (when single)
+                    if (state.orders.length > 1)
+                      IconButton(
+                        onPressed: () => context
+                            .read<CartBloc>()
+                            .add(CartOrderDeleted(
+                              orderId: state.activeOrderId,
+                            )),
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Delete order',
+                        iconSize: 20,
+                        visualDensity: VisualDensity.compact,
+                      )
+                    else if (!state.isEmpty)
                       IconButton(
                         onPressed: () => context
                             .read<CartBloc>()

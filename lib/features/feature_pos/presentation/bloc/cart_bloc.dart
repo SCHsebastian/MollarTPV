@@ -149,6 +149,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   void _onNewOrder(CartNewOrder event, Emitter<CartState> emit) {
+    // If an empty order already exists, switch to it instead.
+    final existingEmpty = state.orders.entries
+        .where((e) => e.value.isEmpty)
+        .map((e) => e.key)
+        .firstOrNull;
+    if (existingEmpty != null) {
+      emit(state.copyWith(
+        activeOrderId: existingEmpty,
+        checkoutError: null,
+        checkoutInvoiceId: null,
+      ));
+      return;
+    }
+
     final newId = state.nextOrderId;
     emit(state.copyWith(
       orders: {...state.orders, newId: []},
