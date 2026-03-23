@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:mollar_tpv/core/core_domain/entities/category.dart';
 import 'package:mollar_tpv/core/core_domain/entities/product.dart';
 import 'package:mollar_tpv/core/core_domain/enums/iva_type.dart';
@@ -11,6 +13,8 @@ import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/category_s
 import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_bloc.dart';
 import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_event.dart';
 import 'package:mollar_tpv/features/feature_catalog/presentation/bloc/product_state.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 /// Main catalog management page with tabs for Categories and Products.
 ///
@@ -81,45 +85,22 @@ class _CategoriesTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<CategoryBloc, CategoryState>(
-      builder: (context, state) {
-        return switch (state) {
-          CategoryInitial() || CategoryLoading() => const Center(
-              child: CircularProgressIndicator(),
-            ),
-          CategoryError(:final message) => _ErrorView(message: message),
-          CategorySuccess(:final categories) => categories.isEmpty
-              ? const _EmptyView(
-                  icon: Icons.category_outlined,
-                  message: 'No categories yet.\nTap + to add one.',
-                )
-              : _CategoryGrid(categories: categories),
-        };
-      },
-    );
-  }
-}
-
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({required this.categories});
-
-  final List<Category> categories;
-
-  @override
-  Widget build(BuildContext context) {
     return Stack(
       children: [
-        GridView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 200,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-          ),
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final category = categories[index];
-            return _CategoryCard(category: category);
+        BlocBuilder<CategoryBloc, CategoryState>(
+          builder: (context, state) {
+            return switch (state) {
+              CategoryInitial() || CategoryLoading() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+              CategoryError(:final message) => _ErrorView(message: message),
+              CategorySuccess(:final categories) => categories.isEmpty
+                  ? const _EmptyView(
+                      icon: Icons.category_outlined,
+                      message: 'No categories yet.\nTap + to add one.',
+                    )
+                  : _CategoryGrid(categories: categories),
+            };
           },
         ),
         Positioned(
@@ -149,6 +130,29 @@ class _CategoryGrid extends StatelessWidget {
   }
 }
 
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid({required this.categories});
+
+  final List<Category> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 200,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+      ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final category = categories[index];
+        return _CategoryCard(category: category);
+      },
+    );
+  }
+}
+
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({required this.category});
 
@@ -161,6 +165,8 @@ class _CategoryCard extends StatelessWidget {
     final onColor = categoryColor.computeLuminance() > 0.4
         ? Colors.black87
         : Colors.white;
+    final hasImage = category.imagePath != null &&
+        File(category.imagePath!).existsSync();
 
     return Dismissible(
       key: ValueKey(category.id),
@@ -176,12 +182,24 @@ class _CategoryCard extends StatelessWidget {
       ),
       confirmDismiss: (_) => _confirmDeleteCategory(context, category),
       child: GestureDetector(
-        onLongPress: () => _showEditDialog(context),
+        onTap: () => _showEditDialog(context),
         child: Card(
           elevation: 2,
           clipBehavior: Clip.antiAlias,
           child: Container(
-            color: categoryColor,
+            decoration: BoxDecoration(
+              color: categoryColor,
+              image: hasImage
+                  ? DecorationImage(
+                      image: FileImage(File(category.imagePath!)),
+                      fit: BoxFit.cover,
+                      colorFilter: ColorFilter.mode(
+                        categoryColor.withValues(alpha: 0.4),
+                        BlendMode.srcOver,
+                      ),
+                    )
+                  : null,
+            ),
             alignment: Alignment.center,
             padding: const EdgeInsets.all(8),
             child: Text(
@@ -295,6 +313,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameCtrl;
   late Color _selectedColor;
+  String? _imagePath;
 
   bool get _isEditing => widget.existing != null;
 
@@ -305,6 +324,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     _selectedColor = widget.existing != null
         ? Color(widget.existing!.color)
         : _kCategoryColors.first;
+    _imagePath = widget.existing?.imagePath;
   }
 
   @override
@@ -323,6 +343,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
           id: widget.existing!.id,
           name: _nameCtrl.text.trim(),
           color: _selectedColor.toARGB32(),
+          imagePath: _imagePath,
         ),
       );
     } else {
@@ -330,6 +351,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
         CategoryCreateRequested(
           name: _nameCtrl.text.trim(),
           color: _selectedColor.toARGB32(),
+          imagePath: _imagePath,
         ),
       );
     }
@@ -350,6 +372,15 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: _ImagePickerAvatar(
+                  imagePath: _imagePath,
+                  onImagePicked: (path) =>
+                      setState(() => _imagePath = path),
+                  backgroundColor: _selectedColor,
+                ),
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _nameCtrl,
                 autofocus: true,
@@ -656,21 +687,9 @@ class _ProductTile extends StatelessWidget {
       confirmDismiss: (_) => _confirmDelete(context),
       child: Card(
         child: ListTile(
+          onTap: () => _showEditDialog(context),
           onLongPress: () => _showEditDialog(context),
-          leading: category != null
-              ? CircleAvatar(
-                  backgroundColor: Color(category.color),
-                  child: Text(
-                    product.name.substring(0, 1).toUpperCase(),
-                    style: TextStyle(
-                      color: Color(category.color).computeLuminance() > 0.4
-                          ? Colors.black87
-                          : Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                )
-              : const CircleAvatar(child: Icon(Icons.inventory_2_outlined)),
+          leading: _buildProductAvatar(category),
           title: Text(
             product.name,
             style: theme.textTheme.titleMedium
@@ -699,6 +718,31 @@ class _ProductTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildProductAvatar(Category? category) {
+    final hasImage =
+        product.imagePath != null && File(product.imagePath!).existsSync();
+    if (hasImage) {
+      return CircleAvatar(
+        backgroundImage: FileImage(File(product.imagePath!)),
+      );
+    }
+    if (category != null) {
+      return CircleAvatar(
+        backgroundColor: Color(category.color),
+        child: Text(
+          product.name.substring(0, 1).toUpperCase(),
+          style: TextStyle(
+            color: Color(category.color).computeLuminance() > 0.4
+                ? Colors.black87
+                : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+    return const CircleAvatar(child: Icon(Icons.inventory_2_outlined));
   }
 
   Future<bool?> _confirmDelete(BuildContext context) {
@@ -816,6 +860,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _barcodeCtrl;
   late IvaType _selectedIvaType;
   String? _selectedCategoryId;
+  String? _imagePath;
 
   bool get _isEditing => widget.existing != null;
 
@@ -833,6 +878,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _barcodeCtrl = TextEditingController(text: p?.barcode ?? '');
     _selectedIvaType = p?.ivaType ?? IvaType.general;
     _selectedCategoryId = p?.categoryId;
+    _imagePath = p?.imagePath;
   }
 
   @override
@@ -863,6 +909,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
             pvp: pvp,
             ivaType: _selectedIvaType,
             categoryId: _selectedCategoryId,
+            imagePath: _imagePath,
             barcode: barcode,
           ),
         ),
@@ -875,6 +922,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
           pvp: pvp,
           ivaType: _selectedIvaType,
           categoryId: _selectedCategoryId,
+          imagePath: _imagePath,
           barcode: barcode,
         ),
       );
@@ -894,6 +942,17 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Image
+                Center(
+                  child: _ImagePickerAvatar(
+                    imagePath: _imagePath,
+                    onImagePicked: (path) =>
+                        setState(() => _imagePath = path),
+                    placeholderIcon: Icons.inventory_2_outlined,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
                 // Name
                 TextFormField(
                   controller: _nameCtrl,
@@ -1026,6 +1085,129 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
         ),
       ],
     );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Image Picker Avatar (shared between category and product forms)
+// ---------------------------------------------------------------------------
+
+/// Copies the picked file into the app's documents directory and returns
+/// the new path. This ensures the image persists even if the original is
+/// deleted (e.g. from the camera roll).
+Future<String> _saveImageLocally(String sourcePath) async {
+  final appDir = await getApplicationDocumentsDirectory();
+  final imagesDir = Directory(p.join(appDir.path, 'catalog_images'));
+  if (!imagesDir.existsSync()) {
+    await imagesDir.create(recursive: true);
+  }
+  final ext = p.extension(sourcePath);
+  final fileName =
+      '${DateTime.now().millisecondsSinceEpoch}$ext';
+  final destPath = p.join(imagesDir.path, fileName);
+  await File(sourcePath).copy(destPath);
+  return destPath;
+}
+
+/// Tappable circular avatar that lets the user pick an image from camera or
+/// gallery. Shows a placeholder icon when no image is set.
+class _ImagePickerAvatar extends StatelessWidget {
+  const _ImagePickerAvatar({
+    required this.imagePath,
+    required this.onImagePicked,
+    this.radius = 40,
+    this.placeholderIcon = Icons.add_a_photo,
+    this.backgroundColor,
+  });
+
+  final String? imagePath;
+  final ValueChanged<String?> onImagePicked;
+  final double radius;
+  final IconData placeholderIcon;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final hasImage = imagePath != null && File(imagePath!).existsSync();
+
+    return GestureDetector(
+      onTap: () => _showPickerSheet(context),
+      child: CircleAvatar(
+        radius: radius,
+        backgroundColor:
+            backgroundColor ?? theme.colorScheme.surfaceContainerHighest,
+        backgroundImage: hasImage ? FileImage(File(imagePath!)) : null,
+        child: hasImage
+            ? null
+            : Icon(
+                placeholderIcon,
+                size: radius * 0.7,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+      ),
+    );
+  }
+
+  void _showPickerSheet(BuildContext context) {
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text('Take a photo'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickImage(context, ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Choose from gallery'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _pickImage(context, ImageSource.gallery);
+                },
+              ),
+              if (imagePath != null)
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  title: Text(
+                    'Remove image',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onImagePicked(null);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickImage(BuildContext context, ImageSource source) async {
+    final picker = ImagePicker();
+    final xFile = await picker.pickImage(
+      source: source,
+      maxWidth: 512,
+      maxHeight: 512,
+      imageQuality: 80,
+    );
+    if (xFile == null) return;
+    final savedPath = await _saveImageLocally(xFile.path);
+    onImagePicked(savedPath);
   }
 }
 

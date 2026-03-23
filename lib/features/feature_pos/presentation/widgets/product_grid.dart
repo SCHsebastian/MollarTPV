@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:mollar_tpv/core/core_domain/entities/category.dart';
 import 'package:mollar_tpv/core/core_domain/entities/product.dart';
@@ -73,6 +75,9 @@ class _PosProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final hasImage = product.imagePath != null &&
+        File(product.imagePath!).existsSync();
+
     return Material(
       color: theme.colorScheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(12),
@@ -81,11 +86,21 @@ class _PosProductCard extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            // Color strip at top
-            Container(height: 6, color: categoryColor),
+            // Color strip at top (or image)
+            if (hasImage)
+              Expanded(
+                flex: 3,
+                child: Ink.image(
+                  image: FileImage(File(product.imagePath!)),
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              Container(height: 6, color: categoryColor),
             Expanded(
+              flex: hasImage ? 2 : 3,
               child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: EdgeInsets.all(hasImage ? 4 : 8),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -95,10 +110,10 @@ class _PosProductCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                       textAlign: TextAlign.center,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       '€${product.pvp.toStringAsFixed(2)}',
                       style: theme.textTheme.bodyMedium?.copyWith(

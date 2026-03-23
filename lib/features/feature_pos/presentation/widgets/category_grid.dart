@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:mollar_tpv/core/core_domain/entities/category.dart';
 
@@ -69,24 +71,41 @@ class _PosCategoryCard extends StatelessWidget {
     final onColor =
         color.computeLuminance() > 0.4 ? Colors.black87 : Colors.white;
 
+    final hasImage = category.imagePath != null &&
+        File(category.imagePath!).existsSync();
+
     return Material(
       color: color,
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(
-              category.name,
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: onColor,
+        child: Ink(
+          decoration: hasImage
+              ? BoxDecoration(
+                  image: DecorationImage(
+                    image: FileImage(File(category.imagePath!)),
+                    fit: BoxFit.cover,
+                    colorFilter: ColorFilter.mode(
+                      color.withValues(alpha: 0.4),
+                      BlendMode.srcOver,
+                    ),
+                  ),
+                )
+              : null,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                category.name,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: onColor,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
