@@ -1,0 +1,213 @@
+import 'package:feature_pos/src/domain/entities/cart_item.dart';
+import 'package:feature_pos/src/presentation/bloc/cart_event.dart';
+import 'package:feature_pos/src/presentation/bloc/cart_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+
+class CartBloc extends Bloc<CartEvent, CartState> {
+  CartBloc({required IssueInvoiceUseCase issueInvoiceUseCase})
+      : _issueInvoice = issueInvoiceUseCase,
+        super(const CartState()) {
+    on<CartProductAdded>(_onProductAdded);
+    on<CartProductDecremented>(_onProductDecremented);
+    on<CartQuantitySet>(_onQuantitySet);
+    on<CartProductRemoved>(_onProductRemoved);
+    on<CartCleared>(_onCleared);
+    on<CartCheckoutPressed>(_onCheckout);
+    on<CartNewOrder>(_onNewOrder);
+    on<CartOrderSwitched>(_onSwitchOrder);
+    on<CartOrderDeleted>(_onDeleteOrder);
+  }
+
+  final IssueInvoiceUseCase _issueInvoice;
+
+  /// Returns a new orders map with [items] set for the active order.
+  Map<int, List<CartItem>> _updatedOrders(List<CartItem> items) {
+    return {...state.orders, state.activeOrderId: items};
+  }
+
+  void _onProductAdded(
+    CartProductAdded event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    final index = items.indexWhere(
+      (i) => i.product.id == event.product.id,
+    );
+    if (index >= 0) {
+      items[index] = items[index].copyWith(
+        quantity: items[index].quantity + 1,
+      );
+    } else {
+      items.add(CartItem(product: event.product, quantity: 1));
+    }
+    emit(state.copyWith(
+      orders: _updatedOrders(items),
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
+  }
+
+  void _onProductDecremented(
+    CartProductDecremented event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    final index = items.indexWhere(
+      (i) => i.product.id == event.productId,
+    );
+    if (index < 0) return;
+    final current = items[index];
+    if (current.quantity <= 1) {
+      items.removeAt(index);
+    } else {
+      items[index] = current.copyWith(
+        quantity: current.quantity - 1,
+      );
+    }
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onQuantitySet(
+    CartQuantitySet event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    final index = items.indexWhere(
+      (i) => i.product.id == event.productId,
+    );
+    if (index < 0) return;
+    if (event.quantity <= 0) {
+      items.removeAt(index);
+    } else {
+      items[index] = items[index].copyWith(
+        quantity: event.quantity,
+      );
+    }
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onProductRemoved(
+    CartProductRemoved event,
+    Emitter<CartState> emit,
+  ) {
+    final items = state.items
+        .where((i) => i.product.id != event.productId)
+        .toList();
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onCleared(CartCleared event, Emitter<CartState> emit) {
+    // Clear only the active order's items.
+    emit(state.copyWith(orders: _updatedOrders([])));
+  }
+
+  Future<void> _onCheckout(
+    CartCheckoutPressed event,
+    Emitter<CartState> emit,
+  ) async {
+    if (state.isEmpty) return;
+    emit(state.copyWith(isProcessing: true, checkoutError: null));
+
+    final lineItems = state.items
+        .map(
+          (item) => InvoiceLineItem(
+            description: item.product.name,
+            quantity: item.quantity,
+            unitPrice: item.product.pvp,
+            ivaType: item.product.ivaType,
+            productId: item.product.id,
+          ),
+        )
+        .toList();
+
+    final result = await _issueInvoice(
+      IssueInvoiceParams(lineItems: lineItems),
+    );
+
+    result.fold(
+      (failure) => emit(state.copyWith(
+        isProcessing: false,
+        checkoutError: failure.message,
+      )),
+      (invoice) {
+        // Remove the paid order, switch to a fresh empty order.
+        final orders = Map<int, List<CartItem>>.of(state.orders)
+          ..remove(state.activeOrderId);
+        final newId = state.nextOrderId;
+        orders[newId] = [];
+        emit(state.copyWith(
+          orders: orders,
+          activeOrderId: newId,
+          nextOrderId: newId + 1,
+          isProcessing: false,
+          checkoutInvoiceId: invoice.id,
+        ));
+      },
+    );
+  }
+
+  void _onNewOrder(CartNewOrder event, Emitter<CartState> emit) {
+    // If an empty order already exists, switch to it instead.
+    final existingEmpty = state.orders.entries
+        .where((e) => e.value.isEmpty)
+        .map((e) => e.key)
+        .firstOrNull;
+    if (existingEmpty != null) {
+      emit(state.copyWith(
+        activeOrderId: existingEmpty,
+        checkoutError: null,
+        checkoutInvoiceId: null,
+      ));
+      return;
+    }
+
+    final newId = state.nextOrderId;
+    emit(state.copyWith(
+      orders: {...state.orders, newId: []},
+      activeOrderId: newId,
+      nextOrderId: newId + 1,
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
+  }
+
+  void _onSwitchOrder(
+    CartOrderSwitched event,
+    Emitter<CartState> emit,
+  ) {
+    if (!state.orders.containsKey(event.orderId)) return;
+    emit(state.copyWith(
+      activeOrderId: event.orderId,
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
+  }
+
+  void _onDeleteOrder(
+    CartOrderDeleted event,
+    Emitter<CartState> emit,
+  ) {
+    if (!state.orders.containsKey(event.orderId)) return;
+    final orders = Map<int, List<CartItem>>.of(state.orders)
+      ..remove(event.orderId);
+
+    // If we deleted the active order, switch to another or create new.
+    var activeId = state.activeOrderId;
+    var nextId = state.nextOrderId;
+    if (event.orderId == activeId) {
+      if (orders.isEmpty) {
+        orders[nextId] = [];
+        activeId = nextId;
+        nextId++;
+      } else {
+        activeId = orders.keys.first;
+      }
+    }
+    emit(state.copyWith(
+      orders: orders,
+      activeOrderId: activeId,
+      nextOrderId: nextId,
+    ));
+  }
+}

@@ -1,6 +1,34 @@
 name: feature_pos
+description: Point of Sale main screen feature
 publish_to: 'none'
 version: 0.0.1
 environment:
   sdk: ^3.11.0
+dependencies:
+  flutter:
+    sdk: flutter
+  mollar_core:
+    path: ../../core/mollar_core
+  mollar_catalog_domain:
+    path: ../../core/mollar_catalog_domain
+  mollar_client_domain:
+    path: ../../core/mollar_client_domain
+  mollar_invoice_domain:
+    path: ../../core/mollar_invoice_domain
+  mollar_design_system:
+    path: ../../core/mollar_design_system
+  feature_catalog:
+    path: ../feature_catalog
+  flutter_bloc: ^9.1.0
+  fpdart: ^1.1.0
+  freezed_annotation: ^3.0.0
+  get_it: ^8.0.3
+dev_dependencies:
+  build_runner: any
+  freezed: any
+  flutter_test:
+    sdk: flutter
+  bloc_test: any
+  mocktail: any
+  very_good_analysis: any
 resolution: workspace

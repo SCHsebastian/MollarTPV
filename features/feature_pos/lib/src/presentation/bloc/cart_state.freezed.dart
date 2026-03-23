@@ -1,0 +1,299 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'cart_state.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$CartState {
+
+/// All pending orders keyed by order number.
+ Map<int, List<CartItem>> get orders;/// Currently active order number.
+ int get activeOrderId;/// Next order number to assign.
+ int get nextOrderId; bool get isProcessing; String? get checkoutError; String? get checkoutInvoiceId;
+/// Create a copy of CartState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CartStateCopyWith<CartState> get copyWith => _$CartStateCopyWithImpl<CartState>(this as CartState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartState&&const DeepCollectionEquality().equals(other.orders, orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
+
+@override
+String toString() {
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CartStateCopyWith<$Res>  {
+  factory $CartStateCopyWith(CartState value, $Res Function(CartState) _then) = _$CartStateCopyWithImpl;
+@useResult
+$Res call({
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+});
+
+
+
+
+}
+/// @nodoc
+class _$CartStateCopyWithImpl<$Res>
+    implements $CartStateCopyWith<$Res> {
+  _$CartStateCopyWithImpl(this._self, this._then);
+
+  final CartState _self;
+  final $Res Function(CartState) _then;
+
+/// Create a copy of CartState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+  return _then(_self.copyWith(
+orders: null == orders ? _self.orders : orders // ignore: cast_nullable_to_non_nullable
+as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
+as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ignore: cast_nullable_to_non_nullable
+as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
+as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
+as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CartState].
+extension CartStatePatterns on CartState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CartState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CartState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CartState value)  $default,){
+final _that = this;
+switch (_that) {
+case _CartState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CartState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CartState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CartState() when $default != null:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)  $default,) {final _that = this;
+switch (_that) {
+case _CartState():
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,) {final _that = this;
+switch (_that) {
+case _CartState() when $default != null:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _CartState extends CartState {
+  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : []}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId}): _orders = orders,super._();
+  
+
+/// All pending orders keyed by order number.
+ final  Map<int, List<CartItem>> _orders;
+/// All pending orders keyed by order number.
+@override@JsonKey() Map<int, List<CartItem>> get orders {
+  if (_orders is EqualUnmodifiableMapView) return _orders;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_orders);
+}
+
+/// Currently active order number.
+@override@JsonKey() final  int activeOrderId;
+/// Next order number to assign.
+@override@JsonKey() final  int nextOrderId;
+@override@JsonKey() final  bool isProcessing;
+@override final  String? checkoutError;
+@override final  String? checkoutInvoiceId;
+
+/// Create a copy of CartState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CartStateCopyWith<_CartState> get copyWith => __$CartStateCopyWithImpl<_CartState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartState&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
+
+@override
+String toString() {
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$CartStateCopyWith<$Res> implements $CartStateCopyWith<$Res> {
+  factory _$CartStateCopyWith(_CartState value, $Res Function(_CartState) _then) = __$CartStateCopyWithImpl;
+@override @useResult
+$Res call({
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+});
+
+
+
+
+}
+/// @nodoc
+class __$CartStateCopyWithImpl<$Res>
+    implements _$CartStateCopyWith<$Res> {
+  __$CartStateCopyWithImpl(this._self, this._then);
+
+  final _CartState _self;
+  final $Res Function(_CartState) _then;
+
+/// Create a copy of CartState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+  return _then(_CartState(
+orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
+as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
+as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ignore: cast_nullable_to_non_nullable
+as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
+as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
+as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+// dart format on
