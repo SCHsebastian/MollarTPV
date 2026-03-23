@@ -16,9 +16,10 @@ Restructure the Mollar TPV project from a single Flutter package into a Melos mo
 ```
 mollar_tpv/                          # git root
 ├── melos.yaml                       # workspace config
+├── pubspec.yaml                     # workspace root (declares melos dev dep + workspace globs)
 │
 ├── core/                            # shared packages (no feature logic)
-│   ├── mollar_core/                 # Failure, UseCase base, IvaType, SpanishTaxId
+│   ├── mollar_core/                 # Failure, UseCase base, IvaType, SpanishTaxId (pure domain, no Drift)
 │   ├── mollar_catalog_domain/       # Product, Category + repository interfaces
 │   ├── mollar_client_domain/        # Client + repository interface
 │   ├── mollar_business_domain/      # BusinessConfig + repository interface
@@ -28,7 +29,7 @@ mollar_tpv/                          # git root
 │   ├── feature_catalog/             # implements mollar_catalog_domain
 │   ├── feature_client/              # implements mollar_client_domain
 │   ├── feature_invoice/             # depends on catalog_domain + client_domain
-│   ├── feature_pos/                 # depends on catalog_domain + client_domain
+│   ├── feature_pos/                 # depends on catalog_domain + client_domain (no Drift tables)
 │   └── feature_settings/            # implements mollar_business_domain
 │
 ├── libraries/                       # 3rd-party wrappers, utilities (future)
@@ -45,16 +46,40 @@ mollar_tpv/                          # git root
     └── pubspec.yaml
 ```
 
+### Root pubspec.yaml
+
+The git root keeps a `pubspec.yaml` that declares the Melos workspace. It is NOT the app's pubspec — it's the workspace root:
+
+```yaml
+# mollar_tpv/pubspec.yaml (workspace root)
+name: mollar_tpv_workspace
+publish_to: 'none'
+
+environment:
+  sdk: ^3.11.0
+
+workspace:
+  - app
+  - core/*
+  - features/*
+  - libraries/*
+
+dev_dependencies:
+  melos: ^7.0.0
+```
+
+The actual app's `pubspec.yaml` lives in `app/pubspec.yaml`.
+
 ## Dependency Rules
 
 ```
 app ──→ all features, all core, all libraries
 
-feature_catalog   ──→ mollar_core, mollar_catalog_domain
-feature_client    ──→ mollar_core, mollar_client_domain
-feature_invoice   ──→ mollar_core, mollar_catalog_domain, mollar_client_domain
-feature_pos       ──→ mollar_core, mollar_catalog_domain, mollar_client_domain
-feature_settings  ──→ mollar_core, mollar_business_domain
+feature_catalog   ──→ mollar_core, mollar_catalog_domain, mollar_design_system
+feature_client    ──→ mollar_core, mollar_client_domain, mollar_design_system
+feature_invoice   ──→ mollar_core, mollar_catalog_domain, mollar_client_domain, mollar_design_system
+feature_pos       ──→ mollar_core, mollar_catalog_domain, mollar_client_domain, mollar_design_system
+feature_settings  ──→ mollar_core, mollar_business_domain, mollar_design_system
 
 mollar_catalog_domain  ──→ mollar_core
 mollar_client_domain   ──→ mollar_core
@@ -73,7 +98,7 @@ features/* ✗→ features/*    ❌ NEVER (compiler-enforced)
 
 ### core/mollar_core
 
-Truly cross-cutting types with no feature-specific logic.
+Truly cross-cutting **pure domain** types. **No Drift dependency** — this package has zero infrastructure concerns.
 
 ```
 mollar_core/
@@ -83,11 +108,13 @@ mollar_core/
 │       ├── failures/failure.dart
 │       ├── enums/iva_type.dart
 │       ├── value_objects/spanish_tax_id.dart
-│       ├── converters/spanish_tax_id_converter.dart
 │       └── usecases/use_case.dart
 ├── test/
 └── pubspec.yaml                      # depends on: fpdart, freezed_annotation
+                                      # dev_dependencies: freezed, build_runner
 ```
+
+> **Note:** `SpanishTaxIdConverter` (a Drift `TypeConverter`) does NOT belong here because it depends on Drift. It moves to the features that use it in their Drift tables (e.g., `feature_client/data/converters/`). Each feature that stores a `SpanishTaxId` column provides its own converter — or a shared one can live in a future `mollar_drift_utils` library package.
 
 ### core/mollar_catalog_domain
 
@@ -99,13 +126,14 @@ mollar_catalog_domain/
 │   ├── mollar_catalog_domain.dart    # barrel export
 │   └── src/
 │       ├── entities/
-│       │   ├── product.dart
-│       │   └── category.dart
+│       │   ├── product.dart          # freezed entity
+│       │   └── category.dart         # freezed entity
 │       └── repositories/
 │           ├── product_repository.dart
 │           └── category_repository.dart
 ├── test/
-└── pubspec.yaml                      # depends on: mollar_core, fpdart
+└── pubspec.yaml                      # depends on: mollar_core, fpdart, freezed_annotation
+                                      # dev_dependencies: freezed, build_runner
 ```
 
 ### core/mollar_client_domain
@@ -117,10 +145,11 @@ mollar_client_domain/
 ├── lib/
 │   ├── mollar_client_domain.dart
 │   └── src/
-│       ├── entities/client.dart
+│       ├── entities/client.dart      # freezed entity
 │       └── repositories/client_repository.dart
 ├── test/
-└── pubspec.yaml                      # depends on: mollar_core, fpdart
+└── pubspec.yaml                      # depends on: mollar_core, fpdart, freezed_annotation
+                                      # dev_dependencies: freezed, build_runner
 ```
 
 ### core/mollar_business_domain
@@ -132,15 +161,16 @@ mollar_business_domain/
 ├── lib/
 │   ├── mollar_business_domain.dart
 │   └── src/
-│       ├── entities/business_config.dart
+│       ├── entities/business_config.dart  # freezed entity
 │       └── repositories/business_config_repository.dart
 ├── test/
-└── pubspec.yaml                      # depends on: mollar_core, fpdart
+└── pubspec.yaml                      # depends on: mollar_core, fpdart, freezed_annotation
+                                      # dev_dependencies: freezed, build_runner
 ```
 
 ### core/mollar_design_system
 
-The Mollar UI kit — reusable across any app.
+The Mollar UI kit — reusable across any app. No dependency on any mollar domain packages (confirmed: current design system imports zero core_domain files).
 
 ```
 mollar_design_system/
@@ -168,9 +198,12 @@ feature_catalog/
 │       ├── data/
 │       │   ├── datasources/
 │       │   ├── repositories/         # ProductRepositoryImpl, CategoryRepositoryImpl
-│       │   └── tables/               # Drift table definitions
+│       │   ├── tables/               # Drift table definitions
+│       │   ├── converters/           # SpanishTaxIdConverter (if needed by this feature's tables)
+│       │   └── services/             # ImageService (catalog-specific image saving)
 │       ├── domain/
-│       │   └── usecases/             # GetProducts, CreateProduct, etc.
+│       │   ├── usecases/             # GetProducts, CreateProduct, etc.
+│       │   └── entities/             # feature-private entities (if any)
 │       ├── presentation/
 │       │   ├── bloc/
 │       │   ├── pages/
@@ -178,7 +211,9 @@ feature_catalog/
 │       ├── di/catalog_injection.dart
 │       └── routes/catalog_routes.dart
 ├── test/
-└── pubspec.yaml                      # depends on: mollar_core, mollar_catalog_domain, drift, flutter_bloc
+└── pubspec.yaml                      # depends on: mollar_core, mollar_catalog_domain,
+                                      #   mollar_design_system, drift, flutter_bloc, go_router
+                                      # dev_dependencies: freezed, build_runner, drift_dev
 ```
 
 **Barrel export policy:** Features expose only what the app shell needs:
@@ -191,6 +226,14 @@ export 'src/data/tables/catalog_tables.dart'; // for AppDatabase assembly
 ```
 
 Everything under `src/` is package-private. Blocs, pages, widgets, use cases — all hidden.
+
+**Feature-private entities:** Features can have their own domain entities under `src/domain/entities/` that are NOT exported through the barrel file. Example: `feature_pos` has `CartItem` which is only used within POS and is not shared.
+
+### Feature-specific notes
+
+- **`feature_pos`** — has no Drift tables. Its barrel file exports only DI and routes (no tables). It depends on `mollar_catalog_domain` and `mollar_client_domain` for read access to products and clients via DI-injected repositories.
+- **`feature_catalog`** — owns `ImageService` (catalog-specific image saving for products and categories). This service moves from `core/core_data/services/` to `feature_catalog/src/data/services/`.
+- **`feature_invoice`** — has its own entities (`Invoice`, `InvoiceLineItem`) and repository interfaces in `src/domain/`. These are intentionally kept feature-private because no other feature currently needs invoice data. If a future reporting feature needs `Invoice`, extract `mollar_invoice_domain` into `core/` at that point.
 
 ### libraries/ (Future Pattern)
 
@@ -257,7 +300,7 @@ sl.registerLazySingleton<ProductRepository>(
 
 ## Database Assembly (Drift)
 
-`AppDatabase` lives in `app/` and imports table definitions from all features:
+`AppDatabase` lives in `app/` and imports table definitions from all features that have tables:
 
 ```dart
 // app/database/app_database.dart
@@ -265,12 +308,22 @@ import 'package:feature_catalog/feature_catalog.dart';    // exports tables
 import 'package:feature_client/feature_client.dart';
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_settings/feature_settings.dart';
+// NOTE: feature_pos has no tables, so no import needed
 
 @DriftDatabase(tables: [Products, Categories, Clients, Invoices, InvoiceLineItems, BusinessConfigs])
 class AppDatabase extends _$AppDatabase { ... }
 ```
 
 Features export their Drift table classes through their barrel files but never instantiate a database.
+
+### Code generation note
+
+Only packages that use annotations requiring code generation need `build_runner` as a dev dependency:
+- **Domain packages** (`mollar_*_domain`): need `freezed` + `build_runner` for freezed entities
+- **Feature packages with Drift tables**: need `drift_dev` + `build_runner` for table companions (only if they use `@DataClassName` or similar Drift annotations that trigger codegen)
+- **`app/`**: needs `drift_dev` + `build_runner` for `@DriftDatabase` code generation
+
+The `melos run generate` script uses `--depends-on=build_runner` to only run in packages that declare it.
 
 ## Melos Configuration
 
@@ -291,7 +344,7 @@ scripts:
   format:
     description: Format all Dart code
     run: melos exec -- dart format .
-  format:check:
+  format_check:
     description: Check formatting (CI-friendly)
     run: melos exec -- dart format --set-exit-if-changed .
   test:
@@ -318,11 +371,14 @@ scripts:
 This is a **big-bang refactor** (app is small enough). The sequence:
 
 1. Create the folder structure and all `pubspec.yaml` files
-2. Move `mollar_core` files (failures, enums, value objects, use_case base)
-3. Create domain packages (move entities + repository interfaces)
-4. Move features (data, presentation, di, routes — updating imports)
-5. Move design system
-6. Create app shell (database, DI, router, main.dart)
-7. Set up `melos.yaml` at root
-8. Run `melos bootstrap` + `melos run generate` + `melos run test`
-9. Delete old root-level `lib/`, `test/`, `pubspec.yaml` (replaced by app's)
+2. Rewrite the root `pubspec.yaml` to become the workspace root (not deleted — transformed)
+3. Move `mollar_core` files (failures, enums, value objects, use_case base — NO Drift converter)
+4. Create domain packages (move entities + repository interfaces)
+5. Move features (data, presentation, di, routes — updating imports)
+   - Move `ImageService` to `feature_catalog/src/data/services/`
+   - Move `SpanishTaxIdConverter` to the feature(s) that use it in Drift tables
+6. Move design system
+7. Create app shell (database, DI, router, main.dart)
+8. Set up `melos.yaml` at root
+9. Run `melos bootstrap` + `melos run generate` + `melos run test`
+10. Clean up: remove old root-level `lib/` and `test/` directories (they've been moved into packages)
