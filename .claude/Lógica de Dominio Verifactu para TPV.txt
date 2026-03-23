@@ -1,0 +1,213 @@
+﻿Análisis Exhaustivo y Especificación Funcional del Sistema Verifactu para Sistemas de Facturación y Terminales de Punto de Venta (TPV)
+El panorama tributario español ha iniciado una transición irreversible hacia la digitalización integral del control fiscal mediante la implementación del sistema Verifactu, un marco técnico y normativo diseñado para garantizar la integridad, inalterabilidad y trazabilidad de todas las operaciones comerciales. Este nuevo paradigma, sustentado legalmente en el Real Decreto 1007/2023 y detallado técnicamente en la Orden Ministerial HAC/1177/2024, supone una redefinición de la lógica de dominio que deben cumplir las aplicaciones de facturación, especialmente aquellas destinadas al entorno de Terminal de Punto de Venta (TPV).1 El objetivo fundamental de esta arquitectura es la erradicación de los sistemas informáticos de "doble uso" que permiten la manipulación u ocultación de ventas, estableciendo un diario inmutable de transacciones que puede ser verificado en tiempo real tanto por la Agencia Estatal de Administración Tributaria (AEAT) como por el consumidor final a través de códigos QR.4
+Marco Normativo y Ámbito de Aplicación del Sistema SIF
+La génesis del sistema Verifactu se encuentra en la Ley 11/2021 de medidas contra el fraude fiscal, la cual modificó el artículo 29.2.j de la Ley General Tributaria para imponer requisitos de seguridad y transparencia a los programas informáticos que soporten procesos de facturación.3 Este mandato se desarrolla a través del Reglamento de Sistemas Informáticos de Facturación (RRSIF), que establece las obligaciones para los desarrolladores de software y los contribuyentes. La normativa distingue entre el Sistema Informático de Facturación (SIF), que es el conjunto de hardware y software que genera las facturas, y el sistema Verifactu propiamente dicho, que es la modalidad de envío voluntario e inmediato de los registros a la AEAT.4
+La aplicación de este reglamento es extensiva a la práctica totalidad del tejido empresarial español, afectando a contribuyentes del Impuesto sobre Sociedades, personas físicas en actividades económicas (autónomos) y entidades en régimen de atribución de rentas.9 Existen, no obstante, exclusiones para aquellos sujetos ya acogidos al Suministro Inmediato de Información (SII) o que operen bajo regímenes forales como el TicketBAI en el País Vasco, los cuales poseen sus propios mecanismos de control criptográfico.2
+
+
+Hito Temporal
+	Sujeto Obligado
+	Descripción de la Obligación
+	29 de julio de 2025
+	Productores de Software
+	Fecha límite para ofrecer versiones del software plenamente adaptadas a la normativa.11
+	1 de enero de 2027
+	Personas Jurídicas
+	Obligatoriedad de uso para empresas sujetas al Impuesto sobre Sociedades.4
+	1 de julio de 2027
+	Personas Físicas
+	Extensión de la obligatoriedad a autónomos y resto de obligados tributarios.4
+	El incumplimiento de estos plazos conlleva riesgos significativos, con sanciones que pueden alcanzar los 50.000 euros por ejercicio fiscal para los usuarios y multas severas para los desarrolladores que comercialicen sistemas no certificados.5 Para un TPV básico, esta normativa implica que no se podrán seguir emitiendo tickets mediante hojas de cálculo, plantillas manuales o programas que no generen registros encadenados y firmados.5
+Lógica de Dominio en el Registro de Facturación de Alta
+El núcleo operativo de una aplicación de TPV bajo Verifactu reside en la generación automática del Registro de Facturación de Alta (RFA). Este proceso debe ocurrir de forma simultánea o inmediatamente anterior a la expedición de cada factura, ya sea completa (F1) o simplificada (F2/ticket).2 La lógica de dominio debe asegurar que el registro sea inmutable desde el instante de su creación, impidiendo cualquier modificación posterior del importe, los artículos o los datos del emisor sin que quede una huella auditable.17
+Estructura y Contenido del Registro XML
+El sistema debe articular la información en un formato XML estructurado, siguiendo el esquema técnico SIF-GE definido por la AEAT.19 Cada archivo XML debe contener metadatos que identifiquen de forma unívoca al emisor, el software utilizado y los detalles transaccionales de la operación. La precisión en el formato de los datos es crítica para evitar el rechazo de los registros por parte de los servicios web de la Agencia Tributaria.18
+
+
+Grupo de Datos
+	Campo Técnico
+	Requisito Funcional
+	Cabecera del Mensaje
+	IDVersion
+	Debe indicar la versión actual del esquema (ej. 1.0).18
+	Datos del Emisor
+	NIF / NombreRazon
+	Identificación fiscal completa del obligado tributario.2
+	Identificación Factura
+	NumSerie / Numero
+	Combinación unívoca de serie y número secuencial.1
+	Cronología
+	FechaExpedicion / HoraGen
+	Fecha en formato YYYY-MM-DD y hora con segundo y huso horario.18
+	Detalle Económico
+	BaseImponible / CuotaIVA
+	Desglose preciso por cada tipo impositivo aplicado.10
+	Control de Software
+	IdSistema / Version
+	Identificadores vinculados a la declaración responsable del fabricante.18
+	Para un TPV que opera principalmente con facturas simplificadas (tickets), la lógica de dominio debe gestionar de forma automática los límites de importe. Si una transacción supera los 3.000 euros (o el límite específico de cada sector), el sistema debe obligar a la captura de los datos del destinatario para emitir una factura completa, impidiendo la generación de un ticket anónimo que sería rechazado por la AEAT con el código de error 1150.22
+El Mecanismo de Encadenamiento Criptográfico
+La seguridad del diario de ventas se basa en un encadenamiento de registros. Cada factura generada debe estar ligada matemáticamente a la anterior a través de una huella digital o hash. Esta lógica impide que un usuario pueda "desaparecer" una venta del historial, ya que la ruptura de la cadena sería detectada inmediatamente en cualquier proceso de auditoría.17 El algoritmo exigido es el SHA-256, que produce una cadena hexadecimal de 64 caracteres representativa de la información original.17
+La fórmula lógica para el cálculo de la huella del registro actual (  ) se define como la aplicación del algoritmo sobre una cadena normalizada que incluye los datos de la factura actual y el hash del registro inmediatamente anterior (  ):
+  
+
+Antes de calcular el hash, la aplicación debe realizar una normalización de los campos: eliminar espacios innecesarios, ajustar los formatos de fecha a la norma ISO 8601 y tratar los valores numéricos con punto decimal, ignorando ceros a la derecha que no cambien el valor matemático (ej. 10.50 y 10.5 deben generar el mismo resultado binario).27 Si se trata de la primera factura de una serie, el campo de la huella anterior deberá dejarse vacío o completarse según las especificaciones técnicas publicadas en la sede electrónica de la AEAT.29
+Representación Gráfica y Código QR en el TPV
+Toda factura expedida por un sistema adaptado, ya sea impresa en papel térmico o generada en formato PDF, debe incorporar una representación gráfica que facilite su verificación. Para un TPV, esto implica la inclusión de un código QR y una leyenda específica que informe sobre la modalidad de envío de los datos.5
+Especificaciones Técnicas del Código QR
+La lógica de impresión del TPV debe ajustarse a estándares físicos rigurosos para garantizar que el QR pueda ser escaneado por cualquier dispositivo móvil con la aplicación oficial de la AEAT. Un QR mal generado, demasiado pequeño o con bajo contraste puede ser considerado como una infracción reglamentaria por impedir la verificación efectiva.6
+
+
+Parámetro del QR
+	Valor Exigido
+	Observación Técnica
+	Dimensiones
+	Entre 30x30 y 40x40 mm
+	Tamaño óptimo para impresión en tickets de 58mm o 80mm.6
+	Estándar
+	ISO/IEC 18004:2015
+	Norma internacional para códigos bidimensionales.28
+	Corrección de Errores
+	Nivel M (Medio)
+	Permite la recuperación del código si el ticket se arruga o mancha.28
+	Zona Silenciosa
+	Mínimo 2 mm
+	Espacio en blanco alrededor del código para evitar interferencias.28
+	Construcción Dinámica de la URL de Cotejo
+El código QR no es estático; debe contener una URL estructurada que apunte a los servicios de verificación de la Agencia Tributaria. Al escanearlo, el dispositivo del cliente redirige a una página web donde los datos de la factura se precargan automáticamente mediante parámetros en la URL (query string).6 La lógica de dominio debe concatenar los siguientes elementos para formar el enlace:
+1. URL Base de la AEAT: Proporcionada en la guía técnica de Verifactu.
+2. Parámetro NIF: Identificador fiscal del emisor.1
+3. Parámetro Serie y Número: Referencia única de la factura.1
+4. Parámetro Fecha: En formato DD-MM-YYYY.1
+5. Parámetro Importe: Total de la factura con dos decimales separados por punto.1
+Además del QR, el TPV debe imprimir la frase "Factura verificable en la sede electrónica de la AEAT" o simplemente "VERI*FACTU" si el sistema está operando en la modalidad de envío inmediato. En caso de operar en modalidad no verificable (almacenamiento local), el QR sigue siendo obligatorio pero la leyenda de verificabilidad inmediata debe omitirse para no inducir a error al consumidor.4
+Registro de Eventos y Auditoría de Sistema
+Para asegurar que el TPV no solo genera facturas correctas, sino que mantiene un comportamiento íntegro a lo largo del tiempo, la normativa impone la creación de un Registro de Eventos. Este registro actúa como una "caja negra" que almacena sucesos críticos de la aplicación, permitiendo a la inspección tributaria reconstruir cualquier intervención técnica o anomalía en el uso del software.1
+Tipología de Eventos de Registro Obligatorio
+La aplicación debe detectar y registrar de forma autónoma, sin intervención del cajero, los siguientes eventos:
+* Apertura y Cierre de Sesión: Inicio y fin del funcionamiento de la aplicación de facturación.1
+* Modificaciones en la Modalidad de Envío: Registro del momento exacto en que se activa o desactiva la remisión voluntaria a la AEAT.1
+* Detección de Brechas de Integridad: Si el sistema detecta que un hash previo ha sido alterado o que falta una factura en la secuencia, debe generar un evento de alarma y, si es posible, bloquear la emisión de nuevas facturas hasta que se resuelva la inconsistencia.1
+* Operaciones de Backup: Registro de cuándo se realizan copias de seguridad o cuándo se restaura el sistema desde una copia anterior, indicando si esto afecta a la secuencia de facturación.1
+* Exportación de Registros: Auditoría de quién y cuándo ha descargado los datos de facturación para su entrega a la administración o asesores.1
+El Registro Resumen de Operatividad
+Adicionalmente, el sistema debe generar un registro resumen cada 6 horas de operatividad continuada. Este registro condensa la actividad del periodo y sirve como un punto de control recurrente para garantizar la continuidad de la cadena de trazabilidad. Se debe generar también un registro resumen justo antes de que el TPV se apague o la aplicación se cierre de forma controlada.1 Todos estos eventos deben estar, al igual que las facturas, encadenados mediante hash y firmados electrónicamente para evitar su manipulación por parte de personal técnico.1
+Modalidades Operativas y Flujos de Comunicación
+La normativa Verifactu es, por definición, un sistema de envío voluntario de datos, aunque el reglamento obliga a que todos los sistemas tengan la capacidad técnica de realizar dicho envío si el contribuyente lo desea. En la práctica, esto divide a los usuarios de TPV en dos modalidades operativas con requisitos técnicos diferenciados.4
+Modalidad Verifactu (Sistemas de Emisión Verificable)
+Es la opción recomendada por la administración. Tras la emisión de cada ticket, el TPV envía de forma automática e inmediata el registro XML a la AEAT a través de una conexión segura HTTPS/TLS y servicios web SOAP.4
+* Beneficio de Inmediatez: La factura queda validada en el acto. La AEAT devuelve un acuse de recibo con un identificador (CSV) que el sistema almacena internamente.14
+* Simplificación de Firma: En esta modalidad, se presume la integridad por el mero hecho del envío inmediato, por lo que la firma electrónica individual de cada registro no es estrictamente obligatoria, facilitando el rendimiento en TPVs con hardware limitado.45
+* Obligación de Permanencia: Una vez que se opta por esta modalidad y se realiza el primer envío, el contribuyente debe mantenerse en ella al menos hasta el final del año natural.1
+Modalidad No-Verifactu (Sistemas No Verificables)
+En esta modalidad, los registros se generan y encadenan pero no se envían automáticamente a la AEAT, sino que se almacenan localmente en el dispositivo o en la nube del fabricante.4
+* Firma Electrónica Avanzada: Al no haber un envío que garantice el no repudio, cada registro de factura y de evento debe ser firmado electrónicamente de forma obligatoria utilizando el perfil XAdES Enveloped. Esto requiere que el TPV gestione certificados digitales válidos.4
+* Conservación y Requerimiento: El usuario es el responsable legal de custodiar estos registros durante un periodo de cuatro años, asegurando que sean accesibles y legibles en cualquier momento si la inspección los solicita.5
+Para un TPV básico, la modalidad Verifactu suele ser más ventajosa al reducir la carga de mantenimiento de certificados locales y el riesgo de pérdida de datos, delegando la custodia efectiva a la propia Agencia Tributaria.14
+Especificación Funcional para una Aplicación de TPV Básica
+Para que un TPV cumpla con Verifactu, la lógica de negocio debe integrar los requisitos fiscales sin comprometer la agilidad del punto de venta. A continuación se detalla el flujo funcional esperado desde una perspectiva técnica y de dominio.
+Ciclo de Vida de la Venta y Generación de Registros
+1. Arranque del Sistema: El TPV debe verificar la validez de la declaración responsable configurada. Si la versión del software no coincide con la declarada ante la AEAT, el sistema debe alertar al usuario. Se genera un evento de "Inicio de funcionamiento".1
+2. Configuración de Sesión: En TPVs multiusuario o compartidos por varios NIFs, el sistema debe identificar de forma unívoca a qué obligado tributario pertenece la venta actual, mostrando esta información de forma visible y permanente en la pantalla para evitar errores de asignación.13
+3. Proceso de Venta: Durante la selección de productos, la aplicación calcula los totales e impuestos en tiempo real. Se debe asegurar una precisión decimal de acuerdo con los estándares de la AEAT (habitualmente dos decimales para el importe total y hasta cuatro o seis para los tipos impositivos si fuera necesario).24
+4. Emisión del Ticket: Al confirmar el pago:
+   * Se valida el tipo de factura. Si no hay datos de cliente, se marca como F2.22
+   * Se recupera el hash del ticket anterior de la misma serie.17
+   * Se genera el XML normalizado y se calcula el nuevo hash SHA-256.18
+   * Se concatena la URL de cotejo y se genera el código QR.6
+   * En modalidad Verifactu, se lanza el proceso de envío asíncrono para no bloquear la impresión del ticket físico.14
+5. Impresión Física: El ticket debe incluir el QR en un tamaño mínimo de 30x30 mm, ubicado preferentemente en la parte superior, acompañado de la frase obligatoria de verificabilidad.6
+Lógica de Tratamiento de Errores y Desconexión
+Un TPV no puede dejar de facturar por falta de internet. La lógica de dominio debe gestionar las colas de envío de forma inteligente.14
+* Detección de Caída de Red: Si el servicio web de la AEAT no responde, el TPV debe marcar el registro como "pendiente de envío" y activar el indicador técnico de "incidencia" en el XML.14
+* Reintento Automático: El sistema debe intentar el vaciado de la cola en segundo plano. Los envíos deben realizarse en el mismo orden cronológico en que se generaron los tickets para mantener la coherencia de la cadena de hashes ante los servidores de la AEAT.30
+* Notificación al Usuario: El TPV debe mostrar un indicador visual (ej. icono en rojo/verde) sobre el estado de la conexión con Verifactu, permitiendo al encargado saber si hay registros acumulados sin enviar.16
+Anulaciones y Facturas Rectificativas
+La anulación de una venta (por devolución o error de cobro) debe seguir un flujo estricto. No se permite simplemente "borrar" el ticket de la base de datos.2
+* Registro de Anulación: Si el error se detecta justo después de emitir y antes de que el cliente se vaya, el sistema genera un Registro de Anulación que referencia al ticket original. Este registro también lleva hash y QR.2
+* Factura Rectificativa: Si la devolución ocurre pasado un tiempo, se debe emitir una factura rectificativa (negativa o por diferencia), que genera su propio registro de alta (R1, R2, etc.) y debe informar obligatoriamente de la serie y número de la factura original que se está rectificando para mantener la trazabilidad fiscal.12
+Directorio de Recursos Técnicos y Enlaces de Interés
+Para el desarrollo e implementación de una solución compatible con Verifactu, es fundamental consultar las fuentes oficiales de la Agencia Tributaria. Los siguientes recursos proporcionan las herramientas técnicas y el marco legal necesario para garantizar que el TPV cumpla con la normativa vigente.1
+Portales de Información General y Técnica
+
+
+Recurso
+	Descripción de Contenido
+	URL de Acceso
+	Sede Electrónica AEAT
+	Portal principal de Verifactu con acceso a toda la normativa y manuales de usuario.
+	(https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu.html) 1
+	Portal para Desarrolladores
+	Espacio técnico con borradores de órdenes ministeriales, esquemas XML y guías de implementación.
+	(https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html) 13
+	FAQ Desarrolladores
+	Documento PDF actualizado con respuestas a dudas técnicas sobre firma, hash, QR y casuísticas sectoriales.
+	(https://sede.agenciatributaria.gob.es/static_files/AEAT_Desarrolladores/EEDD/IVA/VERI-FACTU/FAQs-Desarrolladores.pdf) 13
+	Herramientas de Desarrollo y Validación
+* Servicios Web WSDL: Archivos de definición para la integración de la API SOAP en diversos lenguajes de programación (Java,.NET, PHP, etc.). Permiten generar las clases de comunicación de forma automática.55
+* Esquemas XSD: Archivos de validación estructural del XML. Es recomendable que el TPV valide internamente contra estos esquemas antes de intentar el envío a la AEAT.19
+* Entorno de Pruebas (Sandbox): Los desarrolladores pueden solicitar acceso a un entorno de pruebas externas donde se pueden enviar facturas de test para verificar que la cadena de hashes y la firma electrónica son correctas sin consecuencias tributarias reales.13
+* Guía de Validaciones y Errores: Listado exhaustivo de los códigos de error que puede devolver el servidor de la AEAT (ej. Error 1109: NIF no censado, Error 4121: Incidencia incorrecta). Este documento es vital para programar la lógica de subsanación de errores en el TPV.13
+Conclusiones sobre la Implementación de Verifactu en TPV
+La adaptación de una aplicación de facturación o TPV al sistema Verifactu no es simplemente una actualización cosmética, sino una transformación estructural de cómo el software gestiona la información. La lógica de dominio debe pasar de ser un simple registrador de ventas a convertirse en un garante de la fe pública tributaria, utilizando herramientas criptográficas para asegurar que cada ticket emitido es parte de una cadena inquebrantable de actividad económica.8
+Para el desarrollador de un TPV básico, el éxito reside en la invisibilidad del proceso: el cajero no debe notar que se están calculando hashes o enviando XMLs en cada venta. La robustez en la gestión de la conectividad, la precisión en la aplicación de los tipos impositivos y la correcta representación del código QR son los pilares que evitarán sanciones tanto para el fabricante como para el comerciante.10 Con la entrada en vigor plenamente operativa en 2027, la fase de desarrollo y certificación mediante declaración responsable que se inicia en 2025 es el periodo crítico para asegurar que los sistemas de gestión comercial españoles se sitúen a la vanguardia de la transparencia y la lucha contra el fraude fiscal.4
+Obras citadas
+1. BOE-A-2024-22138 Orden HAC/1177/2024, de 17 de octubre, por la que se desarrollan las especificaciones técnicas, funcionales y de contenido referidas en el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación, aprobado por el Real Decreto 1007/2023, de 5 de diciembre, fecha de acceso: marzo 23, 2026, https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-22138
+2. BOE-A-2023-24840 Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación., fecha de acceso: marzo 23, 2026, https://www.boe.es/diario_boe/txt.php?id=BOE-A-2023-24840
+3. Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba - Noticias Jurídicas, fecha de acceso: marzo 23, 2026, https://noticias.juridicas.com/base_datos/Fiscal/820793-rd-1007-2023-de-5-dic-requisitos-que-deben-adoptar-los-sistemas-y-programas.html
+4. Orden ministerial Verifactu: normativa, fechas y soluciones - Inforges, fecha de acceso: marzo 23, 2026, https://inforges.es/blog/orden-ministerial-verifactu/
+5. Real Decreto 1007/2023: Nuevos requisitos de facturación a empresas y profesionales, fecha de acceso: marzo 23, 2026, https://www.lbo.legal/actualidad/verifactu
+6. Código QR VeriFactu 2027: qué datos incluye y cómo validarlo. Guía inteligente - REIXMOR, fecha de acceso: marzo 23, 2026, https://www.reixmor.com/codigo-qr-verifactu-datos-validacion/
+7. andersen-sistemas-verifactu-fiscal-factura-electronica.pdf, fecha de acceso: marzo 23, 2026, https://es.andersen.com/recursos/doc/portal/2024/01/26/andersen-sistemas-verifactu-fiscal-factura-electronica.pdf
+8. VERI*FACTU en España – Guía clara 2025 - Iveter, fecha de acceso: marzo 23, 2026, https://iveter.com/Verifactu.html
+9. BOE-A-2023-24840 Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de empresarios y profesionales, y la estandarización de formatos de los registros de facturación., fecha de acceso: marzo 23, 2026, https://www.boe.es/buscar/act.php?id=BOE-A-2023-24840
+10. Reglamento VeriFactu: análisis, plazos y requisitos actualizados - Qonto, fecha de acceso: marzo 23, 2026, https://qonto.com/es/blog/asesorias/factura-electronica/analisis-del-reglamento-verifactu-guia-para-profesionales-y-empresarios
+11. VeriFactu: qué es y como funciona el nuevo sistema de facturación verificable en España, fecha de acceso: marzo 23, 2026, https://notariasbarcelona.es/blog/verifactu-que-es-y-como-funciona-el-nuevo-sistema-de-facturacion-verificable-en-espana/
+12. VeriFactu: qué es, cuándo entra en vigor y cómo aplicarlo - B2Brouter, fecha de acceso: marzo 23, 2026, https://www.b2brouter.net/es/sistema-verifactu/
+13. BOE-A-2025-6600 Real Decreto 254/2025, de 1 de abril, por el que se modifica el Real Decreto 1007/2023, de 5 de diciembre, por el que se aprueba el Reglamento que establece los requisitos que deben adoptar los sistemas y programas informáticos o electrónicos que soporten los procesos de facturación de, fecha de acceso: marzo 23, 2026, https://www.boe.es/buscar/doc.php?id=BOE-A-2025-6600
+14. 35 preguntas frecuentes sobre VeriFactu - Coneix ERP, fecha de acceso: marzo 23, 2026, https://coneix.com/verifactu-faq/
+15. Programas compatibles con VeriFactu (2025): guía técnica para cumplir con la AEAT y el RD 1007/2023 - REIXMOR, fecha de acceso: marzo 23, 2026, https://www.reixmor.com/programas-compatibles-con-verifactu/
+16. Guía de configuración y uso Veri*Factu - Actualidad Summar, fecha de acceso: marzo 23, 2026, https://www.summar.es/actualidad/guia-verifactu/
+17. Requisitos Técnicos Verifactu AEAT: qué debe cumplir tu software - VerifacTool, fecha de acceso: marzo 23, 2026, https://verifactool.com/verifactu/requisitos-tecnicos
+18. Ejemplo XML VeriFactu: Cómo generar el archivo conforme a la normativa - Powergest, fecha de acceso: marzo 23, 2026, https://powergest.com/ejemplo-xml-verifactu/
+19. ¿Qué dice la AEAT de Verifactu? Resolvemos algunos detalles - B2Brouter, fecha de acceso: marzo 23, 2026, https://www.b2brouter.net/es/detalles-aeat-verifactu/
+20. Ejemplo XML Verifactu: guía práctica para cumplir con Hacienda - Anfix, fecha de acceso: marzo 23, 2026, https://www.anfix.com/blog/ejemplo-xml-verifactu
+21. Ejemplo XML VeriFactu: Cómo generarlo correctamente | B2Brouter, fecha de acceso: marzo 23, 2026, https://www.b2brouter.net/es/ejemplo-xml-verifactu/
+22. Ejemplo XML Verifactu: Conoce cómo generar el tuyo - Blog de Alegra, fecha de acceso: marzo 23, 2026, https://blog.alegra.com/es/ejemplo-xml-verifactu/
+23. Guía para la Factura Electrónica 2026 - Scribd, fecha de acceso: marzo 23, 2026, https://es.scribd.com/document/835386758/Libro-Factura-Electronica
+24. Ejemplo XML Verifactu: Estructura y cómo generarlo - Holded, fecha de acceso: marzo 23, 2026, https://www.holded.com/es/blog/ejemplo-xml-verifactu
+25. Declaración Responsable Verifactu - Salescentral - CRM B2B Colaborativo, fecha de acceso: marzo 23, 2026, https://salescentral.net/declaracion-responsable-verifactu/
+26. ¿Qué es una factura simplificada y cómo le afecta Verifactu? - Distrito.K, fecha de acceso: marzo 23, 2026, https://www.distritok.com/blog/que-es-una-factura-simplificada-y-como-le-afecta-verifactu/
+27. Errores VeriFactu: códigos AEAT y soluciones esenciales paso a paso [2026] - REIXMOR, fecha de acceso: marzo 23, 2026, https://www.reixmor.com/errores-verifactu-soluciones-paso-a-paso-2025/
+28. Blog | QR VeriFactu: Guía completa - HELLOCASH, fecha de acceso: marzo 23, 2026, https://hellocash.es/blog/qr-verifactu-guia-completa/34592
+29. La Huella hash en un registro Veri*Factu: definición, funcionamiento ..., fecha de acceso: marzo 23, 2026, https://seoxan.es/articulo/huella-hash-verifactu-calculo-sha256
+30. API Adaptador Verifactu: Integra tu Software con Hacienda, fecha de acceso: marzo 23, 2026, https://leyfacturaelectronica.com/api-adaptador-verifactu/
+31. Todo lo que necesitas saber sobre el QR de Verifactu, fecha de acceso: marzo 23, 2026, https://www.verifacti.com/blog/qr-verifactu
+32. Preguntas frecuentes (FAQ) - Posibilidad de remisión de información de la factura por parte de su... - Agencia Tributaria, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/preguntas-frecuentes/posibilidad-remision-informacion-factura-parte-receptor.html
+33. La facturación electrónica será obligatoria para todas las empresas - Grupo 2000, fecha de acceso: marzo 23, 2026, https://www.grupo2000.es/la-facturacion-electronica-sera-obligatoria-a-partir-de-verano/
+34. VERIFACTU Archives - Grupo2000 - Formando para el cambio, fecha de acceso: marzo 23, 2026, https://www.grupo2000.es/category/verifactu/
+35. Novedad Verifactu: qué es el código QR de las facturas - Cuéntica, fecha de acceso: marzo 23, 2026, https://cuentica.com/asesoria/codigo-qr-facturas-verifactu/
+36. Aplicación gratuita VERI*FACTU de la AEAT - Consulta de facturas, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/aplicacion-gratuita-verifactu-aeat/consulta-facturas.html
+37. Cómo añadir el código QR Veri*Factu en facturas personalizadas con Crystal Reports en AHORA 5 - YouTube, fecha de acceso: marzo 23, 2026, https://www.youtube.com/watch?v=tMOR-2FLnSM
+38. Veri*Factu 2026: Así cambia la facturación para despachos, empresas y negocios autónomos - El Derecho, fecha de acceso: marzo 23, 2026, https://elderecho.com/verifactu-2026-asi-cambia-la-facturacion-para-despachos-empresas-y-negocios-autonomos
+39. VERI*FACTU y nuevo Reglamento de Sistemas de Facturación: preguntas clave antes de 2026 - Manubens, fecha de acceso: marzo 23, 2026, https://www.manubens.com/valonso/verifactu-y-nuevo-reglamento-de-sistemas-de-facturacion-preguntas-clave-antes-de-2026/
+40. Disposición 22138 del BOE núm. 260 de 2024, fecha de acceso: marzo 23, 2026, https://www.boe.es/boe/dias/2024/10/28/pdfs/BOE-A-2024-22138.pdf
+41. La Guía Definitiva para Generar tu XML Verifactu Fácilmente - YouTube, fecha de acceso: marzo 23, 2026, https://www.youtube.com/watch?v=yBKQoMkWuGU
+42. ARES S COOP MAD, fecha de acceso: marzo 23, 2026, https://www.arescoop.es/files/Declaracion_Responsable_GesFactu_v1.0.0.pdf
+43. Verifactu: qué es y cuando entra en vigor - Cegid, fecha de acceso: marzo 23, 2026, https://www.cegid.com/ib/es/sistema-verifactu/
+44. Todo lo que necesitas saber sobre el Reglamento Verifactu - Factor Libre, fecha de acceso: marzo 23, 2026, https://factorlibre.com/todo-lo-que-necesitas-saber-sobre-el-reglamento-verifactu/
+45. Preguntas frecuentes sobre VERIFACTU - Billtonic - Software de gestión y facturación, fecha de acceso: marzo 23, 2026, https://billtonic.com/preguntas-frecuentes-sobre-verifactu/
+46. Que es VERIFACTU AEAT: facturación electrónica obligatoria - Cloud Gestion, fecha de acceso: marzo 23, 2026, https://www.cloudgestion.com/blog/software/que-es-sistema-verifactu-aeat/
+47. Verifactu: qué es y cuando entra en vigor - Wolters Kluwer, fecha de acceso: marzo 23, 2026, https://www.wolterskluwer.com/es-es/expert-insights/verifactu-que-es
+48. Sistema Verifactu Remisión de las facturas en tiempo real a la Agencia Tributaria Febrero 2025 - bufete escura, fecha de acceso: marzo 23, 2026, https://www.escura.com/wp-content/uploads/2025/02/Presentacion-VeriFactu_Fiscal-Legal-1.pdf
+49. REAL DECRETO 1007/2023 DE 5 DE DICIEMBRE DE 2023. - COGESA: Consultores de Gestión en Granada, fecha de acceso: marzo 23, 2026, https://www.consultoresdegestion.es/real-decreto-1007-2023-de-5-de-diciembre-de-2023/
+50. ¿Qué es VERIFACTU? [2025] - YouTube, fecha de acceso: marzo 23, 2026, https://www.youtube.com/watch?v=cTwPP0NLS-g
+51. ¿Qué es la declaración responsable de Verifactu? - Factura electrónica, fecha de acceso: marzo 23, 2026, https://sistemaverifactu.com/que-es-la-declaracion-responsable-de-verifactu/
+52. Problema con las fechas desde el cambio a horario de verano - Foros Club Delphi, fecha de acceso: marzo 23, 2026, http://clubdelpra.cluster003.ovh.net/foros/showthread.php?t=97383
+53. Duda: ¿debería crear mi propio software verifactu? - Foros Club, fecha de acceso: marzo 23, 2026, https://clubdelpra.cluster003.ovh.net/foros/showthread.php?p=567499
+54. Factura TicketBAI: Guía completa 2026 | tukonta, fecha de acceso: marzo 23, 2026, https://tukonta.com/asesoramiento/factura-ticketbai/
+55. Información técnica - WSDL de los servicios web - Agencia Tributaria, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica/wsdl-servicios-web.html
+56. Información técnica - Portal de Pruebas externas - Agencia Tributaria, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/iva/sistemas-informaticos-facturacion-verifactu/informacion-tecnica.html
+57. Información sobre la presentación mediante Web Service - Versiones anteriores XSD y WSDL - Agencia Tributaria, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/declaraciones-informativas/modelo-289-decla_____ras-ambito-asistencia-mutua/informacion-sobre-presentacion-mediante-web-service/versiones-anteriores-xsd-wsdl.html
+58. Información técnica - WSDL de los servicios web - Agencia Tributaria, fecha de acceso: marzo 23, 2026, https://sede.agenciatributaria.gob.es/Sede/iva/suministro-inmediato-informacion/informacion-tecnica/wsdl-servicios-web.html
+59. IR FACTURACIÓN VERIFACTU - Iranon, fecha de acceso: marzo 23, 2026, https://www.iranon.es/manuales/fcv/vf_codigos_error.html

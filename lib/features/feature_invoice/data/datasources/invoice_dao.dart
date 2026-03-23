@@ -36,8 +36,6 @@ class InvoiceDao extends DatabaseAccessor<AppDatabase>
             description: item.description,
             quantity: item.quantity,
             unitPrice: item.unitPrice,
-            ivaType: item.ivaType,
-            productId: Value(item.productId),
           ),
         );
       }

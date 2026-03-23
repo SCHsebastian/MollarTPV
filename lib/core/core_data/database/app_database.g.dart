@@ -18,17 +18,6 @@ class $InvoicesTable extends Invoices
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _customerNameMeta = const VerificationMeta(
-    'customerName',
-  );
-  @override
-  late final GeneratedColumn<String> customerName = GeneratedColumn<String>(
-    'customer_name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _issuedAtMeta = const VerificationMeta(
     'issuedAt',
   );
@@ -50,7 +39,7 @@ class $InvoicesTable extends Invoices
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, customerName, issuedAt, status];
+  List<GeneratedColumn> get $columns => [id, issuedAt, status];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -67,17 +56,6 @@ class $InvoicesTable extends Invoices
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
-    }
-    if (data.containsKey('customer_name')) {
-      context.handle(
-        _customerNameMeta,
-        customerName.isAcceptableOrUnknown(
-          data['customer_name']!,
-          _customerNameMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_customerNameMeta);
     }
     if (data.containsKey('issued_at')) {
       context.handle(
@@ -108,10 +86,6 @@ class $InvoicesTable extends Invoices
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
-      customerName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customer_name'],
-      )!,
       issuedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}issued_at'],
@@ -131,12 +105,10 @@ class $InvoicesTable extends Invoices
 
 class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   final String id;
-  final String customerName;
   final DateTime issuedAt;
   final String status;
   const InvoiceRecord({
     required this.id,
-    required this.customerName,
     required this.issuedAt,
     required this.status,
   });
@@ -144,7 +116,6 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
-    map['customer_name'] = Variable<String>(customerName);
     map['issued_at'] = Variable<DateTime>(issuedAt);
     map['status'] = Variable<String>(status);
     return map;
@@ -153,7 +124,6 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   InvoicesCompanion toCompanion(bool nullToAbsent) {
     return InvoicesCompanion(
       id: Value(id),
-      customerName: Value(customerName),
       issuedAt: Value(issuedAt),
       status: Value(status),
     );
@@ -166,7 +136,6 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return InvoiceRecord(
       id: serializer.fromJson<String>(json['id']),
-      customerName: serializer.fromJson<String>(json['customerName']),
       issuedAt: serializer.fromJson<DateTime>(json['issuedAt']),
       status: serializer.fromJson<String>(json['status']),
     );
@@ -176,29 +145,20 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
-      'customerName': serializer.toJson<String>(customerName),
       'issuedAt': serializer.toJson<DateTime>(issuedAt),
       'status': serializer.toJson<String>(status),
     };
   }
 
-  InvoiceRecord copyWith({
-    String? id,
-    String? customerName,
-    DateTime? issuedAt,
-    String? status,
-  }) => InvoiceRecord(
-    id: id ?? this.id,
-    customerName: customerName ?? this.customerName,
-    issuedAt: issuedAt ?? this.issuedAt,
-    status: status ?? this.status,
-  );
+  InvoiceRecord copyWith({String? id, DateTime? issuedAt, String? status}) =>
+      InvoiceRecord(
+        id: id ?? this.id,
+        issuedAt: issuedAt ?? this.issuedAt,
+        status: status ?? this.status,
+      );
   InvoiceRecord copyWithCompanion(InvoicesCompanion data) {
     return InvoiceRecord(
       id: data.id.present ? data.id.value : this.id,
-      customerName: data.customerName.present
-          ? data.customerName.value
-          : this.customerName,
       issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
       status: data.status.present ? data.status.value : this.status,
     );
@@ -208,7 +168,6 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   String toString() {
     return (StringBuffer('InvoiceRecord(')
           ..write('id: $id, ')
-          ..write('customerName: $customerName, ')
           ..write('issuedAt: $issuedAt, ')
           ..write('status: $status')
           ..write(')'))
@@ -216,50 +175,43 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   }
 
   @override
-  int get hashCode => Object.hash(id, customerName, issuedAt, status);
+  int get hashCode => Object.hash(id, issuedAt, status);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is InvoiceRecord &&
           other.id == this.id &&
-          other.customerName == this.customerName &&
           other.issuedAt == this.issuedAt &&
           other.status == this.status);
 }
 
 class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
   final Value<String> id;
-  final Value<String> customerName;
   final Value<DateTime> issuedAt;
   final Value<String> status;
   final Value<int> rowid;
   const InvoicesCompanion({
     this.id = const Value.absent(),
-    this.customerName = const Value.absent(),
     this.issuedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvoicesCompanion.insert({
     required String id,
-    required String customerName,
     required DateTime issuedAt,
     required String status,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
-       customerName = Value(customerName),
        issuedAt = Value(issuedAt),
        status = Value(status);
   static Insertable<InvoiceRecord> custom({
     Expression<String>? id,
-    Expression<String>? customerName,
     Expression<DateTime>? issuedAt,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (customerName != null) 'customer_name': customerName,
       if (issuedAt != null) 'issued_at': issuedAt,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
@@ -268,14 +220,12 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
 
   InvoicesCompanion copyWith({
     Value<String>? id,
-    Value<String>? customerName,
     Value<DateTime>? issuedAt,
     Value<String>? status,
     Value<int>? rowid,
   }) {
     return InvoicesCompanion(
       id: id ?? this.id,
-      customerName: customerName ?? this.customerName,
       issuedAt: issuedAt ?? this.issuedAt,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
@@ -287,9 +237,6 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
-    }
-    if (customerName.present) {
-      map['customer_name'] = Variable<String>(customerName.value);
     }
     if (issuedAt.present) {
       map['issued_at'] = Variable<DateTime>(issuedAt.value);
@@ -307,7 +254,6 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
   String toString() {
     return (StringBuffer('InvoicesCompanion(')
           ..write('id: $id, ')
-          ..write('customerName: $customerName, ')
           ..write('issuedAt: $issuedAt, ')
           ..write('status: $status, ')
           ..write('rowid: $rowid')
@@ -382,6 +328,28 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _ivaTypeMeta = const VerificationMeta(
+    'ivaType',
+  );
+  @override
+  late final GeneratedColumn<String> ivaType = GeneratedColumn<String>(
+    'iva_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -389,6 +357,8 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     description,
     quantity,
     unitPrice,
+    ivaType,
+    productId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -440,6 +410,20 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     } else if (isInserting) {
       context.missing(_unitPriceMeta);
     }
+    if (data.containsKey('iva_type')) {
+      context.handle(
+        _ivaTypeMeta,
+        ivaType.isAcceptableOrUnknown(data['iva_type']!, _ivaTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ivaTypeMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
     return context;
   }
 
@@ -469,6 +453,14 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
         DriftSqlType.double,
         data['${effectivePrefix}unit_price'],
       )!,
+      ivaType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iva_type'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
     );
   }
 
@@ -484,12 +476,16 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
   final String description;
   final int quantity;
   final double unitPrice;
+  final String ivaType;
+  final String? productId;
   const LineItemRecord({
     required this.id,
     required this.invoiceId,
     required this.description,
     required this.quantity,
     required this.unitPrice,
+    required this.ivaType,
+    this.productId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -499,6 +495,10 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     map['description'] = Variable<String>(description);
     map['quantity'] = Variable<int>(quantity);
     map['unit_price'] = Variable<double>(unitPrice);
+    map['iva_type'] = Variable<String>(ivaType);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
     return map;
   }
 
@@ -509,6 +509,10 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       description: Value(description),
       quantity: Value(quantity),
       unitPrice: Value(unitPrice),
+      ivaType: Value(ivaType),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
     );
   }
 
@@ -523,6 +527,8 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       description: serializer.fromJson<String>(json['description']),
       quantity: serializer.fromJson<int>(json['quantity']),
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
+      ivaType: serializer.fromJson<String>(json['ivaType']),
+      productId: serializer.fromJson<String?>(json['productId']),
     );
   }
   @override
@@ -534,6 +540,8 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       'description': serializer.toJson<String>(description),
       'quantity': serializer.toJson<int>(quantity),
       'unitPrice': serializer.toJson<double>(unitPrice),
+      'ivaType': serializer.toJson<String>(ivaType),
+      'productId': serializer.toJson<String?>(productId),
     };
   }
 
@@ -543,12 +551,16 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     String? description,
     int? quantity,
     double? unitPrice,
+    String? ivaType,
+    Value<String?> productId = const Value.absent(),
   }) => LineItemRecord(
     id: id ?? this.id,
     invoiceId: invoiceId ?? this.invoiceId,
     description: description ?? this.description,
     quantity: quantity ?? this.quantity,
     unitPrice: unitPrice ?? this.unitPrice,
+    ivaType: ivaType ?? this.ivaType,
+    productId: productId.present ? productId.value : this.productId,
   );
   LineItemRecord copyWithCompanion(InvoiceLineItemsCompanion data) {
     return LineItemRecord(
@@ -559,6 +571,8 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           : this.description,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
+      ivaType: data.ivaType.present ? data.ivaType.value : this.ivaType,
+      productId: data.productId.present ? data.productId.value : this.productId,
     );
   }
 
@@ -569,14 +583,23 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           ..write('invoiceId: $invoiceId, ')
           ..write('description: $description, ')
           ..write('quantity: $quantity, ')
-          ..write('unitPrice: $unitPrice')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('ivaType: $ivaType, ')
+          ..write('productId: $productId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, invoiceId, description, quantity, unitPrice);
+  int get hashCode => Object.hash(
+    id,
+    invoiceId,
+    description,
+    quantity,
+    unitPrice,
+    ivaType,
+    productId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -585,7 +608,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           other.invoiceId == this.invoiceId &&
           other.description == this.description &&
           other.quantity == this.quantity &&
-          other.unitPrice == this.unitPrice);
+          other.unitPrice == this.unitPrice &&
+          other.ivaType == this.ivaType &&
+          other.productId == this.productId);
 }
 
 class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
@@ -594,12 +619,16 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
   final Value<String> description;
   final Value<int> quantity;
   final Value<double> unitPrice;
+  final Value<String> ivaType;
+  final Value<String?> productId;
   const InvoiceLineItemsCompanion({
     this.id = const Value.absent(),
     this.invoiceId = const Value.absent(),
     this.description = const Value.absent(),
     this.quantity = const Value.absent(),
     this.unitPrice = const Value.absent(),
+    this.ivaType = const Value.absent(),
+    this.productId = const Value.absent(),
   });
   InvoiceLineItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -607,16 +636,21 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     required String description,
     required int quantity,
     required double unitPrice,
+    required String ivaType,
+    this.productId = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
        description = Value(description),
        quantity = Value(quantity),
-       unitPrice = Value(unitPrice);
+       unitPrice = Value(unitPrice),
+       ivaType = Value(ivaType);
   static Insertable<LineItemRecord> custom({
     Expression<int>? id,
     Expression<String>? invoiceId,
     Expression<String>? description,
     Expression<int>? quantity,
     Expression<double>? unitPrice,
+    Expression<String>? ivaType,
+    Expression<String>? productId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -624,6 +658,8 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       if (description != null) 'description': description,
       if (quantity != null) 'quantity': quantity,
       if (unitPrice != null) 'unit_price': unitPrice,
+      if (ivaType != null) 'iva_type': ivaType,
+      if (productId != null) 'product_id': productId,
     });
   }
 
@@ -633,6 +669,8 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     Value<String>? description,
     Value<int>? quantity,
     Value<double>? unitPrice,
+    Value<String>? ivaType,
+    Value<String?>? productId,
   }) {
     return InvoiceLineItemsCompanion(
       id: id ?? this.id,
@@ -640,6 +678,8 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       description: description ?? this.description,
       quantity: quantity ?? this.quantity,
       unitPrice: unitPrice ?? this.unitPrice,
+      ivaType: ivaType ?? this.ivaType,
+      productId: productId ?? this.productId,
     );
   }
 
@@ -661,6 +701,12 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     if (unitPrice.present) {
       map['unit_price'] = Variable<double>(unitPrice.value);
     }
+    if (ivaType.present) {
+      map['iva_type'] = Variable<String>(ivaType.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
     return map;
   }
 
@@ -671,7 +717,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
           ..write('invoiceId: $invoiceId, ')
           ..write('description: $description, ')
           ..write('quantity: $quantity, ')
-          ..write('unitPrice: $unitPrice')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('ivaType: $ivaType, ')
+          ..write('productId: $productId')
           ..write(')'))
         .toString();
   }
@@ -1527,7 +1575,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$InvoicesTableCreateCompanionBuilder =
     InvoicesCompanion Function({
       required String id,
-      required String customerName,
       required DateTime issuedAt,
       required String status,
       Value<int> rowid,
@@ -1535,7 +1582,6 @@ typedef $$InvoicesTableCreateCompanionBuilder =
 typedef $$InvoicesTableUpdateCompanionBuilder =
     InvoicesCompanion Function({
       Value<String> id,
-      Value<String> customerName,
       Value<DateTime> issuedAt,
       Value<String> status,
       Value<int> rowid,
@@ -1580,11 +1626,6 @@ class $$InvoicesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get customerName => $composableBuilder(
-    column: $table.customerName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1638,11 +1679,6 @@ class $$InvoicesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get issuedAt => $composableBuilder(
     column: $table.issuedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1665,11 +1701,6 @@ class $$InvoicesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get customerName => $composableBuilder(
-    column: $table.customerName,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<DateTime> get issuedAt =>
       $composableBuilder(column: $table.issuedAt, builder: (column) => column);
@@ -1732,13 +1763,11 @@ class $$InvoicesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
-                Value<String> customerName = const Value.absent(),
                 Value<DateTime> issuedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvoicesCompanion(
                 id: id,
-                customerName: customerName,
                 issuedAt: issuedAt,
                 status: status,
                 rowid: rowid,
@@ -1746,13 +1775,11 @@ class $$InvoicesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
-                required String customerName,
                 required DateTime issuedAt,
                 required String status,
                 Value<int> rowid = const Value.absent(),
               }) => InvoicesCompanion.insert(
                 id: id,
-                customerName: customerName,
                 issuedAt: issuedAt,
                 status: status,
                 rowid: rowid,
@@ -1821,6 +1848,8 @@ typedef $$InvoiceLineItemsTableCreateCompanionBuilder =
       required String description,
       required int quantity,
       required double unitPrice,
+      required String ivaType,
+      Value<String?> productId,
     });
 typedef $$InvoiceLineItemsTableUpdateCompanionBuilder =
     InvoiceLineItemsCompanion Function({
@@ -1829,6 +1858,8 @@ typedef $$InvoiceLineItemsTableUpdateCompanionBuilder =
       Value<String> description,
       Value<int> quantity,
       Value<double> unitPrice,
+      Value<String> ivaType,
+      Value<String?> productId,
     });
 
 final class $$InvoiceLineItemsTableReferences
@@ -1889,6 +1920,16 @@ class $$InvoiceLineItemsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get ivaType => $composableBuilder(
+    column: $table.ivaType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$InvoicesTableFilterComposer get invoiceId {
     final $$InvoicesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -1942,6 +1983,16 @@ class $$InvoiceLineItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get ivaType => $composableBuilder(
+    column: $table.ivaType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$InvoicesTableOrderingComposer get invoiceId {
     final $$InvoicesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1988,6 +2039,12 @@ class $$InvoiceLineItemsTableAnnotationComposer
 
   GeneratedColumn<double> get unitPrice =>
       $composableBuilder(column: $table.unitPrice, builder: (column) => column);
+
+  GeneratedColumn<String> get ivaType =>
+      $composableBuilder(column: $table.ivaType, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
 
   $$InvoicesTableAnnotationComposer get invoiceId {
     final $$InvoicesTableAnnotationComposer composer = $composerBuilder(
@@ -2048,12 +2105,16 @@ class $$InvoiceLineItemsTableTableManager
                 Value<String> description = const Value.absent(),
                 Value<int> quantity = const Value.absent(),
                 Value<double> unitPrice = const Value.absent(),
+                Value<String> ivaType = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
               }) => InvoiceLineItemsCompanion(
                 id: id,
                 invoiceId: invoiceId,
                 description: description,
                 quantity: quantity,
                 unitPrice: unitPrice,
+                ivaType: ivaType,
+                productId: productId,
               ),
           createCompanionCallback:
               ({
@@ -2062,12 +2123,16 @@ class $$InvoiceLineItemsTableTableManager
                 required String description,
                 required int quantity,
                 required double unitPrice,
+                required String ivaType,
+                Value<String?> productId = const Value.absent(),
               }) => InvoiceLineItemsCompanion.insert(
                 id: id,
                 invoiceId: invoiceId,
                 description: description,
                 quantity: quantity,
                 unitPrice: unitPrice,
+                ivaType: ivaType,
+                productId: productId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
