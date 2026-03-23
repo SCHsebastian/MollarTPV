@@ -1,9 +1,9 @@
-# SP1-1 & SP1-2 — NIF Validator, BusinessConfig & Client Entities
+# SP1-1 & SP1-2 — Spanish Tax ID Value Object, BusinessConfig & Client Entities
 
 **Date:** 2026-03-23
 **Status:** Approved
 **Parent spec:** `2026-03-23-verifactu-compliance-design.md` (SP1 — Business Settings & Device Identity)
-**Scope:** SP1-1 (NIF/CIF/NIE Validator) + SP1-2 (BusinessConfig & Client entities + Drift tables)
+**Scope:** SP1-1 (SpanishTaxId value object) + SP1-2 (BusinessConfig & Client entities + Drift tables)
 
 ---
 
@@ -11,57 +11,68 @@
 
 Two foundational stories for the Verifactu compliance epic:
 
-- **SP1-1:** Pure-logic validator for Spanish tax IDs (NIF, NIE, CIF) with two-layer validation (regex + control digit)
-- **SP1-2:** Domain entities (`BusinessConfig`, `Client`) and their Drift tables, plus schema migration v2→v3
+- **SP1-1:** `SpanishTaxId` — a sealed value object that validates and encapsulates Spanish tax IDs (NIF, NIE, CIF). Validation is built into construction: you cannot create an invalid instance.
+- **SP1-2:** Domain entities (`BusinessConfig`, `Client`) and their Drift tables, plus schema migration v2→v3. Both entities use `SpanishTaxId` instead of raw `String` for their NIF field.
 
-These are independent of each other — the validator isn't used by the entities at this stage. They converge at SP1-4 (client repository validates NIF before save).
+SP1-1 and SP1-2 are now **coupled by design** — the entities depend on the value object. This is intentional: it makes illegal states unrepresentable at the domain level.
 
 ---
 
-## 2. SP1-1 — NIF/CIF/NIE Validator
+## 2. SP1-1 — SpanishTaxId Value Object
 
-### 2.1 New Enum: TaxIdType
+### 2.1 Design Pattern: Value Object
 
-**Location:** `lib/core/core_domain/enums/tax_id_type.dart`
+Instead of a standalone validator class + `String nif` on entities, we use a **DDD value object** — a sealed class hierarchy where validity is guaranteed at construction time.
+
+**Android analogy:** This is like a Kotlin `@JvmInline value class Nif(val value: String)` with an `init` block that throws on invalid input — except in our case we use `Either` instead of exceptions.
+
+**What this replaces:**
+- ~~`TaxIdType` enum~~ → Sealed class subtypes (`Nif`, `Nie`, `Cif`) serve as the type discriminator
+- ~~`SpanishTaxIdValidator` static class~~ → `SpanishTaxId.parse()` factory method
+- ~~`String nif` on entities~~ → `SpanishTaxId nif` (type-safe, always validated)
+
+### 2.2 SpanishTaxId Sealed Class
+
+**Location:** `lib/core/core_domain/value_objects/spanish_tax_id.dart`
 
 ```dart
-enum TaxIdType { nif, nie, cif }
-```
+/// A validated Spanish tax identifier (NIF, NIE, or CIF).
+///
+/// Cannot be instantiated with an invalid value — use [SpanishTaxId.parse]
+/// which returns Either<ValidationFailure, SpanishTaxId>.
+sealed class SpanishTaxId {
+  /// The normalized (uppercase, trimmed) tax ID string.
+  String get value;
 
-No fields needed. Follows existing enum file convention (location in `core_domain/enums/`).
-
-### 2.2 Validator Class
-
-**Location:** `lib/core/core_domain/validators/spanish_tax_id_validator.dart`
-
-**API surface:**
-
-```dart
-class SpanishTaxIdValidator {
-  /// Validates a Spanish tax ID (NIF, NIE, or CIF).
-  /// Returns Right(TaxIdType) on success, Left(ValidationFailure) on failure.
-  static Either<ValidationFailure, TaxIdType> validate(String input)
+  /// Factory that validates and creates the appropriate subtype.
+  /// Returns Right(Nif|Nie|Cif) on success, Left(ValidationFailure) on failure.
+  static Either<ValidationFailure, SpanishTaxId> parse(String input)
 }
+
+final class Nif extends SpanishTaxId { ... }
+final class Nie extends SpanishTaxId { ... }
+final class Cif extends SpanishTaxId { ... }
 ```
 
-**Design pattern:** Static utility class returning `Either<ValidationFailure, TaxIdType>`. Follows the industry-standard pattern used by production Spanish ID libraries (spain-id, ValidatorCifNifNie, afgomez gist) — validate + detect type in one call.
+**Key properties:**
+- Constructors are private (`Nif._()`) — only `SpanishTaxId.parse()` can create instances
+- `value` is always normalized (uppercase, trimmed)
+- Implements `==` and `hashCode` based on `value` (two `SpanishTaxId` with same string are equal)
+- Implements `toString()` returning `value` (useful for serialization, hash computation, XML generation)
 
-**Internal structure — three private methods:**
-- `_validateNif(String input)` → `Either<ValidationFailure, TaxIdType>`
-- `_validateNie(String input)` → `Either<ValidationFailure, TaxIdType>`
-- `_validateCif(String input)` → `Either<ValidationFailure, TaxIdType>`
+### 2.3 Parse Flow
 
-**Flow in `validate()`:**
+`SpanishTaxId.parse(input)`:
 1. Normalize: trim, uppercase
 2. Detect type by first character:
-   - Starts with digit → NIF
-   - Starts with X, Y, Z → NIE
-   - Starts with A-W (excluding I, O, X, Y, Z) → CIF
+   - Starts with digit → `_parseNif()`
+   - Starts with X, Y, Z → `_parseNie()`
+   - Starts with A-W (excluding I, O, X, Y, Z) → `_parseCif()`
    - Otherwise → `Left(ValidationFailure('Invalid tax ID format'))`
-3. Delegate to the specific validator
-4. Each specific validator does regex format check, then control digit/letter verification
+3. Each parser does regex format check + control digit/letter verification
+4. On success → `Right(Nif._(value))`, `Right(Nie._(value))`, or `Right(Cif._(value))`
 
-### 2.3 Validation Algorithms
+### 2.4 Validation Algorithms
 
 **NIF (DNI):**
 - Format: `^\d{8}[A-Z]$`
@@ -78,18 +89,45 @@ class SpanishTaxIdValidator {
 
 **Error messages** are specific per failure mode: `"Invalid NIF: incorrect control letter"`, `"Invalid CIF format"`, etc. — useful for form UI display.
 
-### 2.4 Test Suite
+### 2.5 Drift TypeConverter
 
-**Location:** `test/core/core_domain/validators/spanish_tax_id_validator_test.dart`
+**Location:** `lib/core/core_data/converters/spanish_tax_id_converter.dart`
+
+```dart
+class SpanishTaxIdConverter extends TypeConverter<SpanishTaxId, String> {
+  const SpanishTaxIdConverter();
+
+  @override
+  SpanishTaxId fromSql(String fromDb) {
+    // DB values were validated before insert, so parse and throw on failure.
+    return SpanishTaxId.parse(fromDb).getOrElse(
+      (f) => throw StateError('Invalid tax ID in database: $fromDb'),
+    );
+  }
+
+  @override
+  String toSql(SpanishTaxId value) => value.value;
+}
+```
+
+~10 lines. The `fromSql` throw is safe because we only persist validated values — a corrupt DB value is a true programming error, not a recoverable state.
+
+**Integration strategy:** The converter is NOT applied via `.map()` on the Drift table columns. The `nif` column remains a plain `text()` on the table, and the repository mapper (SP1-3/SP1-4) uses the converter manually when mapping between records and entities. This keeps the Drift-generated record classes simple (`String` types) and gives the mapper explicit control over error handling.
+
+### 2.6 Test Suite
+
+**Location:** `test/core/core_domain/value_objects/spanish_tax_id_test.dart`
 
 | Test group | Cases |
 |---|---|
-| Valid NIF | Real-format NIFs (e.g., `12345678Z`), boundary numbers |
-| Valid NIE | All three prefixes X, Y, Z |
-| Valid CIF | Numeric control, letter control, either-accepts-both prefixes |
-| Invalid format | Too short, wrong characters, empty string, null-like |
+| Valid NIF | Real-format NIFs (e.g., `12345678Z`), boundary numbers. Returns `Right(Nif)`. |
+| Valid NIE | All three prefixes X, Y, Z. Returns `Right(Nie)`. |
+| Valid CIF | Numeric control, letter control, either-accepts-both prefixes. Returns `Right(Cif)`. |
+| Invalid format | Too short, wrong characters, empty string |
 | Invalid control digit | Correct format but wrong check digit/letter for each type |
 | Normalization | Lowercase input accepted, whitespace trimmed |
+| Type discrimination | Pattern matching on sealed subtypes works correctly |
+| Equality | Same value string → equal, different strings → not equal |
 
 ---
 
@@ -103,7 +141,7 @@ class SpanishTaxIdValidator {
 @freezed
 abstract class BusinessConfig with _$BusinessConfig {
   const factory BusinessConfig({
-    required String nif,
+    required SpanishTaxId nif,           // Value object — always validated
     required String nombreRazon,
     String? nombreComercial,
     required String street,
@@ -111,7 +149,7 @@ abstract class BusinessConfig with _$BusinessConfig {
     required String city,
     required String province,
     @Default('ES') String countryCode,
-    required String invoiceSeriesPrefix,  // Single uppercase letter A-Z
+    required String invoiceSeriesPrefix, // Single uppercase letter A-Z
     required String installationNumber,
     required String softwareId,
     required String softwareVersion,
@@ -130,8 +168,8 @@ Pure data, no computed properties, no private constructor. Singleton semantics e
 @freezed
 abstract class Client with _$Client {
   const factory Client({
-    required String id,        // UUID
-    required String nif,       // Validated by SpanishTaxIdValidator (at SP1-4)
+    required String id,              // UUID
+    required SpanishTaxId nif,       // Value object — always validated
     required String name,
     String? street,
     String? postalCode,
@@ -141,7 +179,7 @@ abstract class Client with _$Client {
 }
 ```
 
-Follows existing `Product` entity pattern. NIF validation happens at the use case/repository layer (SP1-4), not in the entity itself.
+Follows existing `Product` entity pattern. NIF is now validated at construction time — no separate validation step needed at SP1-4. The client repository (SP1-4) receives a `Client` with an already-valid `SpanishTaxId`, so it only needs to handle persistence.
 
 ### 3.3 Feature Ownership Decision
 
@@ -179,7 +217,7 @@ class BusinessConfigs extends Table {
 }
 ```
 
-Singleton pattern: `id` is always `'1'`. Save operation uses upsert. No separate singleton mechanism needed.
+Singleton pattern: `id` is always `'1'`. Save operation uses upsert. No separate singleton mechanism needed. The `nif` column stores the raw string — the `SpanishTaxIdConverter` handles conversion when mapping to/from the entity (SP1-3).
 
 ### 3.5 Drift Table: Clients
 
@@ -201,7 +239,7 @@ class Clients extends Table {
 }
 ```
 
-Follows `Products` and `Categories` table patterns exactly.
+Follows `Products` and `Categories` table patterns exactly. The `nif` column stores the raw string — conversion happens in the repository mapper (SP1-4).
 
 ### 3.6 Database Changes
 
@@ -228,13 +266,13 @@ Tests use `AppDatabase.forTesting(NativeDatabase.memory())` pattern from existin
 ### New files
 | File | Story |
 |---|---|
-| `lib/core/core_domain/enums/tax_id_type.dart` | SP1-1 |
-| `lib/core/core_domain/validators/spanish_tax_id_validator.dart` | SP1-1 |
+| `lib/core/core_domain/value_objects/spanish_tax_id.dart` | SP1-1 |
+| `lib/core/core_data/converters/spanish_tax_id_converter.dart` | SP1-1 |
 | `lib/core/core_domain/entities/business_config.dart` | SP1-2 |
 | `lib/core/core_domain/entities/client.dart` | SP1-2 |
 | `lib/features/feature_settings/data/tables/business_config_tables.dart` | SP1-2 |
 | `lib/features/feature_client/data/tables/client_tables.dart` | SP1-2 |
-| `test/core/core_domain/validators/spanish_tax_id_validator_test.dart` | SP1-1 |
+| `test/core/core_domain/value_objects/spanish_tax_id_test.dart` | SP1-1 |
 | `test/features/feature_settings/data/tables/business_config_tables_test.dart` | SP1-2 |
 | `test/features/feature_client/data/tables/client_tables_test.dart` | SP1-2 |
 
@@ -242,3 +280,10 @@ Tests use `AppDatabase.forTesting(NativeDatabase.memory())` pattern from existin
 | File | Change | Story |
 |---|---|---|
 | `lib/core/core_data/database/app_database.dart` | Add tables, bump schema v2→v3, add migration | SP1-2 |
+
+### Removed (compared to earlier design)
+| Removed | Replaced by |
+|---|---|
+| `TaxIdType` enum | Sealed class subtypes (`Nif`, `Nie`, `Cif`) |
+| `SpanishTaxIdValidator` static class | `SpanishTaxId.parse()` factory method |
+| `validators/` directory | `value_objects/` directory |
