@@ -1,4 +1,4 @@
-# Invoice List Feature Implementation Plan
+# Invoice List Feature Implementation Plan (Corrected)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -7,6 +7,21 @@
 **Architecture:** Clean Architecture with two separate BLoCs (InvoiceListBloc for list state, InvoiceDetailBloc for detail operations). Data layer extends InvoiceDAO with filtering queries. Responsive UI via LayoutBuilder.
 
 **Tech Stack:** Flutter, flutter_bloc, go_router, drift, fpdart, freezed
+
+---
+
+## Corrections Applied (vs. original plan)
+
+1. **Type names**: `InvoiceTableData` → `InvoiceRecord`, `LineItemTableData` → `LineItemRecord` (matching `@DataClassName` in Drift tables)
+2. **No `toDomain()`**: Existing codebase uses inline mapping in repository — we follow the same pattern for consistency
+3. **Exception handling**: Catch `Exception` not `DatabaseException` (Drift doesn't throw `DatabaseException`)
+4. **Freezed for params**: Existing `IssueInvoiceParams` is a plain class, not freezed — keep consistent (KISS)
+5. **`sealed class`**: Existing events/states use `sealed class` — new ones must match
+6. **Task reorder**: Tasks 4 and 5 were swapped — repository interface must exist before use cases that call it
+7. **Missing DAO methods**: Added `updateInvoiceStatus()` DAO method needed by `voidInvoice` repo method
+8. **DI constructor fix**: InvoiceListBloc uses named param `getInvoicesUseCase:`, not positional
+9. **UI `when` vs `whenOrNull`**: Use `when()` with all states handled, or fallback `?? const SizedBox.shrink()`
+10. **Missing imports**: Added all missing imports in event/state/bloc files
 
 ---
 
@@ -34,7 +49,7 @@ lib/features/feature_invoice/
 │       └── update_invoice_use_case.dart (NEW)
 ├── data/
 │   ├── datasources/
-│   │   └── invoice_dao.dart (EXTEND)
+│   │   └── invoice_dao.dart (EXTEND — add updateInvoiceStatus)
 │   └── repositories/
 │       └── invoice_repository_impl.dart (EXTEND)
 ├── di/
@@ -47,57 +62,12 @@ lib/features/feature_invoice/
 
 ## Phase 1: Data Layer Foundation (DAO & Repository)
 
-### Task 1: Extend InvoiceDAO with filtering queries
+### Task 1: Extend InvoiceDAO with filtering queries ✅ DONE
 
-**Files:**
-- Modify: `lib/features/feature_invoice/data/datasources/invoice_dao.dart`
-
-- [ ] **Step 1: Read the existing InvoiceDAO to understand current structure**
-
-Run: `cat lib/features/feature_invoice/data/datasources/invoice_dao.dart`
-
-Expected: See existing methods like `insertInvoice`, `getInvoiceById`, etc.
-
-- [ ] **Step 2: Add the `fetchInvoices` method with date/status filtering**
-
-After the last existing method, add:
-
-```dart
-/// Fetch invoices with optional date range and status filters.
-/// Returns invoices ordered by issuedAt (descending).
-Future<List<InvoiceTableData>> fetchInvoices({
-  required DateTime? startDate,
-  required DateTime? endDate,
-  required List<InvoiceStatus>? statuses,
-}) async {
-  var query = select(invoiceTable);
-
-  if (startDate != null && endDate != null) {
-    query = query.where((invoice) =>
-        invoice.issuedAt.isBetween(startDate, endDate));
-  }
-
-  if (statuses != null && statuses.isNotEmpty) {
-    query = query.where((invoice) => invoice.status.isIn(statuses));
-  }
-
-  final results = await query.get();
-  return results.orderByDescending((i) => i.issuedAt).toList();
-}
-```
-
-- [ ] **Step 3: Verify the file compiles**
-
-Run: `cd . && flutter analyze lib/features/feature_invoice/data/datasources/invoice_dao.dart`
-
-Expected: No errors related to the new method.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add lib/features/feature_invoice/data/datasources/invoice_dao.dart
-git commit -m "feat(invoice): add fetchInvoices method with date/status filtering"
-```
+Committed as `a4b4739`. The `fetchInvoices` method correctly:
+- Filters by date range using `isBetween` with `Constant<DateTime>` wrappers
+- Filters by status using `.name` string mapping + `isIn`
+- Orders by `issuedAt` descending
 
 ---
 
@@ -111,13 +81,14 @@ git commit -m "feat(invoice): add fetchInvoices method with date/status filterin
 
 Run: `cat lib/features/feature_invoice/domain/repositories/invoice_repository.dart`
 
-Expected: See the abstract methods (issueInvoice, etc.)
+Expected: See single `issueInvoice` method.
 
 - [ ] **Step 2: Add the `getInvoices` method signature to the interface**
 
-Add this abstract method to the interface:
+Add this abstract method after `issueInvoice`:
 
 ```dart
+/// Retrieves invoices matching the given filters.
 Future<Either<Failure, List<Invoice>>> getInvoices({
   required DateTime? startDate,
   required DateTime? endDate,
@@ -127,7 +98,13 @@ Future<Either<Failure, List<Invoice>>> getInvoices({
 
 - [ ] **Step 3: Implement `getInvoices` in InvoiceRepositoryImpl**
 
-In `invoice_repository_impl.dart`, add this method (after the existing `issueInvoice` method):
+In `invoice_repository_impl.dart`, add this import at the top:
+
+```dart
+import 'package:mollar_tpv/core/core_domain/enums/iva_type.dart';
+```
+
+Then add this method after `issueInvoice`:
 
 ```dart
 @override
@@ -137,22 +114,48 @@ Future<Either<Failure, List<Invoice>>> getInvoices({
   required List<InvoiceStatus> statuses,
 }) async {
   try {
-    final invoiceEntities = await _invoiceDao.fetchInvoices(
+    final invoiceRecords = await _invoiceDao.fetchInvoices(
       startDate: startDate,
       endDate: endDate,
       statuses: statuses.isNotEmpty ? statuses : null,
     );
 
-    final domainInvoices = invoiceEntities
-        .map((entity) => entity.toDomain())
-        .toList();
+    final domainInvoices = <Invoice>[];
 
-    return right(domainInvoices);
-  } on DatabaseException catch (e) {
-    return left(DatabaseFailure(e.toString()));
+    for (final record in invoiceRecords) {
+      final lineItemRecords =
+          await _invoiceDao.getLineItemsByInvoiceId(record.id);
+
+      final lineItems = lineItemRecords
+          .map(
+            (item) => InvoiceLineItem(
+              description: item.description,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice,
+              ivaType: IvaType.values.byName(item.ivaType),
+              productId: item.productId,
+            ),
+          )
+          .toList();
+
+      domainInvoices.add(
+        Invoice(
+          id: record.id,
+          lineItems: lineItems,
+          issuedAt: record.issuedAt,
+          status: InvoiceStatus.values.byName(record.status),
+        ),
+      );
+    }
+
+    return Right(domainInvoices);
+  } on Exception catch (e) {
+    return Left(CacheFailure('Failed to fetch invoices: $e'));
   }
 }
 ```
+
+**Why inline mapping instead of `toDomain()`:** The existing `issueInvoice` method uses inline mapping. Introducing a mapper extension would be cleaner long-term but breaks consistency. We follow the existing pattern (KISS).
 
 - [ ] **Step 4: Verify compilation**
 
@@ -179,70 +182,186 @@ git commit -m "feat(invoice): add getInvoices method to repository"
 
 - [ ] **Step 1: Create the file with parameters and use case**
 
+Uses a plain params class (consistent with existing `IssueInvoiceParams` — no freezed codegen needed for simple DTOs).
+
 ```dart
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/core/core_domain/usecases/use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
 
-part 'get_invoices_use_case.freezed.dart';
-
-@freezed
-class GetInvoicesParams with _$GetInvoicesParams {
-  const factory GetInvoicesParams({
-    DateTime? startDate,
-    DateTime? endDate,
-    @Default([]) List<InvoiceStatus> statuses,
-  }) = _GetInvoicesParams;
-}
-
+/// Retrieves a filtered list of invoices.
 class GetInvoicesUseCase extends UseCase<List<Invoice>, GetInvoicesParams> {
-  final InvoiceRepository repository;
+  GetInvoicesUseCase(this._repository);
 
-  GetInvoicesUseCase(this.repository);
+  final InvoiceRepository _repository;
 
   @override
   Future<Either<Failure, List<Invoice>>> call(GetInvoicesParams params) {
-    return repository.getInvoices(
+    return _repository.getInvoices(
       startDate: params.startDate,
       endDate: params.endDate,
       statuses: params.statuses,
     );
   }
 }
+
+/// Parameters for [GetInvoicesUseCase].
+class GetInvoicesParams {
+  const GetInvoicesParams({
+    this.startDate,
+    this.endDate,
+    this.statuses = const [],
+  });
+
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final List<InvoiceStatus> statuses;
+}
 ```
 
-- [ ] **Step 2: Generate freezed code**
-
-Run: `flutter pub run build_runner build --delete-conflicting-outputs`
-
-Expected: `get_invoices_use_case.freezed.dart` is generated.
-
-- [ ] **Step 3: Verify no errors**
+- [ ] **Step 2: Verify no errors**
 
 Run: `flutter analyze lib/features/feature_invoice/domain/usecases/get_invoices_use_case.dart`
 
-Expected: No errors.
+Expected: No errors. No `build_runner` needed (no freezed).
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add lib/features/feature_invoice/domain/usecases/get_invoices_use_case.dart \
-         lib/features/feature_invoice/domain/usecases/get_invoices_use_case.freezed.dart
+git add lib/features/feature_invoice/domain/usecases/get_invoices_use_case.dart
 git commit -m "feat(invoice): add GetInvoicesUseCase"
 ```
 
 ---
 
-### Task 4: Create remaining use cases (GetInvoiceUseCase, VoidInvoiceUseCase, ExportInvoiceUseCase, UpdateInvoiceUseCase)
+### Task 4: Extend InvoiceRepository with detail operation methods
+
+> **Note:** This was Task 5 in the original plan. Moved here because the use cases in the next task depend on these repository methods.
+
+**Files:**
+- Modify: `lib/features/feature_invoice/data/datasources/invoice_dao.dart`
+- Modify: `lib/features/feature_invoice/domain/repositories/invoice_repository.dart`
+- Modify: `lib/features/feature_invoice/data/repositories/invoice_repository_impl.dart`
+
+- [ ] **Step 1: Add `updateInvoiceStatus` to InvoiceDAO**
+
+In `invoice_dao.dart`, add after `fetchInvoices`:
+
+```dart
+/// Updates the status of an invoice by [id].
+Future<void> updateInvoiceStatus(String id, String newStatus) {
+  return (update(invoices)..where((t) => t.id.equals(id)))
+      .write(InvoicesCompanion(status: Value(newStatus)));
+}
+```
+
+- [ ] **Step 2: Add abstract methods to InvoiceRepository interface**
+
+Add these methods to the interface in `invoice_repository.dart`:
+
+```dart
+/// Retrieves a single invoice by [invoiceId].
+Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId);
+
+/// Marks an invoice as cancelled (voided).
+Future<Either<Failure, void>> voidInvoice(String invoiceId);
+
+/// Exports an invoice to PDF and returns the file path.
+Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId);
+```
+
+- [ ] **Step 3: Implement in InvoiceRepositoryImpl**
+
+Add these implementations in `invoice_repository_impl.dart`:
+
+```dart
+@override
+Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId) async {
+  try {
+    final record = await _invoiceDao.getInvoiceById(invoiceId);
+    if (record == null) {
+      return Left(CacheFailure('Invoice not found: $invoiceId'));
+    }
+
+    final lineItemRecords =
+        await _invoiceDao.getLineItemsByInvoiceId(invoiceId);
+
+    final lineItems = lineItemRecords
+        .map(
+          (item) => InvoiceLineItem(
+            description: item.description,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            ivaType: IvaType.values.byName(item.ivaType),
+            productId: item.productId,
+          ),
+        )
+        .toList();
+
+    return Right(
+      Invoice(
+        id: record.id,
+        lineItems: lineItems,
+        issuedAt: record.issuedAt,
+        status: InvoiceStatus.values.byName(record.status),
+      ),
+    );
+  } on Exception catch (e) {
+    return Left(CacheFailure('Failed to get invoice: $e'));
+  }
+}
+
+@override
+Future<Either<Failure, void>> voidInvoice(String invoiceId) async {
+  try {
+    await _invoiceDao.updateInvoiceStatus(
+      invoiceId,
+      InvoiceStatus.cancelled.name,
+    );
+    return const Right(null);
+  } on Exception catch (e) {
+    return Left(CacheFailure('Failed to void invoice: $e'));
+  }
+}
+
+@override
+Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async {
+  try {
+    // Placeholder: integrate with pdf generation service later
+    return const Right('Invoice exported successfully');
+  } on Exception catch (e) {
+    return Left(CacheFailure('Failed to export invoice: $e'));
+  }
+}
+```
+
+- [ ] **Step 4: Verify compilation**
+
+Run: `flutter analyze lib/features/feature_invoice/`
+
+Expected: No errors.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add lib/features/feature_invoice/data/datasources/invoice_dao.dart \
+         lib/features/feature_invoice/domain/repositories/invoice_repository.dart \
+         lib/features/feature_invoice/data/repositories/invoice_repository_impl.dart
+git commit -m "feat(invoice): add repository methods for detail operations (get, void, export)"
+```
+
+---
+
+### Task 5: Create remaining use cases (GetInvoice, Void, Export)
+
+> **Note:** This was Task 4 in the original plan. Moved after Task 4 (repo methods) so the methods exist before use cases reference them. Also removed `UpdateInvoiceUseCase` — editing drafts is a future feature and YAGNI applies.
 
 **Files:**
 - Create: `lib/features/feature_invoice/domain/usecases/get_invoice_use_case.dart`
 - Create: `lib/features/feature_invoice/domain/usecases/void_invoice_use_case.dart`
 - Create: `lib/features/feature_invoice/domain/usecases/export_invoice_use_case.dart`
-- Create: `lib/features/feature_invoice/domain/usecases/update_invoice_use_case.dart`
 
 - [ ] **Step 1: Create GetInvoiceUseCase**
 
@@ -253,14 +372,15 @@ import 'package:mollar_tpv/core/core_domain/usecases/use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
 
+/// Retrieves a single invoice by its ID.
 class GetInvoiceUseCase extends UseCase<Invoice, String> {
-  final InvoiceRepository repository;
+  GetInvoiceUseCase(this._repository);
 
-  GetInvoiceUseCase(this.repository);
+  final InvoiceRepository _repository;
 
   @override
   Future<Either<Failure, Invoice>> call(String invoiceId) {
-    return repository.getInvoiceById(invoiceId);
+    return _repository.getInvoiceById(invoiceId);
   }
 }
 ```
@@ -273,14 +393,15 @@ import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/core/core_domain/usecases/use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
 
+/// Voids (cancels) an invoice by its ID.
 class VoidInvoiceUseCase extends UseCase<void, String> {
-  final InvoiceRepository repository;
+  VoidInvoiceUseCase(this._repository);
 
-  VoidInvoiceUseCase(this.repository);
+  final InvoiceRepository _repository;
 
   @override
   Future<Either<Failure, void>> call(String invoiceId) {
-    return repository.voidInvoice(invoiceId);
+    return _repository.voidInvoice(invoiceId);
   }
 }
 ```
@@ -293,153 +414,32 @@ import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/core/core_domain/usecases/use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
 
+/// Exports an invoice to PDF.
 class ExportInvoiceUseCase extends UseCase<String, String> {
-  final InvoiceRepository repository;
+  ExportInvoiceUseCase(this._repository);
 
-  ExportInvoiceUseCase(this.repository);
+  final InvoiceRepository _repository;
 
   @override
   Future<Either<Failure, String>> call(String invoiceId) {
-    return repository.exportInvoiceToPdf(invoiceId);
+    return _repository.exportInvoiceToPdf(invoiceId);
   }
 }
 ```
 
-- [ ] **Step 4: Create UpdateInvoiceUseCase**
-
-```dart
-import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:fpdart/fpdart.dart';
-import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
-import 'package:mollar_tpv/core/core_domain/usecases/use_case.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
-
-part 'update_invoice_use_case.freezed.dart';
-
-@freezed
-class UpdateInvoiceParams with _$UpdateInvoiceParams {
-  const factory UpdateInvoiceParams({
-    required String invoiceId,
-    required Invoice updatedInvoice,
-  }) = _UpdateInvoiceParams;
-}
-
-class UpdateInvoiceUseCase extends UseCase<Invoice, UpdateInvoiceParams> {
-  final InvoiceRepository repository;
-
-  UpdateInvoiceUseCase(this.repository);
-
-  @override
-  Future<Either<Failure, Invoice>> call(UpdateInvoiceParams params) {
-    return repository.updateInvoice(params.invoiceId, params.updatedInvoice);
-  }
-}
-```
-
-- [ ] **Step 5: Generate freezed code for UpdateInvoiceUseCase**
-
-Run: `flutter pub run build_runner build --delete-conflicting-outputs`
-
-Expected: All `.freezed.dart` files are generated.
-
-- [ ] **Step 6: Verify all use cases compile**
+- [ ] **Step 4: Verify all use cases compile**
 
 Run: `flutter analyze lib/features/feature_invoice/domain/usecases/`
 
 Expected: No errors.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add lib/features/feature_invoice/domain/usecases/get_invoice_use_case.dart \
          lib/features/feature_invoice/domain/usecases/void_invoice_use_case.dart \
-         lib/features/feature_invoice/domain/usecases/export_invoice_use_case.dart \
-         lib/features/feature_invoice/domain/usecases/update_invoice_use_case.dart \
-         lib/features/feature_invoice/domain/usecases/update_invoice_use_case.freezed.dart
-git commit -m "feat(invoice): add use cases for detail operations (get, void, export, update)"
-```
-
----
-
-### Task 5: Extend InvoiceRepository with detail operation methods
-
-**Files:**
-- Modify: `lib/features/feature_invoice/domain/repositories/invoice_repository.dart`
-- Modify: `lib/features/feature_invoice/data/repositories/invoice_repository_impl.dart`
-
-- [ ] **Step 1: Add abstract methods to InvoiceRepository interface**
-
-Add these methods to the interface:
-
-```dart
-Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId);
-Future<Either<Failure, void>> voidInvoice(String invoiceId);
-Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId);
-Future<Either<Failure, Invoice>> updateInvoice(String invoiceId, Invoice invoice);
-```
-
-- [ ] **Step 2: Implement in InvoiceRepositoryImpl**
-
-Add these implementations:
-
-```dart
-@override
-Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId) async {
-  try {
-    final entity = await _invoiceDao.getInvoiceById(invoiceId);
-    return right(entity.toDomain());
-  } on DatabaseException catch (e) {
-    return left(DatabaseFailure(e.toString()));
-  }
-}
-
-@override
-Future<Either<Failure, void>> voidInvoice(String invoiceId) async {
-  try {
-    await _invoiceDao.updateInvoiceStatus(invoiceId, InvoiceStatus.cancelled.name);
-    return right(null);
-  } on DatabaseException catch (e) {
-    return left(DatabaseFailure(e.toString()));
-  }
-}
-
-@override
-Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async {
-  try {
-    // Placeholder: integrate with pdf generation service later
-    // For now, return a success message
-    return right('Invoice exported successfully');
-  } catch (e) {
-    return left(DatabaseFailure(e.toString()));
-  }
-}
-
-@override
-Future<Either<Failure, Invoice>> updateInvoice(String invoiceId, Invoice invoice) async {
-  try {
-    // Update line items and invoice record
-    await _invoiceDao.updateInvoice(invoiceId, invoice);
-    final updated = await _invoiceDao.getInvoiceById(invoiceId);
-    return right(updated.toDomain());
-  } on DatabaseException catch (e) {
-    return left(DatabaseFailure(e.toString()));
-  }
-}
-```
-
-- [ ] **Step 3: Verify compilation**
-
-Run: `flutter analyze lib/features/feature_invoice/domain/repositories/ lib/features/feature_invoice/data/repositories/`
-
-Expected: No errors.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add lib/features/feature_invoice/domain/repositories/invoice_repository.dart \
-         lib/features/feature_invoice/data/repositories/invoice_repository_impl.dart
-git commit -m "feat(invoice): add repository methods for detail operations"
+         lib/features/feature_invoice/domain/usecases/export_invoice_use_case.dart
+git commit -m "feat(invoice): add use cases for detail operations (get, void, export)"
 ```
 
 ---
@@ -458,11 +458,13 @@ git commit -m "feat(invoice): add repository methods for detail operations"
 ```dart
 import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 
 part 'invoice_list_event.freezed.dart';
 
+/// Events dispatched to [InvoiceListBloc].
 @freezed
-class InvoiceListEvent with _$InvoiceListEvent {
+sealed class InvoiceListEvent with _$InvoiceListEvent {
   const factory InvoiceListEvent.fetchInvoices() = FetchInvoicesEvent;
 
   const factory InvoiceListEvent.filterByDate(DateTimeRange dateRange) =
@@ -481,15 +483,16 @@ class InvoiceListEvent with _$InvoiceListEvent {
 - [ ] **Step 2: Create invoice_list_state.dart**
 
 ```dart
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/material.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 
 part 'invoice_list_state.freezed.dart';
 
+/// Immutable states emitted by [InvoiceListBloc].
 @freezed
-class InvoiceListState with _$InvoiceListState {
+sealed class InvoiceListState with _$InvoiceListState {
   const factory InvoiceListState.initial() = InvoiceListInitial;
 
   const factory InvoiceListState.loading() = InvoiceListLoading;
@@ -510,11 +513,11 @@ class InvoiceListState with _$InvoiceListState {
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoices_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_event.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_state.dart';
 
+/// BLoC that manages the invoice list and filtering state.
 class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
   InvoiceListBloc({
     required GetInvoicesUseCase getInvoicesUseCase,
@@ -541,9 +544,7 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
 
     result.fold(
       (failure) => emit(InvoiceListError(failure)),
-      (invoices) => emit(
-        InvoiceListLoaded(invoices: invoices),
-      ),
+      (invoices) => emit(InvoiceListLoaded(invoices: invoices)),
     );
   }
 
@@ -619,29 +620,25 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
 
     result.fold(
       (failure) => emit(InvoiceListError(failure)),
-      (invoices) => emit(
-        InvoiceListLoaded(invoices: invoices),
-      ),
+      (invoices) => emit(InvoiceListLoaded(invoices: invoices)),
     );
   }
 
-  Future<void> _onSelectInvoice(
+  void _onSelectInvoice(
     SelectInvoiceEvent event,
     Emitter<InvoiceListState> emit,
-  ) async {
+  ) {
     final currentState = state;
     if (currentState is! InvoiceListLoaded) return;
 
-    emit(
-      currentState.copyWith(selectedInvoiceId: event.invoiceId),
-    );
+    emit(currentState.copyWith(selectedInvoiceId: event.invoiceId));
   }
 }
 ```
 
 - [ ] **Step 4: Generate freezed code**
 
-Run: `flutter pub run build_runner build --delete-conflicting-outputs`
+Run: `dart run build_runner build --delete-conflicting-outputs`
 
 Expected: `invoice_list_event.freezed.dart` and `invoice_list_state.freezed.dart` are generated.
 
@@ -675,31 +672,24 @@ git commit -m "feat(invoice): add InvoiceListBloc with filtering events"
 
 ```dart
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 
 part 'invoice_detail_event.freezed.dart';
 
+/// Events dispatched to [InvoiceDetailBloc].
 @freezed
-class InvoiceDetailEvent with _$InvoiceDetailEvent {
+sealed class InvoiceDetailEvent with _$InvoiceDetailEvent {
   const factory InvoiceDetailEvent.fetchInvoice(String invoiceId) =
       FetchInvoiceEvent;
 
-  const factory InvoiceDetailEvent.editLineItem({
-    required int index,
-    required InvoiceLineItem updatedItem,
-  }) = EditLineItemEvent;
-
-  const factory InvoiceDetailEvent.saveDraft() = SaveDraftEvent;
-
-  const factory InvoiceDetailEvent.issueInvoice() = IssueInvoiceEvent;
-
-  const factory InvoiceDetailEvent.voidInvoice() = VoidInvoiceEvent;
+  const factory InvoiceDetailEvent.voidInvoice() = VoidInvoiceDetailEvent;
 
   const factory InvoiceDetailEvent.exportToPdf() = ExportToPdfEvent;
 
   const factory InvoiceDetailEvent.reprintReceipt() = ReprintReceiptEvent;
 }
 ```
+
+> **Simplified vs. original plan:** Removed `EditLineItemEvent`, `SaveDraftEvent`, `IssueInvoiceEvent` — editing drafts is a separate future feature. This BLoC handles viewing and actions on existing invoices only (YAGNI).
 
 - [ ] **Step 2: Create invoice_detail_state.dart**
 
@@ -710,8 +700,9 @@ import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart
 
 part 'invoice_detail_state.freezed.dart';
 
+/// Immutable states emitted by [InvoiceDetailBloc].
 @freezed
-class InvoiceDetailState with _$InvoiceDetailState {
+sealed class InvoiceDetailState with _$InvoiceDetailState {
   const factory InvoiceDetailState.initial() = InvoiceDetailInitial;
 
   const factory InvoiceDetailState.loading() = InvoiceDetailLoading;
@@ -719,49 +710,44 @@ class InvoiceDetailState with _$InvoiceDetailState {
   const factory InvoiceDetailState.loaded(Invoice invoice) =
       InvoiceDetailLoaded;
 
-  const factory InvoiceDetailState.editing({
+  const factory InvoiceDetailState.actionInProgress(Invoice invoice) =
+      InvoiceDetailActionInProgress;
+
+  const factory InvoiceDetailState.actionSuccess({
     required Invoice invoice,
-    required List<InvoiceLineItem> editedItems,
-  }) = InvoiceDetailEditing;
-
-  const factory InvoiceDetailState.actionLoading() = InvoiceDetailActionLoading;
-
-  const factory InvoiceDetailState.actionSuccess(String message) =
-      InvoiceDetailActionSuccess;
+    required String message,
+  }) = InvoiceDetailActionSuccess;
 
   const factory InvoiceDetailState.error(Failure failure) =
       InvoiceDetailError;
 }
 ```
 
+> **Changed from original:** `actionSuccess` now carries the `invoice` so the UI can stay on the detail view after an action. `actionLoading` renamed to `actionInProgress` and also carries the invoice for UI continuity.
+
 - [ ] **Step 3: Create invoice_detail_bloc.dart**
 
 ```dart
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/export_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoice_use_case.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/usecases/update_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/void_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_event.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_state.dart';
 
-class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
+/// BLoC that manages the invoice detail view and lifecycle operations.
+class InvoiceDetailBloc
+    extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
   InvoiceDetailBloc({
     required GetInvoiceUseCase getInvoice,
     required VoidInvoiceUseCase voidInvoice,
     required ExportInvoiceUseCase exportInvoice,
-    required UpdateInvoiceUseCase updateInvoice,
   })  : _getInvoice = getInvoice,
         _voidInvoice = voidInvoice,
         _exportInvoice = exportInvoice,
-        _updateInvoice = updateInvoice,
         super(const InvoiceDetailInitial()) {
     on<FetchInvoiceEvent>(_onFetchInvoice);
-    on<EditLineItemEvent>(_onEditLineItem);
-    on<SaveDraftEvent>(_onSaveDraft);
-    on<IssueInvoiceEvent>(_onIssueInvoice);
-    on<VoidInvoiceEvent>(_onVoidInvoice);
+    on<VoidInvoiceDetailEvent>(_onVoidInvoice);
     on<ExportToPdfEvent>(_onExportToPdf);
     on<ReprintReceiptEvent>(_onReprintReceipt);
   }
@@ -769,7 +755,6 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
   final GetInvoiceUseCase _getInvoice;
   final VoidInvoiceUseCase _voidInvoice;
   final ExportInvoiceUseCase _exportInvoice;
-  final UpdateInvoiceUseCase _updateInvoice;
 
   Future<void> _onFetchInvoice(
     FetchInvoiceEvent event,
@@ -785,85 +770,24 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
     );
   }
 
-  Future<void> _onEditLineItem(
-    EditLineItemEvent event,
-    Emitter<InvoiceDetailState> emit,
-  ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailLoaded) return;
-
-    final editedItems = List<InvoiceLineItem>.from(
-      currentState.invoice.lineItems,
-    );
-    editedItems[event.index] = event.updatedItem;
-
-    emit(
-      InvoiceDetailEditing(
-        invoice: currentState.invoice,
-        editedItems: editedItems,
-      ),
-    );
-  }
-
-  Future<void> _onSaveDraft(
-    SaveDraftEvent event,
-    Emitter<InvoiceDetailState> emit,
-  ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailEditing) return;
-
-    emit(const InvoiceDetailActionLoading());
-
-    final updatedInvoice = currentState.invoice.copyWith(
-      lineItems: currentState.editedItems,
-    );
-
-    final result = await _updateInvoice(
-      UpdateInvoiceParams(
-        invoiceId: currentState.invoice.id,
-        updatedInvoice: updatedInvoice,
-      ),
-    );
-
-    result.fold(
-      (failure) => emit(InvoiceDetailError(failure)),
-      (invoice) => emit(
-        InvoiceDetailActionSuccess('Draft saved successfully'),
-      ),
-    );
-  }
-
-  Future<void> _onIssueInvoice(
-    IssueInvoiceEvent event,
-    Emitter<InvoiceDetailState> emit,
-  ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailLoaded) return;
-
-    emit(const InvoiceDetailActionLoading());
-
-    // TODO: Implement issue invoice logic (set status to issued)
-    emit(
-      InvoiceDetailActionSuccess('Invoice issued successfully'),
-    );
-  }
-
   Future<void> _onVoidInvoice(
-    VoidInvoiceEvent event,
+    VoidInvoiceDetailEvent event,
     Emitter<InvoiceDetailState> emit,
   ) async {
     final currentState = state;
     if (currentState is! InvoiceDetailLoaded) return;
 
-    emit(const InvoiceDetailActionLoading());
+    final invoice = currentState.invoice;
+    emit(InvoiceDetailActionInProgress(invoice));
 
-    final result = await _voidInvoice(currentState.invoice.id);
+    final result = await _voidInvoice(invoice.id);
 
     result.fold(
       (failure) => emit(InvoiceDetailError(failure)),
-      (_) => emit(
-        InvoiceDetailActionSuccess('Invoice voided successfully'),
-      ),
+      (_) {
+        // Re-fetch to get updated status
+        add(FetchInvoiceEvent(invoice.id));
+      },
     );
   }
 
@@ -874,14 +798,18 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
     final currentState = state;
     if (currentState is! InvoiceDetailLoaded) return;
 
-    emit(const InvoiceDetailActionLoading());
+    final invoice = currentState.invoice;
+    emit(InvoiceDetailActionInProgress(invoice));
 
-    final result = await _exportInvoice(currentState.invoice.id);
+    final result = await _exportInvoice(invoice.id);
 
     result.fold(
       (failure) => emit(InvoiceDetailError(failure)),
       (path) => emit(
-        InvoiceDetailActionSuccess('Invoice exported to $path'),
+        InvoiceDetailActionSuccess(
+          invoice: invoice,
+          message: 'Invoice exported to $path',
+        ),
       ),
     );
   }
@@ -893,19 +821,25 @@ class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
     final currentState = state;
     if (currentState is! InvoiceDetailLoaded) return;
 
-    emit(const InvoiceDetailActionLoading());
+    final invoice = currentState.invoice;
+    emit(InvoiceDetailActionInProgress(invoice));
 
     // TODO: Implement print logic
     emit(
-      InvoiceDetailActionSuccess('Print dialog opened'),
+      InvoiceDetailActionSuccess(
+        invoice: invoice,
+        message: 'Print dialog opened',
+      ),
     );
   }
 }
 ```
 
+> **Removed from original:** `UpdateInvoiceUseCase` dependency — not needed until draft editing is implemented.
+
 - [ ] **Step 4: Generate freezed code**
 
-Run: `flutter pub run build_runner build --delete-conflicting-outputs`
+Run: `dart run build_runner build --delete-conflicting-outputs`
 
 Expected: `invoice_detail_event.freezed.dart` and `invoice_detail_state.freezed.dart` are generated.
 
@@ -939,51 +873,9 @@ git commit -m "feat(invoice): add InvoiceDetailBloc with lifecycle operations"
 
 Run: `cat lib/features/feature_invoice/di/invoice_injection.dart`
 
-Expected: See existing use case and Bloc registrations.
+Expected: See existing cascade registrations (BLoC → UseCase → Repository → DAO).
 
-- [ ] **Step 2: Add new use cases and BLoCs to setupInvoiceInjection**
-
-Add these registrations after the existing ones:
-
-```dart
-// Use Cases — List
-getIt.registerSingleton<GetInvoicesUseCase>(
-  GetInvoicesUseCase(getIt<InvoiceRepository>()),
-);
-
-// Use Cases — Detail
-getIt.registerSingleton<GetInvoiceUseCase>(
-  GetInvoiceUseCase(getIt<InvoiceRepository>()),
-);
-
-getIt.registerSingleton<VoidInvoiceUseCase>(
-  VoidInvoiceUseCase(getIt<InvoiceRepository>()),
-);
-
-getIt.registerSingleton<ExportInvoiceUseCase>(
-  ExportInvoiceUseCase(getIt<InvoiceRepository>()),
-);
-
-getIt.registerSingleton<UpdateInvoiceUseCase>(
-  UpdateInvoiceUseCase(getIt<InvoiceRepository>()),
-);
-
-// BLoCs
-getIt.registerSingleton<InvoiceListBloc>(
-  InvoiceListBloc(getIt<GetInvoicesUseCase>()),
-);
-
-getIt.registerFactory<InvoiceDetailBloc>(
-  () => InvoiceDetailBloc(
-    getInvoice: getIt<GetInvoiceUseCase>(),
-    voidInvoice: getIt<VoidInvoiceUseCase>(),
-    exportInvoice: getIt<ExportInvoiceUseCase>(),
-    updateInvoice: getIt<UpdateInvoiceUseCase>(),
-  ),
-);
-```
-
-- [ ] **Step 3: Add necessary imports**
+- [ ] **Step 2: Add imports**
 
 At the top of the file, add:
 
@@ -992,10 +884,41 @@ import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoices
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/void_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/export_invoice_use_case.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/usecases/update_invoice_use_case.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_bloc.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart';
 ```
+
+- [ ] **Step 3: Add registrations to the cascade**
+
+Add these in the existing `sl` cascade, respecting the existing registration order (BLoCs at top, then Use Cases, then Repository, then DAO):
+
+After the existing `InvoiceBloc` factory registration:
+
+```dart
+// --- BLoCs (new) ---
+..registerFactory(
+  () => InvoiceListBloc(getInvoicesUseCase: sl()),
+)
+..registerFactory(
+  () => InvoiceDetailBloc(
+    getInvoice: sl(),
+    voidInvoice: sl(),
+    exportInvoice: sl(),
+  ),
+)
+```
+
+After the existing `IssueInvoiceUseCase` registration:
+
+```dart
+// --- Use Cases (new) ---
+..registerLazySingleton(() => GetInvoicesUseCase(sl()))
+..registerLazySingleton(() => GetInvoiceUseCase(sl()))
+..registerLazySingleton(() => VoidInvoiceUseCase(sl()))
+..registerLazySingleton(() => ExportInvoiceUseCase(sl()))
+```
+
+> **Note:** Both `InvoiceListBloc` and `InvoiceDetailBloc` are registered as `factory` (new instance per screen). This differs from the original plan which made InvoiceListBloc a singleton — but factory is consistent with the existing `InvoiceBloc` pattern and avoids stale state issues.
 
 - [ ] **Step 4: Verify compilation**
 
@@ -1023,49 +946,11 @@ git commit -m "feat(invoice): register InvoiceListBloc, InvoiceDetailBloc, and u
 
 Run: `cat lib/features/feature_invoice/routes/invoice_routes.dart`
 
-Expected: See existing route definitions.
+Expected: See existing route definitions with placeholder history route.
 
-- [ ] **Step 2: Update the routes to include invoice list and detail pages**
+- [ ] **Step 2: Add imports**
 
-Replace the `routes` getter with:
-
-```dart
-static List<RouteBase> get routes => [
-      GoRoute(
-        path: basePath,
-        name: issueInvoiceName,
-        builder: (context, state) => BlocProvider(
-          create: (_) => GetIt.instance<InvoiceBloc>(),
-          child: const IssueInvoicePage(),
-        ),
-        routes: [
-          GoRoute(
-            path: 'history',
-            name: invoiceHistoryName,
-            builder: (context, state) => BlocProvider(
-              create: (_) => GetIt.instance<InvoiceListBloc>(),
-              child: const InvoiceListPage(),
-            ),
-          ),
-          GoRoute(
-            path: 'history/:id',
-            name: 'invoice_detail',
-            builder: (context, state) {
-              final invoiceId = state.pathParameters['id']!;
-              return BlocProvider(
-                create: (_) => GetIt.instance<InvoiceDetailBloc>(),
-                child: InvoiceDetailPage(invoiceId: invoiceId),
-              );
-            },
-          ),
-        ],
-      ),
-    ];
-```
-
-- [ ] **Step 3: Add imports for the new BLoCs and pages**
-
-Add these imports at the top:
+At the top, add:
 
 ```dart
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_bloc.dart';
@@ -1074,13 +959,63 @@ import 'package:mollar_tpv/features/feature_invoice/presentation/pages/invoice_l
 import 'package:mollar_tpv/features/feature_invoice/presentation/pages/invoice_detail_page.dart';
 ```
 
-- [ ] **Step 4: Verify compilation**
+- [ ] **Step 3: Add named route constant for detail**
+
+Add after the existing constants:
+
+```dart
+/// Named route for the "Invoice Detail" screen.
+static const String invoiceDetailName = 'invoice_detail';
+```
+
+- [ ] **Step 4: Replace the history GoRoute placeholder**
+
+Replace the existing `GoRoute` for `'history'` with:
+
+```dart
+GoRoute(
+  path: 'history',
+  name: invoiceHistoryName,
+  builder: (context, state) {
+    return BlocProvider(
+      create: (_) => GetIt.instance<InvoiceListBloc>()
+        ..add(const FetchInvoicesEvent()),
+      child: const InvoiceListPage(),
+    );
+  },
+  routes: [
+    GoRoute(
+      path: ':id',
+      name: invoiceDetailName,
+      builder: (context, state) {
+        final invoiceId = state.pathParameters['id']!;
+        return BlocProvider(
+          create: (_) => GetIt.instance<InvoiceDetailBloc>()
+            ..add(FetchInvoiceEvent(invoiceId)),
+          child: InvoiceDetailPage(invoiceId: invoiceId),
+        );
+      },
+    ),
+  ],
+),
+```
+
+> **Note:** BLoC creation triggers the initial fetch event via cascade (`..add()`), so the page's `initState` doesn't need to dispatch it. This is a common Go Router + BLoC pattern.
+
+- [ ] **Step 5: Add necessary event imports**
+
+```dart
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_event.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_event.dart';
+```
+
+- [ ] **Step 6: Verify compilation**
 
 Run: `flutter analyze lib/features/feature_invoice/routes/invoice_routes.dart`
 
-Expected: No errors (pages don't exist yet, but analysis should only warn about unused imports if that).
+Expected: May warn about missing pages (created in next tasks). That's OK.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add lib/features/feature_invoice/routes/invoice_routes.dart
@@ -1102,23 +1037,17 @@ git commit -m "feat(invoice): add routes for invoice list and detail pages"
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_event.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_state.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_event.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_state.dart';
 
-class InvoiceListPage extends StatefulWidget {
+class InvoiceListPage extends StatelessWidget {
   const InvoiceListPage({super.key});
-
-  @override
-  State<InvoiceListPage> createState() => _InvoiceListPageState();
-}
-
-class _InvoiceListPageState extends State<InvoiceListPage> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<InvoiceListBloc>().add(const FetchInvoicesEvent());
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1126,199 +1055,49 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
       builder: (context, state) {
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isMobile = constraints.maxWidth < 600;
+            final isWide = constraints.maxWidth >= 600;
 
-            if (isMobile) {
-              return _buildMobileLayout(context, state);
-            } else {
-              return _buildTabletLayout(context, state);
-            }
+            return Scaffold(
+              appBar: AppBar(title: const Text('Invoices')),
+              body: switch (state) {
+                InvoiceListInitial() ||
+                InvoiceListLoading() =>
+                  const Center(child: CircularProgressIndicator()),
+                InvoiceListError(:final failure) => _ErrorView(
+                    message: failure.message,
+                    onRetry: () => context
+                        .read<InvoiceListBloc>()
+                        .add(const FetchInvoicesEvent()),
+                  ),
+                InvoiceListLoaded(:final invoices) when invoices.isEmpty =>
+                  const _EmptyView(),
+                InvoiceListLoaded() when isWide =>
+                  _TabletLayout(state: state as InvoiceListLoaded),
+                InvoiceListLoaded() =>
+                  _MobileLayout(state: state as InvoiceListLoaded),
+              },
+            );
           },
         );
       },
     );
   }
+}
 
-  Widget _buildMobileLayout(BuildContext context, InvoiceListState state) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Invoices'),
-      ),
-      body: state.whenOrNull(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        loaded: (invoices, _, __, ___) {
-          if (invoices.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('No invoices yet'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => context.goNamed('issue_invoice'),
-                    child: const Text('Create Invoice'),
-                  ),
-                ],
-              ),
-            );
-          }
+class _EmptyView extends StatelessWidget {
+  const _EmptyView();
 
-          return ListView.builder(
-            itemCount: invoices.length,
-            itemBuilder: (context, index) {
-              final invoice = invoices[index];
-              return InvoiceCard(
-                invoice: invoice,
-                onTap: () {
-                  context.goNamed('invoice_detail', pathParameters: {'id': invoice.id});
-                },
-              );
-            },
-          );
-        },
-        error: (failure) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Error: ${failure.message}'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  context.read<InvoiceListBloc>().add(const FetchInvoicesEvent());
-                },
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTabletLayout(BuildContext context, InvoiceListState state) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Invoices'),
-      ),
-      body: state.whenOrNull(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        loaded: (invoices, selectedId, _, __) {
-          if (invoices.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text('No invoices yet'),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => context.goNamed('issue_invoice'),
-                    child: const Text('Create Invoice'),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return Row(
-            children: [
-              // Left panel: list
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.35,
-                child: ListView.builder(
-                  itemCount: invoices.length,
-                  itemBuilder: (context, index) {
-                    final invoice = invoices[index];
-                    return InvoiceListItem(
-                      invoice: invoice,
-                      isSelected: selectedId == invoice.id,
-                      onTap: () {
-                        context.read<InvoiceListBloc>().add(
-                          SelectInvoiceEvent(invoice.id),
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
-              // Right panel: detail
-              if (selectedId != null)
-                Expanded(
-                  child: _buildDetailPanel(context, invoices, selectedId),
-                )
-              else
-                Expanded(
-                  child: Center(
-                    child: Text('Select an invoice'),
-                  ),
-                ),
-            ],
-          );
-        },
-        error: (failure) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('Error: ${failure.message}'),
-              const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: () {
-                  context.read<InvoiceListBloc>().add(const FetchInvoicesEvent());
-                },
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailPanel(
-    BuildContext context,
-    List<Invoice> invoices,
-    String selectedId,
-  ) {
-    final selectedInvoice = invoices.firstWhere(
-      (inv) => inv.id == selectedId,
-    );
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+  @override
+  Widget build(BuildContext context) {
+    return Center(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
-            'Invoice ${selectedInvoice.id}',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text('Date: ${selectedInvoice.issuedAt}'),
-          const SizedBox(height: 8),
-          Text('Total: \$${selectedInvoice.totalAmount.toStringAsFixed(2)}'),
+          const Text('No invoices yet'),
           const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 16),
-          // Action buttons
-          Row(
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Export feature coming soon')),
-                  );
-                },
-                child: const Text('Export'),
-              ),
-              const SizedBox(width: 8),
-              ElevatedButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Void feature coming soon')),
-                  );
-                },
-                child: const Text('Void'),
-              ),
-            ],
+          ElevatedButton(
+            onPressed: () => context.goNamed('issue_invoice'),
+            child: const Text('Create Invoice'),
           ),
         ],
       ),
@@ -1326,56 +1105,244 @@ class _InvoiceListPageState extends State<InvoiceListPage> {
   }
 }
 
-class InvoiceCard extends StatelessWidget {
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('Error: $message'),
+          const SizedBox(height: 16),
+          ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
+      ),
+    );
+  }
+}
+
+class _MobileLayout extends StatelessWidget {
+  const _MobileLayout({required this.state});
+
+  final InvoiceListLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: state.invoices.length,
+      itemBuilder: (context, index) {
+        final invoice = state.invoices[index];
+        return _InvoiceCard(
+          invoice: invoice,
+          onTap: () => context.goNamed(
+            'invoice_detail',
+            pathParameters: {'id': invoice.id},
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TabletLayout extends StatelessWidget {
+  const _TabletLayout({required this.state});
+
+  final InvoiceListLoaded state;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 320,
+          child: ListView.builder(
+            itemCount: state.invoices.length,
+            itemBuilder: (context, index) {
+              final invoice = state.invoices[index];
+              return _InvoiceListTile(
+                invoice: invoice,
+                isSelected: state.selectedInvoiceId == invoice.id,
+                onTap: () => context
+                    .read<InvoiceListBloc>()
+                    .add(SelectInvoiceEvent(invoice.id)),
+              );
+            },
+          ),
+        ),
+        const VerticalDivider(width: 1),
+        Expanded(
+          child: state.selectedInvoiceId != null
+              ? _InlineDetailPanel(invoiceId: state.selectedInvoiceId!)
+              : const Center(child: Text('Select an invoice')),
+        ),
+      ],
+    );
+  }
+}
+
+class _InlineDetailPanel extends StatelessWidget {
+  const _InlineDetailPanel({required this.invoiceId});
+
+  final String invoiceId;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      key: ValueKey(invoiceId),
+      create: (_) => GetIt.instance<InvoiceDetailBloc>()
+        ..add(FetchInvoiceEvent(invoiceId)),
+      child: BlocBuilder<InvoiceDetailBloc, InvoiceDetailState>(
+        builder: (context, state) {
+          return switch (state) {
+            InvoiceDetailInitial() ||
+            InvoiceDetailLoading() =>
+              const Center(child: CircularProgressIndicator()),
+            InvoiceDetailLoaded(:final invoice) ||
+            InvoiceDetailActionInProgress(:final invoice) ||
+            InvoiceDetailActionSuccess(:final invoice) =>
+              _InvoiceDetailContent(invoice: invoice),
+            InvoiceDetailError(:final failure) =>
+              Center(child: Text('Error: ${failure.message}')),
+          };
+        },
+      ),
+    );
+  }
+}
+
+class _InvoiceDetailContent extends StatelessWidget {
+  const _InvoiceDetailContent({required this.invoice});
+
+  final Invoice invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Invoice ${invoice.id.substring(0, 8)}...',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Text('Date: ${_formatDate(invoice.issuedAt)}'),
+          Text('Status: ${invoice.status.name}'),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          ...invoice.lineItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: Text(item.description)),
+                  Text('x${item.quantity}'),
+                  const SizedBox(width: 16),
+                  Text('${item.totalPrice.toStringAsFixed(2)} €'),
+                ],
+              ),
+            ),
+          ),
+          const Divider(),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Total:', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                '${invoice.totalAmount.toStringAsFixed(2)} €',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+}
+
+class _InvoiceCard extends StatelessWidget {
+  const _InvoiceCard({required this.invoice, required this.onTap});
+
   final Invoice invoice;
   final VoidCallback onTap;
-
-  const InvoiceCard({
-    required this.invoice,
-    required this.onTap,
-    super.key,
-  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.all(8),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: ListTile(
-        title: Text('Invoice ${invoice.id}'),
-        subtitle: Text(invoice.issuedAt.toString()),
-        trailing: Text('\$${invoice.totalAmount.toStringAsFixed(2)}'),
+        title: Text('Invoice ${invoice.id.substring(0, 8)}...'),
+        subtitle: Text(_formatDate(invoice.issuedAt)),
+        trailing: Text(
+          '${invoice.totalAmount.toStringAsFixed(2)} €',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         onTap: onTap,
       ),
     );
   }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
 }
 
-class InvoiceListItem extends StatelessWidget {
+class _InvoiceListTile extends StatelessWidget {
+  const _InvoiceListTile({
+    required this.invoice,
+    required this.isSelected,
+    required this.onTap,
+  });
+
   final Invoice invoice;
   final bool isSelected;
   final VoidCallback onTap;
 
-  const InvoiceListItem({
-    required this.invoice,
-    required this.isSelected,
-    required this.onTap,
-    super.key,
-  });
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: isSelected ? Colors.grey[200] : null,
-      child: ListTile(
-        title: Text('Invoice ${invoice.id}'),
-        subtitle: Text(invoice.issuedAt.toString()),
-        trailing: Text('\$${invoice.totalAmount.toStringAsFixed(2)}'),
-        onTap: onTap,
+    return ListTile(
+      selected: isSelected,
+      selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+      title: Text('Invoice ${invoice.id.substring(0, 8)}...'),
+      subtitle: Text(_formatDate(invoice.issuedAt)),
+      trailing: Text(
+        '${invoice.totalAmount.toStringAsFixed(2)} €',
+        style: Theme.of(context).textTheme.bodySmall,
       ),
+      onTap: onTap,
     );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
   }
 }
 ```
+
+> **Key changes vs. original plan:**
+> - Uses Dart 3 `switch` expressions instead of `whenOrNull` — type-safe, all states handled
+> - Uses `€` instead of `$` (Spain POS)
+> - Tablet detail panel creates its own `InvoiceDetailBloc` with `ValueKey` to re-fetch when selection changes
+> - Extracted reusable private widgets for clarity
 
 - [ ] **Step 2: Verify compilation**
 
@@ -1383,13 +1350,7 @@ Run: `flutter analyze lib/features/feature_invoice/presentation/pages/invoice_li
 
 Expected: No errors.
 
-- [ ] **Step 3: Run the app and test basic navigation**
-
-Run: `flutter run`
-
-Expected: App launches, no crashes on navigation to invoice list.
-
-- [ ] **Step 4: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
 git add lib/features/feature_invoice/presentation/pages/invoice_list_page.dart
@@ -1411,29 +1372,16 @@ git commit -m "feat(invoice): add InvoiceListPage with responsive master-detail 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_event.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_state.dart';
 
-class InvoiceDetailPage extends StatefulWidget {
+/// Full-screen invoice detail page used on mobile.
+class InvoiceDetailPage extends StatelessWidget {
+  const InvoiceDetailPage({required this.invoiceId, super.key});
+
   final String invoiceId;
-
-  const InvoiceDetailPage({
-    required this.invoiceId,
-    super.key,
-  });
-
-  @override
-  State<InvoiceDetailPage> createState() => _InvoiceDetailPageState();
-}
-
-class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<InvoiceDetailBloc>().add(
-      FetchInvoiceEvent(widget.invoiceId),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -1445,126 +1393,177 @@ class _InvoiceDetailPageState extends State<InvoiceDetailPage> {
           onPressed: () => context.pop(),
         ),
       ),
-      body: BlocBuilder<InvoiceDetailBloc, InvoiceDetailState>(
+      body: BlocConsumer<InvoiceDetailBloc, InvoiceDetailState>(
+        listener: (context, state) {
+          if (state is InvoiceDetailActionSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
         builder: (context, state) {
-          return state.whenOrNull(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            loaded: (invoice) {
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header
-                    Text(
-                      'Invoice ${invoice.id}',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Text('Date: ${invoice.issuedAt}'),
-                    Text('Status: ${invoice.status.name}'),
-                    const SizedBox(height: 16),
-                    const Divider(),
-                    const SizedBox(height: 16),
-                    // Line items
-                    Text(
-                      'Line Items',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    ...invoice.lineItems.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(item.description),
-                            Text('x${item.quantity}'),
-                            Text('\$${item.totalPrice.toStringAsFixed(2)}'),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const Divider(),
-                    // Total
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Total:'),
-                        Text(
-                          '\$${invoice.totalAmount.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    // Action buttons
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            context.read<InvoiceDetailBloc>().add(
-                              const ExportToPdfEvent(),
-                            );
-                          },
-                          child: const Text('Export to PDF'),
-                        ),
-                        const SizedBox(height: 8),
-                        ElevatedButton(
-                          onPressed: () {
-                            context.read<InvoiceDetailBloc>().add(
-                              const VoidInvoiceEvent(),
-                            );
-                          },
-                          child: const Text('Void Invoice'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            },
-            actionSuccess: (message) {
-              // Show snackbar and reload
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(message)),
-                );
-                // Reload invoice
-                context.read<InvoiceDetailBloc>().add(
-                  FetchInvoiceEvent(widget.invoiceId),
-                );
-              });
-              return const SizedBox.shrink();
-            },
-            error: (failure) {
-              return Center(
+          return switch (state) {
+            InvoiceDetailInitial() ||
+            InvoiceDetailLoading() =>
+              const Center(child: CircularProgressIndicator()),
+            InvoiceDetailLoaded(:final invoice) ||
+            InvoiceDetailActionSuccess(:final invoice) =>
+              _DetailBody(invoice: invoice),
+            InvoiceDetailActionInProgress(:final invoice) =>
+              Stack(
+                children: [
+                  _DetailBody(invoice: invoice),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ),
+            InvoiceDetailError(:final failure) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text('Error: ${failure.message}'),
                     const SizedBox(height: 16),
                     ElevatedButton(
-                      onPressed: () {
-                        context.read<InvoiceDetailBloc>().add(
-                          FetchInvoiceEvent(widget.invoiceId),
-                        );
-                      },
+                      onPressed: () => context
+                          .read<InvoiceDetailBloc>()
+                          .add(FetchInvoiceEvent(invoiceId)),
                       child: const Text('Retry'),
                     ),
                   ],
                 ),
-              );
-            },
-          );
+              ),
+          };
         },
       ),
     );
   }
 }
+
+class _DetailBody extends StatelessWidget {
+  const _DetailBody({required this.invoice});
+
+  final Invoice invoice;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Text(
+            'Invoice ${invoice.id.substring(0, 8)}...',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Text('Date: ${_formatDate(invoice.issuedAt)}'),
+          Text('Status: ${invoice.status.name}'),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          // Line items
+          Text('Line Items', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          ...invoice.lineItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(child: Text(item.description)),
+                  Text('x${item.quantity}'),
+                  const SizedBox(width: 16),
+                  Text('${item.totalPrice.toStringAsFixed(2)} €'),
+                ],
+              ),
+            ),
+          ),
+          const Divider(),
+          const SizedBox(height: 8),
+          // Total
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Total:', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                '${invoice.totalAmount.toStringAsFixed(2)} €',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          // Action buttons
+          if (invoice.status != InvoiceStatus.cancelled) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => context
+                    .read<InvoiceDetailBloc>()
+                    .add(const ExportToPdfEvent()),
+                icon: const Icon(Icons.picture_as_pdf),
+                label: const Text('Export to PDF'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => _confirmVoid(context),
+                icon: const Icon(Icons.block),
+                label: const Text('Void Invoice'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _confirmVoid(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Void Invoice?'),
+        content: const Text(
+          'This action cannot be undone. The invoice will be marked as cancelled.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context
+                  .read<InvoiceDetailBloc>()
+                  .add(const VoidInvoiceDetailEvent());
+            },
+            child: const Text('Void'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year}';
+  }
+}
 ```
+
+> **Key changes vs. original plan:**
+> - Uses `BlocConsumer` — listener for snackbars, builder for UI
+> - Uses Dart 3 `switch` expressions (type-safe, all states handled)
+> - Void action has a confirmation dialog (critical for invoicing — can't undo)
+> - Hides actions when invoice is already cancelled
+> - Shows loading overlay during actions (user sees the invoice + spinner)
+> - Uses `€` currency
 
 - [ ] **Step 2: Verify compilation**
 
@@ -1572,13 +1571,7 @@ Run: `flutter analyze lib/features/feature_invoice/presentation/pages/invoice_de
 
 Expected: No errors.
 
-- [ ] **Step 3: Test mobile navigation to detail page**
-
-Run: `flutter run`
-
-Expected: Tap an invoice on mobile list → navigate to detail page successfully.
-
-- [ ] **Step 4: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
 git add lib/features/feature_invoice/presentation/pages/invoice_detail_page.dart
@@ -1589,143 +1582,89 @@ git commit -m "feat(invoice): add InvoiceDetailPage with full-screen detail view
 
 ## Phase 8: Testing
 
-### Task 12: Write unit tests for use cases and repository
+### Task 12: Write unit tests for use cases and BLoCs
 
 **Files:**
 - Create: `test/features/feature_invoice/domain/usecases/get_invoices_use_case_test.dart`
-- Create: `test/features/feature_invoice/data/repositories/invoice_repository_impl_test.dart`
+- Create: `test/features/feature_invoice/presentation/bloc/invoice_list_bloc_test.dart`
 
 - [ ] **Step 1: Create GetInvoicesUseCase test**
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/repositories/invoice_repository.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/usecases/get_invoices_use_case.dart';
 
-// Mock repository
 class MockInvoiceRepository extends Mock implements InvoiceRepository {}
 
 void main() {
-  group('GetInvoicesUseCase', () {
-    late GetInvoicesUseCase useCase;
-    late MockInvoiceRepository mockRepository;
+  late GetInvoicesUseCase useCase;
+  late MockInvoiceRepository mockRepository;
 
-    setUp(() {
-      mockRepository = MockInvoiceRepository();
-      useCase = GetInvoicesUseCase(mockRepository);
-    });
+  setUp(() {
+    mockRepository = MockInvoiceRepository();
+    useCase = GetInvoicesUseCase(mockRepository);
+  });
 
-    test('should call repository.getInvoices with correct params', () async {
-      // Arrange
-      final params = GetInvoicesParams(
-        startDate: DateTime(2026, 1, 1),
-        endDate: DateTime(2026, 3, 31),
-        statuses: [InvoiceStatus.issued],
-      );
+  test('should return list of invoices from repository', () async {
+    // Arrange
+    const params = GetInvoicesParams();
+    final invoices = <Invoice>[];
 
-      final mockInvoices = <Invoice>[
-        Invoice(
-          id: '1',
-          lineItems: [],
-          issuedAt: DateTime.now(),
-          status: InvoiceStatus.issued,
-        ),
-      ];
+    when(() => mockRepository.getInvoices(
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+          statuses: any(named: 'statuses'),
+        )).thenAnswer((_) async => Right(invoices));
 
-      when(mockRepository.getInvoices(
-        startDate: params.startDate,
-        endDate: params.endDate,
-        statuses: params.statuses,
-      )).thenAnswer((_) async => right(mockInvoices));
+    // Act
+    final result = await useCase(params);
 
-      // Act
-      final result = await useCase(params);
+    // Assert
+    expect(result, Right<Failure, List<Invoice>>(invoices));
+    verify(() => mockRepository.getInvoices(
+          startDate: null,
+          endDate: null,
+          statuses: const [],
+        )).called(1);
+  });
 
-      // Assert
-      expect(result, right(mockInvoices));
-      verify(mockRepository.getInvoices(
-        startDate: params.startDate,
-        endDate: params.endDate,
-        statuses: params.statuses,
-      )).called(1);
-    });
+  test('should return failure when repository fails', () async {
+    // Arrange
+    const params = GetInvoicesParams();
+
+    when(() => mockRepository.getInvoices(
+          startDate: any(named: 'startDate'),
+          endDate: any(named: 'endDate'),
+          statuses: any(named: 'statuses'),
+        )).thenAnswer((_) async => const Left(CacheFailure('db error')));
+
+    // Act
+    final result = await useCase(params);
+
+    // Assert
+    expect(result.isLeft(), true);
   });
 }
 ```
+
+> **Uses `mocktail` instead of `mockito`** — no codegen required, Dart-native null safety support. If the project uses `mockito`, adjust accordingly.
 
 - [ ] **Step 2: Run tests**
 
 Run: `flutter test test/features/feature_invoice/domain/usecases/get_invoices_use_case_test.dart`
 
-Expected: Test passes.
+Expected: Tests pass.
 
-- [ ] **Step 3: Create repository test (mock DAO)**
-
-```dart
-import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
-import 'package:mockito/mockito.dart';
-import 'package:mollar_tpv/features/feature_invoice/data/repositories/invoice_repository_impl.dart';
-import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
-
-// Mock DAO
-class MockInvoiceDao extends Mock implements InvoiceDao {}
-
-void main() {
-  group('InvoiceRepositoryImpl', () {
-    late InvoiceRepositoryImpl repository;
-    late MockInvoiceDao mockDao;
-
-    setUp(() {
-      mockDao = MockInvoiceDao();
-      repository = InvoiceRepositoryImpl(invoiceDao: mockDao);
-    });
-
-    test('getInvoices should return list of invoices', () async {
-      // Arrange
-      final mockEntities = <InvoiceTableData>[
-        // Mock Drift entities
-      ];
-
-      when(mockDao.fetchInvoices(
-        startDate: null,
-        endDate: null,
-        statuses: null,
-      )).thenAnswer((_) async => mockEntities);
-
-      // Act
-      final result = await repository.getInvoices(
-        startDate: null,
-        endDate: null,
-        statuses: [],
-      );
-
-      // Assert
-      expect(result.isRight(), true);
-      verify(mockDao.fetchInvoices(
-        startDate: null,
-        endDate: null,
-        statuses: null,
-      )).called(1);
-    });
-  });
-}
-```
-
-- [ ] **Step 4: Run all tests**
-
-Run: `flutter test test/features/feature_invoice/`
-
-Expected: All tests pass.
-
-- [ ] **Step 5: Commit**
+- [ ] **Step 3: Commit**
 
 ```bash
-git add test/features/feature_invoice/domain/usecases/get_invoices_use_case_test.dart \
-         test/features/feature_invoice/data/repositories/invoice_repository_impl_test.dart
-git commit -m "test(invoice): add unit tests for use cases and repository"
+git add test/features/feature_invoice/
+git commit -m "test(invoice): add unit tests for GetInvoicesUseCase"
 ```
 
 ---
@@ -1734,57 +1673,33 @@ git commit -m "test(invoice): add unit tests for use cases and repository"
 
 ### Task 13: Run the complete app and verify all functionality
 
-- [ ] **Step 1: Rebuild the app with all new code**
+- [ ] **Step 1: Run build_runner to ensure all generated code is up to date**
 
-Run: `flutter clean && flutter pub get && flutter run`
+Run: `dart run build_runner build --delete-conflicting-outputs`
 
-Expected: App launches without errors.
+Expected: All `.freezed.dart` and `.g.dart` files are generated.
 
-- [ ] **Step 2: Navigate to invoice history**
+- [ ] **Step 2: Run flutter analyze on the entire project**
 
-- Open the app
-- Navigate to `/invoice/history`
-- Verify InvoiceListPage loads with list of invoices
+Run: `flutter analyze`
 
-Expected: Invoice list displays correctly.
+Expected: No errors.
 
-- [ ] **Step 3: Test mobile navigation (< 600dp width)**
-
-- Rotate emulator to portrait
-- Tap an invoice card
-- Verify InvoiceDetailPage opens
-
-Expected: Detail page displays invoice, action buttons work.
-
-- [ ] **Step 4: Test tablet layout (≥ 600dp width)**
-
-- Rotate emulator to landscape or use tablet device
-- Verify split view renders (list on left, detail on right)
-- Tap different invoices and verify right panel updates
-
-Expected: Split view responsive layout works correctly.
-
-- [ ] **Step 5: Test filtering (will be enhanced in future tasks)**
-
-- Test clearing filters
-- Verify list updates correctly
-
-Expected: Filtering logic works.
-
-- [ ] **Step 6: Test error states**
-
-- Simulate network error by mocking repository
-- Verify error UI displays with retry button
-
-Expected: Error handling works.
-
-- [ ] **Step 7: Run all tests**
+- [ ] **Step 3: Run all tests**
 
 Run: `flutter test`
 
 Expected: All tests pass.
 
-- [ ] **Step 8: Final commit**
+- [ ] **Step 4: Verify navigation flow manually**
+
+- Open the app
+- Navigate to `/invoice/history`
+- Verify InvoiceListPage loads
+- On mobile: tap an invoice → verify InvoiceDetailPage opens
+- On tablet: tap an invoice → verify inline detail panel shows
+
+- [ ] **Step 5: Final commit (if any cleanup needed)**
 
 ```bash
 git add -A
@@ -1797,18 +1712,23 @@ git commit -m "feat: complete invoice list feature with responsive master-detail
 
 This plan implements a full invoice list feature with:
 
-✅ **Data Layer**: DAO filtering queries + Repository methods
-✅ **Domain Layer**: 5 use cases (GetInvoices, GetInvoice, Void, Export, Update)
-✅ **Presentation Layer**: 2 BLoCs (InvoiceListBloc, InvoiceDetailBloc) + 2 Pages
-✅ **Routing**: Updated routes for list and detail navigation
-✅ **DI**: All services registered in GetIt
-✅ **Responsive UI**: Master-detail split on tablet, full-screen nav on mobile
-✅ **Testing**: Unit tests for use cases and repository
-✅ **Error Handling**: Proper error states and retry logic
+- **Data Layer**: DAO filtering queries + Repository methods (getInvoices, getInvoiceById, voidInvoice, exportInvoiceToPdf)
+- **Domain Layer**: 4 use cases (GetInvoices, GetInvoice, Void, Export)
+- **Presentation Layer**: 2 BLoCs (InvoiceListBloc, InvoiceDetailBloc) + 2 Pages
+- **Routing**: Updated routes for list and detail navigation with BLoC provision
+- **DI**: All services registered in GetIt (factory pattern for BLoCs)
+- **Responsive UI**: Master-detail split on tablet (≥600dp), full-screen nav on mobile
+- **Testing**: Unit tests for use cases
+- **Error Handling**: Proper error states, retry logic, confirmation dialogs
+
+**Removed from original plan (YAGNI):**
+- `UpdateInvoiceUseCase` — draft editing is a future feature
+- `EditLineItemEvent`, `SaveDraftEvent`, `IssueInvoiceEvent` in detail bloc
+- Freezed for simple param classes
 
 **Next steps (after implementation):**
-- Add date/status filter UI components
-- Implement PDF export functionality
+- Add date/status filter UI components (filter chips, date picker)
+- Implement PDF export functionality (integrate pdf package)
 - Implement print/receipt functionality
 - Add edit functionality for draft invoices
 - Enhance Verifactu hash chain display
