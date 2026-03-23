@@ -23,7 +23,7 @@ class MollarSummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final dimWhite = Colors.white.withValues(alpha: 0.8);
+    final dimOnPrimary = colors.onPrimary.withValues(alpha: 0.8);
 
     return Container(
       padding: const EdgeInsets.all(32),
@@ -32,7 +32,7 @@ class MollarSummaryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
+            color: colors.shadow.withValues(alpha: 0.2),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -54,14 +54,16 @@ class MollarSummaryCard extends StatelessWidget {
           Text(
             total,
             style: textTheme.displayMedium?.copyWith(
-              color: Colors.white,
+              color: colors.onPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 32),
-          _buildRow('Subtotal', subtotal, dimWhite, textTheme),
+          _buildRow('Subtotal', subtotal, dimOnPrimary, textTheme),
           ...taxLines.map(
-            (line) => _buildRow(line.label, line.amount, dimWhite, textTheme),
+            (line) => _buildRow(
+              line.label, line.amount, dimOnPrimary, textTheme,
+            ),
           ),
           const SizedBox(height: 32),
           MollarButton(

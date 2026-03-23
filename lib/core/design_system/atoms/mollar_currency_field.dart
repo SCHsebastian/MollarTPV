@@ -96,6 +96,7 @@ class _MollarCurrencyFieldState extends State<MollarCurrencyField> {
                   '€',
                   style: textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
+                    color: colors.outline,
                   ),
                 ),
               ),
