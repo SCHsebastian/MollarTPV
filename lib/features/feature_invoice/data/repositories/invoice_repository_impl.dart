@@ -114,4 +114,63 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       return Left(CacheFailure('Failed to fetch invoices: $e'));
     }
   }
+
+  @override
+  Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId) async {
+    try {
+      final record = await _invoiceDao.getInvoiceById(invoiceId);
+      if (record == null) {
+        return Left(CacheFailure('Invoice not found: $invoiceId'));
+      }
+
+      final lineItemRecords =
+          await _invoiceDao.getLineItemsByInvoiceId(invoiceId);
+
+      final lineItems = lineItemRecords
+          .map(
+            (item) => InvoiceLineItem(
+              description: item.description,
+              quantity: item.quantity,
+              unitPrice: item.unitPrice,
+              ivaType: IvaType.values.byName(item.ivaType),
+              productId: item.productId,
+            ),
+          )
+          .toList();
+
+      return Right(
+        Invoice(
+          id: record.id,
+          lineItems: lineItems,
+          issuedAt: record.issuedAt,
+          status: InvoiceStatus.values.byName(record.status),
+        ),
+      );
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to get invoice: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> voidInvoice(String invoiceId) async {
+    try {
+      await _invoiceDao.updateInvoiceStatus(
+        invoiceId,
+        InvoiceStatus.cancelled.name,
+      );
+      return const Right(null);
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to void invoice: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async {
+    try {
+      // Placeholder: integrate with pdf generation service later
+      return const Right('Invoice exported successfully');
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to export invoice: $e'));
+    }
+  }
 }

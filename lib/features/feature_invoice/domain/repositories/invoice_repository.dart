@@ -18,4 +18,13 @@ abstract class InvoiceRepository {
     required DateTime? endDate,
     required List<InvoiceStatus> statuses,
   });
+
+  /// Retrieves a single invoice by [invoiceId].
+  Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId);
+
+  /// Marks an invoice as cancelled (voided).
+  Future<Either<Failure, void>> voidInvoice(String invoiceId);
+
+  /// Exports an invoice to PDF and returns the file path.
+  Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId);
 }

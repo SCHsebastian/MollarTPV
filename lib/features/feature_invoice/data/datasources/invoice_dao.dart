@@ -57,6 +57,12 @@ class InvoiceDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
+  /// Updates the status of an invoice by [id].
+  Future<void> updateInvoiceStatus(String id, String newStatus) {
+    return (update(invoices)..where((t) => t.id.equals(id)))
+        .write(InvoicesCompanion(status: Value(newStatus)));
+  }
+
   /// Fetch invoices with optional date range and status filters.
   /// Returns invoices ordered by issuedAt (descending).
   Future<List<InvoiceRecord>> fetchInvoices({

@@ -28,6 +28,26 @@ class _FakeInvoiceRepository implements InvoiceRepository {
       ),
     );
   }
+
+  @override
+  Future<Either<Failure, List<Invoice>>> getInvoices({
+    required DateTime? startDate,
+    required DateTime? endDate,
+    required List<InvoiceStatus> statuses,
+  }) async =>
+      const Right([]);
+
+  @override
+  Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId) async =>
+      const Left(CacheFailure('Not implemented in preview'));
+
+  @override
+  Future<Either<Failure, void>> voidInvoice(String invoiceId) async =>
+      const Right(null);
+
+  @override
+  Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async =>
+      const Right('preview-export.pdf');
 }
 
 class _FakeIssueInvoiceUseCase extends IssueInvoiceUseCase {
