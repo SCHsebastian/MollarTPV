@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_tpv/core/core_data/database/app_database.dart';
+import 'package:mollar_tpv/core/core_domain/enums/iva_type.dart';
 import 'package:mollar_tpv/core/core_domain/failures/failure.dart';
 import 'package:mollar_tpv/features/feature_invoice/data/datasources/invoice_dao.dart';
 import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart';
@@ -64,6 +65,53 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       );
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to issue invoice: $e'));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<Invoice>>> getInvoices({
+    required DateTime? startDate,
+    required DateTime? endDate,
+    required List<InvoiceStatus> statuses,
+  }) async {
+    try {
+      final invoiceRecords = await _invoiceDao.fetchInvoices(
+        startDate: startDate,
+        endDate: endDate,
+        statuses: statuses.isNotEmpty ? statuses : null,
+      );
+
+      final domainInvoices = <Invoice>[];
+
+      for (final record in invoiceRecords) {
+        final lineItemRecords =
+            await _invoiceDao.getLineItemsByInvoiceId(record.id);
+
+        final lineItems = lineItemRecords
+            .map(
+              (item) => InvoiceLineItem(
+                description: item.description,
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
+                ivaType: IvaType.values.byName(item.ivaType),
+                productId: item.productId,
+              ),
+            )
+            .toList();
+
+        domainInvoices.add(
+          Invoice(
+            id: record.id,
+            lineItems: lineItems,
+            issuedAt: record.issuedAt,
+            status: InvoiceStatus.values.byName(record.status),
+          ),
+        );
+      }
+
+      return Right(domainInvoices);
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to fetch invoices: $e'));
     }
   }
 }

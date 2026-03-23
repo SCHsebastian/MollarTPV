@@ -6,10 +6,16 @@ import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart
 ///
 /// The domain layer defines WHAT it needs; the data layer decides HOW.
 /// Returns `Either<Failure, T>` for explicit, composable error handling.
-// ignore: one_member_abstracts
 abstract class InvoiceRepository {
   /// Creates and persists a new invoice with status [InvoiceStatus.issued].
   Future<Either<Failure, Invoice>> issueInvoice({
     required List<InvoiceLineItem> lineItems,
+  });
+
+  /// Retrieves invoices matching the given filters.
+  Future<Either<Failure, List<Invoice>>> getInvoices({
+    required DateTime? startDate,
+    required DateTime? endDate,
+    required List<InvoiceStatus> statuses,
   });
 }
