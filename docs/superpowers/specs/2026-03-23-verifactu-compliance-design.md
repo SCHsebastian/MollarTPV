@@ -90,7 +90,7 @@ Two-layer validation in `core/core_domain/validators/spanish_tax_id_validator.da
 
 **Layer 1 — Format regex (quick reject):**
 - NIF (DNI): `^\d{8}[A-Z]$`
-- NIE: `^[XYZ]\d{7,8}[A-Z]$`
+- NIE: `^[XYZ]\d{7}[A-Z]$`
 - CIF: `^[ABCDEFGHJKLMNPQRSUVW]\d{7}[0-9A-J]$`
 
 **Layer 2 — Control digit verification:**
