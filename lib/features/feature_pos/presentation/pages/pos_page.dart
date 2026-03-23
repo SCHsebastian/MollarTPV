@@ -101,6 +101,8 @@ class _PosPageState extends State<PosPage> {
         return CategoryGrid(
           categories: categories,
           onCategoryTap: (cat) => _onCategorySelected(cat.id),
+          onUncategorizedTap: () =>
+              _onCategorySelected(CategoryChipBar.uncategorized),
         );
       },
     );
