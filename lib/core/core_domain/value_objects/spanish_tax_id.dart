@@ -17,7 +17,12 @@ sealed class SpanishTaxId {
 
   static final _nieRegex = RegExp(r'^[XYZ]\d{7}[A-Z]$');
 
+  static final _cifRegex =
+      RegExp(r'^[ABCDEFGHJKLMNPQRSUVW]\d{7}[0-9A-J]$');
+
   static const _nifLetters = 'TRWAGMYFPDXBNJZSQVHLCKE';
+
+  static const _cifLetters = 'JABCDEFGHI';
 
   /// Validates and creates the appropriate subtype.
   static Either<ValidationFailure, SpanishTaxId> parse(String input) {
@@ -37,9 +42,67 @@ sealed class SpanishTaxId {
       return _parseNie(normalized);
     }
 
-    // CIF will be added in Task 3.
+    const cifPrefixes = 'ABCDEFGHJKLMNPQRSUVW';
+    if (cifPrefixes.contains(firstChar)) {
+      return _parseCif(normalized);
+    }
 
     return const Left(ValidationFailure('Invalid tax ID format'));
+  }
+
+  static Either<ValidationFailure, SpanishTaxId> _parseCif(String input) {
+    if (!_cifRegex.hasMatch(input)) {
+      return const Left(ValidationFailure('Invalid CIF format'));
+    }
+
+    final body = input.substring(1, 8);
+    var sumOdd = 0;
+    var sumEven = 0;
+
+    for (var i = 0; i < 7; i++) {
+      final digit = int.parse(body[i]);
+      if ((i + 1).isOdd) {
+        // 1-indexed odd positions: i = 0, 2, 4, 6
+        var doubled = digit * 2;
+        if (doubled >= 10) doubled -= 9;
+        sumOdd += doubled;
+      } else {
+        // 1-indexed even positions: i = 1, 3, 5
+        sumEven += digit;
+      }
+    }
+
+    final total = sumOdd + sumEven;
+    final controlDigit = (10 - (total % 10)) % 10;
+    final prefix = input[0];
+    final controlChar = input[8];
+
+    if ('KPQS'.contains(prefix)) {
+      // Must use letter control
+      if (controlChar != _cifLetters[controlDigit]) {
+        return const Left(
+          ValidationFailure('Invalid CIF: incorrect control character'),
+        );
+      }
+    } else if ('ABEH'.contains(prefix)) {
+      // Must use numeric control
+      if (controlChar != controlDigit.toString()) {
+        return const Left(
+          ValidationFailure('Invalid CIF: incorrect control character'),
+        );
+      }
+    } else {
+      // Accept either numeric or letter control
+      final expectedLetter = _cifLetters[controlDigit];
+      final expectedDigit = controlDigit.toString();
+      if (controlChar != expectedLetter && controlChar != expectedDigit) {
+        return const Left(
+          ValidationFailure('Invalid CIF: incorrect control character'),
+        );
+      }
+    }
+
+    return Right(Cif._(input));
   }
 
   static Either<ValidationFailure, SpanishTaxId> _parseNie(String input) {

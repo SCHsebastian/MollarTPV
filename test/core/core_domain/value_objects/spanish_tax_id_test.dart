@@ -128,6 +128,84 @@ void main() {
     });
   });
 
+  group('CIF validation', () {
+    // B prefix → numeric control only
+    // Body: 0000001 → odd(1,3,5,7)=0,0,0,1 →*2=0,0,0,2 → sum=2
+    //                  even(2,4,6)=0,0,0 → sum=0; total=2; (10-2)%10=8
+    test('valid CIF B00000018 returns Right(Cif)', () {
+      final result = SpanishTaxId.parse('B00000018');
+      expect(result.isRight(), isTrue);
+      result.fold(
+        (_) => fail('Expected Right'),
+        (id) => expect(id, isA<Cif>()),
+      );
+    });
+
+    // K prefix → letter control only; control=8 → JABCDEFGHI[8]='H'
+    test('valid CIF K0000001H returns Right(Cif)', () {
+      final result = SpanishTaxId.parse('K0000001H');
+      expect(result.isRight(), isTrue);
+      result.fold(
+        (_) => fail('Expected Right'),
+        (id) => expect(id, isA<Cif>()),
+      );
+    });
+
+    // C prefix → accepts either; control=8 → digit '8' accepted
+    test('valid CIF with numeric control (prefix C) returns Right(Cif)', () {
+      final result = SpanishTaxId.parse('C00000018');
+      expect(result.isRight(), isTrue);
+      result.fold(
+        (_) => fail('Expected Right'),
+        (id) => expect(id, isA<Cif>()),
+      );
+    });
+
+    // C prefix → accepts either; control=8 → letter 'H' accepted
+    test('valid CIF with letter control (prefix C) returns Right(Cif)', () {
+      final result = SpanishTaxId.parse('C0000001H');
+      expect(result.isRight(), isTrue);
+      result.fold(
+        (_) => fail('Expected Right'),
+        (id) => expect(id, isA<Cif>()),
+      );
+    });
+
+    // B00000018 is valid (control=8), so B00000019 should fail
+    test('CIF with wrong control character returns Left', () {
+      final result = SpanishTaxId.parse('B00000019');
+      expect(result.isLeft(), isTrue);
+      result.fold(
+        (f) => expect(f.message, contains('incorrect control character')),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('CIF with invalid format returns Left', () {
+      final result = SpanishTaxId.parse('B2879048'); // too short
+      expect(result.isLeft(), isTrue);
+      result.fold(
+        (f) => expect(f.message, contains('CIF format')),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('lowercase CIF is normalized and accepted', () {
+      final result = SpanishTaxId.parse('b00000018');
+      expect(result.isRight(), isTrue);
+      result.fold(
+        (_) => fail('Expected Right'),
+        (id) => expect(id.value, 'B00000018'),
+      );
+    });
+
+    // A prefix → numeric only; 'I' is a letter control → rejected
+    test('CIF with letter control when numeric required returns Left', () {
+      final result = SpanishTaxId.parse('A0000001I');
+      expect(result.isLeft(), isTrue);
+    });
+  });
+
   group('SpanishTaxId equality', () {
     test('same value string produces equal instances', () {
       final a = SpanishTaxId.parse('12345678Z').getOrElse((_) => throw Error());
