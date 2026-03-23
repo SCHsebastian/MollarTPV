@@ -33,13 +33,15 @@ class CartPanel extends StatelessWidget {
                   children: [
                     Icon(Icons.receipt_long, color: theme.colorScheme.primary),
                     const SizedBox(width: 8),
-                    Text(
-                      'Current Order',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Text(
+                        'Current Order',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Spacer(),
                     if (!state.isEmpty)
                       TextButton.icon(
                         onPressed: () => context.read<CartBloc>().add(const CartCleared()),
