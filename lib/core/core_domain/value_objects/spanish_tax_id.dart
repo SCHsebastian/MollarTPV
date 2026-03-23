@@ -48,12 +48,17 @@ sealed class SpanishTaxId {
     }
 
     // Replace prefix letter with digit: X→0, Y→1, Z→2
-    final prefix = switch (input[0]) {
-      'X' => '0',
-      'Y' => '1',
-      'Z' => '2',
-      _ => throw StateError('Unreachable: prefix already validated by regex'),
-    };
+    final String prefix;
+    switch (input[0]) {
+      case 'X':
+        prefix = '0';
+      case 'Y':
+        prefix = '1';
+      case 'Z':
+        prefix = '2';
+      default:
+        return const Left(ValidationFailure('Invalid NIE prefix'));
+    }
     final numberStr = '$prefix${input.substring(1, 8)}';
     final number = int.parse(numberStr);
     final expectedLetter = _nifLetters[number % 23];

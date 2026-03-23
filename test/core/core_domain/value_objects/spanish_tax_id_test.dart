@@ -85,7 +85,7 @@ void main() {
     });
 
     test('valid NIE Y1234567X returns Right(Nie)', () {
-      // Y → 1, so number = 11234567, 11234567 % 23 = 20 → X
+      // Y → 1, so number = 11234567, 11234567 % 23 = 10 → X
       final result = SpanishTaxId.parse('Y1234567X');
       result.fold(
         (_) => fail('Expected Right'),
