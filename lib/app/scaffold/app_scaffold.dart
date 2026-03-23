@@ -54,23 +54,78 @@ class _ScaffoldContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navState = context.watch<NavigationState>();
-    final location = GoRouterState.of(context).uri.path;
 
+    return _RouteAwareScaffold(
+      navState: navState,
+      child: child,
+    );
+  }
+}
+
+/// Watches the GoRouter location and displays the scaffold accordingly.
+class _RouteAwareScaffold extends StatefulWidget {
+  const _RouteAwareScaffold({
+    required this.navState,
+    required this.child,
+  });
+
+  final NavigationState navState;
+  final Widget child;
+
+  @override
+  State<_RouteAwareScaffold> createState() => _RouteAwareScaffoldState();
+}
+
+class _RouteAwareScaffoldState extends State<_RouteAwareScaffold> {
+  late GoRouter _router;
+  String _currentLocation = '/';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final newRouter = GoRouter.maybeOf(context);
+    if (newRouter != null) {
+      _router = newRouter;
+      _currentLocation = _router.routeInformationProvider.value.uri.path;
+      _router.routeInformationProvider.addListener(_onLocationChanged);
+    }
+  }
+
+  void _onLocationChanged() {
+    if (mounted) {
+      setState(() {
+        _currentLocation =
+            _router.routeInformationProvider.value.uri.path;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _router.routeInformationProvider.removeListener(_onLocationChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final router = GoRouter.maybeOf(context);
     return Scaffold(
       body: Row(
         children: [
           MollarSideRail(
             items: navigationItems,
-            currentLocation: location,
-            isExpanded: navState.isExpanded,
-            onToggleExpanded: navState.toggleExpanded,
+            currentLocation: _currentLocation,
+            isExpanded: widget.navState.isExpanded,
+            onToggleExpanded: widget.navState.toggleExpanded,
             onNavigate: (routeName) {
-              final item = navigationItems
-                  .firstWhere((i) => i.routeName == routeName);
-              context.go(item.route);
+              if (router != null) {
+                final item = navigationItems
+                    .firstWhere((i) => i.routeName == routeName);
+                router.go(item.route);
+              }
             },
           ),
-          Expanded(child: child),
+          Expanded(child: widget.child),
         ],
       ),
     );

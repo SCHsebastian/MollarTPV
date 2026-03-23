@@ -37,15 +37,16 @@ Thin wrapper enforcing Stitch button styling across the app.
 | `onPressed` | `VoidCallback?` | Null = disabled state (50% opacity) |
 | `icon` | `IconData?` | Optional leading Material icon |
 | `variant` | `MollarButtonVariant` | `primary`, `tonal`, `outlined` |
+| `height` | `double` | Defaults to 48. Summary card uses 56. |
 
 **Styling:**
-- Height: 48
+- Height: configurable (default 48)
 - BorderRadius: 12 (rounded-xl)
-- `primary` → `colorScheme.secondary` bg (terracotta COBRAR)
-- `tonal` → `colorScheme.primaryContainer` bg (dark green functional)
-- `outlined` → transparent bg, `outlineVariant` border
+- `primary` → `secondary` bg, `onSecondary` text (terracotta COBRAR)
+- `tonal` → `primaryContainer` bg, `onPrimaryContainer` text
+- `outlined` → transparent bg, `outlineVariant` border, `onSurface` text
 - Disabled: same bg at 50% opacity, no onTap
-- Font: `titleMedium`, bold
+- Font: `titleMedium`, w700 (bold, overriding default w600 to match Stitch)
 
 ### MollarSearchBar
 
@@ -60,7 +61,7 @@ Search input with leading icon, matching the Stitch "Busqueda Global" pattern.
 **Styling:**
 - Height: 48
 - Bg: `surfaceContainerLowest` (white)
-- Border: 1px `outlineVariant` ring, 2px `primary` on focus
+- Border: 1px `outlineVariant` at 30% opacity, 2px `primary` on focus
 - BorderRadius: 12
 - Leading: Material `search` icon in `outline` color
 - Font: `bodyMedium`
@@ -117,7 +118,8 @@ Tappable product card with image area, title, subtitle, and price badge.
 - Image area: aspect-square, `surfaceContainer` bg, rounded, 4px surface border
 - Price badge: top-right absolute, `secondary` bg, white text, bold, pill-shaped
 - Hover/press: border transitions to `primaryFixed`
-- Title: `titleSmall`, bold. Subtitle: `bodySmall`, `onSurfaceVariant`
+- Title: `titleSmall`, bold, maxLines: 1, ellipsis. Subtitle: `bodySmall`, `onSurfaceVariant`, maxLines: 1, ellipsis
+- Note: Stitch HTML uses `rounded-full` for artistic effect; production uses rectangular rounded-xl
 
 ### MollarOrderLineItem
 
@@ -147,8 +149,7 @@ Dark summary card showing totals breakdown and action button.
 | Param | Type | Notes |
 |-------|------|-------|
 | `subtotal` | `String` | Formatted subtotal |
-| `taxLabel` | `String` | e.g. "IVA (21%)" |
-| `taxAmount` | `String` | Formatted tax |
+| `taxLines` | `List<({String label, String amount})>` | e.g. [("IVA 21%", "€2.39"), ("IVA 10%", "€0.50")]. Supports mixed rates for Veri*factu. |
 | `total` | `String` | Formatted grand total |
 | `actionLabel` | `String` | Button text (e.g. "FINALIZAR VENTA") |
 | `onAction` | `VoidCallback?` | Action callback |
