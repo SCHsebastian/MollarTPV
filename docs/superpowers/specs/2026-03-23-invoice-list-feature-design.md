@@ -38,20 +38,27 @@ lib/features/feature_invoice/
 │   ├── bloc/
 │   │   ├── invoice_list_bloc.dart (NEW)
 │   │   ├── invoice_list_event.dart (NEW)
-│   │   └── invoice_list_state.dart (NEW)
+│   │   ├── invoice_list_state.dart (NEW)
+│   │   ├── invoice_detail_bloc.dart (NEW)
+│   │   ├── invoice_detail_event.dart (NEW)
+│   │   └── invoice_detail_state.dart (NEW)
 │   └── pages/
 │       ├── invoice_list_page.dart (NEW) — responsive master-detail
 │       └── invoice_detail_page.dart (NEW) — mobile full-screen detail
 ├── domain/
 │   ├── usecases/
-│   │   └── get_invoices_use_case.dart (NEW)
+│   │   ├── get_invoices_use_case.dart (NEW)
+│   │   ├── get_invoice_use_case.dart (NEW)
+│   │   ├── void_invoice_use_case.dart (NEW)
+│   │   ├── export_invoice_use_case.dart (NEW)
+│   │   └── update_invoice_use_case.dart (NEW)
 │   └── entities/
 │       └── invoice.dart (EXISTS)
 ├── data/
 │   ├── datasources/
 │   │   └── invoice_dao.dart (EXTEND with filtering queries)
 │   └── repositories/
-│       └── invoice_repository_impl.dart (EXTEND getInvoices method)
+│       └── invoice_repository_impl.dart (EXTEND with lifecycle methods)
 └── routes/
     └── invoice_routes.dart (UPDATE routes)
 ```
@@ -174,6 +181,28 @@ Future<Either<Failure, List<Invoice>>> getInvoices({
 - `InvoiceListLoaded(List<Invoice> invoices, String? selectedInvoiceId, DateTimeRange? dateFilter, List<InvoiceStatus> statusFilter)` — Success
 - `InvoiceListError(Failure failure)` — Error
 
+### InvoiceDetailBloc
+
+**File:** `lib/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart`
+
+**Events:**
+- `FetchInvoiceEvent(String invoiceId)` — Load invoice details
+- `EditLineItemEvent(int index, InvoiceLineItem updatedItem)` — Edit line item (only if draft)
+- `SaveDraftEvent()` — Save changes to draft invoice
+- `IssueInvoiceEvent()` — Issue draft invoice (set status to issued)
+- `VoidInvoiceEvent()` — Void issued invoice
+- `ExportToPdfEvent()` — Export invoice as PDF
+- `ReprintReceiptEvent()` — Trigger print dialog
+
+**States:**
+- `InvoiceDetailInitial` — Initial state
+- `InvoiceDetailLoading` — Fetching invoice details
+- `InvoiceDetailLoaded(Invoice invoice)` — Success
+- `InvoiceDetailEditing(Invoice invoice, List<InvoiceLineItem> editedItems)` — Draft editing mode
+- `InvoiceDetailActionLoading` — Processing action (void, export, etc.)
+- `InvoiceDetailActionSuccess(String message)` — Action completed (show snackbar)
+- `InvoiceDetailError(Failure failure)` — Error
+
 ### InvoiceListPage
 
 **File:** `lib/features/feature_invoice/presentation/pages/invoice_list_page.dart`
@@ -207,15 +236,16 @@ Responsive layout using `LayoutBuilder`:
 
 Full-screen detail view (mobile only). Shows:
 - Invoice header (ID, date, status)
-- Line items table
+- Line items table (editable if draft, read-only if issued/paid/cancelled)
 - Totals and tax breakdown
 - Verifactu hash chain proof
-- Action buttons (Edit, Void, Export, Reprint)
+- Action buttons (Edit/Save/Issue for drafts; Void/Export/Reprint for issued)
 - Back button → returns to `InvoiceListPage`
 
 **State Management:**
-- Receives invoice from route params or BLoC state
-- Updates Bloc when user performs actions (void, export, etc.)
+- Listens to `InvoiceDetailBloc`
+- Dispatches events on user actions: `EditLineItemEvent`, `SaveDraftEvent`, `VoidInvoiceEvent`, etc.
+- Rebuilds on state changes: loading, loaded, editing, action success/error
 
 ---
 
@@ -263,15 +293,32 @@ static List<RouteBase> get routes => [
 
 ## 7. State Management & Dependency Injection
 
-### InvoiceListBloc Registration
+### Bloc & UseCase Registration
 
 **File:** `lib/features/feature_invoice/di/invoice_injection.dart`
 
 ```dart
 void setupInvoiceInjection(GetIt getIt) {
-  // Use Cases
+  // Use Cases — List
   getIt.registerSingleton<GetInvoicesUseCase>(
     GetInvoicesUseCase(getIt<InvoiceRepository>()),
+  );
+
+  // Use Cases — Detail
+  getIt.registerSingleton<GetInvoiceUseCase>(
+    GetInvoiceUseCase(getIt<InvoiceRepository>()),
+  );
+
+  getIt.registerSingleton<VoidInvoiceUseCase>(
+    VoidInvoiceUseCase(getIt<InvoiceRepository>()),
+  );
+
+  getIt.registerSingleton<ExportInvoiceUseCase>(
+    ExportInvoiceUseCase(getIt<InvoiceRepository>()),
+  );
+
+  getIt.registerSingleton<UpdateInvoiceUseCase>(
+    UpdateInvoiceUseCase(getIt<InvoiceRepository>()),
   );
 
   // BLoCs
@@ -279,9 +326,20 @@ void setupInvoiceInjection(GetIt getIt) {
     InvoiceListBloc(getIt<GetInvoicesUseCase>()),
   );
 
+  getIt.registerFactory<InvoiceDetailBloc>(
+    () => InvoiceDetailBloc(
+      getInvoice: getIt<GetInvoiceUseCase>(),
+      voidInvoice: getIt<VoidInvoiceUseCase>(),
+      exportInvoice: getIt<ExportInvoiceUseCase>(),
+      updateInvoice: getIt<UpdateInvoiceUseCase>(),
+    ),
+  );
+
   // Existing registrations...
 }
 ```
+
+**Note:** `InvoiceListBloc` is singleton (shared across app), `InvoiceDetailBloc` is factory (new instance per detail page).
 
 ---
 
@@ -307,12 +365,22 @@ void setupInvoiceInjection(GetIt getIt) {
 
 ### Bloc Tests
 
+**InvoiceListBloc:**
 - `FetchInvoicesEvent` → `InvoiceListLoading` → `InvoiceListLoaded`
 - `FilterByDateEvent` → re-fetch with date params
 - `FilterByStatusEvent` → re-fetch with status params
 - `ClearFiltersEvent` → reset and re-fetch all
 - `SelectInvoiceEvent` → update selected invoice ID
 - Error cases → `InvoiceListError`
+
+**InvoiceDetailBloc:**
+- `FetchInvoiceEvent` → `InvoiceDetailLoading` → `InvoiceDetailLoaded`
+- `EditLineItemEvent` → `InvoiceDetailEditing` (only if draft)
+- `SaveDraftEvent` → `InvoiceDetailActionLoading` → `InvoiceDetailActionSuccess`
+- `VoidInvoiceEvent` → `InvoiceDetailActionLoading` → `InvoiceDetailActionSuccess`
+- `ExportToPdfEvent` → `InvoiceDetailActionLoading` → `InvoiceDetailActionSuccess`
+- `ReprintReceiptEvent` → `InvoiceDetailActionLoading` → `InvoiceDetailActionSuccess`
+- Error cases → `InvoiceDetailError`
 
 ### Widget Tests
 
