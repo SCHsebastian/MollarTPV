@@ -1,0 +1,10 @@
+export 'src/data/datasources/catalog_database.dart';
+export 'src/data/tables/catalog_tables.dart';
+export 'src/di/catalog_injection.dart';
+export 'src/presentation/bloc/category_bloc.dart';
+export 'src/presentation/bloc/category_event.dart';
+export 'src/presentation/bloc/category_state.dart';
+export 'src/presentation/bloc/product_bloc.dart';
+export 'src/presentation/bloc/product_event.dart';
+export 'src/presentation/bloc/product_state.dart';
+export 'src/routes/catalog_routes.dart';
