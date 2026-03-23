@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_tpv/core/core_domain/entities/client.dart';
-import 'package:mollar_tpv/features/feature_client/presentation/bloc/client_bloc.dart';
-import 'package:mollar_tpv/features/feature_client/presentation/bloc/client_event.dart';
-import 'package:mollar_tpv/features/feature_client/presentation/bloc/client_state.dart';
-import 'package:mollar_tpv/features/feature_client/presentation/widgets/client_form_dialog.dart';
+import 'package:mollar_tpv/features/feature_client/presentation/bloc/'
+    'client_bloc.dart';
+import 'package:mollar_tpv/features/feature_client/presentation/bloc/'
+    'client_event.dart';
+import 'package:mollar_tpv/features/feature_client/presentation/bloc/'
+    'client_state.dart';
+import 'package:mollar_tpv/features/feature_client/presentation/widgets/'
+    'client_form_dialog.dart';
 
 /// Main client list page with search and CRUD operations.
 ///
