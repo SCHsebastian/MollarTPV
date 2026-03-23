@@ -3,8 +3,11 @@ import 'package:mollar_tpv/core/core_domain/entities/category.dart';
 
 /// Horizontal scrollable bar of category chips.
 ///
-/// First chip is always "All" (selectedId == null).
-/// An extra "Sin categoría" chip filters products with no category.
+/// Selection values:
+/// - `null`  → category grid view (home)
+/// - [all]   → all products flat
+/// - [uncategorized] → products with no category
+/// - category ID → products in that category
 class CategoryChipBar extends StatelessWidget {
   const CategoryChipBar({
     required this.categories,
@@ -14,13 +17,14 @@ class CategoryChipBar extends StatelessWidget {
   });
 
   final List<Category> categories;
-
-  /// null = "All", empty string = "Sin categoría", otherwise category ID.
   final String? selectedId;
   final ValueChanged<String?> onSelected;
 
-  /// Sentinel value meaning "products with no category".
+  /// Sentinel: products with no category.
   static const uncategorized = '';
+
+  /// Sentinel: all products flat.
+  static const all = '__all__';
 
   @override
   Widget build(BuildContext context) {
@@ -32,13 +36,23 @@ class CategoryChipBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
-          // "All" chip
+          // "Categories" chip (home / grid view)
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: const Text('Categories'),
+              selected: selectedId == null,
+              onSelected: (_) => onSelected(null),
+              avatar: const Icon(Icons.grid_view, size: 16),
+            ),
+          ),
+          // "Todos" chip (all products flat)
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
               label: const Text('Todos'),
-              selected: selectedId == null,
-              onSelected: (_) => onSelected(null),
+              selected: selectedId == all,
+              onSelected: (_) => onSelected(all),
             ),
           ),
           // One chip per category
@@ -52,7 +66,8 @@ class CategoryChipBar extends StatelessWidget {
                     backgroundColor: Color(cat.color),
                     radius: 8,
                   ),
-                  selectedColor: Color(cat.color).withValues(alpha: 0.25),
+                  selectedColor:
+                      Color(cat.color).withValues(alpha: 0.25),
                 ),
               )),
           // "Sin categoría" chip
