@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_detail_event.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_bloc.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/bloc/invoice_list_event.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/pages/invoice_detail_page.dart';
+import 'package:mollar_tpv/features/feature_invoice/presentation/pages/invoice_list_page.dart';
 import 'package:mollar_tpv/features/feature_invoice/presentation/pages/issue_invoice_page.dart';
 
 /// Route definitions for the invoice feature.
@@ -21,6 +26,9 @@ abstract final class InvoiceRoutes {
   /// Named route for the "Invoice History" screen.
   static const String invoiceHistoryName = 'invoice_history';
 
+  /// Named route for the "Invoice Detail" screen.
+  static const String invoiceDetailName = 'invoice_detail';
+
   /// Route definitions to be registered by the app router.
   static List<RouteBase> get routes => [
         GoRoute(
@@ -37,12 +45,29 @@ abstract final class InvoiceRoutes {
               path: 'history',
               name: invoiceHistoryName,
               builder: (context, state) {
-                return const Scaffold(
-                  body: Center(
-                    child: Text('Invoice History (Coming Soon)'),
-                  ),
+                return BlocProvider(
+                  create: (_) => GetIt.instance<InvoiceListBloc>()
+                    ..add(const FetchInvoicesEvent()),
+                  child: const InvoiceListPage(),
                 );
               },
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  name: invoiceDetailName,
+                  builder: (context, state) {
+                    final invoiceId = state.pathParameters['id']!;
+                    return BlocProvider(
+                      create: (_) =>
+                          GetIt.instance<InvoiceDetailBloc>()
+                            ..add(FetchInvoiceEvent(invoiceId)),
+                      child: InvoiceDetailPage(
+                        invoiceId: invoiceId,
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ],
         ),
