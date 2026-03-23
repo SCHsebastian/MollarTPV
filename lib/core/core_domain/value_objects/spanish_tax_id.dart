@@ -15,6 +15,8 @@ sealed class SpanishTaxId {
 
   static final _nifRegex = RegExp(r'^\d{8}[A-Z]$');
 
+  static final _nieRegex = RegExp(r'^[XYZ]\d{7}[A-Z]$');
+
   static const _nifLetters = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
   /// Validates and creates the appropriate subtype.
@@ -31,9 +33,39 @@ sealed class SpanishTaxId {
       return _parseNif(normalized);
     }
 
-    // NIE and CIF will be added in Tasks 2 and 3.
+    if ('XYZ'.contains(firstChar)) {
+      return _parseNie(normalized);
+    }
+
+    // CIF will be added in Task 3.
 
     return const Left(ValidationFailure('Invalid tax ID format'));
+  }
+
+  static Either<ValidationFailure, SpanishTaxId> _parseNie(String input) {
+    if (!_nieRegex.hasMatch(input)) {
+      return const Left(ValidationFailure('Invalid NIE format'));
+    }
+
+    // Replace prefix letter with digit: X→0, Y→1, Z→2
+    final prefix = switch (input[0]) {
+      'X' => '0',
+      'Y' => '1',
+      'Z' => '2',
+      _ => throw StateError('Unreachable: prefix already validated by regex'),
+    };
+    final numberStr = '$prefix${input.substring(1, 8)}';
+    final number = int.parse(numberStr);
+    final expectedLetter = _nifLetters[number % 23];
+    final actualLetter = input[8];
+
+    if (actualLetter != expectedLetter) {
+      return const Left(
+        ValidationFailure('Invalid NIE: incorrect control letter'),
+      );
+    }
+
+    return Right(Nie._(input));
   }
 
   static Either<ValidationFailure, SpanishTaxId> _parseNif(String input) {
