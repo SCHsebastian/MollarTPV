@@ -27,7 +27,7 @@ sealed class SpanishTaxId {
 
     final firstChar = normalized[0];
 
-    if (RegExp(r'\d').hasMatch(firstChar)) {
+    if (int.tryParse(firstChar) != null) {
       return _parseNif(normalized);
     }
 
@@ -46,26 +46,13 @@ sealed class SpanishTaxId {
     final actualLetter = input[8];
 
     if (actualLetter != expectedLetter) {
-      return Left(
-        ValidationFailure(
-          'Invalid NIF: incorrect control letter '
-          '(expected $expectedLetter, got $actualLetter)',
-        ),
+      return const Left(
+        ValidationFailure('Invalid NIF: incorrect control letter'),
       );
     }
 
     return Right(Nif._(input));
   }
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SpanishTaxId &&
-          runtimeType == other.runtimeType &&
-          value == other.value;
-
-  @override
-  int get hashCode => Object.hash(runtimeType, value);
 
   @override
   String toString() => value;
@@ -74,14 +61,32 @@ sealed class SpanishTaxId {
 /// A validated Spanish NIF (Número de Identificación Fiscal).
 final class Nif extends SpanishTaxId {
   const Nif._(super.value) : super._();
+
+  @override
+  bool operator ==(Object other) => other is Nif && value == other.value;
+
+  @override
+  int get hashCode => Object.hash(Nif, value);
 }
 
 /// A validated Spanish NIE (Número de Identidad de Extranjero).
 final class Nie extends SpanishTaxId {
   const Nie._(super.value) : super._();
+
+  @override
+  bool operator ==(Object other) => other is Nie && value == other.value;
+
+  @override
+  int get hashCode => Object.hash(Nie, value);
 }
 
 /// A validated Spanish CIF (Certificado de Identificación Fiscal).
 final class Cif extends SpanishTaxId {
   const Cif._(super.value) : super._();
+
+  @override
+  bool operator ==(Object other) => other is Cif && value == other.value;
+
+  @override
+  int get hashCode => Object.hash(Cif, value);
 }
