@@ -10,17 +10,19 @@ class CategoryGrid extends StatelessWidget {
     required this.categories,
     required this.onCategoryTap,
     required this.onUncategorizedTap,
+    required this.onAllTap,
     super.key,
   });
 
   final List<Category> categories;
   final ValueChanged<Category> onCategoryTap;
   final VoidCallback onUncategorizedTap;
+  final VoidCallback onAllTap;
 
   @override
   Widget build(BuildContext context) {
-    // +1 for the "Sin categoría" card at the end.
-    final totalCount = categories.length + 1;
+    // +2 for "Todos" at the start and "Sin categoría" at the end.
+    final totalCount = categories.length + 2;
 
     return GridView.builder(
       padding: const EdgeInsets.all(12),
@@ -32,8 +34,13 @@ class CategoryGrid extends StatelessWidget {
       ),
       itemCount: totalCount,
       itemBuilder: (context, index) {
-        if (index < categories.length) {
-          final category = categories[index];
+        // First card: "Todos"
+        if (index == 0) {
+          return _AllProductsCard(onTap: onAllTap);
+        }
+        // Category cards
+        if (index <= categories.length) {
+          final category = categories[index - 1];
           return _PosCategoryCard(
             category: category,
             onTap: () => onCategoryTap(category),
@@ -80,6 +87,49 @@ class _PosCategoryCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AllProductsCard extends StatelessWidget {
+  const _AllProductsCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Material(
+      color: theme.colorScheme.primaryContainer,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.apps,
+                  color: theme.colorScheme.onPrimaryContainer,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Todos',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
           ),
         ),

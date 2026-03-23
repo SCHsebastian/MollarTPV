@@ -103,6 +103,8 @@ class _PosPageState extends State<PosPage> {
           onCategoryTap: (cat) => _onCategorySelected(cat.id),
           onUncategorizedTap: () =>
               _onCategorySelected(CategoryChipBar.uncategorized),
+          onAllTap: () =>
+              _onCategorySelected(CategoryChipBar.all),
         );
       },
     );
