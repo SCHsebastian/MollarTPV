@@ -1,24 +1,42 @@
 import 'package:go_router/go_router.dart';
+import 'package:mollar_tpv/app/router/onboarding_guard.dart';
 import 'package:mollar_tpv/features/feature_catalog/routes/catalog_routes.dart';
 import 'package:mollar_tpv/features/feature_invoice/routes/invoice_routes.dart';
 import 'package:mollar_tpv/features/feature_pos/routes/pos_routes.dart';
 import 'package:mollar_tpv/features/feature_settings/routes/settings_routes.dart';
 
 abstract final class AppRouter {
-  static final GoRouter router = GoRouter(
-    initialLocation: PosRoutes.basePath,
-    routes: [
-      // --- Feature: POS (main screen) ---
-      ...PosRoutes.routes,
+  static late final GoRouter router;
 
-      // --- Feature: Invoice (history only) ---
-      ...InvoiceRoutes.routes,
+  /// Initializes the router with the [OnboardingGuard].
+  ///
+  /// Must be called after [initDependencies] and [guard.check()].
+  static void init(OnboardingGuard guard) {
+    router = GoRouter(
+      initialLocation: PosRoutes.basePath,
+      refreshListenable: guard,
+      redirect: (context, state) {
+        final onSettings =
+            state.matchedLocation == SettingsRoutes.basePath;
 
-      // --- Feature: Catalog ---
-      ...CatalogRoutes.routes,
+        if (!guard.isConfigured && !onSettings) {
+          return SettingsRoutes.basePath;
+        }
+        return null;
+      },
+      routes: [
+        // --- Feature: POS (main screen) ---
+        ...PosRoutes.routes,
 
-      // --- Feature: Settings ---
-      ...SettingsRoutes.routes,
-    ],
-  );
+        // --- Feature: Invoice (history only) ---
+        ...InvoiceRoutes.routes,
+
+        // --- Feature: Catalog ---
+        ...CatalogRoutes.routes,
+
+        // --- Feature: Settings ---
+        ...SettingsRoutes.routes,
+      ],
+    );
+  }
 }

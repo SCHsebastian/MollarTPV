@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
+import 'package:mollar_tpv/app/router/onboarding_guard.dart';
 import 'package:mollar_tpv/core/core_data/database/app_database.dart';
+import 'package:mollar_tpv/core/core_domain/repositories/business_config_repository.dart';
 import 'package:mollar_tpv/features/feature_catalog/di/catalog_injection.dart';
 import 'package:mollar_tpv/features/feature_client/di/client_injection.dart';
 import 'package:mollar_tpv/features/feature_invoice/di/invoice_injection.dart';
@@ -32,4 +34,9 @@ Future<void> initDependencies() async {
 
   // --- Feature: Client ---
   registerClientFeature(sl);
+
+  // --- App: Onboarding Guard ---
+  sl.registerLazySingleton(
+    () => OnboardingGuard(repository: sl<BusinessConfigRepository>()),
+  );
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:mollar_tpv/app/di/injection.dart';
 import 'package:mollar_tpv/app/router/app_router.dart';
+import 'package:mollar_tpv/app/router/onboarding_guard.dart';
 import 'package:mollar_tpv/app/scaffold/app_scaffold.dart';
 import 'package:mollar_tpv/core/design_system/theme/app_theme.dart';
+import 'package:provider/provider.dart';
 
 /// Root application widget.
 ///
@@ -13,15 +16,18 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Mollar TPV',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      routerConfig: AppRouter.router,
-      builder: (context, child) {
-        return AppScaffold(child: child ?? const SizedBox.shrink());
-      },
+    return ChangeNotifierProvider<OnboardingGuard>.value(
+      value: sl<OnboardingGuard>(),
+      child: MaterialApp.router(
+        title: 'Mollar TPV',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        routerConfig: AppRouter.router,
+        builder: (context, child) {
+          return AppScaffold(child: child ?? const SizedBox.shrink());
+        },
+      ),
     );
   }
 }

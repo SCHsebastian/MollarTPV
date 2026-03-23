@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:mollar_tpv/app/router/app_router.dart';
+import 'package:mollar_tpv/app/router/onboarding_guard.dart';
 import 'package:mollar_tpv/app/scaffold/navigation_config.dart';
 import 'package:mollar_tpv/app/scaffold/navigation_state.dart';
 import 'package:mollar_tpv/core/design_system/organisms/mollar_side_rail.dart';
@@ -82,6 +83,12 @@ class _ScaffoldBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navState = context.watch<NavigationState>();
+    final guard = context.watch<OnboardingGuard>();
+
+    // During onboarding, show only the page content (no nav rail).
+    if (!guard.isConfigured) {
+      return Scaffold(body: child);
+    }
 
     return Scaffold(
       body: Row(
