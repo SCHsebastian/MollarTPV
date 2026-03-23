@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:mollar_tpv/core/core_data/database/app_database.dart';
 import 'package:mollar_tpv/features/feature_invoice/data/tables/invoice_tables.dart';
+import 'package:mollar_tpv/features/feature_invoice/domain/entities/invoice.dart'
+    show InvoiceStatus;
 
 part 'invoice_dao.g.dart';
 
@@ -53,5 +55,37 @@ class InvoiceDao extends DatabaseAccessor<AppDatabase>
     return (select(invoiceLineItems)
           ..where((t) => t.invoiceId.equals(invoiceId)))
         .get();
+  }
+
+  /// Fetch invoices with optional date range and status filters.
+  /// Returns invoices ordered by issuedAt (descending).
+  Future<List<InvoiceRecord>> fetchInvoices({
+    required DateTime? startDate,
+    required DateTime? endDate,
+    required List<InvoiceStatus>? statuses,
+  }) async {
+    final query = select(invoices);
+
+    if (startDate != null && endDate != null) {
+      query.where((invoice) =>
+          invoice.issuedAt.isBetween(
+            Constant<DateTime>(startDate),
+            Constant<DateTime>(endDate),
+          ));
+    }
+
+    if (statuses != null && statuses.isNotEmpty) {
+      final statusNames = statuses.map((s) => s.name).toList();
+      query.where((invoice) => invoice.status.isIn(statusNames));
+    }
+
+    query.orderBy([
+      (tbl) => OrderingTerm(
+        expression: tbl.issuedAt,
+        mode: OrderingMode.desc,
+      ),
+    ]);
+
+    return query.get();
   }
 }
