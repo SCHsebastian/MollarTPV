@@ -6,7 +6,7 @@ import 'package:mollar_tpv/features/feature_pos/presentation/bloc/cart_bloc.dart
 /// CartBloc depends on IssueInvoiceUseCase, which is already registered
 /// by the invoice feature. No new data-layer dependencies needed.
 void registerPosFeature(GetIt sl) {
-  sl.registerFactory(
+  sl.registerLazySingleton(
     () => CartBloc(issueInvoiceUseCase: sl()),
   );
 }

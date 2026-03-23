@@ -55,7 +55,7 @@ extension CartEventPatterns on CartEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CartProductAdded value)?  addProduct,TResult Function( CartProductDecremented value)?  decrementProduct,TResult Function( CartQuantitySet value)?  setQuantity,TResult Function( CartProductRemoved value)?  removeProduct,TResult Function( CartCleared value)?  cleared,TResult Function( CartCheckoutPressed value)?  checkoutPressed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( CartProductAdded value)?  addProduct,TResult Function( CartProductDecremented value)?  decrementProduct,TResult Function( CartQuantitySet value)?  setQuantity,TResult Function( CartProductRemoved value)?  removeProduct,TResult Function( CartCleared value)?  cleared,TResult Function( CartCheckoutPressed value)?  checkoutPressed,TResult Function( CartNewOrder value)?  newOrder,TResult Function( CartOrderSwitched value)?  switchOrder,TResult Function( CartOrderDeleted value)?  deleteOrder,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
@@ -64,7 +64,10 @@ return decrementProduct(_that);case CartQuantitySet() when setQuantity != null:
 return setQuantity(_that);case CartProductRemoved() when removeProduct != null:
 return removeProduct(_that);case CartCleared() when cleared != null:
 return cleared(_that);case CartCheckoutPressed() when checkoutPressed != null:
-return checkoutPressed(_that);case _:
+return checkoutPressed(_that);case CartNewOrder() when newOrder != null:
+return newOrder(_that);case CartOrderSwitched() when switchOrder != null:
+return switchOrder(_that);case CartOrderDeleted() when deleteOrder != null:
+return deleteOrder(_that);case _:
   return orElse();
 
 }
@@ -82,7 +85,7 @@ return checkoutPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CartProductAdded value)  addProduct,required TResult Function( CartProductDecremented value)  decrementProduct,required TResult Function( CartQuantitySet value)  setQuantity,required TResult Function( CartProductRemoved value)  removeProduct,required TResult Function( CartCleared value)  cleared,required TResult Function( CartCheckoutPressed value)  checkoutPressed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( CartProductAdded value)  addProduct,required TResult Function( CartProductDecremented value)  decrementProduct,required TResult Function( CartQuantitySet value)  setQuantity,required TResult Function( CartProductRemoved value)  removeProduct,required TResult Function( CartCleared value)  cleared,required TResult Function( CartCheckoutPressed value)  checkoutPressed,required TResult Function( CartNewOrder value)  newOrder,required TResult Function( CartOrderSwitched value)  switchOrder,required TResult Function( CartOrderDeleted value)  deleteOrder,}){
 final _that = this;
 switch (_that) {
 case CartProductAdded():
@@ -91,7 +94,10 @@ return decrementProduct(_that);case CartQuantitySet():
 return setQuantity(_that);case CartProductRemoved():
 return removeProduct(_that);case CartCleared():
 return cleared(_that);case CartCheckoutPressed():
-return checkoutPressed(_that);}
+return checkoutPressed(_that);case CartNewOrder():
+return newOrder(_that);case CartOrderSwitched():
+return switchOrder(_that);case CartOrderDeleted():
+return deleteOrder(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -105,7 +111,7 @@ return checkoutPressed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CartProductAdded value)?  addProduct,TResult? Function( CartProductDecremented value)?  decrementProduct,TResult? Function( CartQuantitySet value)?  setQuantity,TResult? Function( CartProductRemoved value)?  removeProduct,TResult? Function( CartCleared value)?  cleared,TResult? Function( CartCheckoutPressed value)?  checkoutPressed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( CartProductAdded value)?  addProduct,TResult? Function( CartProductDecremented value)?  decrementProduct,TResult? Function( CartQuantitySet value)?  setQuantity,TResult? Function( CartProductRemoved value)?  removeProduct,TResult? Function( CartCleared value)?  cleared,TResult? Function( CartCheckoutPressed value)?  checkoutPressed,TResult? Function( CartNewOrder value)?  newOrder,TResult? Function( CartOrderSwitched value)?  switchOrder,TResult? Function( CartOrderDeleted value)?  deleteOrder,}){
 final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
@@ -114,7 +120,10 @@ return decrementProduct(_that);case CartQuantitySet() when setQuantity != null:
 return setQuantity(_that);case CartProductRemoved() when removeProduct != null:
 return removeProduct(_that);case CartCleared() when cleared != null:
 return cleared(_that);case CartCheckoutPressed() when checkoutPressed != null:
-return checkoutPressed(_that);case _:
+return checkoutPressed(_that);case CartNewOrder() when newOrder != null:
+return newOrder(_that);case CartOrderSwitched() when switchOrder != null:
+return switchOrder(_that);case CartOrderDeleted() when deleteOrder != null:
+return deleteOrder(_that);case _:
   return null;
 
 }
@@ -131,7 +140,7 @@ return checkoutPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Product product)?  addProduct,TResult Function( String productId)?  decrementProduct,TResult Function( String productId,  int quantity)?  setQuantity,TResult Function( String productId)?  removeProduct,TResult Function()?  cleared,TResult Function()?  checkoutPressed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Product product)?  addProduct,TResult Function( String productId)?  decrementProduct,TResult Function( String productId,  int quantity)?  setQuantity,TResult Function( String productId)?  removeProduct,TResult Function()?  cleared,TResult Function()?  checkoutPressed,TResult Function()?  newOrder,TResult Function( int orderId)?  switchOrder,TResult Function( int orderId)?  deleteOrder,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
 return addProduct(_that.product);case CartProductDecremented() when decrementProduct != null:
@@ -139,7 +148,10 @@ return decrementProduct(_that.productId);case CartQuantitySet() when setQuantity
 return setQuantity(_that.productId,_that.quantity);case CartProductRemoved() when removeProduct != null:
 return removeProduct(_that.productId);case CartCleared() when cleared != null:
 return cleared();case CartCheckoutPressed() when checkoutPressed != null:
-return checkoutPressed();case _:
+return checkoutPressed();case CartNewOrder() when newOrder != null:
+return newOrder();case CartOrderSwitched() when switchOrder != null:
+return switchOrder(_that.orderId);case CartOrderDeleted() when deleteOrder != null:
+return deleteOrder(_that.orderId);case _:
   return orElse();
 
 }
@@ -157,7 +169,7 @@ return checkoutPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Product product)  addProduct,required TResult Function( String productId)  decrementProduct,required TResult Function( String productId,  int quantity)  setQuantity,required TResult Function( String productId)  removeProduct,required TResult Function()  cleared,required TResult Function()  checkoutPressed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Product product)  addProduct,required TResult Function( String productId)  decrementProduct,required TResult Function( String productId,  int quantity)  setQuantity,required TResult Function( String productId)  removeProduct,required TResult Function()  cleared,required TResult Function()  checkoutPressed,required TResult Function()  newOrder,required TResult Function( int orderId)  switchOrder,required TResult Function( int orderId)  deleteOrder,}) {final _that = this;
 switch (_that) {
 case CartProductAdded():
 return addProduct(_that.product);case CartProductDecremented():
@@ -165,7 +177,10 @@ return decrementProduct(_that.productId);case CartQuantitySet():
 return setQuantity(_that.productId,_that.quantity);case CartProductRemoved():
 return removeProduct(_that.productId);case CartCleared():
 return cleared();case CartCheckoutPressed():
-return checkoutPressed();}
+return checkoutPressed();case CartNewOrder():
+return newOrder();case CartOrderSwitched():
+return switchOrder(_that.orderId);case CartOrderDeleted():
+return deleteOrder(_that.orderId);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -179,7 +194,7 @@ return checkoutPressed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Product product)?  addProduct,TResult? Function( String productId)?  decrementProduct,TResult? Function( String productId,  int quantity)?  setQuantity,TResult? Function( String productId)?  removeProduct,TResult? Function()?  cleared,TResult? Function()?  checkoutPressed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Product product)?  addProduct,TResult? Function( String productId)?  decrementProduct,TResult? Function( String productId,  int quantity)?  setQuantity,TResult? Function( String productId)?  removeProduct,TResult? Function()?  cleared,TResult? Function()?  checkoutPressed,TResult? Function()?  newOrder,TResult? Function( int orderId)?  switchOrder,TResult? Function( int orderId)?  deleteOrder,}) {final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
 return addProduct(_that.product);case CartProductDecremented() when decrementProduct != null:
@@ -187,7 +202,10 @@ return decrementProduct(_that.productId);case CartQuantitySet() when setQuantity
 return setQuantity(_that.productId,_that.quantity);case CartProductRemoved() when removeProduct != null:
 return removeProduct(_that.productId);case CartCleared() when cleared != null:
 return cleared();case CartCheckoutPressed() when checkoutPressed != null:
-return checkoutPressed();case _:
+return checkoutPressed();case CartNewOrder() when newOrder != null:
+return newOrder();case CartOrderSwitched() when switchOrder != null:
+return switchOrder(_that.orderId);case CartOrderDeleted() when deleteOrder != null:
+return deleteOrder(_that.orderId);case _:
   return null;
 
 }
@@ -533,5 +551,169 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class CartNewOrder implements CartEvent {
+  const CartNewOrder();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartNewOrder);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'CartEvent.newOrder()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class CartOrderSwitched implements CartEvent {
+  const CartOrderSwitched({required this.orderId});
+  
+
+ final  int orderId;
+
+/// Create a copy of CartEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CartOrderSwitchedCopyWith<CartOrderSwitched> get copyWith => _$CartOrderSwitchedCopyWithImpl<CartOrderSwitched>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartOrderSwitched&&(identical(other.orderId, orderId) || other.orderId == orderId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,orderId);
+
+@override
+String toString() {
+  return 'CartEvent.switchOrder(orderId: $orderId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CartOrderSwitchedCopyWith<$Res> implements $CartEventCopyWith<$Res> {
+  factory $CartOrderSwitchedCopyWith(CartOrderSwitched value, $Res Function(CartOrderSwitched) _then) = _$CartOrderSwitchedCopyWithImpl;
+@useResult
+$Res call({
+ int orderId
+});
+
+
+
+
+}
+/// @nodoc
+class _$CartOrderSwitchedCopyWithImpl<$Res>
+    implements $CartOrderSwitchedCopyWith<$Res> {
+  _$CartOrderSwitchedCopyWithImpl(this._self, this._then);
+
+  final CartOrderSwitched _self;
+  final $Res Function(CartOrderSwitched) _then;
+
+/// Create a copy of CartEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? orderId = null,}) {
+  return _then(CartOrderSwitched(
+orderId: null == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class CartOrderDeleted implements CartEvent {
+  const CartOrderDeleted({required this.orderId});
+  
+
+ final  int orderId;
+
+/// Create a copy of CartEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CartOrderDeletedCopyWith<CartOrderDeleted> get copyWith => _$CartOrderDeletedCopyWithImpl<CartOrderDeleted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartOrderDeleted&&(identical(other.orderId, orderId) || other.orderId == orderId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,orderId);
+
+@override
+String toString() {
+  return 'CartEvent.deleteOrder(orderId: $orderId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $CartOrderDeletedCopyWith<$Res> implements $CartEventCopyWith<$Res> {
+  factory $CartOrderDeletedCopyWith(CartOrderDeleted value, $Res Function(CartOrderDeleted) _then) = _$CartOrderDeletedCopyWithImpl;
+@useResult
+$Res call({
+ int orderId
+});
+
+
+
+
+}
+/// @nodoc
+class _$CartOrderDeletedCopyWithImpl<$Res>
+    implements $CartOrderDeletedCopyWith<$Res> {
+  _$CartOrderDeletedCopyWithImpl(this._self, this._then);
+
+  final CartOrderDeleted _self;
+  final $Res Function(CartOrderDeleted) _then;
+
+/// Create a copy of CartEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? orderId = null,}) {
+  return _then(CartOrderDeleted(
+orderId: null == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
 
 // dart format on

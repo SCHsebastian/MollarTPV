@@ -25,4 +25,17 @@ sealed class CartEvent with _$CartEvent {
   const factory CartEvent.cleared() = CartCleared;
 
   const factory CartEvent.checkoutPressed() = CartCheckoutPressed;
+
+  /// Create a new empty order and switch to it.
+  const factory CartEvent.newOrder() = CartNewOrder;
+
+  /// Switch to an existing order by its number.
+  const factory CartEvent.switchOrder({
+    required int orderId,
+  }) = CartOrderSwitched;
+
+  /// Delete a pending order (cannot delete the active one if it's the only one).
+  const factory CartEvent.deleteOrder({
+    required int orderId,
+  }) = CartOrderDeleted;
 }

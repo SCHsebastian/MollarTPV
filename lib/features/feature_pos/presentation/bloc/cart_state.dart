@@ -7,13 +7,32 @@ part 'cart_state.freezed.dart';
 @freezed
 abstract class CartState with _$CartState {
   const factory CartState({
-    @Default([]) List<CartItem> items,
+    /// All pending orders keyed by order number.
+    @Default({1: []}) Map<int, List<CartItem>> orders,
+
+    /// Currently active order number.
+    @Default(1) int activeOrderId,
+
+    /// Next order number to assign.
+    @Default(2) int nextOrderId,
+
     @Default(false) bool isProcessing,
     String? checkoutError,
     String? checkoutInvoiceId,
   }) = _CartState;
 
   const CartState._();
+
+  /// Items of the currently active order.
+  List<CartItem> get items => orders[activeOrderId] ?? const [];
+
+  /// All order IDs that have items (non-empty orders).
+  List<int> get pendingOrderIds =>
+      orders.entries
+          .where((e) => e.value.isNotEmpty)
+          .map((e) => e.key)
+          .toList()
+        ..sort();
 
   int get totalItems => items.fold<int>(0, (sum, i) => sum + i.quantity);
 

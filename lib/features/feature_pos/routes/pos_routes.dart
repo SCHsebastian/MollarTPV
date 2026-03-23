@@ -27,8 +27,8 @@ abstract final class PosRoutes {
                   create: (_) => GetIt.instance<ProductBloc>()
                     ..add(const ProductsLoadRequested()),
                 ),
-                BlocProvider(
-                  create: (_) => GetIt.instance<CartBloc>(),
+                BlocProvider.value(
+                  value: GetIt.instance<CartBloc>(),
                 ),
               ],
               child: const PosPage(),

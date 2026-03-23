@@ -14,7 +14,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CartState {
 
- List<CartItem> get items; bool get isProcessing; String? get checkoutError; String? get checkoutInvoiceId;
+/// All pending orders keyed by order number.
+ Map<int, List<CartItem>> get orders;/// Currently active order number.
+ int get activeOrderId;/// Next order number to assign.
+ int get nextOrderId; bool get isProcessing; String? get checkoutError; String? get checkoutInvoiceId;
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +28,16 @@ $CartStateCopyWith<CartState> get copyWith => _$CartStateCopyWithImpl<CartState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartState&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartState&&const DeepCollectionEquality().equals(other.orders, orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(items),isProcessing,checkoutError,checkoutInvoiceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
 
 @override
 String toString() {
-  return 'CartState(items: $items, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
 }
 
 
@@ -45,7 +48,7 @@ abstract mixin class $CartStateCopyWith<$Res>  {
   factory $CartStateCopyWith(CartState value, $Res Function(CartState) _then) = _$CartStateCopyWithImpl;
 @useResult
 $Res call({
- List<CartItem> items, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
 });
 
 
@@ -62,10 +65,12 @@ class _$CartStateCopyWithImpl<$Res>
 
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
   return _then(_self.copyWith(
-items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
-as List<CartItem>,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
+orders: null == orders ? _self.orders : orders // ignore: cast_nullable_to_non_nullable
+as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
+as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ignore: cast_nullable_to_non_nullable
+as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
 as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
 as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -153,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<CartItem> items,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CartState() when $default != null:
-return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
   return orElse();
 
 }
@@ -174,10 +179,10 @@ return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkou
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<CartItem> items,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)  $default,) {final _that = this;
 switch (_that) {
 case _CartState():
-return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +199,10 @@ return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkou
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<CartItem> items,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,) {final _that = this;
 switch (_that) {
 case _CartState() when $default != null:
-return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
   return null;
 
 }
@@ -209,16 +214,22 @@ return $default(_that.items,_that.isProcessing,_that.checkoutError,_that.checkou
 
 
 class _CartState extends CartState {
-  const _CartState({final  List<CartItem> items = const [], this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId}): _items = items,super._();
+  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : []}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId}): _orders = orders,super._();
   
 
- final  List<CartItem> _items;
-@override@JsonKey() List<CartItem> get items {
-  if (_items is EqualUnmodifiableListView) return _items;
+/// All pending orders keyed by order number.
+ final  Map<int, List<CartItem>> _orders;
+/// All pending orders keyed by order number.
+@override@JsonKey() Map<int, List<CartItem>> get orders {
+  if (_orders is EqualUnmodifiableMapView) return _orders;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_items);
+  return EqualUnmodifiableMapView(_orders);
 }
 
+/// Currently active order number.
+@override@JsonKey() final  int activeOrderId;
+/// Next order number to assign.
+@override@JsonKey() final  int nextOrderId;
 @override@JsonKey() final  bool isProcessing;
 @override final  String? checkoutError;
 @override final  String? checkoutInvoiceId;
@@ -233,16 +244,16 @@ _$CartStateCopyWith<_CartState> get copyWith => __$CartStateCopyWithImpl<_CartSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartState&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartState&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),isProcessing,checkoutError,checkoutInvoiceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
 
 @override
 String toString() {
-  return 'CartState(items: $items, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
 }
 
 
@@ -253,7 +264,7 @@ abstract mixin class _$CartStateCopyWith<$Res> implements $CartStateCopyWith<$Re
   factory _$CartStateCopyWith(_CartState value, $Res Function(_CartState) _then) = __$CartStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<CartItem> items, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
 });
 
 
@@ -270,10 +281,12 @@ class __$CartStateCopyWithImpl<$Res>
 
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
   return _then(_CartState(
-items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
-as List<CartItem>,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
+orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
+as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
+as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ignore: cast_nullable_to_non_nullable
+as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
 as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
 as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
 as String?,

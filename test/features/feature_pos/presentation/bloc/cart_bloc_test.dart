@@ -14,6 +14,10 @@ import 'package:mollar_tpv/features/feature_pos/presentation/bloc/cart_state.dar
 
 class MockIssueInvoiceUseCase extends Mock implements IssueInvoiceUseCase {}
 
+/// Helper: creates a CartState with items in order #1 (the default).
+CartState _stateWith(List<CartItem> items) =>
+    CartState(orders: {1: items});
+
 void main() {
   late MockIssueInvoiceUseCase mockIssueInvoice;
   late CartBloc bloc;
@@ -52,84 +56,153 @@ void main() {
       build: () => bloc,
       act: (b) => b.add(const CartProductAdded(product: testProduct)),
       expect: () => [
-        const CartState(items: [CartItem(product: testProduct, quantity: 1)]),
+        _stateWith([const CartItem(product: testProduct, quantity: 1)]),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'addProduct increments qty when product already in cart',
       build: () => bloc,
-      seed: () => const CartState(
-        items: [CartItem(product: testProduct, quantity: 2)],
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 2)],
       ),
       act: (b) => b.add(const CartProductAdded(product: testProduct)),
       expect: () => [
-        const CartState(items: [CartItem(product: testProduct, quantity: 3)]),
+        _stateWith([const CartItem(product: testProduct, quantity: 3)]),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'decrementProduct reduces qty by 1',
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 3)]),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 3)],
+      ),
       act: (b) => b.add(const CartProductDecremented(productId: 'p1')),
       expect: () => [
-        const CartState(items: [CartItem(product: testProduct, quantity: 2)]),
+        _stateWith([const CartItem(product: testProduct, quantity: 2)]),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'decrementProduct removes item when qty reaches 0',
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 1)]),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 1)],
+      ),
       act: (b) => b.add(const CartProductDecremented(productId: 'p1')),
-      expect: () => [
-        const CartState(),
-      ],
+      expect: () => [_stateWith([])],
     );
 
     blocTest<CartBloc, CartState>(
       'removeProduct removes the line entirely',
       build: () => bloc,
-      seed: () => const CartState(items: [
-        CartItem(product: testProduct, quantity: 5),
-        CartItem(product: testProduct2, quantity: 2),
+      seed: () => _stateWith([
+        const CartItem(product: testProduct, quantity: 5),
+        const CartItem(product: testProduct2, quantity: 2),
       ]),
       act: (b) => b.add(const CartProductRemoved(productId: 'p1')),
       expect: () => [
-        const CartState(items: [CartItem(product: testProduct2, quantity: 2)]),
+        _stateWith([const CartItem(product: testProduct2, quantity: 2)]),
       ],
     );
 
     blocTest<CartBloc, CartState>(
-      'cleared resets cart to empty',
+      'cleared empties the active order',
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 3)]),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 3)],
+      ),
       act: (b) => b.add(const CartCleared()),
-      expect: () => [const CartState()],
+      expect: () => [_stateWith([])],
     );
 
     blocTest<CartBloc, CartState>(
       'setQuantity updates to exact value',
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 1)]),
-      act: (b) => b.add(const CartQuantitySet(productId: 'p1', quantity: 10)),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 1)],
+      ),
+      act: (b) =>
+          b.add(const CartQuantitySet(productId: 'p1', quantity: 10)),
       expect: () => [
-        const CartState(items: [CartItem(product: testProduct, quantity: 10)]),
+        _stateWith([const CartItem(product: testProduct, quantity: 10)]),
       ],
     );
 
     blocTest<CartBloc, CartState>(
       'setQuantity to 0 removes the line',
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 5)]),
-      act: (b) => b.add(const CartQuantitySet(productId: 'p1', quantity: 0)),
-      expect: () => [const CartState()],
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 5)],
+      ),
+      act: (b) =>
+          b.add(const CartQuantitySet(productId: 'p1', quantity: 0)),
+      expect: () => [_stateWith([])],
+    );
+  });
+
+  group('multi-order', () {
+    blocTest<CartBloc, CartState>(
+      'newOrder creates a new empty order and switches to it',
+      build: () => bloc,
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 1)],
+      ),
+      act: (b) => b.add(const CartNewOrder()),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.activeOrderId, 'activeOrderId', 2)
+            .having((s) => s.items, 'items', isEmpty)
+            .having(
+              (s) => s.orders[1],
+              'order1 preserved',
+              [const CartItem(product: testProduct, quantity: 1)],
+            ),
+      ],
+    );
+
+    blocTest<CartBloc, CartState>(
+      'switchOrder changes the active order',
+      build: () => bloc,
+      seed: () => CartState(
+        orders: {
+          1: [const CartItem(product: testProduct, quantity: 1)],
+          2: [const CartItem(product: testProduct2, quantity: 3)],
+        },
+        activeOrderId: 1,
+        nextOrderId: 3,
+      ),
+      act: (b) => b.add(const CartOrderSwitched(orderId: 2)),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.activeOrderId, 'activeOrderId', 2)
+            .having((s) => s.items.length, 'items', 1)
+            .having(
+              (s) => s.items.first.product,
+              'product',
+              testProduct2,
+            ),
+      ],
+    );
+
+    blocTest<CartBloc, CartState>(
+      'deleteOrder removes order and switches if active',
+      build: () => bloc,
+      seed: () => CartState(
+        orders: {
+          1: [const CartItem(product: testProduct, quantity: 1)],
+          2: [const CartItem(product: testProduct2, quantity: 3)],
+        },
+        activeOrderId: 1,
+        nextOrderId: 3,
+      ),
+      act: (b) => b.add(const CartOrderDeleted(orderId: 1)),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.activeOrderId, 'activeOrderId', 2)
+            .having((s) => s.orders.containsKey(1), 'order1 gone', false),
+      ],
     );
   });
 
@@ -142,22 +215,29 @@ void main() {
     );
 
     blocTest<CartBloc, CartState>(
-      'checkoutPressed issues invoice and clears cart on success',
+      'checkoutPressed issues invoice and switches to new empty order',
       setUp: () {
         registerFallbackValue(const IssueInvoiceParams(lineItems: []));
         when(() => mockIssueInvoice(any()))
             .thenAnswer((_) async => Right(invoiceResult));
       },
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 2)]),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 2)],
+      ),
       act: (b) => b.add(const CartCheckoutPressed()),
       expect: () => [
-        isA<CartState>().having((s) => s.isProcessing, 'isProcessing', true),
+        isA<CartState>()
+            .having((s) => s.isProcessing, 'isProcessing', true),
         isA<CartState>()
             .having((s) => s.items, 'items', isEmpty)
             .having((s) => s.checkoutInvoiceId, 'invoiceId', 'inv-1')
-            .having((s) => s.isProcessing, 'isProcessing', false),
+            .having((s) => s.isProcessing, 'isProcessing', false)
+            .having(
+              (s) => s.orders.containsKey(1),
+              'old order removed',
+              false,
+            ),
       ],
     );
 
@@ -169,11 +249,13 @@ void main() {
             .thenAnswer((_) async => const Left(CacheFailure('DB error')));
       },
       build: () => bloc,
-      seed: () =>
-          const CartState(items: [CartItem(product: testProduct, quantity: 1)]),
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 1)],
+      ),
       act: (b) => b.add(const CartCheckoutPressed()),
       expect: () => [
-        isA<CartState>().having((s) => s.isProcessing, 'isProcessing', true),
+        isA<CartState>()
+            .having((s) => s.isProcessing, 'isProcessing', true),
         isA<CartState>()
             .having((s) => s.checkoutError, 'error', 'DB error')
             .having((s) => s.isProcessing, 'isProcessing', false)
@@ -191,9 +273,9 @@ void main() {
 
   group('CartState computed properties', () {
     test('total, subtotal, taxBreakdown are correct', () {
-      const state = CartState(items: [
-        CartItem(product: testProduct, quantity: 2),
-        CartItem(product: testProduct2, quantity: 1),
+      final state = _stateWith([
+        const CartItem(product: testProduct, quantity: 2),
+        const CartItem(product: testProduct2, quantity: 1),
       ]);
 
       expect(state.total, closeTo(9.00, 0.01));

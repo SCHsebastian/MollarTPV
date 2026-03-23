@@ -26,27 +26,34 @@ class CartPanel extends StatelessWidget {
           color: theme.colorScheme.surfaceContainerLow,
           child: Column(
             children: [
-              // Header
+              // Header with order selector
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                 child: Row(
                   children: [
-                    Icon(Icons.receipt_long, color: theme.colorScheme.primary),
-                    const SizedBox(width: 8),
+                    // Order selector
                     Expanded(
-                      child: Text(
-                        'Current Order',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: _OrderSelector(state: state),
+                    ),
+                    // New order button
+                    IconButton(
+                      onPressed: () => context
+                          .read<CartBloc>()
+                          .add(const CartNewOrder()),
+                      icon: const Icon(Icons.add_circle_outline),
+                      tooltip: 'New order',
+                      iconSize: 20,
+                      visualDensity: VisualDensity.compact,
                     ),
                     if (!state.isEmpty)
-                      TextButton.icon(
-                        onPressed: () => context.read<CartBloc>().add(const CartCleared()),
-                        icon: const Icon(Icons.delete_outline, size: 18),
-                        label: const Text('Clear'),
+                      IconButton(
+                        onPressed: () => context
+                            .read<CartBloc>()
+                            .add(const CartCleared()),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Clear order',
+                        iconSize: 20,
+                        visualDensity: VisualDensity.compact,
                       ),
                   ],
                 ),
@@ -277,6 +284,84 @@ class _CartSummary extends StatelessWidget {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Dropdown (or single label) to switch between pending orders.
+class _OrderSelector extends StatelessWidget {
+  const _OrderSelector({required this.state});
+
+  final CartState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final allOrderIds = state.orders.keys.toList()..sort();
+
+    // Single order — just show the label, no dropdown.
+    if (allOrderIds.length <= 1) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.receipt_long,
+            size: 20,
+            color: theme.colorScheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            'Order #${state.activeOrderId}',
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Multiple orders — show dropdown.
+    return DropdownButtonHideUnderline(
+      child: DropdownButton<int>(
+        value: state.activeOrderId,
+        isDense: true,
+        icon: const Icon(Icons.arrow_drop_down, size: 20),
+        items: allOrderIds.map((id) {
+          final itemCount = state.orders[id]?.length ?? 0;
+          final suffix = itemCount > 0 ? ' ($itemCount)' : ' (empty)';
+          return DropdownMenuItem(
+            value: id,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.receipt_long,
+                  size: 18,
+                  color: id == state.activeOrderId
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Order #$id$suffix',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: id == state.activeOrderId
+                        ? FontWeight.w700
+                        : FontWeight.w400,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+        onChanged: (id) {
+          if (id != null) {
+            context
+                .read<CartBloc>()
+                .add(CartOrderSwitched(orderId: id));
+          }
+        },
       ),
     );
   }
