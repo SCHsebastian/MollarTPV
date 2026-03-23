@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -12,10 +13,13 @@ import 'package:mollar_tpv/features/feature_invoice/presentation/pages/issue_inv
 /// is done exclusively via named routes / path URIs.
 abstract final class InvoiceRoutes {
   /// Base path for all invoice-related screens.
-  static const String basePath = '/invoices';
+  static const String basePath = '/invoice';
 
   /// Named route for the "Issue Invoice" screen.
-  static const String issueInvoiceName = 'issue-invoice';
+  static const String issueInvoiceName = 'issue_invoice';
+
+  /// Named route for the "Invoice History" screen.
+  static const String invoiceHistoryName = 'invoice_history';
 
   /// Route definitions to be registered by the app router.
   static List<RouteBase> get routes => [
@@ -28,6 +32,19 @@ abstract final class InvoiceRoutes {
               child: const IssueInvoicePage(),
             );
           },
+          routes: [
+            GoRoute(
+              path: 'history',
+              name: invoiceHistoryName,
+              builder: (context, state) {
+                return const Scaffold(
+                  body: Center(
+                    child: Text('Invoice History (Coming Soon)'),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ];
 }
