@@ -23,6 +23,7 @@ mollar_tpv/                          # git root
 │   ├── mollar_catalog_domain/       # Product, Category + repository interfaces
 │   ├── mollar_client_domain/        # Client + repository interface
 │   ├── mollar_business_domain/      # BusinessConfig + repository interface
+│   ├── mollar_invoice_domain/       # Invoice, InvoiceLineItem + repository interface + use cases
 │   └── mollar_design_system/        # atoms, molecules, organisms, theme
 │
 ├── features/                        # feature packages
@@ -77,13 +78,14 @@ app ──→ all features, all core, all libraries
 
 feature_catalog   ──→ mollar_core, mollar_catalog_domain, mollar_design_system
 feature_client    ──→ mollar_core, mollar_client_domain, mollar_design_system
-feature_invoice   ──→ mollar_core, mollar_catalog_domain, mollar_client_domain, mollar_design_system
-feature_pos       ──→ mollar_core, mollar_catalog_domain, mollar_client_domain, mollar_design_system
+feature_invoice   ──→ mollar_core, mollar_invoice_domain, mollar_catalog_domain, mollar_client_domain, mollar_design_system
+feature_pos       ──→ mollar_core, mollar_catalog_domain, mollar_client_domain, mollar_invoice_domain, mollar_design_system, feature_catalog (TECH DEBT)
 feature_settings  ──→ mollar_core, mollar_business_domain, mollar_design_system
 
 mollar_catalog_domain  ──→ mollar_core
 mollar_client_domain   ──→ mollar_core
 mollar_business_domain ──→ mollar_core
+mollar_invoice_domain  ──→ mollar_core
 mollar_design_system   ──→ (flutter SDK only, no mollar deps)
 
 features/* → core/*         ✅
@@ -233,7 +235,8 @@ Everything under `src/` is package-private. Blocs, pages, widgets, use cases —
 
 - **`feature_pos`** — has no Drift tables. Its barrel file exports only DI and routes (no tables). It depends on `mollar_catalog_domain` and `mollar_client_domain` for read access to products and clients via DI-injected repositories.
 - **`feature_catalog`** — owns `ImageService` (catalog-specific image saving for products and categories). This service moves from `core/core_data/services/` to `feature_catalog/src/data/services/`.
-- **`feature_invoice`** — has its own entities (`Invoice`, `InvoiceLineItem`) and repository interfaces in `src/domain/`. These are intentionally kept feature-private because no other feature currently needs invoice data. If a future reporting feature needs `Invoice`, extract `mollar_invoice_domain` into `core/` at that point.
+- **`feature_invoice`** — its domain entities (`Invoice`, `InvoiceLineItem`), repository interface, and use cases have been extracted to `mollar_invoice_domain` in `core/` because `feature_pos` needs `IssueInvoiceUseCase` and `Invoice`/`InvoiceLineItem` types for checkout.
+- **`feature_pos`** — depends on `feature_catalog` as **tech debt** because `PosPage` directly uses `CategoryBloc`, `ProductBloc`, and their state/event types from the catalog presentation layer. To fully decouple, a shared catalog presentation API would need to be created in `mollar_catalog_domain`.
 
 ### libraries/ (Future Pattern)
 
