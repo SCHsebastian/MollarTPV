@@ -48,3 +48,64 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# ---------------------------------------------------------------------------
+# Melos – monorepo task runner
+# ---------------------------------------------------------------------------
+# Today we have a single package (useRootAsPackage).
+# When you extract features into packages/, add a top-level `workspace:` key
+# and these scripts will automatically run across every package.
+melos:
+  useRootAsPackage: true
+
+  scripts:
+    # --- Quality ----------------------------------------------------------
+    analyze:
+      description: Run static analysis
+      run: flutter analyze
+
+    format:
+      description: Format all Dart code
+      run: dart format .
+
+    format:check:
+      description: Check formatting (CI-friendly, no changes)
+      run: dart format --set-exit-if-changed .
+
+    # --- Testing ----------------------------------------------------------
+    test:
+      description: Run all tests with concurrency
+      run: flutter test --concurrency=4
+
+    test:unit:
+      description: Run only unit tests (no Drift / widget tests)
+      run: flutter test --concurrency=4 test/core/ test/features/feature_catalog/domain/ test/features/feature_invoice/
+
+    test:integration:
+      description: Run Drift integration tests
+      run: flutter test test/features/feature_catalog/data/ test/features/feature_client/ test/features/feature_settings/
+
+    # --- Code generation --------------------------------------------------
+    generate:
+      description: Run build_runner (freezed, drift, retrofit, json)
+      run: dart run build_runner build --delete-conflicting-outputs
+
+    generate:watch:
+      description: Watch mode for build_runner
+      run: dart run build_runner watch --delete-conflicting-outputs
+
+    # --- Maintenance ------------------------------------------------------
+    clean:
+      description: Deep clean (build dirs, generated lock files)
+      steps:
+        - flutter clean
+        - dart run build_runner clean
+
+    prepare:
+      description: Full workspace setup from scratch
+      steps:
+        - melos clean
+        - flutter pub get
+        - melos run generate
+        - melos run analyze
+        - melos run test
