@@ -9,6 +9,8 @@ environment:
 dependencies:
   fpdart: ^1.1.0
   freezed_annotation: ^3.0.0
+  mollar_business_domain:
+    path: ../mollar_business_domain
   mollar_core:
     path: ../mollar_core
 
@@ -17,6 +19,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: any
+  mocktail: any
   very_good_analysis: any
 
 resolution: workspace

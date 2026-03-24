@@ -1,15 +1,22 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
+import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
 /// Domain contract for invoice persistence.
 ///
 /// The domain layer defines WHAT it needs; the data layer decides HOW.
 /// Returns `Either<Failure, T>` for explicit, composable error handling.
 abstract class InvoiceRepository {
-  /// Creates and persists a new invoice with status [InvoiceStatus.issued].
+  /// Creates and persists a new invoice with all computed data.
   Future<Either<Failure, Invoice>> issueInvoice({
     required List<InvoiceLineItem> lineItems,
+    required InvoiceType invoiceType,
+    required String? clientId,
+    required String seriesPrefix,
+    required List<TaxBreakdown> taxBreakdowns,
+    required double totalAmount,
+    required double totalTax,
   });
 
   /// Retrieves invoices matching the given filters.

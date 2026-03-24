@@ -1,0 +1,186 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+
+class MockInvoiceRepository extends Mock implements InvoiceRepository {}
+
+class MockBusinessConfigRepository extends Mock
+    implements BusinessConfigRepository {}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(InvoiceType.f2);
+    registerFallbackValue(<InvoiceLineItem>[]);
+    registerFallbackValue(<TaxBreakdown>[]);
+  });
+
+  late IssueInvoiceUseCase useCase;
+  late MockInvoiceRepository mockInvoiceRepo;
+  late MockBusinessConfigRepository mockConfigRepo;
+
+  setUp(() {
+    mockInvoiceRepo = MockInvoiceRepository();
+    mockConfigRepo = MockBusinessConfigRepository();
+    useCase = IssueInvoiceUseCase(
+      invoiceRepository: mockInvoiceRepo,
+      businessConfigRepository: mockConfigRepo,
+    );
+  });
+
+  final sampleLineItems = [
+    const InvoiceLineItem(
+      description: 'Haircut',
+      quantity: 1,
+      unitPrice: 25,
+      ivaType: IvaType.general,
+    ),
+  ];
+
+  test('should reject F2 invoice when total > 3000€', () async {
+    final expensiveItems = [
+      const InvoiceLineItem(
+        description: 'Expensive service',
+        quantity: 1,
+        unitPrice: 3500,
+        ivaType: IvaType.general,
+      ),
+    ];
+
+    final result = await useCase(IssueInvoiceParams(
+      lineItems: expensiveItems,
+      invoiceType: InvoiceType.f2,
+    ));
+
+    expect(result.isLeft(), true);
+    result.fold(
+      (failure) => expect(failure, isA<ValidationFailure>()),
+      (_) => fail('Should have returned failure'),
+    );
+  });
+
+  test('should reject F1 invoice without clientId', () async {
+    final result = await useCase(IssueInvoiceParams(
+      lineItems: sampleLineItems,
+      invoiceType: InvoiceType.f1,
+    ));
+
+    expect(result.isLeft(), true);
+    result.fold(
+      (failure) => expect(failure, isA<ValidationFailure>()),
+      (_) => fail('Should have returned failure'),
+    );
+  });
+
+  test('should issue F2 invoice successfully', () async {
+    when(() => mockConfigRepo.getConfig()).thenAnswer(
+      (_) async => Right(_sampleConfig()),
+    );
+
+    final invoice = _sampleInvoice();
+    when(() => mockInvoiceRepo.issueInvoice(
+          lineItems: any(named: 'lineItems'),
+          invoiceType: any(named: 'invoiceType'),
+          clientId: any(named: 'clientId'),
+          seriesPrefix: any(named: 'seriesPrefix'),
+          taxBreakdowns: any(named: 'taxBreakdowns'),
+          totalAmount: any(named: 'totalAmount'),
+          totalTax: any(named: 'totalTax'),
+        )).thenAnswer((_) async => Right(invoice));
+
+    final result = await useCase(IssueInvoiceParams(
+      lineItems: sampleLineItems,
+      invoiceType: InvoiceType.f2,
+    ));
+
+    expect(result.isRight(), true);
+  });
+
+  test('should read seriesPrefix from BusinessConfig', () async {
+    when(() => mockConfigRepo.getConfig()).thenAnswer(
+      (_) async => Right(_sampleConfig()),
+    );
+
+    final invoice = _sampleInvoice();
+    when(() => mockInvoiceRepo.issueInvoice(
+          lineItems: any(named: 'lineItems'),
+          invoiceType: any(named: 'invoiceType'),
+          clientId: any(named: 'clientId'),
+          seriesPrefix: any(named: 'seriesPrefix'),
+          taxBreakdowns: any(named: 'taxBreakdowns'),
+          totalAmount: any(named: 'totalAmount'),
+          totalTax: any(named: 'totalTax'),
+        )).thenAnswer((_) async => Right(invoice));
+
+    await useCase(IssueInvoiceParams(
+      lineItems: sampleLineItems,
+      invoiceType: InvoiceType.f2,
+    ));
+
+    verify(() => mockInvoiceRepo.issueInvoice(
+          lineItems: any(named: 'lineItems'),
+          invoiceType: InvoiceType.f2,
+          clientId: null,
+          seriesPrefix: 'A',
+          taxBreakdowns: any(named: 'taxBreakdowns'),
+          totalAmount: any(named: 'totalAmount'),
+          totalTax: any(named: 'totalTax'),
+        )).called(1);
+  });
+
+  test('should fail if BusinessConfig not configured', () async {
+    when(() => mockConfigRepo.getConfig()).thenAnswer(
+      (_) async => const Right(null),
+    );
+
+    final result = await useCase(IssueInvoiceParams(
+      lineItems: sampleLineItems,
+      invoiceType: InvoiceType.f2,
+    ));
+
+    expect(result.isLeft(), true);
+  });
+}
+
+BusinessConfig _sampleConfig() => BusinessConfig(
+      nif: SpanishTaxId.parse('12345678Z').getOrElse((_) => throw Exception()),
+      nombreRazon: 'Test Business',
+      street: 'Calle Test 1',
+      postalCode: '07001',
+      city: 'Palma',
+      province: 'Illes Balears',
+      invoiceSeriesPrefix: 'A',
+      installationNumber: '001',
+      softwareId: 'MOLLAR01',
+      softwareVersion: '1.0.0',
+    );
+
+Invoice _sampleInvoice() => Invoice(
+      id: 'test-id',
+      seriesPrefix: 'A',
+      sequentialNumber: 1,
+      invoiceType: InvoiceType.f2,
+      lineItems: const [
+        InvoiceLineItem(
+          description: 'Haircut',
+          quantity: 1,
+          unitPrice: 25,
+          ivaType: IvaType.general,
+        ),
+      ],
+      taxBreakdowns: const [
+        TaxBreakdown(
+          ivaType: IvaType.general,
+          tipoImpositivo: 21,
+          baseImponible: 20.66,
+          cuotaIva: 4.34,
+        ),
+      ],
+      totalAmount: 25,
+      totalTax: 4.34,
+      issuedAt: DateTime(2026, 3, 24),
+      generatedAt: DateTime(2026, 3, 24),
+      status: InvoiceStatus.issued,
+    );
