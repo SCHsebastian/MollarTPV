@@ -4,6 +4,7 @@ import 'package:feature_invoice/src/presentation/bloc/invoice_detail_state.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// Full-screen invoice detail page used on mobile.
@@ -78,14 +79,27 @@ class _DetailBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // Header: type badge + status chip
+          Row(
+            children: [
+              Chip(
+                label: Text(
+                  invoice.invoiceType == InvoiceType.f1
+                      ? 'F1 \u2014 Completa'
+                      : 'F2 \u2014 Simplificada',
+                ),
+              ),
+              const Spacer(),
+              Chip(label: Text(invoice.status.name.toUpperCase())),
+            ],
+          ),
+          const SizedBox(height: 8),
           Text(
-            'Invoice ${invoice.id.substring(0, 8)}...',
-            style: Theme.of(context).textTheme.titleLarge,
+            invoice.displayNumber,
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 8),
           Text('Date: ${_formatDate(invoice.issuedAt)}'),
-          Text('Status: ${invoice.status.name}'),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 8),
@@ -108,20 +122,85 @@ class _DetailBody extends StatelessWidget {
           ),
           const Divider(),
           const SizedBox(height: 8),
-          // Total
+          // Tax breakdown table
+          Text(
+            'Tax Breakdown',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Table(
+            children: [
+              const TableRow(
+                children: [
+                  Text(
+                    'IVA',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Base',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Tax',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Rate',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              ...invoice.taxBreakdowns.map(
+                (b) => TableRow(
+                  children: [
+                    Text(b.ivaType.name),
+                    Text('\u20AC${b.baseImponible.toStringAsFixed(2)}'),
+                    Text('\u20AC${b.cuotaIva.toStringAsFixed(2)}'),
+                    Text('${b.tipoImpositivo.toStringAsFixed(0)}%'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          const SizedBox(height: 8),
+          // Totals
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Base:', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                '\u20AC${_fmt(invoice.totalAmount - invoice.totalTax)}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Tax:', style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                '\u20AC${invoice.totalTax.toStringAsFixed(2)}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Total:', style: Theme.of(context).textTheme.titleMedium),
               Text(
-                '${invoice.totalAmount.toStringAsFixed(2)} \u20AC',
+                '\u20AC${invoice.totalAmount.toStringAsFixed(2)}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ],
           ),
           const SizedBox(height: 24),
           // Action buttons
-          if (invoice.status != InvoiceStatus.cancelled) ...[
+          if (invoice.status != InvoiceStatus.annulled) ...[
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -178,6 +257,8 @@ class _DetailBody extends StatelessWidget {
     );
   }
 }
+
+String _fmt(double value) => value.toStringAsFixed(2);
 
 String _formatDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/'

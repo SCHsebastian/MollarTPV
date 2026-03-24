@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 class InvoiceListPage extends StatelessWidget {
@@ -192,7 +193,7 @@ class _InvoiceDetailContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Invoice ${invoice.id.substring(0, 8)}...',
+            invoice.displayNumber,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
@@ -241,14 +242,27 @@ class _InvoiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: ListTile(
-        title: Text('Invoice ${invoice.id.substring(0, 8)}...'),
+        leading: CircleAvatar(
+          backgroundColor: invoice.invoiceType == InvoiceType.f1
+              ? theme.colorScheme.primary
+              : theme.colorScheme.tertiary,
+          child: Text(
+            invoice.invoiceType == InvoiceType.f1 ? 'F1' : 'F2',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        title: Text(invoice.displayNumber),
         subtitle: Text(_formatDate(invoice.issuedAt)),
         trailing: Text(
-          '${invoice.totalAmount.toStringAsFixed(2)} \u20AC',
-          style: Theme.of(context).textTheme.titleSmall,
+          '€${invoice.totalAmount.toStringAsFixed(2)}',
+          style: theme.textTheme.titleMedium,
         ),
         onTap: onTap,
       ),
@@ -269,14 +283,27 @@ class _InvoiceListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return ListTile(
       selected: isSelected,
-      selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
-      title: Text('Invoice ${invoice.id.substring(0, 8)}...'),
+      selectedTileColor: theme.colorScheme.primaryContainer,
+      leading: CircleAvatar(
+        backgroundColor: invoice.invoiceType == InvoiceType.f1
+            ? theme.colorScheme.primary
+            : theme.colorScheme.tertiary,
+        child: Text(
+          invoice.invoiceType == InvoiceType.f1 ? 'F1' : 'F2',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      title: Text(invoice.displayNumber),
       subtitle: Text(_formatDate(invoice.issuedAt)),
       trailing: Text(
-        '${invoice.totalAmount.toStringAsFixed(2)} \u20AC',
-        style: Theme.of(context).textTheme.bodySmall,
+        '€${invoice.totalAmount.toStringAsFixed(2)}',
+        style: theme.textTheme.bodySmall,
       ),
       onTap: onTap,
     );
