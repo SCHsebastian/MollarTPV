@@ -119,9 +119,16 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             await _invoiceDao.getLineItemsByInvoiceId(record.id);
         final breakdownRecords =
             await _invoiceDao.getTaxBreakdownsByInvoiceId(record.id);
+        final hashRecord = await _invoiceDao.getHashByInvoiceId(record.id);
 
         domainInvoices.add(
-          _toDomain(record, lineItemRecords, breakdownRecords),
+          _toDomain(
+            record,
+            lineItemRecords,
+            breakdownRecords,
+            currentHash: hashRecord?.currentHash,
+            previousHash: hashRecord?.previousHash,
+          ),
         );
       }
 
@@ -143,8 +150,15 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           await _invoiceDao.getLineItemsByInvoiceId(invoiceId);
       final breakdownRecords =
           await _invoiceDao.getTaxBreakdownsByInvoiceId(invoiceId);
+      final hashRecord = await _invoiceDao.getHashByInvoiceId(invoiceId);
 
-      return Right(_toDomain(record, lineItemRecords, breakdownRecords));
+      return Right(_toDomain(
+        record,
+        lineItemRecords,
+        breakdownRecords,
+        currentHash: hashRecord?.currentHash,
+        previousHash: hashRecord?.previousHash,
+      ));
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to get invoice: $e'));
     }
@@ -175,8 +189,10 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   Invoice _toDomain(
     InvoiceRecord record,
     List<LineItemRecord> lineItemRecords,
-    List<TaxBreakdownRecord> breakdownRecords,
-  ) {
+    List<TaxBreakdownRecord> breakdownRecords, {
+    String? currentHash,
+    String? previousHash,
+  }) {
     final lineItems = lineItemRecords
         .map(
           (item) => InvoiceLineItem(
@@ -213,6 +229,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       generatedAt: record.generatedAt,
       status: InvoiceStatus.values.byName(record.status),
       clientId: record.clientId,
+      currentHash: currentHash,
+      previousHash: previousHash,
     );
   }
 }

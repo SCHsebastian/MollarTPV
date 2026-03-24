@@ -48,6 +48,8 @@ abstract class Invoice with _$Invoice {
     required DateTime generatedAt,
     required InvoiceStatus status,
     String? clientId,
+    String? currentHash,
+    String? previousHash,
   }) = _Invoice;
 
   const Invoice._();
