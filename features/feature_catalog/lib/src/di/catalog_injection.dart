@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:feature_catalog/src/data/datasources/category_dao.dart';
 import 'package:feature_catalog/src/data/datasources/product_dao.dart';
 import 'package:feature_catalog/src/data/repositories/category_repository_impl.dart';
@@ -20,13 +21,13 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 ///
 /// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
 ///
-/// **Prerequisite:** The caller must have registered a [CatalogDatabase]
-/// instance (or an AppDatabase that extends it) before calling this.
+/// **Prerequisite:** The caller must have registered a [GeneratedDatabase]
+/// instance before calling this.
 void registerCatalogFeature(GetIt sl) {
   sl
     // --- DAOs ---
-    ..registerLazySingleton(() => CategoryDao(sl()))
-    ..registerLazySingleton(() => ProductDao(sl()))
+    ..registerLazySingleton(() => CategoryDao(sl<GeneratedDatabase>()))
+    ..registerLazySingleton(() => ProductDao(sl<GeneratedDatabase>()))
 
     // --- Repositories (registered against domain interfaces) ---
     ..registerLazySingleton<CategoryRepository>(

@@ -3,7 +3,7 @@
 part of 'client_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$ClientDaoMixin on DatabaseAccessor<ClientDatabase> {
+mixin _$ClientDaoMixin on DatabaseAccessor<GeneratedDatabase> {
   $ClientsTable get clients => attachedDatabase.clients;
   ClientDaoManager get managers => ClientDaoManager(this);
 }

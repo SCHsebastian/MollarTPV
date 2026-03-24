@@ -6,12 +6,11 @@ part 'category_dao.g.dart';
 
 /// DAO for category persistence operations.
 ///
-/// Typed against [CatalogDatabase] — a feature-local abstract Drift database
-/// that declares only the catalog tables. [AppDatabase] in the app layer
-/// must extend [CatalogDatabase] so the concrete instance can be injected
-/// here without the feature knowing about the app layer.
+/// Typed against [GeneratedDatabase] so the app layer can pass any concrete
+/// Drift database (e.g. `AppDatabase`) that declares the catalog tables.
+/// The feature-local [CatalogDatabase] is still used for testing.
 @DriftAccessor(tables: [Categories, Products])
-class CategoryDao extends DatabaseAccessor<CatalogDatabase>
+class CategoryDao extends DatabaseAccessor<GeneratedDatabase>
     with _$CategoryDaoMixin {
   CategoryDao(super.attachedDatabase);
 

@@ -3,7 +3,7 @@
 part of 'business_config_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$BusinessConfigDaoMixin on DatabaseAccessor<SettingsDatabase> {
+mixin _$BusinessConfigDaoMixin on DatabaseAccessor<GeneratedDatabase> {
   $BusinessConfigsTable get businessConfigs => attachedDatabase.businessConfigs;
   BusinessConfigDaoManager get managers => BusinessConfigDaoManager(this);
 }

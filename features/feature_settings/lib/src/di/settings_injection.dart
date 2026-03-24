@@ -1,5 +1,5 @@
+import 'package:drift/drift.dart';
 import 'package:feature_settings/src/data/datasources/business_config_dao.dart';
-import 'package:feature_settings/src/data/datasources/settings_database.dart';
 import 'package:feature_settings/src/data/repositories/business_config_repository_impl.dart';
 import 'package:feature_settings/src/domain/usecases/get_business_config_use_case.dart';
 import 'package:feature_settings/src/domain/usecases/save_business_config_use_case.dart';
@@ -11,12 +11,14 @@ import 'package:mollar_business_domain/mollar_business_domain.dart';
 ///
 /// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
 ///
-/// The caller must ensure a [SettingsDatabase] instance is already registered
+/// The caller must ensure a [GeneratedDatabase] instance is already registered
 /// in [sl] before calling this function (handled by the app-level DI setup).
 void registerSettingsFeature(GetIt sl) {
   sl
     // --- DAOs ---
-    ..registerLazySingleton(() => BusinessConfigDao(sl<SettingsDatabase>()))
+    ..registerLazySingleton(
+      () => BusinessConfigDao(sl<GeneratedDatabase>()),
+    )
 
     // --- Repositories (registered against core interface) ---
     ..registerLazySingleton<BusinessConfigRepository>(

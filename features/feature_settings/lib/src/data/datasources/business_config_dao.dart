@@ -9,7 +9,7 @@ part 'business_config_dao.g.dart';
 /// Operates as a singleton-row pattern: there is only ever one active
 /// business configuration, identified by a fixed ID.
 @DriftAccessor(tables: [BusinessConfigs])
-class BusinessConfigDao extends DatabaseAccessor<SettingsDatabase>
+class BusinessConfigDao extends DatabaseAccessor<GeneratedDatabase>
     with _$BusinessConfigDaoMixin {
   BusinessConfigDao(super.attachedDatabase);
 

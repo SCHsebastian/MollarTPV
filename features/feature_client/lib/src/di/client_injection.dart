@@ -1,5 +1,5 @@
+import 'package:drift/drift.dart';
 import 'package:feature_client/src/data/datasources/client_dao.dart';
-import 'package:feature_client/src/data/datasources/client_database.dart';
 import 'package:feature_client/src/data/repositories/client_repository_impl.dart';
 import 'package:feature_client/src/domain/usecases/create_client_use_case.dart';
 import 'package:feature_client/src/domain/usecases/delete_client_use_case.dart';
@@ -14,12 +14,12 @@ import 'package:mollar_client_domain/mollar_client_domain.dart';
 ///
 /// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
 ///
-/// The caller must ensure a [ClientDatabase] instance is already registered
+/// The caller must ensure a [GeneratedDatabase] instance is already registered
 /// in [sl] before calling this function (handled by the app-level DI setup).
 void registerClientFeature(GetIt sl) {
   sl
     // --- DAOs ---
-    ..registerLazySingleton(() => ClientDao(sl<ClientDatabase>()))
+    ..registerLazySingleton(() => ClientDao(sl<GeneratedDatabase>()))
 
     // --- Repositories (registered against core interface) ---
     ..registerLazySingleton<ClientRepository>(

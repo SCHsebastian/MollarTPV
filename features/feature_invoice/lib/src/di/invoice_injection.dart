@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_dao.dart';
 import 'package:feature_invoice/src/data/repositories/invoice_repository_impl.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
@@ -36,5 +37,5 @@ void registerInvoiceFeature(GetIt sl) {
     )
 
     // --- DAO ---
-    ..registerLazySingleton(() => InvoiceDao(sl()));
+    ..registerLazySingleton(() => InvoiceDao(sl<GeneratedDatabase>()));
 }

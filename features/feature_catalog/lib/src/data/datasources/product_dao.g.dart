@@ -3,7 +3,7 @@
 part of 'product_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$ProductDaoMixin on DatabaseAccessor<CatalogDatabase> {
+mixin _$ProductDaoMixin on DatabaseAccessor<GeneratedDatabase> {
   $CategoriesTable get categories => attachedDatabase.categories;
   $ProductsTable get products => attachedDatabase.products;
   ProductDaoManager get managers => ProductDaoManager(this);

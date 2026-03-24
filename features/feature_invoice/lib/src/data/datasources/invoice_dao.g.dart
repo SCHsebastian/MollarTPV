@@ -3,7 +3,7 @@
 part of 'invoice_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$InvoiceDaoMixin on DatabaseAccessor<InvoiceDatabase> {
+mixin _$InvoiceDaoMixin on DatabaseAccessor<GeneratedDatabase> {
   $InvoicesTable get invoices => attachedDatabase.invoices;
   $InvoiceLineItemsTable get invoiceLineItems =>
       attachedDatabase.invoiceLineItems;

@@ -6,7 +6,7 @@ part 'client_dao.g.dart';
 
 /// DAO for client persistence operations.
 @DriftAccessor(tables: [Clients])
-class ClientDao extends DatabaseAccessor<ClientDatabase>
+class ClientDao extends DatabaseAccessor<GeneratedDatabase>
     with _$ClientDaoMixin {
   ClientDao(super.attachedDatabase);
 

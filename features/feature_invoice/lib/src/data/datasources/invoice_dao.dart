@@ -11,7 +11,7 @@ part 'invoice_dao.g.dart';
 /// Encapsulates all drift queries for invoices and line items.
 /// The repository depends on this DAO, keeping SQL concerns isolated.
 @DriftAccessor(tables: [Invoices, InvoiceLineItems])
-class InvoiceDao extends DatabaseAccessor<InvoiceDatabase>
+class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     with _$InvoiceDaoMixin {
   InvoiceDao(super.attachedDatabase);
 
