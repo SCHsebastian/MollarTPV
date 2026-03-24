@@ -35,7 +35,7 @@ class HashInsertData {
     InvoiceHashes,
   ],
 )
-class InvoiceDao extends DatabaseAccessor<InvoiceDatabase>
+class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     with _$InvoiceDaoMixin {
   InvoiceDao(super.attachedDatabase);
 
