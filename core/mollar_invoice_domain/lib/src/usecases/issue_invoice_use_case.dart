@@ -72,16 +72,36 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
           ));
         }
 
-        return _invoiceRepository.issueInvoice(
-          lineItems: params.lineItems,
-          invoiceType: params.invoiceType,
-          clientId: params.clientId,
-          seriesPrefix: config.invoiceSeriesPrefix,
-          taxBreakdowns: taxResult.breakdowns,
-          totalAmount: taxResult.totalAmount,
-          totalTax: taxResult.totalTax,
-          nif: config.nif.value,
-          generatedAt: _formatGeneratedAt(DateTime.now()),
+        // Clock manipulation guard: reject if now < last invoice time.
+        final timestampResult =
+            await _invoiceRepository.getLastInvoiceTimestamp(
+          config.invoiceSeriesPrefix,
+        );
+
+        return timestampResult.fold(
+          Left.new,
+          (lastTimestamp) async {
+            if (lastTimestamp != null &&
+                DateTime.now().isBefore(lastTimestamp)) {
+              return const Left(ValidationFailure(
+                'System clock appears to be behind the last invoice '
+                'timestamp. Please verify your device clock is correct '
+                'before issuing invoices.',
+              ));
+            }
+
+            return _invoiceRepository.issueInvoice(
+              lineItems: params.lineItems,
+              invoiceType: params.invoiceType,
+              clientId: params.clientId,
+              seriesPrefix: config.invoiceSeriesPrefix,
+              taxBreakdowns: taxResult.breakdowns,
+              totalAmount: taxResult.totalAmount,
+              totalTax: taxResult.totalTax,
+              nif: config.nif.value,
+              generatedAt: _formatGeneratedAt(DateTime.now()),
+            );
+          },
         );
       },
     );

@@ -209,6 +209,23 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     }
   }
 
+  @override
+  Future<Either<Failure, DateTime?>> getLastInvoiceTimestamp(
+    String seriesPrefix,
+  ) async {
+    try {
+      final lastHash =
+          await _invoiceDao.getLastHashForSeries(seriesPrefix);
+      if (lastHash == null) return const Right(null);
+
+      final invoice =
+          await _invoiceDao.getInvoiceById(lastHash.invoiceId);
+      return Right(invoice?.generatedAt);
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to get last timestamp: $e'));
+    }
+  }
+
   Invoice _toDomain(
     InvoiceRecord record,
     List<LineItemRecord> lineItemRecords,

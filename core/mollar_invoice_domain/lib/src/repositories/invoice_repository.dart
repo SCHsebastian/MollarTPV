@@ -39,4 +39,10 @@ abstract class InvoiceRepository {
 
   /// Exports an invoice to PDF and returns the file path.
   Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId);
+
+  /// Returns the generatedAt timestamp of the most recent invoice
+  /// in a [seriesPrefix]. Returns null if no invoices exist.
+  Future<Either<Failure, DateTime?>> getLastInvoiceTimestamp(
+    String seriesPrefix,
+  );
 }

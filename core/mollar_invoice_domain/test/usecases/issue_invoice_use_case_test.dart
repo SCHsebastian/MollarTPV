@@ -28,6 +28,10 @@ void main() {
       invoiceRepository: mockInvoiceRepo,
       businessConfigRepository: mockConfigRepo,
     );
+
+    // Default: no previous invoices (clock guard passes).
+    when(() => mockInvoiceRepo.getLastInvoiceTimestamp(any()))
+        .thenAnswer((_) async => const Right(null));
   });
 
   final sampleLineItems = [
