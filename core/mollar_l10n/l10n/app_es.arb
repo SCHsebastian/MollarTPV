@@ -1,5 +1,6 @@
 {
   "@@locale": "es",
+  "applicationTitle": "Mollar TPV",
   "navPos": "TPV",
   "navCatalog": "Catálogo",
   "navHistory": "Historial",
@@ -58,7 +59,7 @@
   "settingsThemeSystem": "Sistema",
   "clientsTitle": "Clientes",
   "clientsSearchHint": "Buscar clientes...",
-  "clientsEmpty": "Sin clientes.\\nPulsa + para añadir.",
+  "clientsEmpty": "Sin clientes.\nPulsa + para añadir.",
   "clientsEmptyShort": "Sin clientes.",
   "clientNew": "Nuevo cliente",
   "clientEdit": "Editar cliente",
@@ -155,9 +156,9 @@
   "catalogTitle": "Catálogo",
   "catalogTabCategories": "Categorías",
   "catalogTabProducts": "Productos",
-  "catalogEmpty": "Sin elementos aún.\\nToca + para añadir.",
-  "catalogCategoriesEmpty": "Sin categorías aún.\\nToca + para añadir.",
-  "catalogProductsEmpty": "Sin productos aún.\\nToca + para añadir.",
+  "catalogEmpty": "Sin elementos aún.\nToca + para añadir.",
+  "catalogCategoriesEmpty": "Sin categorías aún.\nToca + para añadir.",
+  "catalogProductsEmpty": "Sin productos aún.\nToca + para añadir.",
   "catalogAddCategory": "Añadir categoría",
   "catalogNewCategory": "Nueva categoría",
   "catalogEditCategory": "Editar categoría",
@@ -221,5 +222,15 @@
     }
   },
   "catalogValidationPriceRequired": "Precio obligatorio",
-  "catalogValidationPricePositive": "Debe ser mayor que 0"
+  "catalogValidationPricePositive": "Debe ser mayor que 0",
+  "invoiceVerifactuLabel": "VERI*FACTU",
+  "invoiceHashFingerprint": "Hash: {hash}",
+  "@invoiceHashFingerprint": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceVerificationQr": "Código QR de verificación"
 }

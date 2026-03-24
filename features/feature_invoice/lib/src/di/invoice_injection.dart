@@ -5,6 +5,7 @@ import 'package:feature_invoice/src/data/repositories/invoice_repository_impl.da
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// Registers all invoice feature dependencies in the service locator.
@@ -22,6 +23,7 @@ void registerInvoiceFeature(GetIt sl) {
         getInvoice: sl(),
         voidInvoice: sl(),
         exportInvoice: sl(),
+        configRepository: sl<BusinessConfigRepository>(),
       ),
     )
 

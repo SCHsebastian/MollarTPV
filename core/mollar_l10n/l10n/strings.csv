@@ -1,4 +1,5 @@
 key,es
+applicationTitle,Mollar TPV
 navPos,TPV
 navCatalog,Catálogo
 navHistory,Historial
@@ -141,3 +142,6 @@ catalogRemoveImage,Eliminar imagen
 catalogTicketLabel,Ticket: {name}
 catalogValidationPriceRequired,Precio obligatorio
 catalogValidationPricePositive,Debe ser mayor que 0
+invoiceVerifactuLabel,VERI*FACTU
+invoiceHashFingerprint,Hash: {hash}
+invoiceVerificationQr,Código QR de verificación

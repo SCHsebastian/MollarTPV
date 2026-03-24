@@ -94,6 +94,12 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
 
+  /// No description provided for @applicationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mollar TPV'**
+  String get applicationTitle;
+
   /// No description provided for @navPos.
   ///
   /// In es, this message translates to:
@@ -361,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientsEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin clientes.\\nPulsa + para añadir.'**
+  /// **'Sin clientes.\nPulsa + para añadir.'**
   String get clientsEmpty;
 
   /// No description provided for @clientsEmptyShort.
@@ -715,19 +721,19 @@ abstract class AppLocalizations {
   /// No description provided for @catalogEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin elementos aún.\\nToca + para añadir.'**
+  /// **'Sin elementos aún.\nToca + para añadir.'**
   String get catalogEmpty;
 
   /// No description provided for @catalogCategoriesEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin categorías aún.\\nToca + para añadir.'**
+  /// **'Sin categorías aún.\nToca + para añadir.'**
   String get catalogCategoriesEmpty;
 
   /// No description provided for @catalogProductsEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin productos aún.\\nToca + para añadir.'**
+  /// **'Sin productos aún.\nToca + para añadir.'**
   String get catalogProductsEmpty;
 
   /// No description provided for @catalogAddCategory.
@@ -945,6 +951,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Debe ser mayor que 0'**
   String get catalogValidationPricePositive;
+
+  /// No description provided for @invoiceVerifactuLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'VERI*FACTU'**
+  String get invoiceVerifactuLabel;
+
+  /// No description provided for @invoiceHashFingerprint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hash: {hash}'**
+  String invoiceHashFingerprint(String hash);
+
+  /// No description provided for @invoiceVerificationQr.
+  ///
+  /// In es, this message translates to:
+  /// **'Código QR de verificación'**
+  String get invoiceVerificationQr;
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,9 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get applicationTitle => 'Mollar TPV';
+
+  @override
   String get navPos => 'TPV';
 
   @override
@@ -145,7 +148,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientsSearchHint => 'Buscar clientes...';
 
   @override
-  String get clientsEmpty => 'Sin clientes.\\nPulsa + para añadir.';
+  String get clientsEmpty => 'Sin clientes.\nPulsa + para añadir.';
 
   @override
   String get clientsEmptyShort => 'Sin clientes.';
@@ -333,14 +336,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogTabProducts => 'Productos';
 
   @override
-  String get catalogEmpty => 'Sin elementos aún.\\nToca + para añadir.';
+  String get catalogEmpty => 'Sin elementos aún.\nToca + para añadir.';
 
   @override
   String get catalogCategoriesEmpty =>
-      'Sin categorías aún.\\nToca + para añadir.';
+      'Sin categorías aún.\nToca + para añadir.';
 
   @override
-  String get catalogProductsEmpty => 'Sin productos aún.\\nToca + para añadir.';
+  String get catalogProductsEmpty => 'Sin productos aún.\nToca + para añadir.';
 
   @override
   String get catalogAddCategory => 'Añadir categoría';
@@ -459,4 +462,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get catalogValidationPricePositive => 'Debe ser mayor que 0';
+
+  @override
+  String get invoiceVerifactuLabel => 'VERI*FACTU';
+
+  @override
+  String invoiceHashFingerprint(String hash) {
+    return 'Hash: $hash';
+  }
+
+  @override
+  String get invoiceVerificationQr => 'Código QR de verificación';
 }

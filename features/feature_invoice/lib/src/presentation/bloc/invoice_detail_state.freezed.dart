@@ -131,14 +131,14 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Invoice invoice)?  loaded,TResult Function( Invoice invoice)?  actionInProgress,TResult Function( Invoice invoice,  String message)?  actionSuccess,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( Invoice invoice,  String nif)?  loaded,TResult Function( Invoice invoice,  String nif)?  actionInProgress,TResult Function( Invoice invoice,  String message,  String nif)?  actionSuccess,TResult Function( Failure failure)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case InvoiceDetailInitial() when initial != null:
 return initial();case InvoiceDetailLoading() when loading != null:
 return loading();case InvoiceDetailLoaded() when loaded != null:
-return loaded(_that.invoice);case InvoiceDetailActionInProgress() when actionInProgress != null:
-return actionInProgress(_that.invoice);case InvoiceDetailActionSuccess() when actionSuccess != null:
-return actionSuccess(_that.invoice,_that.message);case InvoiceDetailError() when error != null:
+return loaded(_that.invoice,_that.nif);case InvoiceDetailActionInProgress() when actionInProgress != null:
+return actionInProgress(_that.invoice,_that.nif);case InvoiceDetailActionSuccess() when actionSuccess != null:
+return actionSuccess(_that.invoice,_that.message,_that.nif);case InvoiceDetailError() when error != null:
 return error(_that.failure);case _:
   return orElse();
 
@@ -157,14 +157,14 @@ return error(_that.failure);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Invoice invoice)  loaded,required TResult Function( Invoice invoice)  actionInProgress,required TResult Function( Invoice invoice,  String message)  actionSuccess,required TResult Function( Failure failure)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( Invoice invoice,  String nif)  loaded,required TResult Function( Invoice invoice,  String nif)  actionInProgress,required TResult Function( Invoice invoice,  String message,  String nif)  actionSuccess,required TResult Function( Failure failure)  error,}) {final _that = this;
 switch (_that) {
 case InvoiceDetailInitial():
 return initial();case InvoiceDetailLoading():
 return loading();case InvoiceDetailLoaded():
-return loaded(_that.invoice);case InvoiceDetailActionInProgress():
-return actionInProgress(_that.invoice);case InvoiceDetailActionSuccess():
-return actionSuccess(_that.invoice,_that.message);case InvoiceDetailError():
+return loaded(_that.invoice,_that.nif);case InvoiceDetailActionInProgress():
+return actionInProgress(_that.invoice,_that.nif);case InvoiceDetailActionSuccess():
+return actionSuccess(_that.invoice,_that.message,_that.nif);case InvoiceDetailError():
 return error(_that.failure);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -179,14 +179,14 @@ return error(_that.failure);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Invoice invoice)?  loaded,TResult? Function( Invoice invoice)?  actionInProgress,TResult? Function( Invoice invoice,  String message)?  actionSuccess,TResult? Function( Failure failure)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( Invoice invoice,  String nif)?  loaded,TResult? Function( Invoice invoice,  String nif)?  actionInProgress,TResult? Function( Invoice invoice,  String message,  String nif)?  actionSuccess,TResult? Function( Failure failure)?  error,}) {final _that = this;
 switch (_that) {
 case InvoiceDetailInitial() when initial != null:
 return initial();case InvoiceDetailLoading() when loading != null:
 return loading();case InvoiceDetailLoaded() when loaded != null:
-return loaded(_that.invoice);case InvoiceDetailActionInProgress() when actionInProgress != null:
-return actionInProgress(_that.invoice);case InvoiceDetailActionSuccess() when actionSuccess != null:
-return actionSuccess(_that.invoice,_that.message);case InvoiceDetailError() when error != null:
+return loaded(_that.invoice,_that.nif);case InvoiceDetailActionInProgress() when actionInProgress != null:
+return actionInProgress(_that.invoice,_that.nif);case InvoiceDetailActionSuccess() when actionSuccess != null:
+return actionSuccess(_that.invoice,_that.message,_that.nif);case InvoiceDetailError() when error != null:
 return error(_that.failure);case _:
   return null;
 
@@ -263,10 +263,11 @@ String toString() {
 
 
 class InvoiceDetailLoaded implements InvoiceDetailState {
-  const InvoiceDetailLoaded(this.invoice);
+  const InvoiceDetailLoaded({required this.invoice, this.nif = ''});
   
 
  final  Invoice invoice;
+@JsonKey() final  String nif;
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -278,16 +279,16 @@ $InvoiceDetailLoadedCopyWith<InvoiceDetailLoaded> get copyWith => _$InvoiceDetai
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailLoaded&&(identical(other.invoice, invoice) || other.invoice == invoice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailLoaded&&(identical(other.invoice, invoice) || other.invoice == invoice)&&(identical(other.nif, nif) || other.nif == nif));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,invoice);
+int get hashCode => Object.hash(runtimeType,invoice,nif);
 
 @override
 String toString() {
-  return 'InvoiceDetailState.loaded(invoice: $invoice)';
+  return 'InvoiceDetailState.loaded(invoice: $invoice, nif: $nif)';
 }
 
 
@@ -298,7 +299,7 @@ abstract mixin class $InvoiceDetailLoadedCopyWith<$Res> implements $InvoiceDetai
   factory $InvoiceDetailLoadedCopyWith(InvoiceDetailLoaded value, $Res Function(InvoiceDetailLoaded) _then) = _$InvoiceDetailLoadedCopyWithImpl;
 @useResult
 $Res call({
- Invoice invoice
+ Invoice invoice, String nif
 });
 
 
@@ -315,10 +316,11 @@ class _$InvoiceDetailLoadedCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? invoice = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? invoice = null,Object? nif = null,}) {
   return _then(InvoiceDetailLoaded(
-null == invoice ? _self.invoice : invoice // ignore: cast_nullable_to_non_nullable
-as Invoice,
+invoice: null == invoice ? _self.invoice : invoice // ignore: cast_nullable_to_non_nullable
+as Invoice,nif: null == nif ? _self.nif : nif // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -338,10 +340,11 @@ $InvoiceCopyWith<$Res> get invoice {
 
 
 class InvoiceDetailActionInProgress implements InvoiceDetailState {
-  const InvoiceDetailActionInProgress(this.invoice);
+  const InvoiceDetailActionInProgress({required this.invoice, this.nif = ''});
   
 
  final  Invoice invoice;
+@JsonKey() final  String nif;
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -353,16 +356,16 @@ $InvoiceDetailActionInProgressCopyWith<InvoiceDetailActionInProgress> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailActionInProgress&&(identical(other.invoice, invoice) || other.invoice == invoice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailActionInProgress&&(identical(other.invoice, invoice) || other.invoice == invoice)&&(identical(other.nif, nif) || other.nif == nif));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,invoice);
+int get hashCode => Object.hash(runtimeType,invoice,nif);
 
 @override
 String toString() {
-  return 'InvoiceDetailState.actionInProgress(invoice: $invoice)';
+  return 'InvoiceDetailState.actionInProgress(invoice: $invoice, nif: $nif)';
 }
 
 
@@ -373,7 +376,7 @@ abstract mixin class $InvoiceDetailActionInProgressCopyWith<$Res> implements $In
   factory $InvoiceDetailActionInProgressCopyWith(InvoiceDetailActionInProgress value, $Res Function(InvoiceDetailActionInProgress) _then) = _$InvoiceDetailActionInProgressCopyWithImpl;
 @useResult
 $Res call({
- Invoice invoice
+ Invoice invoice, String nif
 });
 
 
@@ -390,10 +393,11 @@ class _$InvoiceDetailActionInProgressCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? invoice = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? invoice = null,Object? nif = null,}) {
   return _then(InvoiceDetailActionInProgress(
-null == invoice ? _self.invoice : invoice // ignore: cast_nullable_to_non_nullable
-as Invoice,
+invoice: null == invoice ? _self.invoice : invoice // ignore: cast_nullable_to_non_nullable
+as Invoice,nif: null == nif ? _self.nif : nif // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -413,11 +417,12 @@ $InvoiceCopyWith<$Res> get invoice {
 
 
 class InvoiceDetailActionSuccess implements InvoiceDetailState {
-  const InvoiceDetailActionSuccess({required this.invoice, required this.message});
+  const InvoiceDetailActionSuccess({required this.invoice, required this.message, this.nif = ''});
   
 
  final  Invoice invoice;
  final  String message;
+@JsonKey() final  String nif;
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -429,16 +434,16 @@ $InvoiceDetailActionSuccessCopyWith<InvoiceDetailActionSuccess> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailActionSuccess&&(identical(other.invoice, invoice) || other.invoice == invoice)&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceDetailActionSuccess&&(identical(other.invoice, invoice) || other.invoice == invoice)&&(identical(other.message, message) || other.message == message)&&(identical(other.nif, nif) || other.nif == nif));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,invoice,message);
+int get hashCode => Object.hash(runtimeType,invoice,message,nif);
 
 @override
 String toString() {
-  return 'InvoiceDetailState.actionSuccess(invoice: $invoice, message: $message)';
+  return 'InvoiceDetailState.actionSuccess(invoice: $invoice, message: $message, nif: $nif)';
 }
 
 
@@ -449,7 +454,7 @@ abstract mixin class $InvoiceDetailActionSuccessCopyWith<$Res> implements $Invoi
   factory $InvoiceDetailActionSuccessCopyWith(InvoiceDetailActionSuccess value, $Res Function(InvoiceDetailActionSuccess) _then) = _$InvoiceDetailActionSuccessCopyWithImpl;
 @useResult
 $Res call({
- Invoice invoice, String message
+ Invoice invoice, String message, String nif
 });
 
 
@@ -466,10 +471,11 @@ class _$InvoiceDetailActionSuccessCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? invoice = null,Object? message = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? invoice = null,Object? message = null,Object? nif = null,}) {
   return _then(InvoiceDetailActionSuccess(
 invoice: null == invoice ? _self.invoice : invoice // ignore: cast_nullable_to_non_nullable
 as Invoice,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,nif: null == nif ? _self.nif : nif // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

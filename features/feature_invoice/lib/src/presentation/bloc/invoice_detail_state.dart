@@ -11,15 +11,20 @@ sealed class InvoiceDetailState with _$InvoiceDetailState {
 
   const factory InvoiceDetailState.loading() = InvoiceDetailLoading;
 
-  const factory InvoiceDetailState.loaded(Invoice invoice) =
-      InvoiceDetailLoaded;
+  const factory InvoiceDetailState.loaded({
+    required Invoice invoice,
+    @Default('') String nif,
+  }) = InvoiceDetailLoaded;
 
-  const factory InvoiceDetailState.actionInProgress(Invoice invoice) =
-      InvoiceDetailActionInProgress;
+  const factory InvoiceDetailState.actionInProgress({
+    required Invoice invoice,
+    @Default('') String nif,
+  }) = InvoiceDetailActionInProgress;
 
   const factory InvoiceDetailState.actionSuccess({
     required Invoice invoice,
     required String message,
+    @Default('') String nif,
   }) = InvoiceDetailActionSuccess;
 
   const factory InvoiceDetailState.error(Failure failure) =

@@ -1,6 +1,7 @@
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_event.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_state.dart';
+import 'package:feature_invoice/src/presentation/widgets/invoice_qr_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_core/mollar_core.dart';
@@ -31,12 +32,12 @@ class InvoiceDetailContent extends StatelessWidget {
           InvoiceDetailInitial() ||
           InvoiceDetailLoading() =>
             const Center(child: CircularProgressIndicator()),
-          InvoiceDetailLoaded(:final invoice) ||
-          InvoiceDetailActionSuccess(:final invoice) =>
-            _DetailBody(invoice: invoice),
-          InvoiceDetailActionInProgress(:final invoice) => Stack(
+          InvoiceDetailLoaded(:final invoice, :final nif) ||
+          InvoiceDetailActionSuccess(:final invoice, :final nif) =>
+            _DetailBody(invoice: invoice, nif: nif),
+          InvoiceDetailActionInProgress(:final invoice, :final nif) => Stack(
               children: [
-                _DetailBody(invoice: invoice),
+                _DetailBody(invoice: invoice, nif: nif),
                 const Center(child: CircularProgressIndicator()),
               ],
             ),
@@ -62,9 +63,10 @@ class InvoiceDetailContent extends StatelessWidget {
 }
 
 class _DetailBody extends StatelessWidget {
-  const _DetailBody({required this.invoice});
+  const _DetailBody({required this.invoice, required this.nif});
 
   final Invoice invoice;
+  final String nif;
 
   @override
   Widget build(BuildContext context) {
@@ -204,6 +206,8 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ),
+          // QR verification section
+          InvoiceQrSection(invoice: invoice, nif: nif),
           const SizedBox(height: 24),
           // Action buttons
           if (invoice.status != InvoiceStatus.annulled) ...[
