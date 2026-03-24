@@ -3,7 +3,6 @@ import 'package:feature_settings/src/presentation/bloc/business_settings_event.d
 import 'package:feature_settings/src/presentation/bloc/business_settings_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 
 /// Business configuration form page.
@@ -268,13 +267,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                           onPressed: isLoading ? null : _onSave,
                           icon: const Icon(Icons.save),
                           label: const Text('Guardar'),
-                        ),
-                        const SizedBox(height: 16),
-                        OutlinedButton.icon(
-                          onPressed: () =>
-                              context.goNamed('settings-clients'),
-                          icon: const Icon(Icons.people),
-                          label: const Text('Gestionar clientes'),
                         ),
                       ],
                     ),

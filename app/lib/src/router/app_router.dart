@@ -58,7 +58,18 @@ abstract final class AppRouter {
         // --- Feature: Catalog ---
         ...CatalogRoutes.routes,
 
-        // --- Feature: Client (picker for F1 invoices) ---
+        // --- Feature: Client ---
+        GoRoute(
+          path: ClientRoutes.basePath,
+          name: ClientRoutes.baseName,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => GetIt.instance<ClientBloc>()
+                ..add(const ClientsLoadRequested()),
+              child: const ClientListPage(),
+            );
+          },
+        ),
         GoRoute(
           path: ClientRoutes.selectPath,
           name: ClientRoutes.selectName,
@@ -71,7 +82,7 @@ abstract final class AppRouter {
           },
         ),
 
-        // --- Feature: Settings (with client sub-route) ---
+        // --- Feature: Settings ---
         GoRoute(
           path: SettingsRoutes.basePath,
           name: SettingsRoutes.settingsName,
@@ -90,19 +101,6 @@ abstract final class AppRouter {
               ),
             );
           },
-          routes: [
-            GoRoute(
-              path: 'clients',
-              name: 'settings-clients',
-              builder: (context, state) {
-                return BlocProvider(
-                  create: (_) => GetIt.instance<ClientBloc>()
-                    ..add(const ClientsLoadRequested()),
-                  child: const ClientListPage(),
-                );
-              },
-            ),
-          ],
         ),
       ],
     );

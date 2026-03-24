@@ -21,6 +21,12 @@ const List<SideRailItem> navigationItems = [
     route: '/history',
   ),
   SideRailItem(
+    label: 'Clients',
+    icon: Icons.people,
+    routeName: 'clients',
+    route: '/clients',
+  ),
+  SideRailItem(
     label: 'Settings',
     icon: Icons.settings,
     routeName: 'settings',
