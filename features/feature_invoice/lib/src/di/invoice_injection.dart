@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_dao.dart';
+import 'package:feature_invoice/src/data/repositories/invoice_hash_repository_impl.dart';
 import 'package:feature_invoice/src/data/repositories/invoice_repository_impl.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_bloc.dart';
@@ -33,18 +34,25 @@ void registerInvoiceFeature(GetIt sl) {
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VoidInvoiceUseCase(sl()))
     ..registerLazySingleton(() => ExportInvoiceUseCase(sl()))
+    ..registerLazySingleton(() => VerifyHashChainUseCase(
+          hashRepository: sl(),
+          hashService: sl(),
+        ))
 
     // --- Domain Services ---
     ..registerLazySingleton(
       () => const InvoiceHashService(),
     )
 
-    // --- Repository ---
+    // --- Repositories ---
     ..registerLazySingleton<InvoiceRepository>(
       () => InvoiceRepositoryImpl(
         invoiceDao: sl(),
         hashService: sl(),
       ),
+    )
+    ..registerLazySingleton<InvoiceHashRepository>(
+      () => InvoiceHashRepositoryImpl(invoiceDao: sl()),
     )
 
     // --- DAO ---

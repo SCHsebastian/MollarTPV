@@ -1,0 +1,134 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/repositories/invoice_hash_repository.dart';
+import 'package:mollar_invoice_domain/src/services/invoice_hash_service.dart';
+
+/// Result of verifying a hash chain for a single series.
+class ChainVerificationResult {
+  const ChainVerificationResult({
+    required this.seriesPrefix,
+    required this.totalLinks,
+    required this.brokenLinks,
+  });
+
+  final String seriesPrefix;
+  final int totalLinks;
+  final List<BrokenLink> brokenLinks;
+
+  bool get isValid => brokenLinks.isEmpty;
+}
+
+/// Describes a single broken link in the hash chain.
+class BrokenLink {
+  const BrokenLink({
+    required this.invoiceId,
+    required this.sequenceNumber,
+    required this.reason,
+  });
+
+  final String invoiceId;
+  final int sequenceNumber;
+  final String reason;
+}
+
+/// Walks the hash chain for a series, recomputes each hash,
+/// and confirms integrity.
+class VerifyHashChainUseCase {
+  const VerifyHashChainUseCase({
+    required InvoiceHashRepository hashRepository,
+    required InvoiceHashService hashService,
+  })  : _hashRepository = hashRepository,
+        _hashService = hashService;
+
+  final InvoiceHashRepository _hashRepository;
+  final InvoiceHashService _hashService;
+
+  /// Verifies the hash chain for a single [seriesPrefix].
+  Future<Either<Failure, ChainVerificationResult>> verify(
+    String seriesPrefix,
+  ) async {
+    final chainResult =
+        await _hashRepository.getChainForVerification(seriesPrefix);
+
+    return chainResult.fold(
+      Left.new,
+      (chain) {
+        final brokenLinks = <BrokenLink>[];
+        String? expectedPreviousHash;
+
+        for (final link in chain) {
+          // 1. Check previousHash continuity.
+          if (link.storedPreviousHash != expectedPreviousHash) {
+            brokenLinks.add(BrokenLink(
+              invoiceId: link.invoiceId,
+              sequenceNumber: link.sequenceNumber,
+              reason: 'Previous hash mismatch: '
+                  'stored="${link.storedPreviousHash}", '
+                  'expected="$expectedPreviousHash"',
+            ));
+          }
+
+          // 2. Recompute hash and compare.
+          final recomputed = _hashService.computeAltaHash(
+            nif: link.nif,
+            seriesPrefix: link.seriesPrefix,
+            issuedAt: link.issuedAt,
+            invoiceType: link.invoiceType,
+            totalTax: link.totalTax,
+            totalAmount: link.totalAmount,
+            previousHash: link.storedPreviousHash ?? '',
+            generatedAt: link.generatedAt,
+          );
+
+          if (recomputed != link.storedHash) {
+            brokenLinks.add(BrokenLink(
+              invoiceId: link.invoiceId,
+              sequenceNumber: link.sequenceNumber,
+              reason: 'Hash mismatch: stored="${link.storedHash}", '
+                  'recomputed="$recomputed"',
+            ));
+          }
+
+          expectedPreviousHash = link.storedHash;
+        }
+
+        return Right(ChainVerificationResult(
+          seriesPrefix: seriesPrefix,
+          totalLinks: chain.length,
+          brokenLinks: brokenLinks,
+        ));
+      },
+    );
+  }
+
+  /// Verifies all hash chains across all series.
+  Future<Either<Failure, List<ChainVerificationResult>>> verifyAll() async {
+    final prefixesResult = await _hashRepository.getAllSeriesPrefixes();
+
+    return prefixesResult.fold(
+      Left.new,
+      (prefixes) async {
+        final results = <ChainVerificationResult>[];
+        for (final prefix in prefixes) {
+          final result = await verify(prefix);
+          final verification = result.fold(
+            (_) => ChainVerificationResult(
+              seriesPrefix: prefix,
+              totalLinks: 0,
+              brokenLinks: [
+                const BrokenLink(
+                  invoiceId: '',
+                  sequenceNumber: 0,
+                  reason: 'Failed to load chain for verification',
+                ),
+              ],
+            ),
+            (v) => v,
+          );
+          results.add(verification);
+        }
+        return Right(results);
+      },
+    );
+  }
+}

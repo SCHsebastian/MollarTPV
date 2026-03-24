@@ -1,0 +1,186 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+
+class MockInvoiceHashRepository extends Mock
+    implements InvoiceHashRepository {}
+
+void main() {
+  late MockInvoiceHashRepository mockRepo;
+  late VerifyHashChainUseCase useCase;
+  const hashService = InvoiceHashService();
+
+  setUp(() {
+    mockRepo = MockInvoiceHashRepository();
+    useCase = VerifyHashChainUseCase(
+      hashRepository: mockRepo,
+      hashService: hashService,
+    );
+  });
+
+  HashChainLink _link({
+    required int seq,
+    required String hash,
+    String? previousHash,
+    String nif = '12345678Z',
+    String prefix = 'A',
+    double totalTax = 4.34,
+    double totalAmount = 25.00,
+    String generatedAt = '2027-01-15T19:20:30+01:00',
+  }) {
+    return HashChainLink(
+      invoiceId: 'inv-$seq',
+      seriesPrefix: prefix,
+      sequenceNumber: seq,
+      nif: nif,
+      issuedAt: DateTime(2027, 1, 15),
+      invoiceType: InvoiceType.f2,
+      totalTax: totalTax,
+      totalAmount: totalAmount,
+      generatedAt: generatedAt,
+      storedHash: hash,
+      storedPreviousHash: previousHash,
+    );
+  }
+
+  group('verify', () {
+    test('returns valid for empty chain', () async {
+      when(() => mockRepo.getChainForVerification('A'))
+          .thenAnswer((_) async => const Right([]));
+
+      final result = await useCase.verify('A');
+
+      expect(result.isRight(), true);
+      result.fold((_) {}, (verification) {
+        expect(verification.isValid, true);
+        expect(verification.brokenLinks, isEmpty);
+      });
+    });
+
+    test('returns valid for a correct single-invoice chain', () async {
+      final hash = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: 'A',
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: 4.34,
+        totalAmount: 25.00,
+        previousHash: '',
+        generatedAt: '2027-01-15T19:20:30+01:00',
+      );
+
+      when(() => mockRepo.getChainForVerification('A'))
+          .thenAnswer((_) async => Right([
+                _link(seq: 1, hash: hash),
+              ]));
+
+      final result = await useCase.verify('A');
+
+      expect(result.isRight(), true);
+      result.fold((_) {}, (v) => expect(v.isValid, true));
+    });
+
+    test('returns valid for a correct multi-invoice chain', () async {
+      final hash1 = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: 'A',
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: 4.34,
+        totalAmount: 25.00,
+        previousHash: '',
+        generatedAt: '2027-01-15T19:20:30+01:00',
+      );
+      final hash2 = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: 'A',
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: 10.00,
+        totalAmount: 50.00,
+        previousHash: hash1,
+        generatedAt: '2027-01-15T20:00:00+01:00',
+      );
+
+      when(() => mockRepo.getChainForVerification('A'))
+          .thenAnswer((_) async => Right([
+                _link(seq: 1, hash: hash1),
+                _link(
+                  seq: 2,
+                  hash: hash2,
+                  previousHash: hash1,
+                  totalTax: 10.00,
+                  totalAmount: 50.00,
+                  generatedAt: '2027-01-15T20:00:00+01:00',
+                ),
+              ]));
+
+      final result = await useCase.verify('A');
+      result.fold((_) {}, (v) => expect(v.isValid, true));
+    });
+
+    test('detects tampered hash', () async {
+      when(() => mockRepo.getChainForVerification('A'))
+          .thenAnswer((_) async => Right([
+                _link(
+                  seq: 1,
+                  hash: 'tampered_hash_value_that_is_wrong',
+                ),
+              ]));
+
+      final result = await useCase.verify('A');
+      result.fold((_) {}, (v) {
+        expect(v.isValid, false);
+        expect(v.brokenLinks.length, 1);
+        expect(v.brokenLinks.first.sequenceNumber, 1);
+      });
+    });
+
+    test('detects break in chain continuity', () async {
+      final hash1 = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: 'A',
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: 4.34,
+        totalAmount: 25.00,
+        previousHash: '',
+        generatedAt: '2027-01-15T19:20:30+01:00',
+      );
+      // hash2 is correct but its storedPreviousHash is wrong
+      final wrongPrevious = 'aaaa' * 16; // 64 chars
+      final hash2WithWrongChain = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: 'A',
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: 10.00,
+        totalAmount: 50.00,
+        previousHash: wrongPrevious,
+        generatedAt: '2027-01-15T20:00:00+01:00',
+      );
+
+      when(() => mockRepo.getChainForVerification('A'))
+          .thenAnswer((_) async => Right([
+                _link(seq: 1, hash: hash1),
+                _link(
+                  seq: 2,
+                  hash: hash2WithWrongChain,
+                  previousHash: wrongPrevious,
+                  totalTax: 10.00,
+                  totalAmount: 50.00,
+                  generatedAt: '2027-01-15T20:00:00+01:00',
+                ),
+              ]));
+
+      final result = await useCase.verify('A');
+      result.fold((_) {}, (v) {
+        expect(v.isValid, false);
+        expect(v.brokenLinks.length, 1);
+        expect(v.brokenLinks.first.sequenceNumber, 2);
+      });
+    });
+  });
+}
