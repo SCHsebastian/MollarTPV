@@ -247,15 +247,27 @@ void main() {
   group('checkout', () {
     final invoiceResult = Invoice(
       id: 'inv-1',
+      seriesPrefix: 'A',
+      sequentialNumber: 1,
+      invoiceType: InvoiceType.f2,
       lineItems: const [],
+      taxBreakdowns: const [],
+      totalAmount: 0.0,
+      totalTax: 0.0,
       issuedAt: DateTime(2026, 3, 23),
+      generatedAt: DateTime(2026, 3, 23),
       status: InvoiceStatus.issued,
     );
 
     blocTest<CartBloc, CartState>(
       'checkoutPressed issues invoice and switches to new empty order',
       setUp: () {
-        registerFallbackValue(const IssueInvoiceParams(lineItems: []));
+        registerFallbackValue(
+          const IssueInvoiceParams(
+            lineItems: [],
+            invoiceType: InvoiceType.f2,
+          ),
+        );
         when(() => mockIssueInvoice(any()))
             .thenAnswer((_) async => Right(invoiceResult));
       },
@@ -286,7 +298,12 @@ void main() {
     blocTest<CartBloc, CartState>(
       'checkoutPressed emits error on failure',
       setUp: () {
-        registerFallbackValue(const IssueInvoiceParams(lineItems: []));
+        registerFallbackValue(
+          const IssueInvoiceParams(
+            lineItems: [],
+            invoiceType: InvoiceType.f2,
+          ),
+        );
         when(() => mockIssueInvoice(any())).thenAnswer(
           (_) async => const Left(CacheFailure('DB error')),
         );
