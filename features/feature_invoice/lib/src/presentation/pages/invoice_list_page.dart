@@ -1,15 +1,16 @@
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_event.dart';
-import 'package:feature_invoice/src/presentation/bloc/invoice_detail_state.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_event.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_state.dart';
+import 'package:feature_invoice/src/presentation/widgets/invoice_detail_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 class InvoiceListPage extends StatelessWidget {
   const InvoiceListPage({super.key});
@@ -23,7 +24,7 @@ class InvoiceListPage extends StatelessWidget {
             final isWide = constraints.maxWidth >= 600;
 
             return Scaffold(
-              appBar: AppBar(title: const Text('Invoices')),
+              appBar: AppBar(title: Text(context.l10n.invoicesTitle)),
               body: switch (state) {
                 InvoiceListInitial() ||
                 InvoiceListLoading() =>
@@ -58,11 +59,11 @@ class _EmptyView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text('No invoices yet'),
+          Text(context.l10n.invoicesEmpty),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => context.goNamed('pos'),
-            child: const Text('Create Invoice'),
+            child: Text(context.l10n.invoiceCreate),
           ),
         ],
       ),
@@ -82,9 +83,12 @@ class _ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Error: $message'),
+          Text(context.l10n.errorWithMessage(message)),
           const SizedBox(height: 16),
-          ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+          ElevatedButton(
+            onPressed: onRetry,
+            child: Text(context.l10n.retry),
+          ),
         ],
       ),
     );
@@ -143,7 +147,7 @@ class _TabletLayout extends StatelessWidget {
         Expanded(
           child: state.selectedInvoiceId != null
               ? _InlineDetailPanel(invoiceId: state.selectedInvoiceId!)
-              : const Center(child: Text('Select an invoice')),
+              : Center(child: Text(context.l10n.invoiceSelectPrompt)),
         ),
       ],
     );
@@ -161,75 +165,7 @@ class _InlineDetailPanel extends StatelessWidget {
       key: ValueKey(invoiceId),
       create: (_) => GetIt.instance<InvoiceDetailBloc>()
         ..add(FetchInvoiceEvent(invoiceId)),
-      child: BlocBuilder<InvoiceDetailBloc, InvoiceDetailState>(
-        builder: (context, state) {
-          return switch (state) {
-            InvoiceDetailInitial() ||
-            InvoiceDetailLoading() =>
-              const Center(child: CircularProgressIndicator()),
-            InvoiceDetailLoaded(:final invoice) ||
-            InvoiceDetailActionInProgress(:final invoice) ||
-            InvoiceDetailActionSuccess(:final invoice) =>
-              _InvoiceDetailContent(invoice: invoice),
-            InvoiceDetailError(:final failure) =>
-              Center(child: Text('Error: ${failure.message}')),
-          };
-        },
-      ),
-    );
-  }
-}
-
-class _InvoiceDetailContent extends StatelessWidget {
-  const _InvoiceDetailContent({required this.invoice});
-
-  final Invoice invoice;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            invoice.displayNumber,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-          Text('Date: ${_formatDate(invoice.issuedAt)}'),
-          Text('Status: ${invoice.status.name}'),
-          const SizedBox(height: 16),
-          const Divider(),
-          const SizedBox(height: 8),
-          ...invoice.lineItems.map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child: Text(item.description)),
-                  Text('x${item.quantity}'),
-                  const SizedBox(width: 16),
-                  Text('${item.totalPrice.toStringAsFixed(2)} \u20AC'),
-                ],
-              ),
-            ),
-          ),
-          const Divider(),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Total:', style: Theme.of(context).textTheme.titleMedium),
-              Text(
-                '${invoice.totalAmount.toStringAsFixed(2)} \u20AC',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: InvoiceDetailContent(invoiceId: invoiceId),
     );
   }
 }
@@ -251,7 +187,9 @@ class _InvoiceCard extends StatelessWidget {
               ? theme.colorScheme.primary
               : theme.colorScheme.tertiary,
           child: Text(
-            invoice.invoiceType == InvoiceType.f1 ? 'F1' : 'F2',
+            invoice.invoiceType == InvoiceType.f1
+                ? context.l10n.invoiceTypeF1
+                : context.l10n.invoiceTypeF2,
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
