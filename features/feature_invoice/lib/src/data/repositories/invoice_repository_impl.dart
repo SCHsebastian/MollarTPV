@@ -63,7 +63,9 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         totalTax: totalTax,
         issuedAt: now,
         generatedAt: now,
-        status: InvoiceStatus.issued.name,
+        status: payments.isEmpty
+            ? InvoiceStatus.issued.name
+            : InvoiceStatus.paid.name,
       );
 
       final lineItemRecords = lineItems
@@ -93,10 +95,20 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           )
           .toList();
 
+      final paymentRecords = payments
+          .map((p) => PaymentRecord(
+                id: 0,
+                invoiceId: invoiceId,
+                method: p.method.name,
+                amount: p.amount,
+              ))
+          .toList();
+
       final result = await _invoiceDao.insertInvoiceWithDetails(
         invoice: invoiceRecord,
         items: lineItemRecords,
         breakdowns: breakdownRecords,
+        payments: paymentRecords,
         computeHash: (sequenceNumber, previousHash) {
           return _hashService.computeAltaHash(
             nif: nif,
@@ -115,6 +127,9 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         ),
       );
 
+      final issuedStatus =
+          payments.isEmpty ? InvoiceStatus.issued : InvoiceStatus.paid;
+
       return Right(
         Invoice(
           id: invoiceId,
@@ -127,10 +142,11 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           totalTax: totalTax,
           issuedAt: now,
           generatedAt: now,
-          status: InvoiceStatus.issued,
+          status: issuedStatus,
           clientId: clientId,
           currentHash: result.currentHash,
           previousHash: result.previousHash,
+          payments: payments,
         ),
       );
     } on Exception catch (e) {
@@ -159,12 +175,15 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         final breakdownRecords =
             await _invoiceDao.getTaxBreakdownsByInvoiceId(record.id);
         final hashRecord = await _invoiceDao.getHashByInvoiceId(record.id);
+        final paymentRecords =
+            await _invoiceDao.getPaymentsByInvoiceId(record.id);
 
         domainInvoices.add(
           _toDomain(
             record,
             lineItemRecords,
             breakdownRecords,
+            paymentRecords: paymentRecords,
             currentHash: hashRecord?.currentHash,
             previousHash: hashRecord?.previousHash,
           ),
@@ -190,11 +209,14 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       final breakdownRecords =
           await _invoiceDao.getTaxBreakdownsByInvoiceId(invoiceId);
       final hashRecord = await _invoiceDao.getHashByInvoiceId(invoiceId);
+      final paymentRecords =
+          await _invoiceDao.getPaymentsByInvoiceId(invoiceId);
 
       return Right(_toDomain(
         record,
         lineItemRecords,
         breakdownRecords,
+        paymentRecords: paymentRecords,
         currentHash: hashRecord?.currentHash,
         previousHash: hashRecord?.previousHash,
       ));
@@ -209,8 +231,38 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required String nif,
     required String generatedAt,
   }) async {
-    // TODO(sp5-7): Full implementation — insert anulación hash record.
-    throw UnimplementedError('Will be implemented in Task 7');
+    try {
+      final invoice = await _invoiceDao.getInvoiceById(invoiceId);
+      if (invoice == null) {
+        return Left(CacheFailure('Invoice not found: $invoiceId'));
+      }
+
+      final result = await _invoiceDao.insertAnulacionRecord(
+        invoiceId: invoiceId,
+        seriesPrefix: invoice.seriesPrefix,
+        nif: nif,
+        generatedAtIso: generatedAt,
+        computeHash: (previousHash) => _hashService.computeAnulacionHash(
+          nif: nif,
+          seriesPrefix: invoice.seriesPrefix,
+          issuedAt: invoice.issuedAt,
+          previousHash: previousHash ?? '',
+          generatedAt: generatedAt,
+        ),
+      );
+
+      // Re-fetch to get updated status and full domain object.
+      final updatedResult = await getInvoiceById(invoiceId);
+      return updatedResult.fold(
+        Left.new,
+        (updatedInvoice) => Right(VoidResult(
+          voidedInvoice: updatedInvoice,
+          anulacionHash: result.currentHash,
+        )),
+      );
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to void invoice: $e'));
+    }
   }
 
   @override
@@ -228,8 +280,121 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required String generatedAt,
     String? clientId,
   }) async {
-    // TODO(sp5-7): Full implementation — insert rectificativa into hash chain.
-    throw UnimplementedError('Will be implemented in Task 7');
+    try {
+      final invoiceId = _uuid.v4();
+      final now = DateTime.now();
+
+      final invoiceRecord = InvoiceRecord(
+        id: invoiceId,
+        seriesPrefix: seriesPrefix,
+        sequentialNumber: 0,
+        invoiceType: rectificativaType.name,
+        clientId: clientId,
+        totalAmount: totalAmount,
+        totalTax: totalTax,
+        issuedAt: now,
+        generatedAt: now,
+        status: payments.isEmpty
+            ? InvoiceStatus.issued.name
+            : InvoiceStatus.paid.name,
+        rectifiedInvoiceId: originalInvoiceId,
+        correctionMethod: correctionMethod.name,
+      );
+
+      final lineItemRecords = lineItems
+          .map((item) => LineItemRecord(
+                id: 0,
+                invoiceId: invoiceId,
+                description: item.description,
+                quantity: item.quantity,
+                unitPrice: item.unitPrice,
+                ivaType: item.ivaType.name,
+                productId: item.productId,
+              ))
+          .toList();
+
+      final breakdownRecords = taxBreakdowns
+          .map((b) => TaxBreakdownRecord(
+                id: 0,
+                invoiceId: invoiceId,
+                ivaType: b.ivaType.name,
+                tipoImpositivo: b.tipoImpositivo,
+                baseImponible: b.baseImponible,
+                cuotaIva: b.cuotaIva,
+              ))
+          .toList();
+
+      final paymentRecords = payments
+          .map((p) => PaymentRecord(
+                id: 0,
+                invoiceId: invoiceId,
+                method: p.method.name,
+                amount: p.amount,
+              ))
+          .toList();
+
+      final result = await _invoiceDao.insertInvoiceWithDetails(
+        invoice: invoiceRecord,
+        items: lineItemRecords,
+        breakdowns: breakdownRecords,
+        payments: paymentRecords,
+        computeHash: (sequenceNumber, previousHash) {
+          return _hashService.computeAltaHash(
+            nif: nif,
+            seriesPrefix: seriesPrefix,
+            issuedAt: now,
+            invoiceType: rectificativaType,
+            totalTax: totalTax,
+            totalAmount: totalAmount,
+            previousHash: previousHash ?? '',
+            generatedAt: generatedAt,
+          );
+        },
+        hashData: HashInsertData(
+          nif: nif,
+          generatedAtIso: generatedAt,
+        ),
+      );
+
+      // Mark original invoice as corrected.
+      await _invoiceDao.updateInvoiceStatus(originalInvoiceId, 'corrected');
+
+      // Build the rectificativa domain object directly from inserted data.
+      final rectificativaStatus =
+          payments.isEmpty ? InvoiceStatus.issued : InvoiceStatus.paid;
+
+      final rectificativa = Invoice(
+        id: invoiceId,
+        seriesPrefix: seriesPrefix,
+        sequentialNumber: result.sequentialNumber,
+        invoiceType: rectificativaType,
+        lineItems: lineItems,
+        taxBreakdowns: taxBreakdowns,
+        totalAmount: totalAmount,
+        totalTax: totalTax,
+        issuedAt: now,
+        generatedAt: now,
+        status: rectificativaStatus,
+        clientId: clientId,
+        currentHash: result.currentHash,
+        previousHash: result.previousHash,
+        payments: payments,
+        rectifiedInvoiceId: originalInvoiceId,
+        correctionMethod: correctionMethod,
+      );
+
+      // Re-fetch original to get its updated 'corrected' status.
+      final originalResult = await getInvoiceById(originalInvoiceId);
+      return originalResult.fold(
+        Left.new,
+        (originalInvoice) => Right(RectificativaResult(
+          rectificativa: rectificativa,
+          originalInvoice: originalInvoice,
+        )),
+      );
+    } on Exception catch (e) {
+      return Left(CacheFailure('Failed to issue rectificativa: $e'));
+    }
   }
 
   @override
@@ -314,6 +479,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     InvoiceRecord record,
     List<LineItemRecord> lineItemRecords,
     List<TaxBreakdownRecord> breakdownRecords, {
+    List<PaymentRecord> paymentRecords = const [],
     String? currentHash,
     String? previousHash,
   }) {
@@ -340,6 +506,13 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         )
         .toList();
 
+    final payments = paymentRecords
+        .map((p) => PaymentEntry(
+              method: PaymentMethod.values.byName(p.method),
+              amount: p.amount,
+            ))
+        .toList();
+
     return Invoice(
       id: record.id,
       seriesPrefix: record.seriesPrefix,
@@ -355,6 +528,11 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       clientId: record.clientId,
       currentHash: currentHash,
       previousHash: previousHash,
+      payments: payments,
+      rectifiedInvoiceId: record.rectifiedInvoiceId,
+      correctionMethod: record.correctionMethod != null
+          ? CorrectionMethod.values.byName(record.correctionMethod!)
+          : null,
     );
   }
 }
