@@ -4,6 +4,17 @@ import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
+/// Result of issuing a rectificativa.
+class RectificativaResult {
+  const RectificativaResult({
+    required this.rectificativa,
+    required this.originalInvoice,
+  });
+
+  final Invoice rectificativa;
+  final Invoice originalInvoice;
+}
+
 /// Result of voiding an invoice.
 class VoidResult {
   const VoidResult({
@@ -62,4 +73,20 @@ abstract class InvoiceRepository {
   Future<Either<Failure, DateTime?>> getLastInvoiceTimestamp(
     String seriesPrefix,
   );
+
+  /// Issues a rectificativa invoice and marks the original as corrected.
+  Future<Either<Failure, RectificativaResult>> issueRectificativa({
+    required String originalInvoiceId,
+    required CorrectionMethod correctionMethod,
+    required InvoiceType rectificativaType,
+    required List<InvoiceLineItem> lineItems,
+    required List<PaymentEntry> payments,
+    required String seriesPrefix,
+    required List<TaxBreakdown> taxBreakdowns,
+    required double totalAmount,
+    required double totalTax,
+    required String nif,
+    required String generatedAt,
+    String? clientId,
+  });
 }

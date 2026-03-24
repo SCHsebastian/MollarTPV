@@ -1,0 +1,160 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/entities/invoice.dart';
+import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
+import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
+import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
+
+/// Issues a rectificativa invoice after applying domain validations:
+/// - Original invoice must be in [InvoiceStatus.paid] state.
+/// - Rectificativa type is auto-detected: F2 → R5, F1 → R1.
+/// - Series prefix is derived: "R" + original prefix (e.g. "A" → "RA").
+/// - R5 + sustitución cannot exceed €3,000.
+/// - R1 requires a clientId.
+/// - Sustitución requires a positive total amount.
+/// - Business configuration must be present (NIF required for hash).
+/// - Device clock must not be behind the last recorded timestamp.
+class IssueRectificativaUseCase
+    extends UseCase<RectificativaResult, IssueRectificativaParams> {
+  IssueRectificativaUseCase({
+    required InvoiceRepository invoiceRepository,
+    required BusinessConfigRepository businessConfigRepository,
+    TaxBreakdownCalculator calculator = const TaxBreakdownCalculator(),
+  })  : _invoiceRepository = invoiceRepository,
+        _configRepository = businessConfigRepository,
+        _calculator = calculator;
+
+  final InvoiceRepository _invoiceRepository;
+  final BusinessConfigRepository _configRepository;
+  final TaxBreakdownCalculator _calculator;
+
+  static const double _f2MaxAmount = 3000;
+
+  static String _formatGeneratedAt(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    final offset = local.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    final iso = local.toIso8601String().split('.').first;
+    return '$iso$sign$hours:$minutes';
+  }
+
+  @override
+  Future<Either<Failure, RectificativaResult>> call(
+    IssueRectificativaParams params,
+  ) async {
+    // 1. Fetch original invoice
+    final originalResult =
+        await _invoiceRepository.getInvoiceById(params.originalInvoiceId);
+    return originalResult.fold(
+      Left.new,
+      (original) async {
+        // 2. Validate status = paid
+        if (original.status != InvoiceStatus.paid) {
+          return Left(ValidationFailure(
+            'Only paid invoices can be rectified. '
+            'Current status: ${original.status.name}.',
+          ));
+        }
+
+        // 3. Determine rectificativa type: F2 → R5, F1 → R1
+        final rectType = original.invoiceType == InvoiceType.f2
+            ? InvoiceType.r5
+            : InvoiceType.r1;
+
+        // 4. Derive series prefix: "R" + original prefix
+        final seriesPrefix = 'R${original.seriesPrefix}';
+
+        // 5. Compute tax breakdown
+        final taxResult = _calculator.calculate(params.lineItems);
+
+        // 6. Validate correction method rules
+        if (params.correctionMethod == CorrectionMethod.sustitution &&
+            taxResult.totalAmount <= 0) {
+          return const Left(ValidationFailure(
+            'Sustitución rectificativa must have a positive total amount.',
+          ));
+        }
+
+        // 7. R5 + sustitución + total > 3000€ → return specific failure
+        if (rectType == InvoiceType.r5 &&
+            params.correctionMethod == CorrectionMethod.sustitution &&
+            taxResult.totalAmount > _f2MaxAmount) {
+          return const Left(ValidationFailure(
+            'R5 rectificativa por sustitución exceeds €3,000 limit. '
+            'Use R1 with client data instead.',
+          ));
+        }
+
+        // 8. R1 requires clientId
+        if (rectType == InvoiceType.r1 && params.clientId == null) {
+          return const Left(ValidationFailure(
+            'R1 rectificativa requires a client. Please select a client.',
+          ));
+        }
+
+        // 9. Get business config
+        final configResult = await _configRepository.getConfig();
+        return configResult.fold(
+          Left.new,
+          (config) async {
+            if (config == null) {
+              return const Left(ValidationFailure(
+                'Business configuration required.',
+              ));
+            }
+
+            // 10. Clock guard
+            final tsResult =
+                await _invoiceRepository.getLastInvoiceTimestamp(seriesPrefix);
+            return tsResult.fold(
+              Left.new,
+              (lastTs) async {
+                if (lastTs != null && DateTime.now().isBefore(lastTs)) {
+                  return const Left(ValidationFailure(
+                    'System clock appears behind. Verify device clock.',
+                  ));
+                }
+
+                // 11. Delegate to repository
+                return _invoiceRepository.issueRectificativa(
+                  originalInvoiceId: params.originalInvoiceId,
+                  correctionMethod: params.correctionMethod,
+                  rectificativaType: rectType,
+                  lineItems: params.lineItems,
+                  payments: params.payments,
+                  seriesPrefix: seriesPrefix,
+                  taxBreakdowns: taxResult.breakdowns,
+                  totalAmount: taxResult.totalAmount,
+                  totalTax: taxResult.totalTax,
+                  nif: config.nif.value,
+                  generatedAt: _formatGeneratedAt(DateTime.now()),
+                  clientId: params.clientId,
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// Parameters for issuing a rectificativa invoice.
+class IssueRectificativaParams {
+  const IssueRectificativaParams({
+    required this.originalInvoiceId,
+    required this.correctionMethod,
+    required this.lineItems,
+    required this.payments,
+    this.clientId,
+  });
+
+  final String originalInvoiceId;
+  final CorrectionMethod correctionMethod;
+  final List<InvoiceLineItem> lineItems;
+  final List<PaymentEntry> payments;
+  final String? clientId;
+}

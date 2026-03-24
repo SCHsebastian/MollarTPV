@@ -214,6 +214,25 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   }
 
   @override
+  Future<Either<Failure, RectificativaResult>> issueRectificativa({
+    required String originalInvoiceId,
+    required CorrectionMethod correctionMethod,
+    required InvoiceType rectificativaType,
+    required List<InvoiceLineItem> lineItems,
+    required List<PaymentEntry> payments,
+    required String seriesPrefix,
+    required List<TaxBreakdown> taxBreakdowns,
+    required double totalAmount,
+    required double totalTax,
+    required String nif,
+    required String generatedAt,
+    String? clientId,
+  }) async {
+    // TODO(sp5-7): Full implementation — insert rectificativa into hash chain.
+    throw UnimplementedError('Will be implemented in Task 7');
+  }
+
+  @override
   Future<Either<Failure, String>> exportInvoiceToPdf(
     String invoiceId,
   ) async {
