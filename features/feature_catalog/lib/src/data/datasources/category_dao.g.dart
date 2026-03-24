@@ -3,17 +3,11 @@
 part of 'category_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$CategoryDaoMixin on DatabaseAccessor<CatalogDatabase> {
-  $CategoriesTable get categories => attachedDatabase.categories;
-  $ProductsTable get products => attachedDatabase.products;
-  CategoryDaoManager get managers => CategoryDaoManager(this);
-}
-
-class CategoryDaoManager {
-  final _$CategoryDaoMixin _db;
-  CategoryDaoManager(this._db);
-  $$CategoriesTableTableManager get categories =>
-      $$CategoriesTableTableManager(_db.attachedDatabase, _db.categories);
-  $$ProductsTableTableManager get products =>
-      $$ProductsTableTableManager(_db.attachedDatabase, _db.products);
+mixin _$CategoryDaoMixin on DatabaseAccessor<GeneratedDatabase> {
+  // ignore: avoid_dynamic_calls
+  $CategoriesTable get categories =>
+      (attachedDatabase as dynamic).categories as $CategoriesTable;
+  // ignore: avoid_dynamic_calls
+  $ProductsTable get products =>
+      (attachedDatabase as dynamic).products as $ProductsTable;
 }

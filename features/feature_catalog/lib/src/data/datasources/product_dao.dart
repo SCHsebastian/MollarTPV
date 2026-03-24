@@ -5,8 +5,10 @@ import 'package:feature_catalog/src/data/tables/catalog_tables.dart';
 part 'product_dao.g.dart';
 
 /// DAO for product persistence operations.
+///
+/// Typed against [GeneratedDatabase] — see [CategoryDao] for rationale.
 @DriftAccessor(tables: [Products])
-class ProductDao extends DatabaseAccessor<CatalogDatabase>
+class ProductDao extends DatabaseAccessor<GeneratedDatabase>
     with _$ProductDaoMixin {
   ProductDao(super.attachedDatabase);
 

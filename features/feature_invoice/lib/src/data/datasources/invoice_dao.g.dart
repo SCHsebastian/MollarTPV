@@ -4,20 +4,10 @@ part of 'invoice_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$InvoiceDaoMixin on DatabaseAccessor<GeneratedDatabase> {
-  $InvoicesTable get invoices => attachedDatabase.invoices;
+  // ignore: avoid_dynamic_calls
+  $InvoicesTable get invoices =>
+      (attachedDatabase as dynamic).invoices as $InvoicesTable;
+  // ignore: avoid_dynamic_calls
   $InvoiceLineItemsTable get invoiceLineItems =>
-      attachedDatabase.invoiceLineItems;
-  InvoiceDaoManager get managers => InvoiceDaoManager(this);
-}
-
-class InvoiceDaoManager {
-  final _$InvoiceDaoMixin _db;
-  InvoiceDaoManager(this._db);
-  $$InvoicesTableTableManager get invoices =>
-      $$InvoicesTableTableManager(_db.attachedDatabase, _db.invoices);
-  $$InvoiceLineItemsTableTableManager get invoiceLineItems =>
-      $$InvoiceLineItemsTableTableManager(
-        _db.attachedDatabase,
-        _db.invoiceLineItems,
-      );
+      (attachedDatabase as dynamic).invoiceLineItems as $InvoiceLineItemsTable;
 }

@@ -5,8 +5,12 @@ import 'package:feature_catalog/src/data/tables/catalog_tables.dart';
 part 'category_dao.g.dart';
 
 /// DAO for category persistence operations.
+///
+/// Typed against [GeneratedDatabase] so the app-layer [AppDatabase] can be
+/// injected without features importing the app package. Table getters are
+/// accessed via a runtime cast to [CatalogDatabase] inside the mixin.
 @DriftAccessor(tables: [Categories, Products])
-class CategoryDao extends DatabaseAccessor<CatalogDatabase>
+class CategoryDao extends DatabaseAccessor<GeneratedDatabase>
     with _$CategoryDaoMixin {
   CategoryDao(super.attachedDatabase);
 
