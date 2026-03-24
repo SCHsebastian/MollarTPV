@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
 import 'package:feature_invoice/src/data/tables/invoice_tables.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart'
     show InvoiceStatus;

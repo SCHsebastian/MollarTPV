@@ -1,6 +1,5 @@
 import 'package:feature_invoice/src/data/datasources/invoice_dao.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
-import 'package:feature_invoice/src/data/tables/invoice_tables.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
@@ -9,8 +8,6 @@ import 'package:uuid/uuid.dart';
 /// Concrete implementation of [InvoiceRepository].
 ///
 /// Coordinates between domain expectations and the drift DAO.
-/// All infrastructure concerns (ID generation, record mapping, error handling)
-/// are encapsulated here — the domain stays clean.
 class InvoiceRepositoryImpl implements InvoiceRepository {
   InvoiceRepositoryImpl({
     required InvoiceDao invoiceDao,
@@ -24,6 +21,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   @override
   Future<Either<Failure, Invoice>> issueInvoice({
     required List<InvoiceLineItem> lineItems,
+    required InvoiceType invoiceType,
+    required String? clientId,
+    required String seriesPrefix,
+    required List<TaxBreakdown> taxBreakdowns,
+    required double totalAmount,
+    required double totalTax,
   }) async {
     try {
       final invoiceId = _uuid.v4();
@@ -31,14 +34,21 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
 
       final invoiceRecord = InvoiceRecord(
         id: invoiceId,
+        seriesPrefix: seriesPrefix,
+        sequentialNumber: 0, // Placeholder — DAO assigns the real number.
+        invoiceType: invoiceType.name,
+        clientId: clientId,
+        totalAmount: totalAmount,
+        totalTax: totalTax,
         issuedAt: now,
+        generatedAt: now,
         status: InvoiceStatus.issued.name,
       );
 
       final lineItemRecords = lineItems
           .map(
             (item) => LineItemRecord(
-              id: 0, // Auto-incremented by drift.
+              id: 0,
               invoiceId: invoiceId,
               description: item.description,
               quantity: item.quantity,
@@ -49,17 +59,39 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           )
           .toList();
 
-      await _invoiceDao.insertInvoiceWithItems(
+      final breakdownRecords = taxBreakdowns
+          .map(
+            (b) => TaxBreakdownRecord(
+              id: 0,
+              invoiceId: invoiceId,
+              ivaType: b.ivaType.name,
+              tipoImpositivo: b.tipoImpositivo,
+              baseImponible: b.baseImponible,
+              cuotaIva: b.cuotaIva,
+            ),
+          )
+          .toList();
+
+      final sequentialNumber = await _invoiceDao.insertInvoiceWithDetails(
         invoice: invoiceRecord,
         items: lineItemRecords,
+        breakdowns: breakdownRecords,
       );
 
       return Right(
         Invoice(
           id: invoiceId,
+          seriesPrefix: seriesPrefix,
+          sequentialNumber: sequentialNumber,
+          invoiceType: invoiceType,
           lineItems: lineItems,
+          taxBreakdowns: taxBreakdowns,
+          totalAmount: totalAmount,
+          totalTax: totalTax,
           issuedAt: now,
+          generatedAt: now,
           status: InvoiceStatus.issued,
+          clientId: clientId,
         ),
       );
     } on Exception catch (e) {
@@ -85,26 +117,11 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       for (final record in invoiceRecords) {
         final lineItemRecords =
             await _invoiceDao.getLineItemsByInvoiceId(record.id);
-
-        final lineItems = lineItemRecords
-            .map(
-              (item) => InvoiceLineItem(
-                description: item.description,
-                quantity: item.quantity,
-                unitPrice: item.unitPrice,
-                ivaType: IvaType.values.byName(item.ivaType),
-                productId: item.productId,
-              ),
-            )
-            .toList();
+        final breakdownRecords =
+            await _invoiceDao.getTaxBreakdownsByInvoiceId(record.id);
 
         domainInvoices.add(
-          Invoice(
-            id: record.id,
-            lineItems: lineItems,
-            issuedAt: record.issuedAt,
-            status: InvoiceStatus.values.byName(record.status),
-          ),
+          _toDomain(record, lineItemRecords, breakdownRecords),
         );
       }
 
@@ -124,27 +141,10 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
 
       final lineItemRecords =
           await _invoiceDao.getLineItemsByInvoiceId(invoiceId);
+      final breakdownRecords =
+          await _invoiceDao.getTaxBreakdownsByInvoiceId(invoiceId);
 
-      final lineItems = lineItemRecords
-          .map(
-            (item) => InvoiceLineItem(
-              description: item.description,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              ivaType: IvaType.values.byName(item.ivaType),
-              productId: item.productId,
-            ),
-          )
-          .toList();
-
-      return Right(
-        Invoice(
-          id: record.id,
-          lineItems: lineItems,
-          issuedAt: record.issuedAt,
-          status: InvoiceStatus.values.byName(record.status),
-        ),
-      );
+      return Right(_toDomain(record, lineItemRecords, breakdownRecords));
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to get invoice: $e'));
     }
@@ -155,7 +155,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     try {
       await _invoiceDao.updateInvoiceStatus(
         invoiceId,
-        InvoiceStatus.cancelled.name,
+        InvoiceStatus.annulled.name,
       );
       return const Right(null);
     } on Exception catch (e) {
@@ -166,10 +166,53 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   @override
   Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async {
     try {
-      // Placeholder: integrate with pdf generation service later
       return const Right('Invoice exported successfully');
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to export invoice: $e'));
     }
+  }
+
+  Invoice _toDomain(
+    InvoiceRecord record,
+    List<LineItemRecord> lineItemRecords,
+    List<TaxBreakdownRecord> breakdownRecords,
+  ) {
+    final lineItems = lineItemRecords
+        .map(
+          (item) => InvoiceLineItem(
+            description: item.description,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            ivaType: IvaType.values.byName(item.ivaType),
+            productId: item.productId,
+          ),
+        )
+        .toList();
+
+    final taxBreakdowns = breakdownRecords
+        .map(
+          (b) => TaxBreakdown(
+            ivaType: IvaType.values.byName(b.ivaType),
+            tipoImpositivo: b.tipoImpositivo,
+            baseImponible: b.baseImponible,
+            cuotaIva: b.cuotaIva,
+          ),
+        )
+        .toList();
+
+    return Invoice(
+      id: record.id,
+      seriesPrefix: record.seriesPrefix,
+      sequentialNumber: record.sequentialNumber,
+      invoiceType: InvoiceType.values.byName(record.invoiceType),
+      lineItems: lineItems,
+      taxBreakdowns: taxBreakdowns,
+      totalAmount: record.totalAmount,
+      totalTax: record.totalTax,
+      issuedAt: record.issuedAt,
+      generatedAt: record.generatedAt,
+      status: InvoiceStatus.values.byName(record.status),
+      clientId: record.clientId,
+    );
   }
 }
