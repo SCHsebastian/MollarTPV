@@ -1,8 +1,14 @@
+import 'dart:io';
+
 import 'package:feature_invoice/src/data/datasources/invoice_dao.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
+import 'package:feature_invoice/src/services/receipt_data.dart';
+import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 /// Concrete implementation of [InvoiceRepository].
@@ -12,13 +18,22 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   InvoiceRepositoryImpl({
     required InvoiceDao invoiceDao,
     required InvoiceHashService hashService,
+    required BusinessConfigRepository configRepository,
+    required InvoiceQrService qrService,
+    required ReceiptPdfBuilder pdfBuilder,
     Uuid? uuid,
   })  : _invoiceDao = invoiceDao,
         _hashService = hashService,
+        _configRepository = configRepository,
+        _qrService = qrService,
+        _pdfBuilder = pdfBuilder,
         _uuid = uuid ?? const Uuid();
 
   final InvoiceDao _invoiceDao;
   final InvoiceHashService _hashService;
+  final BusinessConfigRepository _configRepository;
+  final InvoiceQrService _qrService;
+  final ReceiptPdfBuilder _pdfBuilder;
   final Uuid _uuid;
 
   @override
@@ -201,9 +216,61 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   }
 
   @override
-  Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId) async {
+  Future<Either<Failure, String>> exportInvoiceToPdf(
+    String invoiceId,
+  ) async {
     try {
-      return const Right('Invoice exported successfully');
+      // 1. Get invoice with full data
+      final invoiceResult = await getInvoiceById(invoiceId);
+      return invoiceResult.fold(
+        Left.new,
+        (invoice) async {
+          // 2. Get business config
+          final configResult = await _configRepository.getConfig();
+          return configResult.fold(
+            Left.new,
+            (config) async {
+              if (config == null) {
+                return const Left(
+                  CacheFailure('Business config required for PDF export'),
+                );
+              }
+
+              // 3. Build QR URL
+              final qrUrl = _qrService.generateVerificationUrl(
+                nif: config.nif.value,
+                seriesPrefix: invoice.seriesPrefix,
+                sequentialNumber: invoice.sequentialNumber,
+                issuedAt: invoice.issuedAt,
+                invoiceType: invoice.invoiceType,
+                totalAmount: invoice.totalAmount,
+              );
+
+              // 4. Build receipt data
+              final receiptData = ReceiptData(
+                businessName: config.nombreRazon,
+                businessNif: config.nif.value,
+                businessAddress:
+                    '${config.street}, ${config.postalCode} ${config.city}',
+                invoice: invoice,
+                qrUrl: qrUrl,
+              );
+
+              // 5. Generate PDF
+              final pdfBytes = await _pdfBuilder.build(receiptData);
+
+              // 6. Save to file
+              final dir = await getApplicationDocumentsDirectory();
+              final fileName = 'invoice_${invoice.displayNumber}'
+                  '_${DateTime.now().millisecondsSinceEpoch}.pdf';
+              final file = File('${dir.path}/$fileName');
+              await file.writeAsBytes(pdfBytes);
+
+              return Right(file.path);
+            },
+          );
+        },
+      );
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to export invoice: $e'));
     }

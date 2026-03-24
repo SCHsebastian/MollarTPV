@@ -2,21 +2,32 @@ import 'package:drift/native.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_dao.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
 import 'package:feature_invoice/src/data/repositories/invoice_repository_impl.dart';
+import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+
+class _MockBusinessConfigRepository extends Mock
+    implements BusinessConfigRepository {}
 
 void main() {
   late InvoiceDatabase db;
   late InvoiceDao dao;
   late InvoiceRepositoryImpl repo;
+  late _MockBusinessConfigRepository mockConfigRepo;
 
   setUp(() {
     db = InvoiceDatabase(NativeDatabase.memory());
     dao = InvoiceDao(db);
+    mockConfigRepo = _MockBusinessConfigRepository();
     repo = InvoiceRepositoryImpl(
       invoiceDao: dao,
       hashService: const InvoiceHashService(),
+      configRepository: mockConfigRepo,
+      qrService: const InvoiceQrService(),
+      pdfBuilder: const ReceiptPdfBuilder(),
     );
   });
 
