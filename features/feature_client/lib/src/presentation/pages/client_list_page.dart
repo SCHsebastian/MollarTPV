@@ -7,6 +7,7 @@ import 'package:feature_client/src/presentation/widgets/client_form_dialog.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Main client list page with search and CRUD operations.
 ///
@@ -68,18 +69,18 @@ class _ClientListPageState extends State<ClientListPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('¿Eliminar "${client.name}"?'),
-        content: const Text(
-          'Esta acción no se puede deshacer.',
+        title: Text(context.l10n.clientDeleteConfirm(client.name)),
+        content: Text(
+          context.l10n.actionCannotBeUndone,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Eliminar'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -94,7 +95,7 @@ class _ClientListPageState extends State<ClientListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Clientes'),
+        title: Text(context.l10n.clientsTitle),
       ),
       body: Column(
         children: [
@@ -104,7 +105,7 @@ class _ClientListPageState extends State<ClientListPage> {
               controller: _searchCtrl,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Buscar clientes...',
+                hintText: context.l10n.clientsSearchHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
@@ -132,9 +133,9 @@ class _ClientListPageState extends State<ClientListPage> {
                       child: Text(message),
                     ),
                   ClientSuccess(:final clients) => clients.isEmpty
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Sin clientes.\nPulsa + para añadir.',
+                            context.l10n.clientsEmpty,
                             textAlign: TextAlign.center,
                           ),
                         )
@@ -152,7 +153,7 @@ class _ClientListPageState extends State<ClientListPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showClientDialog(null),
         icon: const Icon(Icons.add),
-        label: const Text('Nuevo cliente'),
+        label: Text(context.l10n.clientNew),
       ),
     );
   }
@@ -191,12 +192,12 @@ class _ClientListView extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.edit),
                   onPressed: () => onEdit(client),
-                  tooltip: 'Editar',
+                  tooltip: context.l10n.clientTooltipEdit,
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete),
                   onPressed: () => onDelete(context, client),
-                  tooltip: 'Eliminar',
+                  tooltip: context.l10n.clientTooltipDelete,
                 ),
               ],
             ),

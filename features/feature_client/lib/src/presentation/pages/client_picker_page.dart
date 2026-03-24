@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Client picker page — tap a client to select and return it.
 ///
@@ -60,7 +61,7 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Seleccionar cliente'),
+        title: Text(context.l10n.clientSelectTitle),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () => context.pop(),
@@ -74,7 +75,7 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
               controller: _searchCtrl,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Buscar clientes...',
+                hintText: context.l10n.clientsSearchHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchCtrl.text.isNotEmpty
                     ? IconButton(
@@ -108,15 +109,15 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text(
-                                'Sin clientes.',
+                              Text(
+                                context.l10n.clientsEmptyShort,
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 16),
                               FilledButton.icon(
                                 onPressed: _showCreateClientDialog,
                                 icon: const Icon(Icons.add),
-                                label: const Text('Nuevo cliente'),
+                                label: Text(context.l10n.clientNew),
                               ),
                             ],
                           ),
@@ -146,7 +147,7 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateClientDialog,
         icon: const Icon(Icons.add),
-        label: const Text('Nuevo cliente'),
+        label: Text(context.l10n.clientNew),
       ),
     );
   }

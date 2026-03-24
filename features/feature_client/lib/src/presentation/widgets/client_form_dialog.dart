@@ -3,6 +3,7 @@ import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Dialog for adding or editing clients.
 ///
@@ -100,7 +101,9 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(_isEditing ? 'Editar cliente' : 'Nuevo cliente'),
+      title: Text(
+        _isEditing ? context.l10n.clientEdit : context.l10n.clientNew,
+      ),
       content: SizedBox(
         width: 400,
         child: Form(
@@ -112,13 +115,13 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
               TextFormField(
                 controller: _nifCtrl,
                 autofocus: !_isEditing,
-                decoration: const InputDecoration(
-                  labelText: 'NIF / CIF / NIE *',
-                  prefixIcon: Icon(Icons.badge_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldNifCifNie,
+                  prefixIcon: const Icon(Icons.badge_outlined),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'NIF/CIF/NIE es requerido';
+                    return context.l10n.clientValidationNifRequired;
                   }
                   return null;
                 },
@@ -128,13 +131,13 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
               TextFormField(
                 controller: _nameCtrl,
                 autofocus: _isEditing,
-                decoration: const InputDecoration(
-                  labelText: 'Nombre *',
-                  prefixIcon: Icon(Icons.person_outline),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldNombre,
+                  prefixIcon: const Icon(Icons.person_outline),
                 ),
                 validator: (v) {
                   if (v == null || v.trim().isEmpty) {
-                    return 'Nombre es requerido';
+                    return context.l10n.clientValidationNameRequired;
                   }
                   return null;
                 },
@@ -143,36 +146,36 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _streetCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Calle',
-                  prefixIcon: Icon(Icons.location_on_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldCalle,
+                  prefixIcon: const Icon(Icons.location_on_outlined),
                 ),
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _postalCodeCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'C.P.',
-                  prefixIcon: Icon(Icons.mail_outline),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldCp,
+                  prefixIcon: const Icon(Icons.mail_outline),
                 ),
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _cityCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Ciudad',
-                  prefixIcon: Icon(Icons.apartment_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldCity,
+                  prefixIcon: const Icon(Icons.apartment_outlined),
                 ),
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _provinceCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Provincia',
-                  prefixIcon: Icon(Icons.domain_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.fieldProvince,
+                  prefixIcon: const Icon(Icons.domain_outlined),
                 ),
                 onFieldSubmitted: (_) => _submit(),
               ),
@@ -183,11 +186,13 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(_isEditing ? 'Guardar' : 'Crear'),
+          child: Text(
+            _isEditing ? context.l10n.save : context.l10n.create,
+          ),
         ),
       ],
     );
