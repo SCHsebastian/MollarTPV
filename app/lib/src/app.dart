@@ -32,7 +32,7 @@ class App extends StatelessWidget {
       child: ListenableBuilder(
         listenable: preferences,
         builder: (context, _) => MaterialApp.router(
-          title: 'Mollar TPV',
+          onGenerateTitle: (context) => context.l10n.applicationTitle,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,

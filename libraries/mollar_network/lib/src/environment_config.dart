@@ -55,9 +55,9 @@ class EnvironmentConfig {
     ),
     AppEnvironment.pro: EnvironmentConfig._(
       environment: AppEnvironment.pro,
-      aeatQrBaseUrl: 'https://www2.aeat.es/wlpl/TIKE-CONT/ValidarQR',
+      aeatQrBaseUrl: 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR',
       aeatSubmissionUrl:
-          'https://www2.aeat.es/wlpl/TIKE-CONT/SuministroVNT',
+          'https://prewww2.aeat.es/wlpl/TIKE-CONT/SuministroVNT',
       enableLogging: false,
     ),
   };

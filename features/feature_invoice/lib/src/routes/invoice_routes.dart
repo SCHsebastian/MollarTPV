@@ -17,23 +17,27 @@ abstract final class InvoiceRoutes {
         GoRoute(
           path: basePath,
           name: invoiceHistoryName,
-          builder: (context, state) {
-            return BlocProvider(
+          pageBuilder: (context, state) => NoTransitionPage<void>(
+            key: state.pageKey,
+            child: BlocProvider(
               create: (_) => GetIt.instance<InvoiceListBloc>()
                 ..add(const FetchInvoicesEvent()),
               child: const InvoiceListPage(),
-            );
-          },
+            ),
+          ),
           routes: [
             GoRoute(
               path: ':id',
               name: invoiceDetailName,
-              builder: (context, state) {
+              pageBuilder: (context, state) {
                 final invoiceId = state.pathParameters['id']!;
-                return BlocProvider(
-                  create: (_) => GetIt.instance<InvoiceDetailBloc>()
-                    ..add(FetchInvoiceEvent(invoiceId)),
-                  child: InvoiceDetailPage(invoiceId: invoiceId),
+                return NoTransitionPage<void>(
+                  key: state.pageKey,
+                  child: BlocProvider(
+                    create: (_) => GetIt.instance<InvoiceDetailBloc>()
+                      ..add(FetchInvoiceEvent(invoiceId)),
+                    child: InvoiceDetailPage(invoiceId: invoiceId),
+                  ),
                 );
               },
             ),

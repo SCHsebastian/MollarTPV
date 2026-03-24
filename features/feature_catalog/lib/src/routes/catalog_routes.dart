@@ -15,8 +15,9 @@ abstract final class CatalogRoutes {
         GoRoute(
           path: basePath,
           name: catalogName,
-          builder: (context, state) {
-            return MultiBlocProvider(
+          pageBuilder: (context, state) => NoTransitionPage<void>(
+            key: state.pageKey,
+            child: MultiBlocProvider(
               providers: [
                 BlocProvider(
                   create: (_) => GetIt.instance<CategoryBloc>()
@@ -28,8 +29,8 @@ abstract final class CatalogRoutes {
                 ),
               ],
               child: const CatalogPage(),
-            );
-          },
+            ),
+          ),
         ),
       ];
 }

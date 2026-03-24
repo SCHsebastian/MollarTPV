@@ -11,6 +11,11 @@ import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 
+/// Wraps a widget in a [NoTransitionPage] to disable route animations.
+Page<void> _noTransition(GoRouterState state, Widget child) {
+  return NoTransitionPage<void>(key: state.pageKey, child: child);
+}
+
 abstract final class AppRouter {
   static late final GoRouter router;
 
@@ -35,8 +40,9 @@ abstract final class AppRouter {
         GoRoute(
           path: '/',
           name: 'pos',
-          builder: (context, state) {
-            return MultiBlocProvider(
+          pageBuilder: (context, state) => _noTransition(
+            state,
+            MultiBlocProvider(
               providers: [
                 BlocProvider(
                   create: (_) => GetIt.instance<CategoryBloc>()
@@ -51,8 +57,8 @@ abstract final class AppRouter {
                 ),
               ],
               child: const PosPage(),
-            );
-          },
+            ),
+          ),
         ),
 
         // --- Feature: Invoice (history) ---
@@ -65,41 +71,46 @@ abstract final class AppRouter {
         GoRoute(
           path: ClientRoutes.basePath,
           name: ClientRoutes.baseName,
-          builder: (context, state) {
-            return BlocProvider(
+          pageBuilder: (context, state) => _noTransition(
+            state,
+            BlocProvider(
               create: (_) => GetIt.instance<ClientBloc>()
                 ..add(const ClientsLoadRequested()),
               child: const ClientListPage(),
-            );
-          },
+            ),
+          ),
         ),
         GoRoute(
           path: ClientRoutes.selectPath,
           name: ClientRoutes.selectName,
-          builder: (context, state) {
-            return BlocProvider(
+          pageBuilder: (context, state) => _noTransition(
+            state,
+            BlocProvider(
               create: (_) => GetIt.instance<ClientBloc>()
                 ..add(const ClientsLoadRequested()),
               child: const ClientPickerPage(),
-            );
-          },
+            ),
+          ),
         ),
 
         // --- Feature: Settings ---
         GoRoute(
           path: SettingsRoutes.basePath,
           name: SettingsRoutes.settingsName,
-          builder: (context, state) {
+          pageBuilder: (context, state) {
             final prefs = context.read<AppPreferences>();
-            return ListenableBuilder(
-              listenable: prefs,
-              builder: (context, _) => SettingsHubPage(
-                themeMode: prefs.themeMode,
-                locale: prefs.locale,
-                onThemeModeChanged: prefs.setThemeMode,
-                onLocaleChanged: prefs.setLocale,
-                supportedLocales:
-                    AppLocalizations.supportedLocales.toList(),
+            return _noTransition(
+              state,
+              ListenableBuilder(
+                listenable: prefs,
+                builder: (context, _) => SettingsHubPage(
+                  themeMode: prefs.themeMode,
+                  locale: prefs.locale,
+                  onThemeModeChanged: prefs.setThemeMode,
+                  onLocaleChanged: prefs.setLocale,
+                  supportedLocales:
+                      AppLocalizations.supportedLocales.toList(),
+                ),
               ),
             );
           },
@@ -107,8 +118,9 @@ abstract final class AppRouter {
             GoRoute(
               path: SettingsRoutes.businessPath,
               name: SettingsRoutes.businessName,
-              builder: (context, state) {
-                return BlocProvider(
+              pageBuilder: (context, state) => _noTransition(
+                state,
+                BlocProvider(
                   create: (_) => GetIt.instance<BusinessSettingsBloc>()
                     ..add(const BusinessSettingsLoadRequested()),
                   child: BlocListener<BusinessSettingsBloc,
@@ -120,8 +132,8 @@ abstract final class AppRouter {
                     },
                     child: const BusinessSettingsPage(),
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ],
         ),
