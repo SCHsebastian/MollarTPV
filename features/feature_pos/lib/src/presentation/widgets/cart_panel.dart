@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 Future<void> _navigateToClientPicker(BuildContext context) async {
   final result = await GoRouter.of(context).push<Client>(
@@ -43,8 +44,8 @@ class CartPanel extends StatelessWidget {
       listener: (context, state) {
         if (state.checkoutInvoiceId != null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Invoice issued successfully!'),
+            SnackBar(
+              content: Text(context.l10n.posInvoiceSuccess),
             ),
           );
         }
@@ -72,7 +73,7 @@ class CartPanel extends StatelessWidget {
                           .read<CartBloc>()
                           .add(const CartNewOrder()),
                       icon: const Icon(Icons.add_circle_outline),
-                      tooltip: 'New order',
+                      tooltip: context.l10n.posNewOrder,
                       iconSize: 20,
                       visualDensity: VisualDensity.compact,
                     ),
@@ -85,7 +86,7 @@ class CartPanel extends StatelessWidget {
                               orderId: state.activeOrderId,
                             )),
                         icon: const Icon(Icons.close),
-                        tooltip: 'Delete order',
+                        tooltip: context.l10n.posDeleteOrder,
                         iconSize: 20,
                         visualDensity: VisualDensity.compact,
                       )
@@ -95,7 +96,7 @@ class CartPanel extends StatelessWidget {
                             .read<CartBloc>()
                             .add(const CartCleared()),
                         icon: const Icon(Icons.delete_outline),
-                        tooltip: 'Clear order',
+                        tooltip: context.l10n.posClearOrder,
                         iconSize: 20,
                         visualDensity: VisualDensity.compact,
                       ),
@@ -117,7 +118,7 @@ class CartPanel extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Tap a product to start',
+                              context.l10n.posEmptyCart,
                               style:
                                   theme.textTheme.bodyMedium?.copyWith(
                                 color: theme.colorScheme.outline,
@@ -262,11 +263,11 @@ class _CartSummary extends StatelessWidget {
 
   final CartState state;
 
-  String _ivaLabel(IvaType type) => switch (type) {
-        IvaType.general => 'IVA 21%',
-        IvaType.reducido => 'IVA 10%',
-        IvaType.superreducido => 'IVA 4%',
-        IvaType.exento => 'Exento',
+  String _ivaLabel(BuildContext context, IvaType type) => switch (type) {
+        IvaType.general => context.l10n.ivaGeneral21,
+        IvaType.reducido => context.l10n.ivaReducido10,
+        IvaType.superreducido => context.l10n.ivaSuperreducido4,
+        IvaType.exento => context.l10n.ivaExento,
       };
 
   @override
@@ -279,13 +280,13 @@ class _CartSummary extends StatelessWidget {
         children: [
           // Subtotal
           _SummaryRow(
-            label: 'Subtotal',
+            label: context.l10n.posSubtotal,
             value: '€${state.subtotal.toStringAsFixed(2)}',
           ),
           // Tax breakdown
           ...state.taxBreakdown.entries.map(
             (e) => _SummaryRow(
-              label: _ivaLabel(e.key),
+              label: _ivaLabel(context, e.key),
               value: '€${e.value.toStringAsFixed(2)}',
             ),
           ),
@@ -295,7 +296,7 @@ class _CartSummary extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'TOTAL',
+                context.l10n.posTotal,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -320,7 +321,7 @@ class _CartSummary extends StatelessWidget {
                       .read<CartBloc>()
                       .add(const CartFacturaCompletaPressed()),
               icon: const Icon(Icons.description_outlined),
-              label: const Text('Factura completa (F1)'),
+              label: Text(context.l10n.posCheckoutF1),
             ),
           ),
           const SizedBox(height: 4),
@@ -345,8 +346,10 @@ class _CartSummary extends StatelessWidget {
                   : const Icon(Icons.payment),
               label: Text(
                 state.isProcessing
-                    ? 'Processing...'
-                    : 'Pay €${state.total.toStringAsFixed(2)}',
+                    ? context.l10n.posProcessing
+                    : context.l10n.posPayAmount(
+                        state.total.toStringAsFixed(2),
+                      ),
               ),
             ),
           ),
@@ -389,7 +392,9 @@ class _OrderSelector extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            'Order #${state.activeOrderId}',
+            context.l10n.posOrderLabel(
+              state.activeOrderId.toString(),
+            ),
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -406,8 +411,13 @@ class _OrderSelector extends StatelessWidget {
         icon: const Icon(Icons.arrow_drop_down, size: 20),
         items: allOrderIds.map((id) {
           final itemCount = state.orders[id]?.length ?? 0;
-          final suffix =
-              itemCount > 0 ? ' ($itemCount)' : ' (empty)';
+          final label = itemCount > 0
+              ? context.l10n.posOrderLabelWithCount(
+                  id.toString(),
+                  itemCount.toString(),
+                )
+              : '${context.l10n.posOrderLabel(id.toString())}'
+                  ' ${context.l10n.posOrderEmpty}';
           return DropdownMenuItem(
             value: id,
             child: Row(
@@ -422,7 +432,7 @@ class _OrderSelector extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Order #$id$suffix',
+                  label,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: id == state.activeOrderId
                         ? FontWeight.w700

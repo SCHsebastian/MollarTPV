@@ -8,6 +8,7 @@ import 'package:feature_pos/src/presentation/widgets/product_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Main POS screen: left panel (categories/products), right panel (cart).
 ///
@@ -188,7 +189,7 @@ class _BackToCategories extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Text(
-              'Back to categories',
+              context.l10n.posBackToCategories,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.w600,

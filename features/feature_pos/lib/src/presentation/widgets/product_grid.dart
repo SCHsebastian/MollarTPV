@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Grid of tappable product cards for the POS screen.
 ///
@@ -24,7 +25,7 @@ class ProductGrid extends StatelessWidget {
     if (products.isEmpty) {
       return Center(
         child: Text(
-          'No products in this category.',
+          context.l10n.posNoProducts,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 color: Theme.of(context).colorScheme.outline,
               ),

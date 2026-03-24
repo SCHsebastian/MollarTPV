@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Grid of tappable category cards for the POS home view.
 ///
@@ -141,7 +142,7 @@ class _AllProductsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Todos',
+                  context.l10n.categoryAll,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onPrimaryContainer,
@@ -184,7 +185,7 @@ class _UncategorizedCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Sin categoría',
+                  context.l10n.categoryNone,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.onSurfaceVariant,

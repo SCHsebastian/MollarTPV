@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Horizontal scrollable bar of category chips.
 ///
@@ -40,7 +41,7 @@ class CategoryChipBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('Categories'),
+              label: Text(context.l10n.categories),
               selected: selectedId == null,
               onSelected: (_) => onSelected(null),
               avatar: const Icon(Icons.grid_view, size: 16),
@@ -50,7 +51,7 @@ class CategoryChipBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('Todos'),
+              label: Text(context.l10n.categoryAll),
               selected: selectedId == all,
               onSelected: (_) => onSelected(all),
             ),
@@ -76,7 +77,7 @@ class CategoryChipBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('Sin categoría'),
+              label: Text(context.l10n.categoryNone),
               selected: selectedId == uncategorized,
               onSelected: (_) => onSelected(uncategorized),
               avatar: Icon(
