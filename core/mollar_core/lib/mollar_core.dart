@@ -1,3 +1,4 @@
+export 'src/enums/invoice_type.dart';
 export 'src/enums/iva_type.dart';
 export 'src/failures/failure.dart';
 export 'src/usecases/use_case.dart';
