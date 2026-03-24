@@ -4,6 +4,7 @@ import 'package:feature_invoice/src/data/repositories/invoice_hash_repository_im
 import 'package:feature_invoice/src/data/repositories/invoice_repository_impl.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_bloc.dart';
+import 'package:feature_invoice/src/presentation/bloc/rectificativa_bloc.dart';
 import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
@@ -28,6 +29,12 @@ void registerInvoiceFeature(GetIt sl) {
         configRepository: sl<BusinessConfigRepository>(),
       ),
     )
+    ..registerFactory(
+      () => RectificativaBloc(
+        getInvoice: sl(),
+        issueRectificativa: sl(),
+      ),
+    )
 
     // --- Use Cases ---
     ..registerLazySingleton(() => IssueInvoiceUseCase(
@@ -40,6 +47,10 @@ void registerInvoiceFeature(GetIt sl) {
     ..registerLazySingleton(() => GetInvoicesUseCase(sl()))
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VoidInvoiceUseCase(
+          invoiceRepository: sl(),
+          businessConfigRepository: sl(),
+        ))
+    ..registerLazySingleton(() => IssueRectificativaUseCase(
           invoiceRepository: sl(),
           businessConfigRepository: sl(),
         ))
