@@ -7,16 +7,16 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
-  mollar_core:
-    path: ../mollar_core
   fpdart: ^1.1.0
   freezed_annotation: ^3.0.0
+  mollar_core:
+    path: ../mollar_core
 
 dev_dependencies:
   build_runner: any
-  freezed: any
   flutter_test:
     sdk: flutter
+  freezed: any
   very_good_analysis: any
 
 resolution: workspace
