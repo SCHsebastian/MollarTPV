@@ -2,6 +2,7 @@ import 'package:feature_pos/src/domain/entities/cart_item.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_event.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 class CartBloc extends Bloc<CartEvent, CartState> {
@@ -17,6 +18,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartNewOrder>(_onNewOrder);
     on<CartOrderSwitched>(_onSwitchOrder);
     on<CartOrderDeleted>(_onDeleteOrder);
+    on<CartFacturaCompletaPressed>(_onFacturaCompleta);
+    on<CartClientSelected>(_onClientSelected);
+    on<CartClientSelectionCancelled>(_onClientSelectionCancelled);
   }
 
   final IssueInvoiceUseCase _issueInvoice;
@@ -107,8 +111,63 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     if (state.isEmpty) return;
-    emit(state.copyWith(isProcessing: true, checkoutError: null));
 
+    // Check if F1 is required (total > 3,000€).
+    if (state.total > 3000) {
+      emit(state.copyWith(
+        navigateToClientPicker: true,
+        f1Required: true,
+        checkoutError: null,
+      ));
+      return;
+    }
+
+    // Default: F2 checkout.
+    emit(state.copyWith(isProcessing: true, checkoutError: null));
+    await _checkout(emit, InvoiceType.f2, null);
+  }
+
+  void _onFacturaCompleta(
+    CartFacturaCompletaPressed event,
+    Emitter<CartState> emit,
+  ) {
+    if (state.isEmpty) return;
+    emit(state.copyWith(
+      navigateToClientPicker: true,
+      f1Required: false,
+      checkoutError: null,
+    ));
+  }
+
+  Future<void> _onClientSelected(
+    CartClientSelected event,
+    Emitter<CartState> emit,
+  ) async {
+    emit(state.copyWith(
+      navigateToClientPicker: false,
+      isProcessing: true,
+      checkoutError: null,
+    ));
+    await _checkout(emit, InvoiceType.f1, event.clientId);
+  }
+
+  void _onClientSelectionCancelled(
+    CartClientSelectionCancelled event,
+    Emitter<CartState> emit,
+  ) {
+    emit(state.copyWith(
+      navigateToClientPicker: false,
+      checkoutError: state.f1Required
+          ? 'Total exceeds €3,000. A client is required for F1 invoice.'
+          : null,
+    ));
+  }
+
+  Future<void> _checkout(
+    Emitter<CartState> emit,
+    InvoiceType invoiceType,
+    String? clientId,
+  ) async {
     final lineItems = state.items
         .map(
           (item) => InvoiceLineItem(
@@ -122,7 +181,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         .toList();
 
     final result = await _issueInvoice(
-      IssueInvoiceParams(lineItems: lineItems),
+      IssueInvoiceParams(
+        lineItems: lineItems,
+        invoiceType: invoiceType,
+        clientId: clientId,
+      ),
     );
 
     result.fold(
@@ -142,6 +205,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           nextOrderId: newId + 1,
           isProcessing: false,
           checkoutInvoiceId: invoice.id,
+          f1Required: false,
         ));
       },
     );

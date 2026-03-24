@@ -38,4 +38,18 @@ sealed class CartEvent with _$CartEvent {
   const factory CartEvent.deleteOrder({
     required int orderId,
   }) = CartOrderDeleted;
+
+  /// User requests F1 (factura completa) — triggers client
+  /// picker navigation.
+  const factory CartEvent.facturaCompletaPressed() =
+      CartFacturaCompletaPressed;
+
+  /// Client selected from picker — proceed with F1 checkout.
+  const factory CartEvent.clientSelected({
+    required String clientId,
+  }) = CartClientSelected;
+
+  /// User cancelled client picker — return to cart.
+  const factory CartEvent.clientSelectionCancelled() =
+      CartClientSelectionCancelled;
 }

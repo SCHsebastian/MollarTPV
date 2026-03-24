@@ -19,6 +19,12 @@ abstract class CartState with _$CartState {
     @Default(false) bool isProcessing,
     String? checkoutError,
     String? checkoutInvoiceId,
+
+    /// When true, the UI should navigate to the client picker.
+    @Default(false) bool navigateToClientPicker,
+
+    /// When true, checkout was blocked because F1 is required (> 3,000€).
+    @Default(false) bool f1Required,
   }) = _CartState;
 
   const CartState._();

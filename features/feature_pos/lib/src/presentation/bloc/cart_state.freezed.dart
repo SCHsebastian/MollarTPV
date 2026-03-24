@@ -17,7 +17,9 @@ mixin _$CartState {
 /// All pending orders keyed by order number.
  Map<int, List<CartItem>> get orders;/// Currently active order number.
  int get activeOrderId;/// Next order number to assign.
- int get nextOrderId; bool get isProcessing; String? get checkoutError; String? get checkoutInvoiceId;
+ int get nextOrderId; bool get isProcessing; String? get checkoutError; String? get checkoutInvoiceId;/// When true, the UI should navigate to the client picker.
+ bool get navigateToClientPicker;/// When true, checkout was blocked because F1 is required (> 3,000€).
+ bool get f1Required;
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $CartStateCopyWith<CartState> get copyWith => _$CartStateCopyWithImpl<CartState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartState&&const DeepCollectionEquality().equals(other.orders, orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartState&&const DeepCollectionEquality().equals(other.orders, orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId)&&(identical(other.navigateToClientPicker, navigateToClientPicker) || other.navigateToClientPicker == navigateToClientPicker)&&(identical(other.f1Required, f1Required) || other.f1Required == f1Required));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId,navigateToClientPicker,f1Required);
 
 @override
 String toString() {
-  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId, navigateToClientPicker: $navigateToClientPicker, f1Required: $f1Required)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $CartStateCopyWith<$Res>  {
   factory $CartStateCopyWith(CartState value, $Res Function(CartState) _then) = _$CartStateCopyWithImpl;
 @useResult
 $Res call({
- Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId, bool navigateToClientPicker, bool f1Required
 });
 
 
@@ -65,7 +67,7 @@ class _$CartStateCopyWithImpl<$Res>
 
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,Object? navigateToClientPicker = null,Object? f1Required = null,}) {
   return _then(_self.copyWith(
 orders: null == orders ? _self.orders : orders // ignore: cast_nullable_to_non_nullable
 as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
@@ -73,7 +75,9 @@ as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ign
 as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
 as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
 as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,navigateToClientPicker: null == navigateToClientPicker ? _self.navigateToClientPicker : navigateToClientPicker // ignore: cast_nullable_to_non_nullable
+as bool,f1Required: null == f1Required ? _self.f1Required : f1Required // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -158,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId,  bool navigateToClientPicker,  bool f1Required)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CartState() when $default != null:
-return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId,_that.navigateToClientPicker,_that.f1Required);case _:
   return orElse();
 
 }
@@ -179,10 +183,10 @@ return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProce
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId,  bool navigateToClientPicker,  bool f1Required)  $default,) {final _that = this;
 switch (_that) {
 case _CartState():
-return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId,_that.navigateToClientPicker,_that.f1Required);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +203,10 @@ return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProce
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<int, List<CartItem>> orders,  int activeOrderId,  int nextOrderId,  bool isProcessing,  String? checkoutError,  String? checkoutInvoiceId,  bool navigateToClientPicker,  bool f1Required)?  $default,) {final _that = this;
 switch (_that) {
 case _CartState() when $default != null:
-return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId);case _:
+return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProcessing,_that.checkoutError,_that.checkoutInvoiceId,_that.navigateToClientPicker,_that.f1Required);case _:
   return null;
 
 }
@@ -214,7 +218,7 @@ return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProce
 
 
 class _CartState extends CartState {
-  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : []}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId}): _orders = orders,super._();
+  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : []}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId, this.navigateToClientPicker = false, this.f1Required = false}): _orders = orders,super._();
   
 
 /// All pending orders keyed by order number.
@@ -233,6 +237,10 @@ class _CartState extends CartState {
 @override@JsonKey() final  bool isProcessing;
 @override final  String? checkoutError;
 @override final  String? checkoutInvoiceId;
+/// When true, the UI should navigate to the client picker.
+@override@JsonKey() final  bool navigateToClientPicker;
+/// When true, checkout was blocked because F1 is required (> 3,000€).
+@override@JsonKey() final  bool f1Required;
 
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
@@ -244,16 +252,16 @@ _$CartStateCopyWith<_CartState> get copyWith => __$CartStateCopyWithImpl<_CartSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartState&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartState&&const DeepCollectionEquality().equals(other._orders, _orders)&&(identical(other.activeOrderId, activeOrderId) || other.activeOrderId == activeOrderId)&&(identical(other.nextOrderId, nextOrderId) || other.nextOrderId == nextOrderId)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.checkoutError, checkoutError) || other.checkoutError == checkoutError)&&(identical(other.checkoutInvoiceId, checkoutInvoiceId) || other.checkoutInvoiceId == checkoutInvoiceId)&&(identical(other.navigateToClientPicker, navigateToClientPicker) || other.navigateToClientPicker == navigateToClientPicker)&&(identical(other.f1Required, f1Required) || other.f1Required == f1Required));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_orders),activeOrderId,nextOrderId,isProcessing,checkoutError,checkoutInvoiceId,navigateToClientPicker,f1Required);
 
 @override
 String toString() {
-  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId)';
+  return 'CartState(orders: $orders, activeOrderId: $activeOrderId, nextOrderId: $nextOrderId, isProcessing: $isProcessing, checkoutError: $checkoutError, checkoutInvoiceId: $checkoutInvoiceId, navigateToClientPicker: $navigateToClientPicker, f1Required: $f1Required)';
 }
 
 
@@ -264,7 +272,7 @@ abstract mixin class _$CartStateCopyWith<$Res> implements $CartStateCopyWith<$Re
   factory _$CartStateCopyWith(_CartState value, $Res Function(_CartState) _then) = __$CartStateCopyWithImpl;
 @override @useResult
 $Res call({
- Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId
+ Map<int, List<CartItem>> orders, int activeOrderId, int nextOrderId, bool isProcessing, String? checkoutError, String? checkoutInvoiceId, bool navigateToClientPicker, bool f1Required
 });
 
 
@@ -281,7 +289,7 @@ class __$CartStateCopyWithImpl<$Res>
 
 /// Create a copy of CartState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? orders = null,Object? activeOrderId = null,Object? nextOrderId = null,Object? isProcessing = null,Object? checkoutError = freezed,Object? checkoutInvoiceId = freezed,Object? navigateToClientPicker = null,Object? f1Required = null,}) {
   return _then(_CartState(
 orders: null == orders ? _self._orders : orders // ignore: cast_nullable_to_non_nullable
 as Map<int, List<CartItem>>,activeOrderId: null == activeOrderId ? _self.activeOrderId : activeOrderId // ignore: cast_nullable_to_non_nullable
@@ -289,7 +297,9 @@ as int,nextOrderId: null == nextOrderId ? _self.nextOrderId : nextOrderId // ign
 as int,isProcessing: null == isProcessing ? _self.isProcessing : isProcessing // ignore: cast_nullable_to_non_nullable
 as bool,checkoutError: freezed == checkoutError ? _self.checkoutError : checkoutError // ignore: cast_nullable_to_non_nullable
 as String?,checkoutInvoiceId: freezed == checkoutInvoiceId ? _self.checkoutInvoiceId : checkoutInvoiceId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,navigateToClientPicker: null == navigateToClientPicker ? _self.navigateToClientPicker : navigateToClientPicker // ignore: cast_nullable_to_non_nullable
+as bool,f1Required: null == f1Required ? _self.f1Required : f1Required // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
