@@ -13,6 +13,8 @@ dependencies:
     path: ../../core/mollar_catalog_domain
   mollar_design_system:
     path: ../../core/mollar_design_system
+  mollar_l10n:
+    path: ../../core/mollar_l10n
   drift: ^2.16.0
   flutter_bloc: ^9.1.0
   fpdart: ^1.1.0

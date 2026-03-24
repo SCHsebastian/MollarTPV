@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
@@ -23,6 +24,9 @@ class App extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('es'),
         routerConfig: AppRouter.router,
         builder: (context, child) {
           return AppScaffold(

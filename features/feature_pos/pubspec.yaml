@@ -17,6 +17,8 @@ dependencies:
     path: ../../core/mollar_invoice_domain
   mollar_design_system:
     path: ../../core/mollar_design_system
+  mollar_l10n:
+    path: ../../core/mollar_l10n
   feature_catalog:
     path: ../feature_catalog
   go_router: ^17.1.0
