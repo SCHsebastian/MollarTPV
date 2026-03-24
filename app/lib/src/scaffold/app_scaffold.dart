@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/scaffold/navigation_config.dart';
 import 'package:mollar_tpv/src/scaffold/navigation_state.dart';
+import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
 import 'package:provider/provider.dart';
 
 /// App-level scaffold wrapping content with side rail navigation.
@@ -40,6 +42,35 @@ class _AppScaffoldState extends State<AppScaffold> {
         AppRouter.router.routeInformationProvider.value.uri.path;
     AppRouter.router.routeInformationProvider
         .addListener(_onLocationChanged);
+
+    // Run hash chain verification in background after first frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_verifyHashChains());
+    });
+  }
+
+  Future<void> _verifyHashChains() async {
+    final verifier = sl<StartupChainVerifier>();
+    final brokenChains = await verifier.verify();
+    if (brokenChains.isNotEmpty && mounted) {
+      final count = brokenChains.length;
+      unawaited(showDialog<void>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Hash Chain Warning'),
+          content: Text(
+            'Invoice chain integrity issue detected in '
+            '$count series. Please contact support.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      ));
+    }
   }
 
   void _onLocationChanged() {
