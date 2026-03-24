@@ -283,7 +283,7 @@ as String?,
 /// @nodoc
 mixin _$Invoice {
 
- String get id; String get seriesPrefix; int get sequentialNumber; InvoiceType get invoiceType; List<InvoiceLineItem> get lineItems; List<TaxBreakdown> get taxBreakdowns; double get totalAmount; double get totalTax; DateTime get issuedAt; DateTime get generatedAt; InvoiceStatus get status; String? get clientId; String? get currentHash; String? get previousHash;
+ String get id; String get seriesPrefix; int get sequentialNumber; InvoiceType get invoiceType; List<InvoiceLineItem> get lineItems; List<TaxBreakdown> get taxBreakdowns; double get totalAmount; double get totalTax; DateTime get issuedAt; DateTime get generatedAt; InvoiceStatus get status; List<PaymentEntry> get payments; String? get clientId; String? get currentHash; String? get previousHash; String? get rectifiedInvoiceId; CorrectionMethod? get correctionMethod;
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -294,16 +294,16 @@ $InvoiceCopyWith<Invoice> get copyWith => _$InvoiceCopyWithImpl<Invoice>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other.lineItems, lineItems)&&const DeepCollectionEquality().equals(other.taxBreakdowns, taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.currentHash, currentHash) || other.currentHash == currentHash)&&(identical(other.previousHash, previousHash) || other.previousHash == previousHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other.lineItems, lineItems)&&const DeepCollectionEquality().equals(other.taxBreakdowns, taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.payments, payments)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.currentHash, currentHash) || other.currentHash == currentHash)&&(identical(other.previousHash, previousHash) || other.previousHash == previousHash)&&(identical(other.rectifiedInvoiceId, rectifiedInvoiceId) || other.rectifiedInvoiceId == rectifiedInvoiceId)&&(identical(other.correctionMethod, correctionMethod) || other.correctionMethod == correctionMethod));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(lineItems),const DeepCollectionEquality().hash(taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,clientId,currentHash,previousHash);
+int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(lineItems),const DeepCollectionEquality().hash(taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,const DeepCollectionEquality().hash(payments),clientId,currentHash,previousHash,rectifiedInvoiceId,correctionMethod);
 
 @override
 String toString() {
-  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, clientId: $clientId, currentHash: $currentHash, previousHash: $previousHash)';
+  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, payments: $payments, clientId: $clientId, currentHash: $currentHash, previousHash: $previousHash, rectifiedInvoiceId: $rectifiedInvoiceId, correctionMethod: $correctionMethod)';
 }
 
 
@@ -314,7 +314,7 @@ abstract mixin class $InvoiceCopyWith<$Res>  {
   factory $InvoiceCopyWith(Invoice value, $Res Function(Invoice) _then) = _$InvoiceCopyWithImpl;
 @useResult
 $Res call({
- String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, String? clientId, String? currentHash, String? previousHash
+ String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, String? currentHash, String? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
 });
 
 
@@ -331,7 +331,7 @@ class _$InvoiceCopyWithImpl<$Res>
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? clientId = freezed,Object? currentHash = freezed,Object? previousHash = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? payments = null,Object? clientId = freezed,Object? currentHash = freezed,Object? previousHash = freezed,Object? rectifiedInvoiceId = freezed,Object? correctionMethod = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,seriesPrefix: null == seriesPrefix ? _self.seriesPrefix : seriesPrefix // ignore: cast_nullable_to_non_nullable
@@ -344,10 +344,13 @@ as double,totalTax: null == totalTax ? _self.totalTax : totalTax // ignore: cast
 as double,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InvoiceStatus,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as InvoiceStatus,payments: null == payments ? _self.payments : payments // ignore: cast_nullable_to_non_nullable
+as List<PaymentEntry>,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,currentHash: freezed == currentHash ? _self.currentHash : currentHash // ignore: cast_nullable_to_non_nullable
 as String?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,correctionMethod: freezed == correctionMethod ? _self.correctionMethod : correctionMethod // ignore: cast_nullable_to_non_nullable
+as CorrectionMethod?,
   ));
 }
 
@@ -432,10 +435,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId,  String? currentHash,  String? previousHash)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
-return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId,_that.currentHash,_that.previousHash);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
   return orElse();
 
 }
@@ -453,10 +456,10 @@ return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoice
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId,  String? currentHash,  String? previousHash)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)  $default,) {final _that = this;
 switch (_that) {
 case _Invoice():
-return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId,_that.currentHash,_that.previousHash);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -473,10 +476,10 @@ return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoice
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId,  String? currentHash,  String? previousHash)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
-return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId,_that.currentHash,_that.previousHash);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
   return null;
 
 }
@@ -488,7 +491,7 @@ return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoice
 
 
 class _Invoice extends Invoice {
-  const _Invoice({required this.id, required this.seriesPrefix, required this.sequentialNumber, required this.invoiceType, required final  List<InvoiceLineItem> lineItems, required final  List<TaxBreakdown> taxBreakdowns, required this.totalAmount, required this.totalTax, required this.issuedAt, required this.generatedAt, required this.status, this.clientId, this.currentHash, this.previousHash}): _lineItems = lineItems,_taxBreakdowns = taxBreakdowns,super._();
+  const _Invoice({required this.id, required this.seriesPrefix, required this.sequentialNumber, required this.invoiceType, required final  List<InvoiceLineItem> lineItems, required final  List<TaxBreakdown> taxBreakdowns, required this.totalAmount, required this.totalTax, required this.issuedAt, required this.generatedAt, required this.status, final  List<PaymentEntry> payments = const [], this.clientId, this.currentHash, this.previousHash, this.rectifiedInvoiceId, this.correctionMethod}): assert((invoiceType == InvoiceType.r1 || invoiceType == InvoiceType.r5) ? (rectifiedInvoiceId != null && correctionMethod != null) : (rectifiedInvoiceId == null && correctionMethod == null), 'R-type invoices require rectifiedInvoiceId and correctionMethod; F-types must not have them'),_lineItems = lineItems,_taxBreakdowns = taxBreakdowns,_payments = payments,super._();
   
 
 @override final  String id;
@@ -514,9 +517,18 @@ class _Invoice extends Invoice {
 @override final  DateTime issuedAt;
 @override final  DateTime generatedAt;
 @override final  InvoiceStatus status;
+ final  List<PaymentEntry> _payments;
+@override@JsonKey() List<PaymentEntry> get payments {
+  if (_payments is EqualUnmodifiableListView) return _payments;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_payments);
+}
+
 @override final  String? clientId;
 @override final  String? currentHash;
 @override final  String? previousHash;
+@override final  String? rectifiedInvoiceId;
+@override final  CorrectionMethod? correctionMethod;
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
@@ -528,16 +540,16 @@ _$InvoiceCopyWith<_Invoice> get copyWith => __$InvoiceCopyWithImpl<_Invoice>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other._lineItems, _lineItems)&&const DeepCollectionEquality().equals(other._taxBreakdowns, _taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.currentHash, currentHash) || other.currentHash == currentHash)&&(identical(other.previousHash, previousHash) || other.previousHash == previousHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other._lineItems, _lineItems)&&const DeepCollectionEquality().equals(other._taxBreakdowns, _taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._payments, _payments)&&(identical(other.clientId, clientId) || other.clientId == clientId)&&(identical(other.currentHash, currentHash) || other.currentHash == currentHash)&&(identical(other.previousHash, previousHash) || other.previousHash == previousHash)&&(identical(other.rectifiedInvoiceId, rectifiedInvoiceId) || other.rectifiedInvoiceId == rectifiedInvoiceId)&&(identical(other.correctionMethod, correctionMethod) || other.correctionMethod == correctionMethod));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(_lineItems),const DeepCollectionEquality().hash(_taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,clientId,currentHash,previousHash);
+int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(_lineItems),const DeepCollectionEquality().hash(_taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,const DeepCollectionEquality().hash(_payments),clientId,currentHash,previousHash,rectifiedInvoiceId,correctionMethod);
 
 @override
 String toString() {
-  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, clientId: $clientId, currentHash: $currentHash, previousHash: $previousHash)';
+  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, payments: $payments, clientId: $clientId, currentHash: $currentHash, previousHash: $previousHash, rectifiedInvoiceId: $rectifiedInvoiceId, correctionMethod: $correctionMethod)';
 }
 
 
@@ -548,7 +560,7 @@ abstract mixin class _$InvoiceCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
   factory _$InvoiceCopyWith(_Invoice value, $Res Function(_Invoice) _then) = __$InvoiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, String? clientId, String? currentHash, String? previousHash
+ String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, String? currentHash, String? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
 });
 
 
@@ -565,7 +577,7 @@ class __$InvoiceCopyWithImpl<$Res>
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? clientId = freezed,Object? currentHash = freezed,Object? previousHash = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? payments = null,Object? clientId = freezed,Object? currentHash = freezed,Object? previousHash = freezed,Object? rectifiedInvoiceId = freezed,Object? correctionMethod = freezed,}) {
   return _then(_Invoice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,seriesPrefix: null == seriesPrefix ? _self.seriesPrefix : seriesPrefix // ignore: cast_nullable_to_non_nullable
@@ -578,10 +590,13 @@ as double,totalTax: null == totalTax ? _self.totalTax : totalTax // ignore: cast
 as double,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InvoiceStatus,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as InvoiceStatus,payments: null == payments ? _self._payments : payments // ignore: cast_nullable_to_non_nullable
+as List<PaymentEntry>,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,currentHash: freezed == currentHash ? _self.currentHash : currentHash // ignore: cast_nullable_to_non_nullable
 as String?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
+as String?,correctionMethod: freezed == correctionMethod ? _self.correctionMethod : correctionMethod // ignore: cast_nullable_to_non_nullable
+as CorrectionMethod?,
   ));
 }
 

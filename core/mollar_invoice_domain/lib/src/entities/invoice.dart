@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
 part 'invoice.freezed.dart';
@@ -35,6 +36,13 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
 /// All monetary values are canonical — computed at issuance and stored.
 @freezed
 abstract class Invoice with _$Invoice {
+  @Assert(
+    '(invoiceType == InvoiceType.r1 || invoiceType == InvoiceType.r5) '
+    '? (rectifiedInvoiceId != null && correctionMethod != null) '
+    ': (rectifiedInvoiceId == null && correctionMethod == null)',
+    'R-type invoices require rectifiedInvoiceId and correctionMethod; '
+    'F-types must not have them',
+  )
   const factory Invoice({
     required String id,
     required String seriesPrefix,
@@ -47,9 +55,12 @@ abstract class Invoice with _$Invoice {
     required DateTime issuedAt,
     required DateTime generatedAt,
     required InvoiceStatus status,
+    @Default([]) List<PaymentEntry> payments,
     String? clientId,
     String? currentHash,
     String? previousHash,
+    String? rectifiedInvoiceId,
+    CorrectionMethod? correctionMethod,
   }) = _Invoice;
 
   const Invoice._();
