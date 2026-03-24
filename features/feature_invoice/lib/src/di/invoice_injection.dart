@@ -25,7 +25,10 @@ void registerInvoiceFeature(GetIt sl) {
     )
 
     // --- Use Cases ---
-    ..registerLazySingleton(() => IssueInvoiceUseCase(sl()))
+    ..registerLazySingleton(() => IssueInvoiceUseCase(
+          invoiceRepository: sl(),
+          businessConfigRepository: sl(),
+        ))
     ..registerLazySingleton(() => GetInvoicesUseCase(sl()))
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VoidInvoiceUseCase(sl()))

@@ -24,6 +24,13 @@ Future<void> initDependencies() async {
     ..registerLazySingleton<GeneratedDatabase>(() => db)
     ..registerLazySingleton(() => db);
 
+  // --- Feature: Settings ---
+  // Must be registered before Invoice: provides BusinessConfigRepository.
+  registerSettingsFeature(sl);
+
+  // --- Feature: Client ---
+  registerClientFeature(sl);
+
   // --- Feature: Invoice ---
   registerInvoiceFeature(sl);
 
@@ -32,12 +39,6 @@ Future<void> initDependencies() async {
 
   // --- Feature: POS ---
   registerPosFeature(sl);
-
-  // --- Feature: Settings ---
-  registerSettingsFeature(sl);
-
-  // --- Feature: Client ---
-  registerClientFeature(sl);
 
   // --- App: Onboarding Guard ---
   sl.registerLazySingleton(
