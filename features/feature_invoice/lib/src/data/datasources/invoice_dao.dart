@@ -8,7 +8,13 @@ part 'invoice_dao.g.dart';
 
 /// Data Access Object for invoice persistence operations.
 @DriftAccessor(
-  tables: [Invoices, InvoiceLineItems, InvoiceTaxBreakdowns, InvoiceCounters],
+  tables: [
+    Invoices,
+    InvoiceLineItems,
+    InvoiceTaxBreakdowns,
+    InvoiceCounters,
+    InvoiceHashes,
+  ],
 )
 class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     with _$InvoiceDaoMixin {

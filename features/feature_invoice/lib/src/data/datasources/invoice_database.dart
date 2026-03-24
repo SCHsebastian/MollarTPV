@@ -20,7 +20,13 @@ part 'invoice_database.g.dart';
 /// final db = InvoiceDatabase(NativeDatabase.memory());
 /// ```
 @DriftDatabase(
-  tables: [Invoices, InvoiceLineItems, InvoiceTaxBreakdowns, InvoiceCounters],
+  tables: [
+    Invoices,
+    InvoiceLineItems,
+    InvoiceTaxBreakdowns,
+    InvoiceCounters,
+    InvoiceHashes,
+  ],
 )
 class InvoiceDatabase extends _$InvoiceDatabase {
   InvoiceDatabase(super.e);

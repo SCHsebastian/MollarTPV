@@ -1748,6 +1748,553 @@ class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
   }
 }
 
+class $InvoiceHashesTable extends InvoiceHashes
+    with TableInfo<$InvoiceHashesTable, InvoiceHashRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InvoiceHashesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _invoiceIdMeta = const VerificationMeta(
+    'invoiceId',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceId = GeneratedColumn<String>(
+    'invoice_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES invoices (id)',
+    ),
+  );
+  static const VerificationMeta _seriesPrefixMeta = const VerificationMeta(
+    'seriesPrefix',
+  );
+  @override
+  late final GeneratedColumn<String> seriesPrefix = GeneratedColumn<String>(
+    'series_prefix',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sequenceNumberMeta = const VerificationMeta(
+    'sequenceNumber',
+  );
+  @override
+  late final GeneratedColumn<int> sequenceNumber = GeneratedColumn<int>(
+    'sequence_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nifMeta = const VerificationMeta('nif');
+  @override
+  late final GeneratedColumn<String> nif = GeneratedColumn<String>(
+    'nif',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _generatedAtIsoMeta = const VerificationMeta(
+    'generatedAtIso',
+  );
+  @override
+  late final GeneratedColumn<String> generatedAtIso = GeneratedColumn<String>(
+    'generated_at_iso',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousHashMeta = const VerificationMeta(
+    'previousHash',
+  );
+  @override
+  late final GeneratedColumn<String> previousHash = GeneratedColumn<String>(
+    'previous_hash',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currentHashMeta = const VerificationMeta(
+    'currentHash',
+  );
+  @override
+  late final GeneratedColumn<String> currentHash = GeneratedColumn<String>(
+    'current_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _computedAtMeta = const VerificationMeta(
+    'computedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> computedAt = GeneratedColumn<DateTime>(
+    'computed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    invoiceId,
+    seriesPrefix,
+    sequenceNumber,
+    nif,
+    generatedAtIso,
+    previousHash,
+    currentHash,
+    computedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'invoice_hashes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InvoiceHashRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('invoice_id')) {
+      context.handle(
+        _invoiceIdMeta,
+        invoiceId.isAcceptableOrUnknown(data['invoice_id']!, _invoiceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_invoiceIdMeta);
+    }
+    if (data.containsKey('series_prefix')) {
+      context.handle(
+        _seriesPrefixMeta,
+        seriesPrefix.isAcceptableOrUnknown(
+          data['series_prefix']!,
+          _seriesPrefixMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_seriesPrefixMeta);
+    }
+    if (data.containsKey('sequence_number')) {
+      context.handle(
+        _sequenceNumberMeta,
+        sequenceNumber.isAcceptableOrUnknown(
+          data['sequence_number']!,
+          _sequenceNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sequenceNumberMeta);
+    }
+    if (data.containsKey('nif')) {
+      context.handle(
+        _nifMeta,
+        nif.isAcceptableOrUnknown(data['nif']!, _nifMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nifMeta);
+    }
+    if (data.containsKey('generated_at_iso')) {
+      context.handle(
+        _generatedAtIsoMeta,
+        generatedAtIso.isAcceptableOrUnknown(
+          data['generated_at_iso']!,
+          _generatedAtIsoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_generatedAtIsoMeta);
+    }
+    if (data.containsKey('previous_hash')) {
+      context.handle(
+        _previousHashMeta,
+        previousHash.isAcceptableOrUnknown(
+          data['previous_hash']!,
+          _previousHashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_hash')) {
+      context.handle(
+        _currentHashMeta,
+        currentHash.isAcceptableOrUnknown(
+          data['current_hash']!,
+          _currentHashMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currentHashMeta);
+    }
+    if (data.containsKey('computed_at')) {
+      context.handle(
+        _computedAtMeta,
+        computedAt.isAcceptableOrUnknown(data['computed_at']!, _computedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_computedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seriesPrefix, sequenceNumber};
+  @override
+  InvoiceHashRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InvoiceHashRecord(
+      invoiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_id'],
+      )!,
+      seriesPrefix: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}series_prefix'],
+      )!,
+      sequenceNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequence_number'],
+      )!,
+      nif: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nif'],
+      )!,
+      generatedAtIso: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generated_at_iso'],
+      )!,
+      previousHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}previous_hash'],
+      ),
+      currentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}current_hash'],
+      )!,
+      computedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}computed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $InvoiceHashesTable createAlias(String alias) {
+    return $InvoiceHashesTable(attachedDatabase, alias);
+  }
+}
+
+class InvoiceHashRecord extends DataClass
+    implements Insertable<InvoiceHashRecord> {
+  final String invoiceId;
+  final String seriesPrefix;
+  final int sequenceNumber;
+  final String nif;
+  final String generatedAtIso;
+  final String? previousHash;
+  final String currentHash;
+  final DateTime computedAt;
+  const InvoiceHashRecord({
+    required this.invoiceId,
+    required this.seriesPrefix,
+    required this.sequenceNumber,
+    required this.nif,
+    required this.generatedAtIso,
+    this.previousHash,
+    required this.currentHash,
+    required this.computedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['invoice_id'] = Variable<String>(invoiceId);
+    map['series_prefix'] = Variable<String>(seriesPrefix);
+    map['sequence_number'] = Variable<int>(sequenceNumber);
+    map['nif'] = Variable<String>(nif);
+    map['generated_at_iso'] = Variable<String>(generatedAtIso);
+    if (!nullToAbsent || previousHash != null) {
+      map['previous_hash'] = Variable<String>(previousHash);
+    }
+    map['current_hash'] = Variable<String>(currentHash);
+    map['computed_at'] = Variable<DateTime>(computedAt);
+    return map;
+  }
+
+  InvoiceHashesCompanion toCompanion(bool nullToAbsent) {
+    return InvoiceHashesCompanion(
+      invoiceId: Value(invoiceId),
+      seriesPrefix: Value(seriesPrefix),
+      sequenceNumber: Value(sequenceNumber),
+      nif: Value(nif),
+      generatedAtIso: Value(generatedAtIso),
+      previousHash: previousHash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(previousHash),
+      currentHash: Value(currentHash),
+      computedAt: Value(computedAt),
+    );
+  }
+
+  factory InvoiceHashRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InvoiceHashRecord(
+      invoiceId: serializer.fromJson<String>(json['invoiceId']),
+      seriesPrefix: serializer.fromJson<String>(json['seriesPrefix']),
+      sequenceNumber: serializer.fromJson<int>(json['sequenceNumber']),
+      nif: serializer.fromJson<String>(json['nif']),
+      generatedAtIso: serializer.fromJson<String>(json['generatedAtIso']),
+      previousHash: serializer.fromJson<String?>(json['previousHash']),
+      currentHash: serializer.fromJson<String>(json['currentHash']),
+      computedAt: serializer.fromJson<DateTime>(json['computedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'invoiceId': serializer.toJson<String>(invoiceId),
+      'seriesPrefix': serializer.toJson<String>(seriesPrefix),
+      'sequenceNumber': serializer.toJson<int>(sequenceNumber),
+      'nif': serializer.toJson<String>(nif),
+      'generatedAtIso': serializer.toJson<String>(generatedAtIso),
+      'previousHash': serializer.toJson<String?>(previousHash),
+      'currentHash': serializer.toJson<String>(currentHash),
+      'computedAt': serializer.toJson<DateTime>(computedAt),
+    };
+  }
+
+  InvoiceHashRecord copyWith({
+    String? invoiceId,
+    String? seriesPrefix,
+    int? sequenceNumber,
+    String? nif,
+    String? generatedAtIso,
+    Value<String?> previousHash = const Value.absent(),
+    String? currentHash,
+    DateTime? computedAt,
+  }) => InvoiceHashRecord(
+    invoiceId: invoiceId ?? this.invoiceId,
+    seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+    sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+    nif: nif ?? this.nif,
+    generatedAtIso: generatedAtIso ?? this.generatedAtIso,
+    previousHash: previousHash.present ? previousHash.value : this.previousHash,
+    currentHash: currentHash ?? this.currentHash,
+    computedAt: computedAt ?? this.computedAt,
+  );
+  InvoiceHashRecord copyWithCompanion(InvoiceHashesCompanion data) {
+    return InvoiceHashRecord(
+      invoiceId: data.invoiceId.present ? data.invoiceId.value : this.invoiceId,
+      seriesPrefix: data.seriesPrefix.present
+          ? data.seriesPrefix.value
+          : this.seriesPrefix,
+      sequenceNumber: data.sequenceNumber.present
+          ? data.sequenceNumber.value
+          : this.sequenceNumber,
+      nif: data.nif.present ? data.nif.value : this.nif,
+      generatedAtIso: data.generatedAtIso.present
+          ? data.generatedAtIso.value
+          : this.generatedAtIso,
+      previousHash: data.previousHash.present
+          ? data.previousHash.value
+          : this.previousHash,
+      currentHash: data.currentHash.present
+          ? data.currentHash.value
+          : this.currentHash,
+      computedAt: data.computedAt.present
+          ? data.computedAt.value
+          : this.computedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InvoiceHashRecord(')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('nif: $nif, ')
+          ..write('generatedAtIso: $generatedAtIso, ')
+          ..write('previousHash: $previousHash, ')
+          ..write('currentHash: $currentHash, ')
+          ..write('computedAt: $computedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    invoiceId,
+    seriesPrefix,
+    sequenceNumber,
+    nif,
+    generatedAtIso,
+    previousHash,
+    currentHash,
+    computedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InvoiceHashRecord &&
+          other.invoiceId == this.invoiceId &&
+          other.seriesPrefix == this.seriesPrefix &&
+          other.sequenceNumber == this.sequenceNumber &&
+          other.nif == this.nif &&
+          other.generatedAtIso == this.generatedAtIso &&
+          other.previousHash == this.previousHash &&
+          other.currentHash == this.currentHash &&
+          other.computedAt == this.computedAt);
+}
+
+class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
+  final Value<String> invoiceId;
+  final Value<String> seriesPrefix;
+  final Value<int> sequenceNumber;
+  final Value<String> nif;
+  final Value<String> generatedAtIso;
+  final Value<String?> previousHash;
+  final Value<String> currentHash;
+  final Value<DateTime> computedAt;
+  final Value<int> rowid;
+  const InvoiceHashesCompanion({
+    this.invoiceId = const Value.absent(),
+    this.seriesPrefix = const Value.absent(),
+    this.sequenceNumber = const Value.absent(),
+    this.nif = const Value.absent(),
+    this.generatedAtIso = const Value.absent(),
+    this.previousHash = const Value.absent(),
+    this.currentHash = const Value.absent(),
+    this.computedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InvoiceHashesCompanion.insert({
+    required String invoiceId,
+    required String seriesPrefix,
+    required int sequenceNumber,
+    required String nif,
+    required String generatedAtIso,
+    this.previousHash = const Value.absent(),
+    required String currentHash,
+    required DateTime computedAt,
+    this.rowid = const Value.absent(),
+  }) : invoiceId = Value(invoiceId),
+       seriesPrefix = Value(seriesPrefix),
+       sequenceNumber = Value(sequenceNumber),
+       nif = Value(nif),
+       generatedAtIso = Value(generatedAtIso),
+       currentHash = Value(currentHash),
+       computedAt = Value(computedAt);
+  static Insertable<InvoiceHashRecord> custom({
+    Expression<String>? invoiceId,
+    Expression<String>? seriesPrefix,
+    Expression<int>? sequenceNumber,
+    Expression<String>? nif,
+    Expression<String>? generatedAtIso,
+    Expression<String>? previousHash,
+    Expression<String>? currentHash,
+    Expression<DateTime>? computedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (invoiceId != null) 'invoice_id': invoiceId,
+      if (seriesPrefix != null) 'series_prefix': seriesPrefix,
+      if (sequenceNumber != null) 'sequence_number': sequenceNumber,
+      if (nif != null) 'nif': nif,
+      if (generatedAtIso != null) 'generated_at_iso': generatedAtIso,
+      if (previousHash != null) 'previous_hash': previousHash,
+      if (currentHash != null) 'current_hash': currentHash,
+      if (computedAt != null) 'computed_at': computedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InvoiceHashesCompanion copyWith({
+    Value<String>? invoiceId,
+    Value<String>? seriesPrefix,
+    Value<int>? sequenceNumber,
+    Value<String>? nif,
+    Value<String>? generatedAtIso,
+    Value<String?>? previousHash,
+    Value<String>? currentHash,
+    Value<DateTime>? computedAt,
+    Value<int>? rowid,
+  }) {
+    return InvoiceHashesCompanion(
+      invoiceId: invoiceId ?? this.invoiceId,
+      seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+      sequenceNumber: sequenceNumber ?? this.sequenceNumber,
+      nif: nif ?? this.nif,
+      generatedAtIso: generatedAtIso ?? this.generatedAtIso,
+      previousHash: previousHash ?? this.previousHash,
+      currentHash: currentHash ?? this.currentHash,
+      computedAt: computedAt ?? this.computedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (invoiceId.present) {
+      map['invoice_id'] = Variable<String>(invoiceId.value);
+    }
+    if (seriesPrefix.present) {
+      map['series_prefix'] = Variable<String>(seriesPrefix.value);
+    }
+    if (sequenceNumber.present) {
+      map['sequence_number'] = Variable<int>(sequenceNumber.value);
+    }
+    if (nif.present) {
+      map['nif'] = Variable<String>(nif.value);
+    }
+    if (generatedAtIso.present) {
+      map['generated_at_iso'] = Variable<String>(generatedAtIso.value);
+    }
+    if (previousHash.present) {
+      map['previous_hash'] = Variable<String>(previousHash.value);
+    }
+    if (currentHash.present) {
+      map['current_hash'] = Variable<String>(currentHash.value);
+    }
+    if (computedAt.present) {
+      map['computed_at'] = Variable<DateTime>(computedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InvoiceHashesCompanion(')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('sequenceNumber: $sequenceNumber, ')
+          ..write('nif: $nif, ')
+          ..write('generatedAtIso: $generatedAtIso, ')
+          ..write('previousHash: $previousHash, ')
+          ..write('currentHash: $currentHash, ')
+          ..write('computedAt: $computedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$InvoiceDatabase extends GeneratedDatabase {
   _$InvoiceDatabase(QueryExecutor e) : super(e);
   $InvoiceDatabaseManager get managers => $InvoiceDatabaseManager(this);
@@ -1760,6 +2307,7 @@ abstract class _$InvoiceDatabase extends GeneratedDatabase {
   late final $InvoiceCountersTable invoiceCounters = $InvoiceCountersTable(
     this,
   );
+  late final $InvoiceHashesTable invoiceHashes = $InvoiceHashesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1769,6 +2317,7 @@ abstract class _$InvoiceDatabase extends GeneratedDatabase {
     invoiceLineItems,
     invoiceTaxBreakdowns,
     invoiceCounters,
+    invoiceHashes,
   ];
 }
 
@@ -1852,6 +2401,28 @@ final class $$InvoicesTableReferences
     final cache = $_typedResult.readTableOrNull(
       _invoiceTaxBreakdownsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$InvoiceHashesTable, List<InvoiceHashRecord>>
+  _invoiceHashesRefsTable(_$InvoiceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.invoiceHashes,
+        aliasName: $_aliasNameGenerator(
+          db.invoices.id,
+          db.invoiceHashes.invoiceId,
+        ),
+      );
+
+  $$InvoiceHashesTableProcessedTableManager get invoiceHashesRefs {
+    final manager = $$InvoiceHashesTableTableManager(
+      $_db,
+      $_db.invoiceHashes,
+    ).filter((f) => f.invoiceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_invoiceHashesRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1958,6 +2529,31 @@ class $$InvoicesTableFilterComposer
           }) => $$InvoiceTaxBreakdownsTableFilterComposer(
             $db: $db,
             $table: $db.invoiceTaxBreakdowns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> invoiceHashesRefs(
+    Expression<bool> Function($$InvoiceHashesTableFilterComposer f) f,
+  ) {
+    final $$InvoiceHashesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.invoiceHashes,
+      getReferencedColumn: (t) => t.invoiceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoiceHashesTableFilterComposer(
+            $db: $db,
+            $table: $db.invoiceHashes,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2127,6 +2723,31 @@ class $$InvoicesTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> invoiceHashesRefs<T extends Object>(
+    Expression<T> Function($$InvoiceHashesTableAnnotationComposer a) f,
+  ) {
+    final $$InvoiceHashesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.invoiceHashes,
+      getReferencedColumn: (t) => t.invoiceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoiceHashesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.invoiceHashes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$InvoicesTableTableManager
@@ -2145,6 +2766,7 @@ class $$InvoicesTableTableManager
           PrefetchHooks Function({
             bool invoiceLineItemsRefs,
             bool invoiceTaxBreakdownsRefs,
+            bool invoiceHashesRefs,
           })
         > {
   $$InvoicesTableTableManager(_$InvoiceDatabase db, $InvoicesTable table)
@@ -2222,12 +2844,14 @@ class $$InvoicesTableTableManager
               ({
                 invoiceLineItemsRefs = false,
                 invoiceTaxBreakdownsRefs = false,
+                invoiceHashesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (invoiceLineItemsRefs) db.invoiceLineItems,
                     if (invoiceTaxBreakdownsRefs) db.invoiceTaxBreakdowns,
+                    if (invoiceHashesRefs) db.invoiceHashes,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2274,6 +2898,27 @@ class $$InvoicesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (invoiceHashesRefs)
+                        await $_getPrefetchedData<
+                          InvoiceRecord,
+                          $InvoicesTable,
+                          InvoiceHashRecord
+                        >(
+                          currentTable: table,
+                          referencedTable: $$InvoicesTableReferences
+                              ._invoiceHashesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$InvoicesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).invoiceHashesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.invoiceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2297,6 +2942,7 @@ typedef $$InvoicesTableProcessedTableManager =
       PrefetchHooks Function({
         bool invoiceLineItemsRefs,
         bool invoiceTaxBreakdownsRefs,
+        bool invoiceHashesRefs,
       })
     >;
 typedef $$InvoiceLineItemsTableCreateCompanionBuilder =
@@ -3177,6 +3823,405 @@ typedef $$InvoiceCountersTableProcessedTableManager =
       InvoiceCounterRecord,
       PrefetchHooks Function()
     >;
+typedef $$InvoiceHashesTableCreateCompanionBuilder =
+    InvoiceHashesCompanion Function({
+      required String invoiceId,
+      required String seriesPrefix,
+      required int sequenceNumber,
+      required String nif,
+      required String generatedAtIso,
+      Value<String?> previousHash,
+      required String currentHash,
+      required DateTime computedAt,
+      Value<int> rowid,
+    });
+typedef $$InvoiceHashesTableUpdateCompanionBuilder =
+    InvoiceHashesCompanion Function({
+      Value<String> invoiceId,
+      Value<String> seriesPrefix,
+      Value<int> sequenceNumber,
+      Value<String> nif,
+      Value<String> generatedAtIso,
+      Value<String?> previousHash,
+      Value<String> currentHash,
+      Value<DateTime> computedAt,
+      Value<int> rowid,
+    });
+
+final class $$InvoiceHashesTableReferences
+    extends
+        BaseReferences<
+          _$InvoiceDatabase,
+          $InvoiceHashesTable,
+          InvoiceHashRecord
+        > {
+  $$InvoiceHashesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $InvoicesTable _invoiceIdTable(_$InvoiceDatabase db) =>
+      db.invoices.createAlias(
+        $_aliasNameGenerator(db.invoiceHashes.invoiceId, db.invoices.id),
+      );
+
+  $$InvoicesTableProcessedTableManager get invoiceId {
+    final $_column = $_itemColumn<String>('invoice_id')!;
+
+    final manager = $$InvoicesTableTableManager(
+      $_db,
+      $_db.invoices,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_invoiceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InvoiceHashesTableFilterComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceHashesTable> {
+  $$InvoiceHashesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nif => $composableBuilder(
+    column: $table.nif,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get generatedAtIso => $composableBuilder(
+    column: $table.generatedAtIso,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get previousHash => $composableBuilder(
+    column: $table.previousHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currentHash => $composableBuilder(
+    column: $table.currentHash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$InvoicesTableFilterComposer get invoiceId {
+    final $$InvoicesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableFilterComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceHashesTableOrderingComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceHashesTable> {
+  $$InvoiceHashesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nif => $composableBuilder(
+    column: $table.nif,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get generatedAtIso => $composableBuilder(
+    column: $table.generatedAtIso,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get previousHash => $composableBuilder(
+    column: $table.previousHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currentHash => $composableBuilder(
+    column: $table.currentHash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$InvoicesTableOrderingComposer get invoiceId {
+    final $$InvoicesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableOrderingComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceHashesTableAnnotationComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceHashesTable> {
+  $$InvoiceHashesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sequenceNumber => $composableBuilder(
+    column: $table.sequenceNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get nif =>
+      $composableBuilder(column: $table.nif, builder: (column) => column);
+
+  GeneratedColumn<String> get generatedAtIso => $composableBuilder(
+    column: $table.generatedAtIso,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get previousHash => $composableBuilder(
+    column: $table.previousHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get currentHash => $composableBuilder(
+    column: $table.currentHash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get computedAt => $composableBuilder(
+    column: $table.computedAt,
+    builder: (column) => column,
+  );
+
+  $$InvoicesTableAnnotationComposer get invoiceId {
+    final $$InvoicesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceHashesTableTableManager
+    extends
+        RootTableManager<
+          _$InvoiceDatabase,
+          $InvoiceHashesTable,
+          InvoiceHashRecord,
+          $$InvoiceHashesTableFilterComposer,
+          $$InvoiceHashesTableOrderingComposer,
+          $$InvoiceHashesTableAnnotationComposer,
+          $$InvoiceHashesTableCreateCompanionBuilder,
+          $$InvoiceHashesTableUpdateCompanionBuilder,
+          (InvoiceHashRecord, $$InvoiceHashesTableReferences),
+          InvoiceHashRecord,
+          PrefetchHooks Function({bool invoiceId})
+        > {
+  $$InvoiceHashesTableTableManager(
+    _$InvoiceDatabase db,
+    $InvoiceHashesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InvoiceHashesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InvoiceHashesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InvoiceHashesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> invoiceId = const Value.absent(),
+                Value<String> seriesPrefix = const Value.absent(),
+                Value<int> sequenceNumber = const Value.absent(),
+                Value<String> nif = const Value.absent(),
+                Value<String> generatedAtIso = const Value.absent(),
+                Value<String?> previousHash = const Value.absent(),
+                Value<String> currentHash = const Value.absent(),
+                Value<DateTime> computedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InvoiceHashesCompanion(
+                invoiceId: invoiceId,
+                seriesPrefix: seriesPrefix,
+                sequenceNumber: sequenceNumber,
+                nif: nif,
+                generatedAtIso: generatedAtIso,
+                previousHash: previousHash,
+                currentHash: currentHash,
+                computedAt: computedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String invoiceId,
+                required String seriesPrefix,
+                required int sequenceNumber,
+                required String nif,
+                required String generatedAtIso,
+                Value<String?> previousHash = const Value.absent(),
+                required String currentHash,
+                required DateTime computedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => InvoiceHashesCompanion.insert(
+                invoiceId: invoiceId,
+                seriesPrefix: seriesPrefix,
+                sequenceNumber: sequenceNumber,
+                nif: nif,
+                generatedAtIso: generatedAtIso,
+                previousHash: previousHash,
+                currentHash: currentHash,
+                computedAt: computedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$InvoiceHashesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({invoiceId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (invoiceId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.invoiceId,
+                                referencedTable: $$InvoiceHashesTableReferences
+                                    ._invoiceIdTable(db),
+                                referencedColumn: $$InvoiceHashesTableReferences
+                                    ._invoiceIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InvoiceHashesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$InvoiceDatabase,
+      $InvoiceHashesTable,
+      InvoiceHashRecord,
+      $$InvoiceHashesTableFilterComposer,
+      $$InvoiceHashesTableOrderingComposer,
+      $$InvoiceHashesTableAnnotationComposer,
+      $$InvoiceHashesTableCreateCompanionBuilder,
+      $$InvoiceHashesTableUpdateCompanionBuilder,
+      (InvoiceHashRecord, $$InvoiceHashesTableReferences),
+      InvoiceHashRecord,
+      PrefetchHooks Function({bool invoiceId})
+    >;
 
 class $InvoiceDatabaseManager {
   final _$InvoiceDatabase _db;
@@ -3189,4 +4234,6 @@ class $InvoiceDatabaseManager {
       $$InvoiceTaxBreakdownsTableTableManager(_db, _db.invoiceTaxBreakdowns);
   $$InvoiceCountersTableTableManager get invoiceCounters =>
       $$InvoiceCountersTableTableManager(_db, _db.invoiceCounters);
+  $$InvoiceHashesTableTableManager get invoiceHashes =>
+      $$InvoiceHashesTableTableManager(_db, _db.invoiceHashes);
 }

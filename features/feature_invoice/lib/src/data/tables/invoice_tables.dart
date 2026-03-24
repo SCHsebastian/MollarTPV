@@ -51,3 +51,22 @@ class InvoiceCounters extends Table {
   @override
   Set<Column> get primaryKey => {seriesPrefix};
 }
+
+/// Drift table for persisting SHA-256 hash chain records.
+///
+/// Stores the exact NIF and generatedAt ISO string used for hash computation
+/// so that verification can recompute hashes without ambiguity.
+@DataClassName('InvoiceHashRecord')
+class InvoiceHashes extends Table {
+  TextColumn get invoiceId => text().unique().references(Invoices, #id)();
+  TextColumn get seriesPrefix => text()();
+  IntColumn get sequenceNumber => integer()();
+  TextColumn get nif => text()();
+  TextColumn get generatedAtIso => text()();
+  TextColumn get previousHash => text().nullable()();
+  TextColumn get currentHash => text()();
+  DateTimeColumn get computedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {seriesPrefix, sequenceNumber};
+}

@@ -39,13 +39,14 @@ class AppDatabase extends GeneratedDatabase {
       $InvoiceTaxBreakdownsTable(this);
   late final $InvoiceCountersTable invoiceCounters =
       $InvoiceCountersTable(this);
+  late final $InvoiceHashesTable invoiceHashes = $InvoiceHashesTable(this);
 
   // --- Settings tables ---
   late final $BusinessConfigsTable businessConfigs =
       $BusinessConfigsTable(this);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -60,12 +61,18 @@ class AppDatabase extends GeneratedDatabase {
         invoiceLineItems,
         invoiceTaxBreakdowns,
         invoiceCounters,
+        invoiceHashes,
         businessConfigs,
       ];
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (migrator) => migrator.createAll(),
+        onUpgrade: (migrator, from, to) async {
+          if (from < 2) {
+            await migrator.createTable(invoiceHashes);
+          }
+        },
       );
 
   static LazyDatabase _openConnection() {
