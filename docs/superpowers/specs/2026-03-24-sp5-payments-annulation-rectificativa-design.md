@@ -242,7 +242,7 @@ class RectificativaResult {
    e. Update original invoice status → `corrected`
 10. Return `RectificativaResult`
 
-**Negative quantities:** For diferencias, line items use negative `quantity` values (e.g., `quantity: -1, unitPrice: 15.0` = -15€ refund). `unitPrice` stays positive — the sign is on the quantity.
+**Negative quantities:** For diferencias, line items use negative `quantity` values (e.g., `quantity: -1, unitPrice: 15.0` = -15€ refund). `unitPrice` stays positive — the sign is on the quantity. `InvoiceLineItem.totalPrice` will naturally return negative values (`-1 * 15.0 = -15.0`). `TaxBreakdownCalculator` must handle negative `baseImponible` and `cuotaIva` — the existing `quantity * unitPrice` grouping logic works correctly with negatives, but any assertions or guards assuming positive values must be removed for diferencias line items.
 
 ---
 
@@ -354,9 +354,46 @@ Both buttons show a confirmation dialog before proceeding.
 - The rectificativa invoice's `rectifiedInvoiceId` field links back to the original
 
 ### Hash Record Table
-The existing `InvoiceHashes` table stores both alta and anulación records. A new column or convention distinguishes them:
-- Alta records have a corresponding invoice in the `Invoices` table
-- Anulación records reference an invoice being voided (the `invoiceId` field points to the voided invoice)
+
+The existing `InvoiceHashes` table has a `unique()` constraint on `invoiceId`. Anulación records reference the SAME invoice as the original alta record, which would violate this constraint.
+
+**Solution:** Add a `recordType` text column (`"alta"` or `"anulacion"`) to `InvoiceHashes`. Remove the `unique()` constraint on `invoiceId` and update the primary key to `{seriesPrefix, sequenceNumber}` (already the current PK — no change needed there). The combination of `invoiceId` + `recordType` is unique but not enforced as a DB constraint — validated at the DAO level.
+
+**Anulación sequenceNumber:** The `sequenceNumber` in `InvoiceHashes` is a **chain sequence counter**, NOT the invoice's `sequentialNumber`. An anulación record gets the NEXT sequence number in the series chain. For example:
+- Invoice AF2-000001 issued → hash record with `sequenceNumber: 1` (alta)
+- Invoice AF2-000002 issued → hash record with `sequenceNumber: 2` (alta)
+- Invoice AF2-000001 voided → hash record with `sequenceNumber: 3` (anulacion)
+
+The chain sequence is independent from invoice numbering. This means `getLastHashForSeries()` returns the record with the highest `sequenceNumber`, regardless of type. The anulación hash chains to the previous record's hash just like an alta would.
+
+This means:
+- An invoice can have two hash records: one alta (when issued) and one anulación (when voided)
+- `getFullChain()` returns both record types ordered by `sequenceNumber`
+- `VerifyHashChainUseCase` must handle both record types when recomputing hashes (alta uses `computeAltaHash`, anulación uses `computeAnulacionHash`)
+
+### AEAT TipoFactura String Values for Hash Computation
+
+The `buildAltaInput` method's `TipoFactura` field uses these AEAT-mandated string values:
+- `InvoiceType.f1` → `"F1"`
+- `InvoiceType.f2` → `"F2"`
+- `InvoiceType.r1` → `"R1"`
+- `InvoiceType.r5` → `"R5"`
+
+These are the literal values used in the hash input string. Getting these wrong produces legally invalid hashes.
+
+### Display Number Format
+
+Rectificativa invoices use the derived series prefix + invoice type + zero-padded number:
+- `"RA"` prefix + `"R5"` type + `"000001"` → `"RAR5-000001"`
+- `"RA"` prefix + `"R1"` type + `"000001"` → `"RAR1-000001"`
+
+The existing `displayNumber` getter on `Invoice` must be updated to handle R1/R5 types. The pattern remains: `$seriesPrefix$type-$paddedNumber`.
+
+### Existing Code Changes
+
+- The existing `VoidInvoiceUseCase` (thin delegate to repository) will be **replaced** with the richer version described above (validation, hash computation, business config lookup).
+- The `InvoiceRepository.voidInvoice()` return type changes from `Either<Failure, void>` to `Either<Failure, VoidResult>`.
+- Multiple payment entries of the same method ARE allowed in splits (e.g., two separate cash entries). Change calculation sums ALL cash entries and compares against the total minus all card entries.
 
 ---
 
