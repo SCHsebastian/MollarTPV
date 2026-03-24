@@ -1,0 +1,23 @@
+name: mollar_l10n
+description: Localization package for Mollar TPV — CSV source of truth + generated AppLocalizations.
+publish_to: 'none'
+version: 0.1.0
+
+resolution: workspace
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+
+dev_dependencies:
+  csv: ^6.0.0
+  very_good_analysis: ^7.0.0
+
+flutter:
+  generate: true

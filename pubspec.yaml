@@ -37,6 +37,24 @@ melos:
       packageFilters:
         dependsOn: build_runner
 
+    l10n:
+      description: Convert CSV to ARB and generate l10n
+      steps:
+        - csv2arb
+        - gen_l10n
+
+    csv2arb:
+      description: Convert strings.csv to ARB files
+      exec: dart run tools/csv_to_arb.dart
+      packageFilters:
+        scope: mollar_l10n
+
+    gen_l10n:
+      description: Generate AppLocalizations from ARB
+      exec: flutter gen-l10n
+      packageFilters:
+        scope: mollar_l10n
+
     clean:
       description: Deep clean all packages
       exec: flutter clean
@@ -46,6 +64,7 @@ melos:
       steps:
         - clean
         - bootstrap
+        - l10n
         - generate
         - analyze
         - test
