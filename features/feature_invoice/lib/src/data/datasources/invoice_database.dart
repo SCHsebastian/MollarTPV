@@ -19,7 +19,9 @@ part 'invoice_database.g.dart';
 /// ```dart
 /// final db = InvoiceDatabase(NativeDatabase.memory());
 /// ```
-@DriftDatabase(tables: [Invoices, InvoiceLineItems])
+@DriftDatabase(
+  tables: [Invoices, InvoiceLineItems, InvoiceTaxBreakdowns, InvoiceCounters],
+)
 class InvoiceDatabase extends _$InvoiceDatabase {
   InvoiceDatabase(super.e);
 

@@ -18,12 +18,89 @@ class $InvoicesTable extends Invoices
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _seriesPrefixMeta = const VerificationMeta(
+    'seriesPrefix',
+  );
+  @override
+  late final GeneratedColumn<String> seriesPrefix = GeneratedColumn<String>(
+    'series_prefix',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sequentialNumberMeta = const VerificationMeta(
+    'sequentialNumber',
+  );
+  @override
+  late final GeneratedColumn<int> sequentialNumber = GeneratedColumn<int>(
+    'sequential_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _invoiceTypeMeta = const VerificationMeta(
+    'invoiceType',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceType = GeneratedColumn<String>(
+    'invoice_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalAmountMeta = const VerificationMeta(
+    'totalAmount',
+  );
+  @override
+  late final GeneratedColumn<double> totalAmount = GeneratedColumn<double>(
+    'total_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalTaxMeta = const VerificationMeta(
+    'totalTax',
+  );
+  @override
+  late final GeneratedColumn<double> totalTax = GeneratedColumn<double>(
+    'total_tax',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _issuedAtMeta = const VerificationMeta(
     'issuedAt',
   );
   @override
   late final GeneratedColumn<DateTime> issuedAt = GeneratedColumn<DateTime>(
     'issued_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _generatedAtMeta = const VerificationMeta(
+    'generatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> generatedAt = GeneratedColumn<DateTime>(
+    'generated_at',
     aliasedName,
     false,
     type: DriftSqlType.dateTime,
@@ -39,7 +116,18 @@ class $InvoicesTable extends Invoices
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, issuedAt, status];
+  List<GeneratedColumn> get $columns => [
+    id,
+    seriesPrefix,
+    sequentialNumber,
+    invoiceType,
+    clientId,
+    totalAmount,
+    totalTax,
+    issuedAt,
+    generatedAt,
+    status,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -57,6 +145,64 @@ class $InvoicesTable extends Invoices
     } else if (isInserting) {
       context.missing(_idMeta);
     }
+    if (data.containsKey('series_prefix')) {
+      context.handle(
+        _seriesPrefixMeta,
+        seriesPrefix.isAcceptableOrUnknown(
+          data['series_prefix']!,
+          _seriesPrefixMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_seriesPrefixMeta);
+    }
+    if (data.containsKey('sequential_number')) {
+      context.handle(
+        _sequentialNumberMeta,
+        sequentialNumber.isAcceptableOrUnknown(
+          data['sequential_number']!,
+          _sequentialNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sequentialNumberMeta);
+    }
+    if (data.containsKey('invoice_type')) {
+      context.handle(
+        _invoiceTypeMeta,
+        invoiceType.isAcceptableOrUnknown(
+          data['invoice_type']!,
+          _invoiceTypeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_invoiceTypeMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    }
+    if (data.containsKey('total_amount')) {
+      context.handle(
+        _totalAmountMeta,
+        totalAmount.isAcceptableOrUnknown(
+          data['total_amount']!,
+          _totalAmountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalAmountMeta);
+    }
+    if (data.containsKey('total_tax')) {
+      context.handle(
+        _totalTaxMeta,
+        totalTax.isAcceptableOrUnknown(data['total_tax']!, _totalTaxMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalTaxMeta);
+    }
     if (data.containsKey('issued_at')) {
       context.handle(
         _issuedAtMeta,
@@ -64,6 +210,17 @@ class $InvoicesTable extends Invoices
       );
     } else if (isInserting) {
       context.missing(_issuedAtMeta);
+    }
+    if (data.containsKey('generated_at')) {
+      context.handle(
+        _generatedAtMeta,
+        generatedAt.isAcceptableOrUnknown(
+          data['generated_at']!,
+          _generatedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_generatedAtMeta);
     }
     if (data.containsKey('status')) {
       context.handle(
@@ -86,9 +243,37 @@ class $InvoicesTable extends Invoices
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      seriesPrefix: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}series_prefix'],
+      )!,
+      sequentialNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sequential_number'],
+      )!,
+      invoiceType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_type'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      ),
+      totalAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_amount'],
+      )!,
+      totalTax: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_tax'],
+      )!,
       issuedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}issued_at'],
+      )!,
+      generatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}generated_at'],
       )!,
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -105,18 +290,41 @@ class $InvoicesTable extends Invoices
 
 class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   final String id;
+  final String seriesPrefix;
+  final int sequentialNumber;
+  final String invoiceType;
+  final String? clientId;
+  final double totalAmount;
+  final double totalTax;
   final DateTime issuedAt;
+  final DateTime generatedAt;
   final String status;
   const InvoiceRecord({
     required this.id,
+    required this.seriesPrefix,
+    required this.sequentialNumber,
+    required this.invoiceType,
+    this.clientId,
+    required this.totalAmount,
+    required this.totalTax,
     required this.issuedAt,
+    required this.generatedAt,
     required this.status,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['series_prefix'] = Variable<String>(seriesPrefix);
+    map['sequential_number'] = Variable<int>(sequentialNumber);
+    map['invoice_type'] = Variable<String>(invoiceType);
+    if (!nullToAbsent || clientId != null) {
+      map['client_id'] = Variable<String>(clientId);
+    }
+    map['total_amount'] = Variable<double>(totalAmount);
+    map['total_tax'] = Variable<double>(totalTax);
     map['issued_at'] = Variable<DateTime>(issuedAt);
+    map['generated_at'] = Variable<DateTime>(generatedAt);
     map['status'] = Variable<String>(status);
     return map;
   }
@@ -124,7 +332,16 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   InvoicesCompanion toCompanion(bool nullToAbsent) {
     return InvoicesCompanion(
       id: Value(id),
+      seriesPrefix: Value(seriesPrefix),
+      sequentialNumber: Value(sequentialNumber),
+      invoiceType: Value(invoiceType),
+      clientId: clientId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clientId),
+      totalAmount: Value(totalAmount),
+      totalTax: Value(totalTax),
       issuedAt: Value(issuedAt),
+      generatedAt: Value(generatedAt),
       status: Value(status),
     );
   }
@@ -136,7 +353,14 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return InvoiceRecord(
       id: serializer.fromJson<String>(json['id']),
+      seriesPrefix: serializer.fromJson<String>(json['seriesPrefix']),
+      sequentialNumber: serializer.fromJson<int>(json['sequentialNumber']),
+      invoiceType: serializer.fromJson<String>(json['invoiceType']),
+      clientId: serializer.fromJson<String?>(json['clientId']),
+      totalAmount: serializer.fromJson<double>(json['totalAmount']),
+      totalTax: serializer.fromJson<double>(json['totalTax']),
       issuedAt: serializer.fromJson<DateTime>(json['issuedAt']),
+      generatedAt: serializer.fromJson<DateTime>(json['generatedAt']),
       status: serializer.fromJson<String>(json['status']),
     );
   }
@@ -145,21 +369,62 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'seriesPrefix': serializer.toJson<String>(seriesPrefix),
+      'sequentialNumber': serializer.toJson<int>(sequentialNumber),
+      'invoiceType': serializer.toJson<String>(invoiceType),
+      'clientId': serializer.toJson<String?>(clientId),
+      'totalAmount': serializer.toJson<double>(totalAmount),
+      'totalTax': serializer.toJson<double>(totalTax),
       'issuedAt': serializer.toJson<DateTime>(issuedAt),
+      'generatedAt': serializer.toJson<DateTime>(generatedAt),
       'status': serializer.toJson<String>(status),
     };
   }
 
-  InvoiceRecord copyWith({String? id, DateTime? issuedAt, String? status}) =>
-      InvoiceRecord(
-        id: id ?? this.id,
-        issuedAt: issuedAt ?? this.issuedAt,
-        status: status ?? this.status,
-      );
+  InvoiceRecord copyWith({
+    String? id,
+    String? seriesPrefix,
+    int? sequentialNumber,
+    String? invoiceType,
+    Value<String?> clientId = const Value.absent(),
+    double? totalAmount,
+    double? totalTax,
+    DateTime? issuedAt,
+    DateTime? generatedAt,
+    String? status,
+  }) => InvoiceRecord(
+    id: id ?? this.id,
+    seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+    sequentialNumber: sequentialNumber ?? this.sequentialNumber,
+    invoiceType: invoiceType ?? this.invoiceType,
+    clientId: clientId.present ? clientId.value : this.clientId,
+    totalAmount: totalAmount ?? this.totalAmount,
+    totalTax: totalTax ?? this.totalTax,
+    issuedAt: issuedAt ?? this.issuedAt,
+    generatedAt: generatedAt ?? this.generatedAt,
+    status: status ?? this.status,
+  );
   InvoiceRecord copyWithCompanion(InvoicesCompanion data) {
     return InvoiceRecord(
       id: data.id.present ? data.id.value : this.id,
+      seriesPrefix: data.seriesPrefix.present
+          ? data.seriesPrefix.value
+          : this.seriesPrefix,
+      sequentialNumber: data.sequentialNumber.present
+          ? data.sequentialNumber.value
+          : this.sequentialNumber,
+      invoiceType: data.invoiceType.present
+          ? data.invoiceType.value
+          : this.invoiceType,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      totalAmount: data.totalAmount.present
+          ? data.totalAmount.value
+          : this.totalAmount,
+      totalTax: data.totalTax.present ? data.totalTax.value : this.totalTax,
       issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
+      generatedAt: data.generatedAt.present
+          ? data.generatedAt.value
+          : this.generatedAt,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -168,51 +433,117 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   String toString() {
     return (StringBuffer('InvoiceRecord(')
           ..write('id: $id, ')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('sequentialNumber: $sequentialNumber, ')
+          ..write('invoiceType: $invoiceType, ')
+          ..write('clientId: $clientId, ')
+          ..write('totalAmount: $totalAmount, ')
+          ..write('totalTax: $totalTax, ')
           ..write('issuedAt: $issuedAt, ')
+          ..write('generatedAt: $generatedAt, ')
           ..write('status: $status')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, issuedAt, status);
+  int get hashCode => Object.hash(
+    id,
+    seriesPrefix,
+    sequentialNumber,
+    invoiceType,
+    clientId,
+    totalAmount,
+    totalTax,
+    issuedAt,
+    generatedAt,
+    status,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is InvoiceRecord &&
           other.id == this.id &&
+          other.seriesPrefix == this.seriesPrefix &&
+          other.sequentialNumber == this.sequentialNumber &&
+          other.invoiceType == this.invoiceType &&
+          other.clientId == this.clientId &&
+          other.totalAmount == this.totalAmount &&
+          other.totalTax == this.totalTax &&
           other.issuedAt == this.issuedAt &&
+          other.generatedAt == this.generatedAt &&
           other.status == this.status);
 }
 
 class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
   final Value<String> id;
+  final Value<String> seriesPrefix;
+  final Value<int> sequentialNumber;
+  final Value<String> invoiceType;
+  final Value<String?> clientId;
+  final Value<double> totalAmount;
+  final Value<double> totalTax;
   final Value<DateTime> issuedAt;
+  final Value<DateTime> generatedAt;
   final Value<String> status;
   final Value<int> rowid;
   const InvoicesCompanion({
     this.id = const Value.absent(),
+    this.seriesPrefix = const Value.absent(),
+    this.sequentialNumber = const Value.absent(),
+    this.invoiceType = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.totalAmount = const Value.absent(),
+    this.totalTax = const Value.absent(),
     this.issuedAt = const Value.absent(),
+    this.generatedAt = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvoicesCompanion.insert({
     required String id,
+    required String seriesPrefix,
+    required int sequentialNumber,
+    required String invoiceType,
+    this.clientId = const Value.absent(),
+    required double totalAmount,
+    required double totalTax,
     required DateTime issuedAt,
+    required DateTime generatedAt,
     required String status,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
+       seriesPrefix = Value(seriesPrefix),
+       sequentialNumber = Value(sequentialNumber),
+       invoiceType = Value(invoiceType),
+       totalAmount = Value(totalAmount),
+       totalTax = Value(totalTax),
        issuedAt = Value(issuedAt),
+       generatedAt = Value(generatedAt),
        status = Value(status);
   static Insertable<InvoiceRecord> custom({
     Expression<String>? id,
+    Expression<String>? seriesPrefix,
+    Expression<int>? sequentialNumber,
+    Expression<String>? invoiceType,
+    Expression<String>? clientId,
+    Expression<double>? totalAmount,
+    Expression<double>? totalTax,
     Expression<DateTime>? issuedAt,
+    Expression<DateTime>? generatedAt,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (seriesPrefix != null) 'series_prefix': seriesPrefix,
+      if (sequentialNumber != null) 'sequential_number': sequentialNumber,
+      if (invoiceType != null) 'invoice_type': invoiceType,
+      if (clientId != null) 'client_id': clientId,
+      if (totalAmount != null) 'total_amount': totalAmount,
+      if (totalTax != null) 'total_tax': totalTax,
       if (issuedAt != null) 'issued_at': issuedAt,
+      if (generatedAt != null) 'generated_at': generatedAt,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
@@ -220,13 +551,27 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
 
   InvoicesCompanion copyWith({
     Value<String>? id,
+    Value<String>? seriesPrefix,
+    Value<int>? sequentialNumber,
+    Value<String>? invoiceType,
+    Value<String?>? clientId,
+    Value<double>? totalAmount,
+    Value<double>? totalTax,
     Value<DateTime>? issuedAt,
+    Value<DateTime>? generatedAt,
     Value<String>? status,
     Value<int>? rowid,
   }) {
     return InvoicesCompanion(
       id: id ?? this.id,
+      seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+      sequentialNumber: sequentialNumber ?? this.sequentialNumber,
+      invoiceType: invoiceType ?? this.invoiceType,
+      clientId: clientId ?? this.clientId,
+      totalAmount: totalAmount ?? this.totalAmount,
+      totalTax: totalTax ?? this.totalTax,
       issuedAt: issuedAt ?? this.issuedAt,
+      generatedAt: generatedAt ?? this.generatedAt,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
@@ -238,8 +583,29 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     if (id.present) {
       map['id'] = Variable<String>(id.value);
     }
+    if (seriesPrefix.present) {
+      map['series_prefix'] = Variable<String>(seriesPrefix.value);
+    }
+    if (sequentialNumber.present) {
+      map['sequential_number'] = Variable<int>(sequentialNumber.value);
+    }
+    if (invoiceType.present) {
+      map['invoice_type'] = Variable<String>(invoiceType.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (totalAmount.present) {
+      map['total_amount'] = Variable<double>(totalAmount.value);
+    }
+    if (totalTax.present) {
+      map['total_tax'] = Variable<double>(totalTax.value);
+    }
     if (issuedAt.present) {
       map['issued_at'] = Variable<DateTime>(issuedAt.value);
+    }
+    if (generatedAt.present) {
+      map['generated_at'] = Variable<DateTime>(generatedAt.value);
     }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
@@ -254,7 +620,14 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
   String toString() {
     return (StringBuffer('InvoicesCompanion(')
           ..write('id: $id, ')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('sequentialNumber: $sequentialNumber, ')
+          ..write('invoiceType: $invoiceType, ')
+          ..write('clientId: $clientId, ')
+          ..write('totalAmount: $totalAmount, ')
+          ..write('totalTax: $totalTax, ')
           ..write('issuedAt: $issuedAt, ')
+          ..write('generatedAt: $generatedAt, ')
           ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -725,11 +1098,666 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
   }
 }
 
+class $InvoiceTaxBreakdownsTable extends InvoiceTaxBreakdowns
+    with TableInfo<$InvoiceTaxBreakdownsTable, TaxBreakdownRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InvoiceTaxBreakdownsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _invoiceIdMeta = const VerificationMeta(
+    'invoiceId',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceId = GeneratedColumn<String>(
+    'invoice_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES invoices (id)',
+    ),
+  );
+  static const VerificationMeta _ivaTypeMeta = const VerificationMeta(
+    'ivaType',
+  );
+  @override
+  late final GeneratedColumn<String> ivaType = GeneratedColumn<String>(
+    'iva_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tipoImpositivoMeta = const VerificationMeta(
+    'tipoImpositivo',
+  );
+  @override
+  late final GeneratedColumn<double> tipoImpositivo = GeneratedColumn<double>(
+    'tipo_impositivo',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _baseImponibleMeta = const VerificationMeta(
+    'baseImponible',
+  );
+  @override
+  late final GeneratedColumn<double> baseImponible = GeneratedColumn<double>(
+    'base_imponible',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cuotaIvaMeta = const VerificationMeta(
+    'cuotaIva',
+  );
+  @override
+  late final GeneratedColumn<double> cuotaIva = GeneratedColumn<double>(
+    'cuota_iva',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    invoiceId,
+    ivaType,
+    tipoImpositivo,
+    baseImponible,
+    cuotaIva,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'invoice_tax_breakdowns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaxBreakdownRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('invoice_id')) {
+      context.handle(
+        _invoiceIdMeta,
+        invoiceId.isAcceptableOrUnknown(data['invoice_id']!, _invoiceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_invoiceIdMeta);
+    }
+    if (data.containsKey('iva_type')) {
+      context.handle(
+        _ivaTypeMeta,
+        ivaType.isAcceptableOrUnknown(data['iva_type']!, _ivaTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ivaTypeMeta);
+    }
+    if (data.containsKey('tipo_impositivo')) {
+      context.handle(
+        _tipoImpositivoMeta,
+        tipoImpositivo.isAcceptableOrUnknown(
+          data['tipo_impositivo']!,
+          _tipoImpositivoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoImpositivoMeta);
+    }
+    if (data.containsKey('base_imponible')) {
+      context.handle(
+        _baseImponibleMeta,
+        baseImponible.isAcceptableOrUnknown(
+          data['base_imponible']!,
+          _baseImponibleMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_baseImponibleMeta);
+    }
+    if (data.containsKey('cuota_iva')) {
+      context.handle(
+        _cuotaIvaMeta,
+        cuotaIva.isAcceptableOrUnknown(data['cuota_iva']!, _cuotaIvaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cuotaIvaMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaxBreakdownRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaxBreakdownRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      invoiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_id'],
+      )!,
+      ivaType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}iva_type'],
+      )!,
+      tipoImpositivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}tipo_impositivo'],
+      )!,
+      baseImponible: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}base_imponible'],
+      )!,
+      cuotaIva: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cuota_iva'],
+      )!,
+    );
+  }
+
+  @override
+  $InvoiceTaxBreakdownsTable createAlias(String alias) {
+    return $InvoiceTaxBreakdownsTable(attachedDatabase, alias);
+  }
+}
+
+class TaxBreakdownRecord extends DataClass
+    implements Insertable<TaxBreakdownRecord> {
+  final int id;
+  final String invoiceId;
+  final String ivaType;
+  final double tipoImpositivo;
+  final double baseImponible;
+  final double cuotaIva;
+  const TaxBreakdownRecord({
+    required this.id,
+    required this.invoiceId,
+    required this.ivaType,
+    required this.tipoImpositivo,
+    required this.baseImponible,
+    required this.cuotaIva,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['invoice_id'] = Variable<String>(invoiceId);
+    map['iva_type'] = Variable<String>(ivaType);
+    map['tipo_impositivo'] = Variable<double>(tipoImpositivo);
+    map['base_imponible'] = Variable<double>(baseImponible);
+    map['cuota_iva'] = Variable<double>(cuotaIva);
+    return map;
+  }
+
+  InvoiceTaxBreakdownsCompanion toCompanion(bool nullToAbsent) {
+    return InvoiceTaxBreakdownsCompanion(
+      id: Value(id),
+      invoiceId: Value(invoiceId),
+      ivaType: Value(ivaType),
+      tipoImpositivo: Value(tipoImpositivo),
+      baseImponible: Value(baseImponible),
+      cuotaIva: Value(cuotaIva),
+    );
+  }
+
+  factory TaxBreakdownRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaxBreakdownRecord(
+      id: serializer.fromJson<int>(json['id']),
+      invoiceId: serializer.fromJson<String>(json['invoiceId']),
+      ivaType: serializer.fromJson<String>(json['ivaType']),
+      tipoImpositivo: serializer.fromJson<double>(json['tipoImpositivo']),
+      baseImponible: serializer.fromJson<double>(json['baseImponible']),
+      cuotaIva: serializer.fromJson<double>(json['cuotaIva']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'invoiceId': serializer.toJson<String>(invoiceId),
+      'ivaType': serializer.toJson<String>(ivaType),
+      'tipoImpositivo': serializer.toJson<double>(tipoImpositivo),
+      'baseImponible': serializer.toJson<double>(baseImponible),
+      'cuotaIva': serializer.toJson<double>(cuotaIva),
+    };
+  }
+
+  TaxBreakdownRecord copyWith({
+    int? id,
+    String? invoiceId,
+    String? ivaType,
+    double? tipoImpositivo,
+    double? baseImponible,
+    double? cuotaIva,
+  }) => TaxBreakdownRecord(
+    id: id ?? this.id,
+    invoiceId: invoiceId ?? this.invoiceId,
+    ivaType: ivaType ?? this.ivaType,
+    tipoImpositivo: tipoImpositivo ?? this.tipoImpositivo,
+    baseImponible: baseImponible ?? this.baseImponible,
+    cuotaIva: cuotaIva ?? this.cuotaIva,
+  );
+  TaxBreakdownRecord copyWithCompanion(InvoiceTaxBreakdownsCompanion data) {
+    return TaxBreakdownRecord(
+      id: data.id.present ? data.id.value : this.id,
+      invoiceId: data.invoiceId.present ? data.invoiceId.value : this.invoiceId,
+      ivaType: data.ivaType.present ? data.ivaType.value : this.ivaType,
+      tipoImpositivo: data.tipoImpositivo.present
+          ? data.tipoImpositivo.value
+          : this.tipoImpositivo,
+      baseImponible: data.baseImponible.present
+          ? data.baseImponible.value
+          : this.baseImponible,
+      cuotaIva: data.cuotaIva.present ? data.cuotaIva.value : this.cuotaIva,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaxBreakdownRecord(')
+          ..write('id: $id, ')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('ivaType: $ivaType, ')
+          ..write('tipoImpositivo: $tipoImpositivo, ')
+          ..write('baseImponible: $baseImponible, ')
+          ..write('cuotaIva: $cuotaIva')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    invoiceId,
+    ivaType,
+    tipoImpositivo,
+    baseImponible,
+    cuotaIva,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaxBreakdownRecord &&
+          other.id == this.id &&
+          other.invoiceId == this.invoiceId &&
+          other.ivaType == this.ivaType &&
+          other.tipoImpositivo == this.tipoImpositivo &&
+          other.baseImponible == this.baseImponible &&
+          other.cuotaIva == this.cuotaIva);
+}
+
+class InvoiceTaxBreakdownsCompanion
+    extends UpdateCompanion<TaxBreakdownRecord> {
+  final Value<int> id;
+  final Value<String> invoiceId;
+  final Value<String> ivaType;
+  final Value<double> tipoImpositivo;
+  final Value<double> baseImponible;
+  final Value<double> cuotaIva;
+  const InvoiceTaxBreakdownsCompanion({
+    this.id = const Value.absent(),
+    this.invoiceId = const Value.absent(),
+    this.ivaType = const Value.absent(),
+    this.tipoImpositivo = const Value.absent(),
+    this.baseImponible = const Value.absent(),
+    this.cuotaIva = const Value.absent(),
+  });
+  InvoiceTaxBreakdownsCompanion.insert({
+    this.id = const Value.absent(),
+    required String invoiceId,
+    required String ivaType,
+    required double tipoImpositivo,
+    required double baseImponible,
+    required double cuotaIva,
+  }) : invoiceId = Value(invoiceId),
+       ivaType = Value(ivaType),
+       tipoImpositivo = Value(tipoImpositivo),
+       baseImponible = Value(baseImponible),
+       cuotaIva = Value(cuotaIva);
+  static Insertable<TaxBreakdownRecord> custom({
+    Expression<int>? id,
+    Expression<String>? invoiceId,
+    Expression<String>? ivaType,
+    Expression<double>? tipoImpositivo,
+    Expression<double>? baseImponible,
+    Expression<double>? cuotaIva,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (invoiceId != null) 'invoice_id': invoiceId,
+      if (ivaType != null) 'iva_type': ivaType,
+      if (tipoImpositivo != null) 'tipo_impositivo': tipoImpositivo,
+      if (baseImponible != null) 'base_imponible': baseImponible,
+      if (cuotaIva != null) 'cuota_iva': cuotaIva,
+    });
+  }
+
+  InvoiceTaxBreakdownsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? invoiceId,
+    Value<String>? ivaType,
+    Value<double>? tipoImpositivo,
+    Value<double>? baseImponible,
+    Value<double>? cuotaIva,
+  }) {
+    return InvoiceTaxBreakdownsCompanion(
+      id: id ?? this.id,
+      invoiceId: invoiceId ?? this.invoiceId,
+      ivaType: ivaType ?? this.ivaType,
+      tipoImpositivo: tipoImpositivo ?? this.tipoImpositivo,
+      baseImponible: baseImponible ?? this.baseImponible,
+      cuotaIva: cuotaIva ?? this.cuotaIva,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (invoiceId.present) {
+      map['invoice_id'] = Variable<String>(invoiceId.value);
+    }
+    if (ivaType.present) {
+      map['iva_type'] = Variable<String>(ivaType.value);
+    }
+    if (tipoImpositivo.present) {
+      map['tipo_impositivo'] = Variable<double>(tipoImpositivo.value);
+    }
+    if (baseImponible.present) {
+      map['base_imponible'] = Variable<double>(baseImponible.value);
+    }
+    if (cuotaIva.present) {
+      map['cuota_iva'] = Variable<double>(cuotaIva.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InvoiceTaxBreakdownsCompanion(')
+          ..write('id: $id, ')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('ivaType: $ivaType, ')
+          ..write('tipoImpositivo: $tipoImpositivo, ')
+          ..write('baseImponible: $baseImponible, ')
+          ..write('cuotaIva: $cuotaIva')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $InvoiceCountersTable extends InvoiceCounters
+    with TableInfo<$InvoiceCountersTable, InvoiceCounterRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InvoiceCountersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _seriesPrefixMeta = const VerificationMeta(
+    'seriesPrefix',
+  );
+  @override
+  late final GeneratedColumn<String> seriesPrefix = GeneratedColumn<String>(
+    'series_prefix',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastNumberMeta = const VerificationMeta(
+    'lastNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lastNumber = GeneratedColumn<int>(
+    'last_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [seriesPrefix, lastNumber];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'invoice_counters';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InvoiceCounterRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('series_prefix')) {
+      context.handle(
+        _seriesPrefixMeta,
+        seriesPrefix.isAcceptableOrUnknown(
+          data['series_prefix']!,
+          _seriesPrefixMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_seriesPrefixMeta);
+    }
+    if (data.containsKey('last_number')) {
+      context.handle(
+        _lastNumberMeta,
+        lastNumber.isAcceptableOrUnknown(data['last_number']!, _lastNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lastNumberMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seriesPrefix};
+  @override
+  InvoiceCounterRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InvoiceCounterRecord(
+      seriesPrefix: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}series_prefix'],
+      )!,
+      lastNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_number'],
+      )!,
+    );
+  }
+
+  @override
+  $InvoiceCountersTable createAlias(String alias) {
+    return $InvoiceCountersTable(attachedDatabase, alias);
+  }
+}
+
+class InvoiceCounterRecord extends DataClass
+    implements Insertable<InvoiceCounterRecord> {
+  final String seriesPrefix;
+  final int lastNumber;
+  const InvoiceCounterRecord({
+    required this.seriesPrefix,
+    required this.lastNumber,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['series_prefix'] = Variable<String>(seriesPrefix);
+    map['last_number'] = Variable<int>(lastNumber);
+    return map;
+  }
+
+  InvoiceCountersCompanion toCompanion(bool nullToAbsent) {
+    return InvoiceCountersCompanion(
+      seriesPrefix: Value(seriesPrefix),
+      lastNumber: Value(lastNumber),
+    );
+  }
+
+  factory InvoiceCounterRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InvoiceCounterRecord(
+      seriesPrefix: serializer.fromJson<String>(json['seriesPrefix']),
+      lastNumber: serializer.fromJson<int>(json['lastNumber']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'seriesPrefix': serializer.toJson<String>(seriesPrefix),
+      'lastNumber': serializer.toJson<int>(lastNumber),
+    };
+  }
+
+  InvoiceCounterRecord copyWith({String? seriesPrefix, int? lastNumber}) =>
+      InvoiceCounterRecord(
+        seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+        lastNumber: lastNumber ?? this.lastNumber,
+      );
+  InvoiceCounterRecord copyWithCompanion(InvoiceCountersCompanion data) {
+    return InvoiceCounterRecord(
+      seriesPrefix: data.seriesPrefix.present
+          ? data.seriesPrefix.value
+          : this.seriesPrefix,
+      lastNumber: data.lastNumber.present
+          ? data.lastNumber.value
+          : this.lastNumber,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InvoiceCounterRecord(')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('lastNumber: $lastNumber')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(seriesPrefix, lastNumber);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InvoiceCounterRecord &&
+          other.seriesPrefix == this.seriesPrefix &&
+          other.lastNumber == this.lastNumber);
+}
+
+class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
+  final Value<String> seriesPrefix;
+  final Value<int> lastNumber;
+  final Value<int> rowid;
+  const InvoiceCountersCompanion({
+    this.seriesPrefix = const Value.absent(),
+    this.lastNumber = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InvoiceCountersCompanion.insert({
+    required String seriesPrefix,
+    required int lastNumber,
+    this.rowid = const Value.absent(),
+  }) : seriesPrefix = Value(seriesPrefix),
+       lastNumber = Value(lastNumber);
+  static Insertable<InvoiceCounterRecord> custom({
+    Expression<String>? seriesPrefix,
+    Expression<int>? lastNumber,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (seriesPrefix != null) 'series_prefix': seriesPrefix,
+      if (lastNumber != null) 'last_number': lastNumber,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InvoiceCountersCompanion copyWith({
+    Value<String>? seriesPrefix,
+    Value<int>? lastNumber,
+    Value<int>? rowid,
+  }) {
+    return InvoiceCountersCompanion(
+      seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+      lastNumber: lastNumber ?? this.lastNumber,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (seriesPrefix.present) {
+      map['series_prefix'] = Variable<String>(seriesPrefix.value);
+    }
+    if (lastNumber.present) {
+      map['last_number'] = Variable<int>(lastNumber.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InvoiceCountersCompanion(')
+          ..write('seriesPrefix: $seriesPrefix, ')
+          ..write('lastNumber: $lastNumber, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$InvoiceDatabase extends GeneratedDatabase {
   _$InvoiceDatabase(QueryExecutor e) : super(e);
   $InvoiceDatabaseManager get managers => $InvoiceDatabaseManager(this);
   late final $InvoicesTable invoices = $InvoicesTable(this);
   late final $InvoiceLineItemsTable invoiceLineItems = $InvoiceLineItemsTable(
+    this,
+  );
+  late final $InvoiceTaxBreakdownsTable invoiceTaxBreakdowns =
+      $InvoiceTaxBreakdownsTable(this);
+  late final $InvoiceCountersTable invoiceCounters = $InvoiceCountersTable(
     this,
   );
   @override
@@ -739,20 +1767,36 @@ abstract class _$InvoiceDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     invoices,
     invoiceLineItems,
+    invoiceTaxBreakdowns,
+    invoiceCounters,
   ];
 }
 
 typedef $$InvoicesTableCreateCompanionBuilder =
     InvoicesCompanion Function({
       required String id,
+      required String seriesPrefix,
+      required int sequentialNumber,
+      required String invoiceType,
+      Value<String?> clientId,
+      required double totalAmount,
+      required double totalTax,
       required DateTime issuedAt,
+      required DateTime generatedAt,
       required String status,
       Value<int> rowid,
     });
 typedef $$InvoicesTableUpdateCompanionBuilder =
     InvoicesCompanion Function({
       Value<String> id,
+      Value<String> seriesPrefix,
+      Value<int> sequentialNumber,
+      Value<String> invoiceType,
+      Value<String?> clientId,
+      Value<double> totalAmount,
+      Value<double> totalTax,
       Value<DateTime> issuedAt,
+      Value<DateTime> generatedAt,
       Value<String> status,
       Value<int> rowid,
     });
@@ -784,6 +1828,34 @@ final class $$InvoicesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $InvoiceTaxBreakdownsTable,
+    List<TaxBreakdownRecord>
+  >
+  _invoiceTaxBreakdownsRefsTable(_$InvoiceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.invoiceTaxBreakdowns,
+        aliasName: $_aliasNameGenerator(
+          db.invoices.id,
+          db.invoiceTaxBreakdowns.invoiceId,
+        ),
+      );
+
+  $$InvoiceTaxBreakdownsTableProcessedTableManager
+  get invoiceTaxBreakdownsRefs {
+    final manager = $$InvoiceTaxBreakdownsTableTableManager(
+      $_db,
+      $_db.invoiceTaxBreakdowns,
+    ).filter((f) => f.invoiceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _invoiceTaxBreakdownsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$InvoicesTableFilterComposer
@@ -800,8 +1872,43 @@ class $$InvoicesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sequentialNumber => $composableBuilder(
+    column: $table.sequentialNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get invoiceType => $composableBuilder(
+    column: $table.invoiceType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalTax => $composableBuilder(
+    column: $table.totalTax,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get issuedAt => $composableBuilder(
     column: $table.issuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get generatedAt => $composableBuilder(
+    column: $table.generatedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -834,6 +1941,31 @@ class $$InvoicesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> invoiceTaxBreakdownsRefs(
+    Expression<bool> Function($$InvoiceTaxBreakdownsTableFilterComposer f) f,
+  ) {
+    final $$InvoiceTaxBreakdownsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.invoiceTaxBreakdowns,
+      getReferencedColumn: (t) => t.invoiceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoiceTaxBreakdownsTableFilterComposer(
+            $db: $db,
+            $table: $db.invoiceTaxBreakdowns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$InvoicesTableOrderingComposer
@@ -850,8 +1982,43 @@ class $$InvoicesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sequentialNumber => $composableBuilder(
+    column: $table.sequentialNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get invoiceType => $composableBuilder(
+    column: $table.invoiceType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalTax => $composableBuilder(
+    column: $table.totalTax,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get issuedAt => $composableBuilder(
     column: $table.issuedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get generatedAt => $composableBuilder(
+    column: $table.generatedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -873,8 +2040,39 @@ class $$InvoicesTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sequentialNumber => $composableBuilder(
+    column: $table.sequentialNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get invoiceType => $composableBuilder(
+    column: $table.invoiceType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<double> get totalAmount => $composableBuilder(
+    column: $table.totalAmount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalTax =>
+      $composableBuilder(column: $table.totalTax, builder: (column) => column);
+
   GeneratedColumn<DateTime> get issuedAt =>
       $composableBuilder(column: $table.issuedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get generatedAt => $composableBuilder(
+    column: $table.generatedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -903,6 +2101,32 @@ class $$InvoicesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> invoiceTaxBreakdownsRefs<T extends Object>(
+    Expression<T> Function($$InvoiceTaxBreakdownsTableAnnotationComposer a) f,
+  ) {
+    final $$InvoiceTaxBreakdownsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.invoiceTaxBreakdowns,
+          getReferencedColumn: (t) => t.invoiceId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$InvoiceTaxBreakdownsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.invoiceTaxBreakdowns,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$InvoicesTableTableManager
@@ -918,7 +2142,10 @@ class $$InvoicesTableTableManager
           $$InvoicesTableUpdateCompanionBuilder,
           (InvoiceRecord, $$InvoicesTableReferences),
           InvoiceRecord,
-          PrefetchHooks Function({bool invoiceLineItemsRefs})
+          PrefetchHooks Function({
+            bool invoiceLineItemsRefs,
+            bool invoiceTaxBreakdownsRefs,
+          })
         > {
   $$InvoicesTableTableManager(_$InvoiceDatabase db, $InvoicesTable table)
     : super(
@@ -934,24 +2161,52 @@ class $$InvoicesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> seriesPrefix = const Value.absent(),
+                Value<int> sequentialNumber = const Value.absent(),
+                Value<String> invoiceType = const Value.absent(),
+                Value<String?> clientId = const Value.absent(),
+                Value<double> totalAmount = const Value.absent(),
+                Value<double> totalTax = const Value.absent(),
                 Value<DateTime> issuedAt = const Value.absent(),
+                Value<DateTime> generatedAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => InvoicesCompanion(
                 id: id,
+                seriesPrefix: seriesPrefix,
+                sequentialNumber: sequentialNumber,
+                invoiceType: invoiceType,
+                clientId: clientId,
+                totalAmount: totalAmount,
+                totalTax: totalTax,
                 issuedAt: issuedAt,
+                generatedAt: generatedAt,
                 status: status,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
+                required String seriesPrefix,
+                required int sequentialNumber,
+                required String invoiceType,
+                Value<String?> clientId = const Value.absent(),
+                required double totalAmount,
+                required double totalTax,
                 required DateTime issuedAt,
+                required DateTime generatedAt,
                 required String status,
                 Value<int> rowid = const Value.absent(),
               }) => InvoicesCompanion.insert(
                 id: id,
+                seriesPrefix: seriesPrefix,
+                sequentialNumber: sequentialNumber,
+                invoiceType: invoiceType,
+                clientId: clientId,
+                totalAmount: totalAmount,
+                totalTax: totalTax,
                 issuedAt: issuedAt,
+                generatedAt: generatedAt,
                 status: status,
                 rowid: rowid,
               ),
@@ -963,37 +2218,66 @@ class $$InvoicesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({invoiceLineItemsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (invoiceLineItemsRefs) db.invoiceLineItems,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (invoiceLineItemsRefs)
-                    await $_getPrefetchedData<
-                      InvoiceRecord,
-                      $InvoicesTable,
-                      LineItemRecord
-                    >(
-                      currentTable: table,
-                      referencedTable: $$InvoicesTableReferences
-                          ._invoiceLineItemsRefsTable(db),
-                      managerFromTypedResult: (p0) => $$InvoicesTableReferences(
-                        db,
-                        table,
-                        p0,
-                      ).invoiceLineItemsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.invoiceId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                invoiceLineItemsRefs = false,
+                invoiceTaxBreakdownsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (invoiceLineItemsRefs) db.invoiceLineItems,
+                    if (invoiceTaxBreakdownsRefs) db.invoiceTaxBreakdowns,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (invoiceLineItemsRefs)
+                        await $_getPrefetchedData<
+                          InvoiceRecord,
+                          $InvoicesTable,
+                          LineItemRecord
+                        >(
+                          currentTable: table,
+                          referencedTable: $$InvoicesTableReferences
+                              ._invoiceLineItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$InvoicesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).invoiceLineItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.invoiceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (invoiceTaxBreakdownsRefs)
+                        await $_getPrefetchedData<
+                          InvoiceRecord,
+                          $InvoicesTable,
+                          TaxBreakdownRecord
+                        >(
+                          currentTable: table,
+                          referencedTable: $$InvoicesTableReferences
+                              ._invoiceTaxBreakdownsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$InvoicesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).invoiceTaxBreakdownsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.invoiceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1010,7 +2294,10 @@ typedef $$InvoicesTableProcessedTableManager =
       $$InvoicesTableUpdateCompanionBuilder,
       (InvoiceRecord, $$InvoicesTableReferences),
       InvoiceRecord,
-      PrefetchHooks Function({bool invoiceLineItemsRefs})
+      PrefetchHooks Function({
+        bool invoiceLineItemsRefs,
+        bool invoiceTaxBreakdownsRefs,
+      })
     >;
 typedef $$InvoiceLineItemsTableCreateCompanionBuilder =
     InvoiceLineItemsCompanion Function({
@@ -1378,6 +2665,518 @@ typedef $$InvoiceLineItemsTableProcessedTableManager =
       LineItemRecord,
       PrefetchHooks Function({bool invoiceId})
     >;
+typedef $$InvoiceTaxBreakdownsTableCreateCompanionBuilder =
+    InvoiceTaxBreakdownsCompanion Function({
+      Value<int> id,
+      required String invoiceId,
+      required String ivaType,
+      required double tipoImpositivo,
+      required double baseImponible,
+      required double cuotaIva,
+    });
+typedef $$InvoiceTaxBreakdownsTableUpdateCompanionBuilder =
+    InvoiceTaxBreakdownsCompanion Function({
+      Value<int> id,
+      Value<String> invoiceId,
+      Value<String> ivaType,
+      Value<double> tipoImpositivo,
+      Value<double> baseImponible,
+      Value<double> cuotaIva,
+    });
+
+final class $$InvoiceTaxBreakdownsTableReferences
+    extends
+        BaseReferences<
+          _$InvoiceDatabase,
+          $InvoiceTaxBreakdownsTable,
+          TaxBreakdownRecord
+        > {
+  $$InvoiceTaxBreakdownsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $InvoicesTable _invoiceIdTable(_$InvoiceDatabase db) =>
+      db.invoices.createAlias(
+        $_aliasNameGenerator(db.invoiceTaxBreakdowns.invoiceId, db.invoices.id),
+      );
+
+  $$InvoicesTableProcessedTableManager get invoiceId {
+    final $_column = $_itemColumn<String>('invoice_id')!;
+
+    final manager = $$InvoicesTableTableManager(
+      $_db,
+      $_db.invoices,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_invoiceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$InvoiceTaxBreakdownsTableFilterComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceTaxBreakdownsTable> {
+  $$InvoiceTaxBreakdownsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ivaType => $composableBuilder(
+    column: $table.ivaType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get tipoImpositivo => $composableBuilder(
+    column: $table.tipoImpositivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get baseImponible => $composableBuilder(
+    column: $table.baseImponible,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cuotaIva => $composableBuilder(
+    column: $table.cuotaIva,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$InvoicesTableFilterComposer get invoiceId {
+    final $$InvoicesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableFilterComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceTaxBreakdownsTableOrderingComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceTaxBreakdownsTable> {
+  $$InvoiceTaxBreakdownsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ivaType => $composableBuilder(
+    column: $table.ivaType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get tipoImpositivo => $composableBuilder(
+    column: $table.tipoImpositivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get baseImponible => $composableBuilder(
+    column: $table.baseImponible,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cuotaIva => $composableBuilder(
+    column: $table.cuotaIva,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$InvoicesTableOrderingComposer get invoiceId {
+    final $$InvoicesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableOrderingComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceTaxBreakdownsTableAnnotationComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceTaxBreakdownsTable> {
+  $$InvoiceTaxBreakdownsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ivaType =>
+      $composableBuilder(column: $table.ivaType, builder: (column) => column);
+
+  GeneratedColumn<double> get tipoImpositivo => $composableBuilder(
+    column: $table.tipoImpositivo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get baseImponible => $composableBuilder(
+    column: $table.baseImponible,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get cuotaIva =>
+      $composableBuilder(column: $table.cuotaIva, builder: (column) => column);
+
+  $$InvoicesTableAnnotationComposer get invoiceId {
+    final $$InvoicesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invoiceId,
+      referencedTable: $db.invoices,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$InvoicesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.invoices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$InvoiceTaxBreakdownsTableTableManager
+    extends
+        RootTableManager<
+          _$InvoiceDatabase,
+          $InvoiceTaxBreakdownsTable,
+          TaxBreakdownRecord,
+          $$InvoiceTaxBreakdownsTableFilterComposer,
+          $$InvoiceTaxBreakdownsTableOrderingComposer,
+          $$InvoiceTaxBreakdownsTableAnnotationComposer,
+          $$InvoiceTaxBreakdownsTableCreateCompanionBuilder,
+          $$InvoiceTaxBreakdownsTableUpdateCompanionBuilder,
+          (TaxBreakdownRecord, $$InvoiceTaxBreakdownsTableReferences),
+          TaxBreakdownRecord,
+          PrefetchHooks Function({bool invoiceId})
+        > {
+  $$InvoiceTaxBreakdownsTableTableManager(
+    _$InvoiceDatabase db,
+    $InvoiceTaxBreakdownsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InvoiceTaxBreakdownsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InvoiceTaxBreakdownsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$InvoiceTaxBreakdownsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> invoiceId = const Value.absent(),
+                Value<String> ivaType = const Value.absent(),
+                Value<double> tipoImpositivo = const Value.absent(),
+                Value<double> baseImponible = const Value.absent(),
+                Value<double> cuotaIva = const Value.absent(),
+              }) => InvoiceTaxBreakdownsCompanion(
+                id: id,
+                invoiceId: invoiceId,
+                ivaType: ivaType,
+                tipoImpositivo: tipoImpositivo,
+                baseImponible: baseImponible,
+                cuotaIva: cuotaIva,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String invoiceId,
+                required String ivaType,
+                required double tipoImpositivo,
+                required double baseImponible,
+                required double cuotaIva,
+              }) => InvoiceTaxBreakdownsCompanion.insert(
+                id: id,
+                invoiceId: invoiceId,
+                ivaType: ivaType,
+                tipoImpositivo: tipoImpositivo,
+                baseImponible: baseImponible,
+                cuotaIva: cuotaIva,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$InvoiceTaxBreakdownsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({invoiceId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (invoiceId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.invoiceId,
+                                referencedTable:
+                                    $$InvoiceTaxBreakdownsTableReferences
+                                        ._invoiceIdTable(db),
+                                referencedColumn:
+                                    $$InvoiceTaxBreakdownsTableReferences
+                                        ._invoiceIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$InvoiceTaxBreakdownsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$InvoiceDatabase,
+      $InvoiceTaxBreakdownsTable,
+      TaxBreakdownRecord,
+      $$InvoiceTaxBreakdownsTableFilterComposer,
+      $$InvoiceTaxBreakdownsTableOrderingComposer,
+      $$InvoiceTaxBreakdownsTableAnnotationComposer,
+      $$InvoiceTaxBreakdownsTableCreateCompanionBuilder,
+      $$InvoiceTaxBreakdownsTableUpdateCompanionBuilder,
+      (TaxBreakdownRecord, $$InvoiceTaxBreakdownsTableReferences),
+      TaxBreakdownRecord,
+      PrefetchHooks Function({bool invoiceId})
+    >;
+typedef $$InvoiceCountersTableCreateCompanionBuilder =
+    InvoiceCountersCompanion Function({
+      required String seriesPrefix,
+      required int lastNumber,
+      Value<int> rowid,
+    });
+typedef $$InvoiceCountersTableUpdateCompanionBuilder =
+    InvoiceCountersCompanion Function({
+      Value<String> seriesPrefix,
+      Value<int> lastNumber,
+      Value<int> rowid,
+    });
+
+class $$InvoiceCountersTableFilterComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceCountersTable> {
+  $$InvoiceCountersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InvoiceCountersTableOrderingComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceCountersTable> {
+  $$InvoiceCountersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InvoiceCountersTableAnnotationComposer
+    extends Composer<_$InvoiceDatabase, $InvoiceCountersTable> {
+  $$InvoiceCountersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get seriesPrefix => $composableBuilder(
+    column: $table.seriesPrefix,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => column,
+  );
+}
+
+class $$InvoiceCountersTableTableManager
+    extends
+        RootTableManager<
+          _$InvoiceDatabase,
+          $InvoiceCountersTable,
+          InvoiceCounterRecord,
+          $$InvoiceCountersTableFilterComposer,
+          $$InvoiceCountersTableOrderingComposer,
+          $$InvoiceCountersTableAnnotationComposer,
+          $$InvoiceCountersTableCreateCompanionBuilder,
+          $$InvoiceCountersTableUpdateCompanionBuilder,
+          (
+            InvoiceCounterRecord,
+            BaseReferences<
+              _$InvoiceDatabase,
+              $InvoiceCountersTable,
+              InvoiceCounterRecord
+            >,
+          ),
+          InvoiceCounterRecord,
+          PrefetchHooks Function()
+        > {
+  $$InvoiceCountersTableTableManager(
+    _$InvoiceDatabase db,
+    $InvoiceCountersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InvoiceCountersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InvoiceCountersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InvoiceCountersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> seriesPrefix = const Value.absent(),
+                Value<int> lastNumber = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InvoiceCountersCompanion(
+                seriesPrefix: seriesPrefix,
+                lastNumber: lastNumber,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String seriesPrefix,
+                required int lastNumber,
+                Value<int> rowid = const Value.absent(),
+              }) => InvoiceCountersCompanion.insert(
+                seriesPrefix: seriesPrefix,
+                lastNumber: lastNumber,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InvoiceCountersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$InvoiceDatabase,
+      $InvoiceCountersTable,
+      InvoiceCounterRecord,
+      $$InvoiceCountersTableFilterComposer,
+      $$InvoiceCountersTableOrderingComposer,
+      $$InvoiceCountersTableAnnotationComposer,
+      $$InvoiceCountersTableCreateCompanionBuilder,
+      $$InvoiceCountersTableUpdateCompanionBuilder,
+      (
+        InvoiceCounterRecord,
+        BaseReferences<
+          _$InvoiceDatabase,
+          $InvoiceCountersTable,
+          InvoiceCounterRecord
+        >,
+      ),
+      InvoiceCounterRecord,
+      PrefetchHooks Function()
+    >;
 
 class $InvoiceDatabaseManager {
   final _$InvoiceDatabase _db;
@@ -1386,4 +3185,8 @@ class $InvoiceDatabaseManager {
       $$InvoicesTableTableManager(_db, _db.invoices);
   $$InvoiceLineItemsTableTableManager get invoiceLineItems =>
       $$InvoiceLineItemsTableTableManager(_db, _db.invoiceLineItems);
+  $$InvoiceTaxBreakdownsTableTableManager get invoiceTaxBreakdowns =>
+      $$InvoiceTaxBreakdownsTableTableManager(_db, _db.invoiceTaxBreakdowns);
+  $$InvoiceCountersTableTableManager get invoiceCounters =>
+      $$InvoiceCountersTableTableManager(_db, _db.invoiceCounters);
 }
