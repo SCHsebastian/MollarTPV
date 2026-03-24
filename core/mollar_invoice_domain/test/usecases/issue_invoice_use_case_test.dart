@@ -88,6 +88,8 @@ void main() {
           taxBreakdowns: any(named: 'taxBreakdowns'),
           totalAmount: any(named: 'totalAmount'),
           totalTax: any(named: 'totalTax'),
+          nif: any(named: 'nif'),
+          generatedAt: any(named: 'generatedAt'),
         )).thenAnswer((_) async => Right(invoice));
 
     final result = await useCase(IssueInvoiceParams(
@@ -112,6 +114,8 @@ void main() {
           taxBreakdowns: any(named: 'taxBreakdowns'),
           totalAmount: any(named: 'totalAmount'),
           totalTax: any(named: 'totalTax'),
+          nif: any(named: 'nif'),
+          generatedAt: any(named: 'generatedAt'),
         )).thenAnswer((_) async => Right(invoice));
 
     await useCase(IssueInvoiceParams(
@@ -127,6 +131,8 @@ void main() {
           taxBreakdowns: any(named: 'taxBreakdowns'),
           totalAmount: any(named: 'totalAmount'),
           totalTax: any(named: 'totalTax'),
+          nif: '12345678Z',
+          generatedAt: any(named: 'generatedAt'),
         )).called(1);
   });
 

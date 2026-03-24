@@ -11,11 +11,14 @@ import 'package:uuid/uuid.dart';
 class InvoiceRepositoryImpl implements InvoiceRepository {
   InvoiceRepositoryImpl({
     required InvoiceDao invoiceDao,
+    required InvoiceHashService hashService,
     Uuid? uuid,
   })  : _invoiceDao = invoiceDao,
+        _hashService = hashService,
         _uuid = uuid ?? const Uuid();
 
   final InvoiceDao _invoiceDao;
+  final InvoiceHashService _hashService;
   final Uuid _uuid;
 
   @override
@@ -27,6 +30,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required List<TaxBreakdown> taxBreakdowns,
     required double totalAmount,
     required double totalTax,
+    required String nif,
+    required String generatedAt,
   }) async {
     try {
       final invoiceId = _uuid.v4();
@@ -72,17 +77,33 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           )
           .toList();
 
-      final sequentialNumber = await _invoiceDao.insertInvoiceWithDetails(
+      final result = await _invoiceDao.insertInvoiceWithDetails(
         invoice: invoiceRecord,
         items: lineItemRecords,
         breakdowns: breakdownRecords,
+        computeHash: (sequenceNumber, previousHash) {
+          return _hashService.computeAltaHash(
+            nif: nif,
+            seriesPrefix: seriesPrefix,
+            issuedAt: now,
+            invoiceType: invoiceType,
+            totalTax: totalTax,
+            totalAmount: totalAmount,
+            previousHash: previousHash ?? '',
+            generatedAt: generatedAt,
+          );
+        },
+        hashData: HashInsertData(
+          nif: nif,
+          generatedAtIso: generatedAt,
+        ),
       );
 
       return Right(
         Invoice(
           id: invoiceId,
           seriesPrefix: seriesPrefix,
-          sequentialNumber: sequentialNumber,
+          sequentialNumber: result.sequentialNumber,
           invoiceType: invoiceType,
           lineItems: lineItems,
           taxBreakdowns: taxBreakdowns,
@@ -92,6 +113,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           generatedAt: now,
           status: InvoiceStatus.issued,
           clientId: clientId,
+          currentHash: result.currentHash,
+          previousHash: result.previousHash,
         ),
       );
     } on Exception catch (e) {

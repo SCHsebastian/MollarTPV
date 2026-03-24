@@ -34,9 +34,17 @@ void registerInvoiceFeature(GetIt sl) {
     ..registerLazySingleton(() => VoidInvoiceUseCase(sl()))
     ..registerLazySingleton(() => ExportInvoiceUseCase(sl()))
 
+    // --- Domain Services ---
+    ..registerLazySingleton(
+      () => const InvoiceHashService(),
+    )
+
     // --- Repository ---
     ..registerLazySingleton<InvoiceRepository>(
-      () => InvoiceRepositoryImpl(invoiceDao: sl()),
+      () => InvoiceRepositoryImpl(
+        invoiceDao: sl(),
+        hashService: sl(),
+      ),
     )
 
     // --- DAO ---

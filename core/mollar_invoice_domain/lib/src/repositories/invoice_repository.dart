@@ -9,6 +9,9 @@ import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 /// Returns `Either<Failure, T>` for explicit, composable error handling.
 abstract class InvoiceRepository {
   /// Creates and persists a new invoice with all computed data.
+  ///
+  /// [nif] and [generatedAt] are required for SHA-256 hash chain computation.
+  /// [generatedAt] must be an ISO 8601 string with timezone offset.
   Future<Either<Failure, Invoice>> issueInvoice({
     required List<InvoiceLineItem> lineItems,
     required InvoiceType invoiceType,
@@ -17,6 +20,8 @@ abstract class InvoiceRepository {
     required List<TaxBreakdown> taxBreakdowns,
     required double totalAmount,
     required double totalTax,
+    required String nif,
+    required String generatedAt,
   });
 
   /// Retrieves invoices matching the given filters.

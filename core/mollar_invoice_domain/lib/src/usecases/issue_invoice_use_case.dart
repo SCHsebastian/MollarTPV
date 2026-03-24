@@ -28,6 +28,19 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
 
   static const double _f2MaxAmount = 3000;
 
+  /// Formats a DateTime as ISO 8601 with timezone offset (e.g., 2027-01-15T19:20:30+01:00).
+  ///
+  /// Required by Verifactu for FechaHoraHusoGenRegistro field.
+  static String _formatGeneratedAt(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    final offset = local.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    final iso = local.toIso8601String().split('.').first;
+    return '$iso$sign$hours:$minutes';
+  }
+
   @override
   Future<Either<Failure, Invoice>> call(IssueInvoiceParams params) async {
     // Compute tax breakdown first (needed for total validation).
@@ -67,6 +80,8 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
           taxBreakdowns: taxResult.breakdowns,
           totalAmount: taxResult.totalAmount,
           totalTax: taxResult.totalTax,
+          nif: config.nif.value,
+          generatedAt: _formatGeneratedAt(DateTime.now()),
         );
       },
     );

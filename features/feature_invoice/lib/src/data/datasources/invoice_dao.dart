@@ -6,6 +6,25 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart'
 
 part 'invoice_dao.g.dart';
 
+/// Callback that computes a hash given the sequential number and
+/// the previous hash in the chain (null for the first invoice).
+typedef HashComputer = String Function(
+  int sequentialNumber,
+  String? previousHash,
+);
+
+/// Ancillary data needed to persist a hash record alongside the
+/// computed hash value.
+class HashInsertData {
+  const HashInsertData({
+    required this.nif,
+    required this.generatedAtIso,
+  });
+
+  final String nif;
+  final String generatedAtIso;
+}
+
 /// Data Access Object for invoice persistence operations.
 @DriftAccessor(
   tables: [
@@ -16,16 +35,26 @@ part 'invoice_dao.g.dart';
     InvoiceHashes,
   ],
 )
-class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
+class InvoiceDao extends DatabaseAccessor<InvoiceDatabase>
     with _$InvoiceDaoMixin {
   InvoiceDao(super.attachedDatabase);
 
   /// Inserts an invoice, its line items, tax breakdowns, and increments
   /// the series counter — all in a single atomic transaction.
-  Future<int> insertInvoiceWithDetails({
+  ///
+  /// When [computeHash] and [hashData] are provided, the hash chain
+  /// record is also inserted in the same transaction, guaranteeing
+  /// atomicity between the invoice and its hash.
+  ///
+  /// Returns a record with the assigned sequential number and optional
+  /// hash chain data.
+  Future<({int sequentialNumber, String? currentHash, String? previousHash})>
+      insertInvoiceWithDetails({
     required InvoiceRecord invoice,
     required List<LineItemRecord> items,
     required List<TaxBreakdownRecord> breakdowns,
+    HashComputer? computeHash,
+    HashInsertData? hashData,
   }) {
     return transaction(() async {
       // 1. Get next sequential number atomically.
@@ -44,13 +73,34 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         );
       } else {
         await (update(invoiceCounters)
-              ..where((t) => t.seriesPrefix.equals(invoice.seriesPrefix)))
+              ..where(
+                (t) => t.seriesPrefix.equals(invoice.seriesPrefix),
+              ))
             .write(InvoiceCountersCompanion(
           lastNumber: Value(nextNumber),
         ));
       }
 
-      // 2. Insert the invoice with the sequential number.
+      // 2. Compute hash inside transaction (if requested).
+      String? currentHash;
+      String? previousHash;
+
+      if (computeHash != null && hashData != null) {
+        final lastHash = await (select(invoiceHashes)
+              ..where(
+                (t) => t.seriesPrefix.equals(invoice.seriesPrefix),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.sequenceNumber),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+
+        previousHash = lastHash?.currentHash;
+        currentHash = computeHash(nextNumber, previousHash);
+      }
+
+      // 3. Insert the invoice with the sequential number.
       await into(invoices).insert(
         InvoicesCompanion.insert(
           id: invoice.id,
@@ -66,7 +116,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         ),
       );
 
-      // 3. Insert line items.
+      // 4. Insert line items.
       for (final item in items) {
         await into(invoiceLineItems).insert(
           InvoiceLineItemsCompanion.insert(
@@ -80,7 +130,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         );
       }
 
-      // 4. Insert tax breakdowns.
+      // 5. Insert tax breakdowns.
       for (final breakdown in breakdowns) {
         await into(invoiceTaxBreakdowns).insert(
           InvoiceTaxBreakdownsCompanion.insert(
@@ -93,7 +143,27 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         );
       }
 
-      return nextNumber;
+      // 6. Insert hash record (if computed).
+      if (currentHash != null && hashData != null) {
+        await into(invoiceHashes).insert(
+          InvoiceHashesCompanion.insert(
+            invoiceId: invoice.id,
+            seriesPrefix: invoice.seriesPrefix,
+            sequenceNumber: nextNumber,
+            nif: hashData.nif,
+            generatedAtIso: hashData.generatedAtIso,
+            previousHash: Value(previousHash),
+            currentHash: currentHash,
+            computedAt: DateTime.now(),
+          ),
+        );
+      }
+
+      return (
+        sequentialNumber: nextNumber,
+        currentHash: currentHash,
+        previousHash: previousHash,
+      );
     });
   }
 
