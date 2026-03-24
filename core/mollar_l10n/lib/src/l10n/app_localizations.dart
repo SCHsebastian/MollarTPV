@@ -93,6 +93,786 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get delete;
+
+  /// No description provided for @save.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get save;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @create.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear'**
+  String get create;
+
+  /// No description provided for @edit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get edit;
+
+  /// No description provided for @actionCannotBeUndone.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer.'**
+  String get actionCannotBeUndone;
+
+  /// No description provided for @errorWithMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Error: {message}'**
+  String errorWithMessage(String message);
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Campo obligatorio'**
+  String get validationRequired;
+
+  /// No description provided for @validationShortRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Obligatorio'**
+  String get validationShortRequired;
+
+  /// No description provided for @fieldNifCifNie.
+  ///
+  /// In es, this message translates to:
+  /// **'NIF / CIF / NIE *'**
+  String get fieldNifCifNie;
+
+  /// No description provided for @fieldNifCifNieHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: B12345678'**
+  String get fieldNifCifNieHint;
+
+  /// No description provided for @fieldRazonSocial.
+  ///
+  /// In es, this message translates to:
+  /// **'Razón social *'**
+  String get fieldRazonSocial;
+
+  /// No description provided for @fieldNombreComercial.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre comercial'**
+  String get fieldNombreComercial;
+
+  /// No description provided for @fieldStreet.
+  ///
+  /// In es, this message translates to:
+  /// **'Calle y número *'**
+  String get fieldStreet;
+
+  /// No description provided for @fieldPostalCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código postal *'**
+  String get fieldPostalCode;
+
+  /// No description provided for @fieldCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad *'**
+  String get fieldCity;
+
+  /// No description provided for @fieldProvince.
+  ///
+  /// In es, this message translates to:
+  /// **'Provincia *'**
+  String get fieldProvince;
+
+  /// No description provided for @fieldCalle.
+  ///
+  /// In es, this message translates to:
+  /// **'Calle'**
+  String get fieldCalle;
+
+  /// No description provided for @fieldCp.
+  ///
+  /// In es, this message translates to:
+  /// **'C.P.'**
+  String get fieldCp;
+
+  /// No description provided for @fieldNombre.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre *'**
+  String get fieldNombre;
+
+  /// No description provided for @sectionFiscalId.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación fiscal'**
+  String get sectionFiscalId;
+
+  /// No description provided for @sectionAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get sectionAddress;
+
+  /// No description provided for @sectionBilling.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturación'**
+  String get sectionBilling;
+
+  /// No description provided for @fieldInvoiceSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie de factura *'**
+  String get fieldInvoiceSeries;
+
+  /// No description provided for @fieldInstallationNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de instalación *'**
+  String get fieldInstallationNumber;
+
+  /// No description provided for @fieldInstallationNumberHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 001'**
+  String get fieldInstallationNumberHint;
+
+  /// No description provided for @seriesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie {letter}'**
+  String seriesLabel(String letter);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de empresa'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Configuración guardada'**
+  String get settingsSaved;
+
+  /// No description provided for @clientsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get clientsTitle;
+
+  /// No description provided for @clientsSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar clientes...'**
+  String get clientsSearchHint;
+
+  /// No description provided for @clientsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clientes.\\nPulsa + para añadir.'**
+  String get clientsEmpty;
+
+  /// No description provided for @clientsEmptyShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clientes.'**
+  String get clientsEmptyShort;
+
+  /// No description provided for @clientNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo cliente'**
+  String get clientNew;
+
+  /// No description provided for @clientEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar cliente'**
+  String get clientEdit;
+
+  /// No description provided for @clientDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?'**
+  String clientDeleteConfirm(String name);
+
+  /// No description provided for @clientTooltipEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get clientTooltipEdit;
+
+  /// No description provided for @clientTooltipDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get clientTooltipDelete;
+
+  /// No description provided for @clientValidationNifRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'NIF/CIF/NIE es requerido'**
+  String get clientValidationNifRequired;
+
+  /// No description provided for @clientValidationNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre es requerido'**
+  String get clientValidationNameRequired;
+
+  /// No description provided for @clientSelectTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar cliente'**
+  String get clientSelectTitle;
+
+  /// No description provided for @invoicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Facturas'**
+  String get invoicesTitle;
+
+  /// No description provided for @invoiceDetailsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles de factura'**
+  String get invoiceDetailsTitle;
+
+  /// No description provided for @invoicesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay facturas aún'**
+  String get invoicesEmpty;
+
+  /// No description provided for @invoiceCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear factura'**
+  String get invoiceCreate;
+
+  /// No description provided for @invoiceSelectPrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona una factura'**
+  String get invoiceSelectPrompt;
+
+  /// No description provided for @invoiceTypeF1.
+  ///
+  /// In es, this message translates to:
+  /// **'F1'**
+  String get invoiceTypeF1;
+
+  /// No description provided for @invoiceTypeF2.
+  ///
+  /// In es, this message translates to:
+  /// **'F2'**
+  String get invoiceTypeF2;
+
+  /// No description provided for @invoiceTypeF1Full.
+  ///
+  /// In es, this message translates to:
+  /// **'F1 — Completa'**
+  String get invoiceTypeF1Full;
+
+  /// No description provided for @invoiceTypeF2Full.
+  ///
+  /// In es, this message translates to:
+  /// **'F2 — Simplificada'**
+  String get invoiceTypeF2Full;
+
+  /// No description provided for @invoiceDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha: {date}'**
+  String invoiceDate(String date);
+
+  /// No description provided for @invoiceLineItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas de detalle'**
+  String get invoiceLineItems;
+
+  /// No description provided for @invoiceTaxBreakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Desglose de impuestos'**
+  String get invoiceTaxBreakdown;
+
+  /// No description provided for @invoiceTaxHeaderIva.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get invoiceTaxHeaderIva;
+
+  /// No description provided for @invoiceTaxHeaderBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Base'**
+  String get invoiceTaxHeaderBase;
+
+  /// No description provided for @invoiceTaxHeaderTax.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto'**
+  String get invoiceTaxHeaderTax;
+
+  /// No description provided for @invoiceTaxHeaderRate.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get invoiceTaxHeaderRate;
+
+  /// No description provided for @invoiceBase.
+  ///
+  /// In es, this message translates to:
+  /// **'Base:'**
+  String get invoiceBase;
+
+  /// No description provided for @invoiceTax.
+  ///
+  /// In es, this message translates to:
+  /// **'Impuesto:'**
+  String get invoiceTax;
+
+  /// No description provided for @invoiceTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total:'**
+  String get invoiceTotal;
+
+  /// No description provided for @invoiceExportPdf.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar a PDF'**
+  String get invoiceExportPdf;
+
+  /// No description provided for @invoiceVoid.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular factura'**
+  String get invoiceVoid;
+
+  /// No description provided for @invoiceVoidConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Anular factura?'**
+  String get invoiceVoidConfirmTitle;
+
+  /// No description provided for @invoiceVoidConfirmBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer. La factura se marcará como anulada.'**
+  String get invoiceVoidConfirmBody;
+
+  /// No description provided for @invoiceVoidAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Anular'**
+  String get invoiceVoidAction;
+
+  /// No description provided for @categories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get categories;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get categoryAll;
+
+  /// No description provided for @categoryNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get categoryNone;
+
+  /// No description provided for @posNoProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos en esta categoría.'**
+  String get posNoProducts;
+
+  /// No description provided for @posInvoiceSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Factura emitida con éxito!'**
+  String get posInvoiceSuccess;
+
+  /// No description provided for @posNewOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo pedido'**
+  String get posNewOrder;
+
+  /// No description provided for @posDeleteOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar pedido'**
+  String get posDeleteOrder;
+
+  /// No description provided for @posClearOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar pedido'**
+  String get posClearOrder;
+
+  /// No description provided for @posEmptyCart.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un producto para empezar'**
+  String get posEmptyCart;
+
+  /// No description provided for @posSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get posSubtotal;
+
+  /// No description provided for @posTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'TOTAL'**
+  String get posTotal;
+
+  /// No description provided for @posCheckoutF1.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura completa (F1)'**
+  String get posCheckoutF1;
+
+  /// No description provided for @posProcessing.
+  ///
+  /// In es, this message translates to:
+  /// **'Procesando...'**
+  String get posProcessing;
+
+  /// No description provided for @posPayAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar €{amount}'**
+  String posPayAmount(String amount);
+
+  /// No description provided for @posOrderLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{orderId}'**
+  String posOrderLabel(String orderId);
+
+  /// No description provided for @posOrderLabelWithCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{orderId} ({count})'**
+  String posOrderLabelWithCount(String orderId, String count);
+
+  /// No description provided for @posOrderEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'(vacío)'**
+  String get posOrderEmpty;
+
+  /// No description provided for @posBackToCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a categorías'**
+  String get posBackToCategories;
+
+  /// No description provided for @ivaGeneral21.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA 21%'**
+  String get ivaGeneral21;
+
+  /// No description provided for @ivaReducido10.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA 10%'**
+  String get ivaReducido10;
+
+  /// No description provided for @ivaSuperreducido4.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA 4%'**
+  String get ivaSuperreducido4;
+
+  /// No description provided for @ivaExento.
+  ///
+  /// In es, this message translates to:
+  /// **'Exento'**
+  String get ivaExento;
+
+  /// No description provided for @catalogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get catalogTitle;
+
+  /// No description provided for @catalogTabCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Categorías'**
+  String get catalogTabCategories;
+
+  /// No description provided for @catalogTabProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get catalogTabProducts;
+
+  /// No description provided for @catalogEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin elementos aún.\\nToca + para añadir.'**
+  String get catalogEmpty;
+
+  /// No description provided for @catalogCategoriesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categorías aún.\\nToca + para añadir.'**
+  String get catalogCategoriesEmpty;
+
+  /// No description provided for @catalogProductsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos aún.\\nToca + para añadir.'**
+  String get catalogProductsEmpty;
+
+  /// No description provided for @catalogAddCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir categoría'**
+  String get catalogAddCategory;
+
+  /// No description provided for @catalogNewCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get catalogNewCategory;
+
+  /// No description provided for @catalogEditCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar categoría'**
+  String get catalogEditCategory;
+
+  /// No description provided for @catalogDeleteCategoryConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?'**
+  String catalogDeleteCategoryConfirm(String name);
+
+  /// No description provided for @catalogDeleteCategoryQuestion.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué hacer con los productos de esta categoría?'**
+  String get catalogDeleteCategoryQuestion;
+
+  /// No description provided for @catalogRemoveCategoryOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar solo categoría'**
+  String get catalogRemoveCategoryOnly;
+
+  /// No description provided for @catalogRemoveCategoryAndProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar categoría y productos'**
+  String get catalogRemoveCategoryAndProducts;
+
+  /// No description provided for @catalogFieldCategoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de categoría'**
+  String get catalogFieldCategoryName;
+
+  /// No description provided for @catalogValidationNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre es obligatorio'**
+  String get catalogValidationNameRequired;
+
+  /// No description provided for @catalogColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color'**
+  String get catalogColor;
+
+  /// No description provided for @catalogPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Vista previa:'**
+  String get catalogPreview;
+
+  /// No description provided for @catalogAddProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir producto'**
+  String get catalogAddProduct;
+
+  /// No description provided for @catalogNewProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo producto'**
+  String get catalogNewProduct;
+
+  /// No description provided for @catalogEditProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar producto'**
+  String get catalogEditProduct;
+
+  /// No description provided for @catalogDeleteProductConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar \"{name}\"?'**
+  String catalogDeleteProductConfirm(String name);
+
+  /// No description provided for @catalogFieldProductName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre del producto *'**
+  String get catalogFieldProductName;
+
+  /// No description provided for @catalogFieldTicketName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre en ticket (opcional)'**
+  String get catalogFieldTicketName;
+
+  /// No description provided for @catalogFieldTicketNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto el nombre del producto'**
+  String get catalogFieldTicketNameHint;
+
+  /// No description provided for @catalogFieldTicketNameHintWithName.
+  ///
+  /// In es, this message translates to:
+  /// **'Por defecto \"{name}\"'**
+  String catalogFieldTicketNameHintWithName(String name);
+
+  /// No description provided for @catalogFieldPvp.
+  ///
+  /// In es, this message translates to:
+  /// **'PVP (precio con IVA) *'**
+  String get catalogFieldPvp;
+
+  /// No description provided for @catalogFieldIvaType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de IVA *'**
+  String get catalogFieldIvaType;
+
+  /// No description provided for @catalogFieldCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría (opcional)'**
+  String get catalogFieldCategory;
+
+  /// No description provided for @catalogFieldBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de barras (opcional)'**
+  String get catalogFieldBarcode;
+
+  /// No description provided for @catalogFilterByCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar por categoría'**
+  String get catalogFilterByCategory;
+
+  /// No description provided for @catalogAllCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las categorías'**
+  String get catalogAllCategories;
+
+  /// No description provided for @catalogNoCategory.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin categoría'**
+  String get catalogNoCategory;
+
+  /// No description provided for @catalogIvaGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'21% IVA (General)'**
+  String get catalogIvaGeneral;
+
+  /// No description provided for @catalogIvaReducido.
+  ///
+  /// In es, this message translates to:
+  /// **'10% IVA (Reducido)'**
+  String get catalogIvaReducido;
+
+  /// No description provided for @catalogIvaSuperreducido.
+  ///
+  /// In es, this message translates to:
+  /// **'4% IVA (Superreducido)'**
+  String get catalogIvaSuperreducido;
+
+  /// No description provided for @catalogIvaExento.
+  ///
+  /// In es, this message translates to:
+  /// **'Exento (0%)'**
+  String get catalogIvaExento;
+
+  /// No description provided for @catalogTakePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get catalogTakePhoto;
+
+  /// No description provided for @catalogChooseGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de galería'**
+  String get catalogChooseGallery;
+
+  /// No description provided for @catalogRemoveImage.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar imagen'**
+  String get catalogRemoveImage;
+
+  /// No description provided for @catalogTicketLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ticket: {name}'**
+  String catalogTicketLabel(String name);
+
+  /// No description provided for @catalogValidationPriceRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio obligatorio'**
+  String get catalogValidationPriceRequired;
+
+  /// No description provided for @catalogValidationPricePositive.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe ser mayor que 0'**
+  String get catalogValidationPricePositive;
 }
 
 class _AppLocalizationsDelegate
