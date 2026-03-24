@@ -12,6 +12,9 @@ class Invoices extends Table {
   RealColumn get totalTax => real()();
   DateTimeColumn get issuedAt => dateTime()();
   DateTimeColumn get generatedAt => dateTime()();
+  TextColumn get rectifiedInvoiceId => text().nullable()();
+  // "sustitution" or "diferencias"
+  TextColumn get correctionMethod => text().nullable()();
   // "issued", "paid", "annulled", "corrected"
   TextColumn get status => text()();
 
@@ -58,7 +61,7 @@ class InvoiceCounters extends Table {
 /// so that verification can recompute hashes without ambiguity.
 @DataClassName('InvoiceHashRecord')
 class InvoiceHashes extends Table {
-  TextColumn get invoiceId => text().unique().references(Invoices, #id)();
+  TextColumn get invoiceId => text().references(Invoices, #id)();
   TextColumn get seriesPrefix => text()();
   IntColumn get sequenceNumber => integer()();
   TextColumn get nif => text()();
@@ -66,7 +69,19 @@ class InvoiceHashes extends Table {
   TextColumn get previousHash => text().nullable()();
   TextColumn get currentHash => text()();
   DateTimeColumn get computedAt => dateTime()();
+  // "alta" or "anulacion"
+  TextColumn get recordType =>
+      text().withDefault(const Constant('alta'))();
 
   @override
   Set<Column> get primaryKey => {seriesPrefix, sequenceNumber};
+}
+
+/// Drift table for persisting payment entries per invoice.
+@DataClassName('PaymentRecord')
+class InvoicePayments extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get invoiceId => text().references(Invoices, #id)();
+  TextColumn get method => text()(); // "cash" or "card"
+  RealColumn get amount => real()();
 }

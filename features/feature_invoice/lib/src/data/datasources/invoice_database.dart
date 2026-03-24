@@ -26,11 +26,12 @@ part 'invoice_database.g.dart';
     InvoiceTaxBreakdowns,
     InvoiceCounters,
     InvoiceHashes,
+    InvoicePayments,
   ],
 )
 class InvoiceDatabase extends _$InvoiceDatabase {
   InvoiceDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 }

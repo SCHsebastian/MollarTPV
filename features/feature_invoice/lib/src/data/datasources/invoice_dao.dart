@@ -33,6 +33,7 @@ class HashInsertData {
     InvoiceTaxBreakdowns,
     InvoiceCounters,
     InvoiceHashes,
+    InvoicePayments,
   ],
 )
 class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
@@ -53,6 +54,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     required InvoiceRecord invoice,
     required List<LineItemRecord> items,
     required List<TaxBreakdownRecord> breakdowns,
+    List<PaymentRecord> payments = const [],
     HashComputer? computeHash,
     HashInsertData? hashData,
   }) {
@@ -113,6 +115,8 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
           issuedAt: invoice.issuedAt,
           generatedAt: invoice.generatedAt,
           status: invoice.status,
+          rectifiedInvoiceId: Value(invoice.rectifiedInvoiceId),
+          correctionMethod: Value(invoice.correctionMethod),
         ),
       );
 
@@ -143,7 +147,18 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         );
       }
 
-      // 6. Insert hash record (if computed).
+      // 6. Insert payment records.
+      for (final payment in payments) {
+        await into(invoicePayments).insert(
+          InvoicePaymentsCompanion.insert(
+            invoiceId: invoice.id,
+            method: payment.method,
+            amount: payment.amount,
+          ),
+        );
+      }
+
+      // 7. Insert hash record (if computed).
       if (currentHash != null && hashData != null) {
         await into(invoiceHashes).insert(
           InvoiceHashesCompanion.insert(
@@ -155,6 +170,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
             previousHash: Value(previousHash),
             currentHash: currentHash,
             computedAt: DateTime.now(),
+            recordType: const Value('alta'),
           ),
         );
       }
@@ -266,5 +282,54 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
       ..addColumns([invoiceHashes.seriesPrefix]);
     final rows = await query.get();
     return rows.map((row) => row.read(invoiceHashes.seriesPrefix)!).toList();
+  }
+
+  /// Retrieves all payment records for a given [invoiceId].
+  Future<List<PaymentRecord>> getPaymentsByInvoiceId(String invoiceId) {
+    return (select(invoicePayments)
+          ..where((t) => t.invoiceId.equals(invoiceId)))
+        .get();
+  }
+
+  /// Finds the rectificativa that corrects a given [invoiceId], if any.
+  Future<InvoiceRecord?> getRectificativaForInvoice(String invoiceId) {
+    return (select(invoices)
+          ..where((t) => t.rectifiedInvoiceId.equals(invoiceId)))
+        .getSingleOrNull();
+  }
+
+  /// Inserts an anulación hash record and updates invoice status atomically.
+  Future<({String currentHash, String? previousHash})> insertAnulacionRecord({
+    required String invoiceId,
+    required String seriesPrefix,
+    required String nif,
+    required String generatedAtIso,
+    required String Function(String? previousHash) computeHash,
+  }) {
+    return transaction(() async {
+      final lastHash = await getLastHashForSeries(seriesPrefix);
+      final nextSeq = (lastHash?.sequenceNumber ?? 0) + 1;
+      final previousHash = lastHash?.currentHash;
+
+      final currentHash = computeHash(previousHash);
+
+      await into(invoiceHashes).insert(
+        InvoiceHashesCompanion.insert(
+          invoiceId: invoiceId,
+          seriesPrefix: seriesPrefix,
+          sequenceNumber: nextSeq,
+          nif: nif,
+          generatedAtIso: generatedAtIso,
+          previousHash: Value(previousHash),
+          currentHash: currentHash,
+          computedAt: DateTime.now(),
+          recordType: const Value('anulacion'),
+        ),
+      );
+
+      await updateInvoiceStatus(invoiceId, 'annulled');
+
+      return (currentHash: currentHash, previousHash: previousHash);
+    });
   }
 }
