@@ -1,6 +1,7 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
+import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
 /// Domain contract for invoice persistence.
@@ -22,6 +23,7 @@ abstract class InvoiceRepository {
     required double totalTax,
     required String nif,
     required String generatedAt,
+    List<PaymentEntry> payments = const [],
   });
 
   /// Retrieves invoices matching the given filters.

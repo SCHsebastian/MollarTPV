@@ -47,6 +47,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required double totalTax,
     required String nif,
     required String generatedAt,
+    List<PaymentEntry> payments = const [],
   }) async {
     try {
       final invoiceId = _uuid.v4();

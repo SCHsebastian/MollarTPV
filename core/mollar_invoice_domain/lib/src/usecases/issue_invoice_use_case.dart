@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
+import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
 
@@ -100,6 +101,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
               totalTax: taxResult.totalTax,
               nif: config.nif.value,
               generatedAt: _formatGeneratedAt(DateTime.now()),
+              payments: params.payments,
             );
           },
         );
@@ -114,9 +116,11 @@ class IssueInvoiceParams {
     required this.lineItems,
     required this.invoiceType,
     this.clientId,
+    this.payments = const [],
   });
 
   final List<InvoiceLineItem> lineItems;
   final InvoiceType invoiceType;
   final String? clientId;
+  final List<PaymentEntry> payments;
 }

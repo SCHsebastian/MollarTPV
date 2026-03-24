@@ -10,5 +10,6 @@ export 'src/usecases/export_invoice_use_case.dart';
 export 'src/usecases/get_invoice_use_case.dart';
 export 'src/usecases/get_invoices_use_case.dart';
 export 'src/usecases/issue_invoice_use_case.dart';
+export 'src/usecases/process_sale_use_case.dart';
 export 'src/usecases/verify_hash_chain_use_case.dart';
 export 'src/usecases/void_invoice_use_case.dart';
