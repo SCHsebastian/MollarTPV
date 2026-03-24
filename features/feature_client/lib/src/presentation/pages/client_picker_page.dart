@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
+import 'package:feature_client/src/presentation/bloc/client_event.dart';
+import 'package:feature_client/src/presentation/bloc/client_state.dart';
+import 'package:feature_client/src/presentation/widgets/client_form_dialog.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mollar_client_domain/mollar_client_domain.dart';
+
+/// Client picker page — tap a client to select and return it.
+///
+/// Used by the POS checkout flow when an F1 invoice is needed.
+/// Returns [Client] via `context.pop(client)`.
+class ClientPickerPage extends StatefulWidget {
+  const ClientPickerPage({super.key});
+
+  @override
+  State<ClientPickerPage> createState() => _ClientPickerPageState();
+}
+
+class _ClientPickerPageState extends State<ClientPickerPage> {
+  late final TextEditingController _searchCtrl;
+  Timer? _searchDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      context.read<ClientBloc>().add(ClientsSearchRequested(query: query));
+    });
+  }
+
+  void _showCreateClientDialog() {
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => BlocProvider.value(
+          value: context.read<ClientBloc>(),
+          child: const ClientFormDialog(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Seleccionar cliente'),
+        leading: IconButton(
+          icon: const Icon(Icons.close),
+          onPressed: () => context.pop(),
+        ),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              controller: _searchCtrl,
+              onChanged: _onSearchChanged,
+              decoration: InputDecoration(
+                hintText: 'Buscar clientes...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchCtrl.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchCtrl.clear();
+                          _onSearchChanged('');
+                        },
+                      )
+                    : null,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: BlocBuilder<ClientBloc, ClientState>(
+              builder: (context, state) {
+                return switch (state) {
+                  ClientInitial() ||
+                  ClientLoading() =>
+                    const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  ClientError(:final message) => Center(
+                      child: Text(message),
+                    ),
+                  ClientSuccess(:final clients) => clients.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Sin clientes.',
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton.icon(
+                                onPressed: _showCreateClientDialog,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Nuevo cliente'),
+                              ),
+                            ],
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                          itemCount: clients.length,
+                          separatorBuilder: (_, _) => const Divider(),
+                          itemBuilder: (context, index) {
+                            final client = clients[index];
+                            return ListTile(
+                              leading: const CircleAvatar(
+                                child: Icon(Icons.person),
+                              ),
+                              title: Text(client.name),
+                              subtitle: Text(client.nif.value),
+                              onTap: () => context.pop(client),
+                            );
+                          },
+                        ),
+                };
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _showCreateClientDialog,
+        icon: const Icon(Icons.add),
+        label: const Text('Nuevo cliente'),
+      ),
+    );
+  }
+}

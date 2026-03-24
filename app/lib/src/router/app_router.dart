@@ -58,6 +58,19 @@ abstract final class AppRouter {
         // --- Feature: Catalog ---
         ...CatalogRoutes.routes,
 
+        // --- Feature: Client (picker for F1 invoices) ---
+        GoRoute(
+          path: ClientRoutes.selectPath,
+          name: ClientRoutes.selectName,
+          builder: (context, state) {
+            return BlocProvider(
+              create: (_) => GetIt.instance<ClientBloc>()
+                ..add(const ClientsLoadRequested()),
+              child: const ClientPickerPage(),
+            );
+          },
+        ),
+
         // --- Feature: Settings (with client sub-route) ---
         GoRoute(
           path: SettingsRoutes.basePath,
