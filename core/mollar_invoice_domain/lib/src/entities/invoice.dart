@@ -1,10 +1,16 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
 part 'invoice.freezed.dart';
 
 /// Represents the status lifecycle of an invoice.
-enum InvoiceStatus { draft, issued, paid, cancelled }
+///
+/// - [issued]: Created at checkout.
+/// - [paid]: Payment confirmed.
+/// - [annulled]: Cancelled via Registro de Anulación (SP5).
+/// - [corrected]: Superseded by a Rectificativa (SP5).
+enum InvoiceStatus { issued, paid, annulled, corrected }
 
 /// Domain entity representing a single line item within an invoice.
 @freezed
@@ -26,21 +32,30 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
 /// Domain entity representing an invoice in the POS system.
 ///
 /// This is a pure domain object with no framework dependencies.
-/// Business rules (e.g., total calculation) live here.
+/// All monetary values are canonical — computed at issuance and stored.
 @freezed
 abstract class Invoice with _$Invoice {
   const factory Invoice({
     required String id,
+    required String seriesPrefix,
+    required int sequentialNumber,
+    required InvoiceType invoiceType,
     required List<InvoiceLineItem> lineItems,
+    required List<TaxBreakdown> taxBreakdowns,
+    required double totalAmount,
+    required double totalTax,
     required DateTime issuedAt,
+    required DateTime generatedAt,
     required InvoiceStatus status,
+    String? clientId,
   }) = _Invoice;
 
   const Invoice._();
 
-  /// Computed total — sum of all line item totals.
-  double get totalAmount => lineItems.fold<double>(
-        0,
-        (sum, item) => sum + item.totalPrice,
-      );
+  /// Display number: e.g., "AF2-000001".
+  String get displayNumber {
+    final type = invoiceType == InvoiceType.f1 ? 'F1' : 'F2';
+    final num = sequentialNumber.toString().padLeft(6, '0');
+    return '$seriesPrefix$type-$num';
+  }
 }

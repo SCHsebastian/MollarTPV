@@ -283,7 +283,7 @@ as String?,
 /// @nodoc
 mixin _$Invoice {
 
- String get id; List<InvoiceLineItem> get lineItems; DateTime get issuedAt; InvoiceStatus get status;
+ String get id; String get seriesPrefix; int get sequentialNumber; InvoiceType get invoiceType; List<InvoiceLineItem> get lineItems; List<TaxBreakdown> get taxBreakdowns; double get totalAmount; double get totalTax; DateTime get issuedAt; DateTime get generatedAt; InvoiceStatus get status; String? get clientId;
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -294,16 +294,16 @@ $InvoiceCopyWith<Invoice> get copyWith => _$InvoiceCopyWithImpl<Invoice>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Invoice&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.lineItems, lineItems)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other.lineItems, lineItems)&&const DeepCollectionEquality().equals(other.taxBreakdowns, taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.clientId, clientId) || other.clientId == clientId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,const DeepCollectionEquality().hash(lineItems),issuedAt,status);
+int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(lineItems),const DeepCollectionEquality().hash(taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,clientId);
 
 @override
 String toString() {
-  return 'Invoice(id: $id, lineItems: $lineItems, issuedAt: $issuedAt, status: $status)';
+  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, clientId: $clientId)';
 }
 
 
@@ -314,7 +314,7 @@ abstract mixin class $InvoiceCopyWith<$Res>  {
   factory $InvoiceCopyWith(Invoice value, $Res Function(Invoice) _then) = _$InvoiceCopyWithImpl;
 @useResult
 $Res call({
- String id, List<InvoiceLineItem> lineItems, DateTime issuedAt, InvoiceStatus status
+ String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, String? clientId
 });
 
 
@@ -331,13 +331,21 @@ class _$InvoiceCopyWithImpl<$Res>
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? lineItems = null,Object? issuedAt = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? clientId = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,lineItems: null == lineItems ? _self.lineItems : lineItems // ignore: cast_nullable_to_non_nullable
-as List<InvoiceLineItem>,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as String,seriesPrefix: null == seriesPrefix ? _self.seriesPrefix : seriesPrefix // ignore: cast_nullable_to_non_nullable
+as String,sequentialNumber: null == sequentialNumber ? _self.sequentialNumber : sequentialNumber // ignore: cast_nullable_to_non_nullable
+as int,invoiceType: null == invoiceType ? _self.invoiceType : invoiceType // ignore: cast_nullable_to_non_nullable
+as InvoiceType,lineItems: null == lineItems ? _self.lineItems : lineItems // ignore: cast_nullable_to_non_nullable
+as List<InvoiceLineItem>,taxBreakdowns: null == taxBreakdowns ? _self.taxBreakdowns : taxBreakdowns // ignore: cast_nullable_to_non_nullable
+as List<TaxBreakdown>,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as double,totalTax: null == totalTax ? _self.totalTax : totalTax // ignore: cast_nullable_to_non_nullable
+as double,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InvoiceStatus,
+as InvoiceStatus,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -422,10 +430,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  List<InvoiceLineItem> lineItems,  DateTime issuedAt,  InvoiceStatus status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
-return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId);case _:
   return orElse();
 
 }
@@ -443,10 +451,10 @@ return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  List<InvoiceLineItem> lineItems,  DateTime issuedAt,  InvoiceStatus status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId)  $default,) {final _that = this;
 switch (_that) {
 case _Invoice():
-return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -463,10 +471,10 @@ return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  List<InvoiceLineItem> lineItems,  DateTime issuedAt,  InvoiceStatus status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  double totalAmount,  double totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  String? clientId)?  $default,) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
-return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
+return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.clientId);case _:
   return null;
 
 }
@@ -478,10 +486,13 @@ return $default(_that.id,_that.lineItems,_that.issuedAt,_that.status);case _:
 
 
 class _Invoice extends Invoice {
-  const _Invoice({required this.id, required final  List<InvoiceLineItem> lineItems, required this.issuedAt, required this.status}): _lineItems = lineItems,super._();
+  const _Invoice({required this.id, required this.seriesPrefix, required this.sequentialNumber, required this.invoiceType, required final  List<InvoiceLineItem> lineItems, required final  List<TaxBreakdown> taxBreakdowns, required this.totalAmount, required this.totalTax, required this.issuedAt, required this.generatedAt, required this.status, this.clientId}): _lineItems = lineItems,_taxBreakdowns = taxBreakdowns,super._();
   
 
 @override final  String id;
+@override final  String seriesPrefix;
+@override final  int sequentialNumber;
+@override final  InvoiceType invoiceType;
  final  List<InvoiceLineItem> _lineItems;
 @override List<InvoiceLineItem> get lineItems {
   if (_lineItems is EqualUnmodifiableListView) return _lineItems;
@@ -489,8 +500,19 @@ class _Invoice extends Invoice {
   return EqualUnmodifiableListView(_lineItems);
 }
 
+ final  List<TaxBreakdown> _taxBreakdowns;
+@override List<TaxBreakdown> get taxBreakdowns {
+  if (_taxBreakdowns is EqualUnmodifiableListView) return _taxBreakdowns;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_taxBreakdowns);
+}
+
+@override final  double totalAmount;
+@override final  double totalTax;
 @override final  DateTime issuedAt;
+@override final  DateTime generatedAt;
 @override final  InvoiceStatus status;
+@override final  String? clientId;
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
@@ -502,16 +524,16 @@ _$InvoiceCopyWith<_Invoice> get copyWith => __$InvoiceCopyWithImpl<_Invoice>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Invoice&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other._lineItems, _lineItems)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Invoice&&(identical(other.id, id) || other.id == id)&&(identical(other.seriesPrefix, seriesPrefix) || other.seriesPrefix == seriesPrefix)&&(identical(other.sequentialNumber, sequentialNumber) || other.sequentialNumber == sequentialNumber)&&(identical(other.invoiceType, invoiceType) || other.invoiceType == invoiceType)&&const DeepCollectionEquality().equals(other._lineItems, _lineItems)&&const DeepCollectionEquality().equals(other._taxBreakdowns, _taxBreakdowns)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.totalTax, totalTax) || other.totalTax == totalTax)&&(identical(other.issuedAt, issuedAt) || other.issuedAt == issuedAt)&&(identical(other.generatedAt, generatedAt) || other.generatedAt == generatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.clientId, clientId) || other.clientId == clientId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_lineItems),issuedAt,status);
+int get hashCode => Object.hash(runtimeType,id,seriesPrefix,sequentialNumber,invoiceType,const DeepCollectionEquality().hash(_lineItems),const DeepCollectionEquality().hash(_taxBreakdowns),totalAmount,totalTax,issuedAt,generatedAt,status,clientId);
 
 @override
 String toString() {
-  return 'Invoice(id: $id, lineItems: $lineItems, issuedAt: $issuedAt, status: $status)';
+  return 'Invoice(id: $id, seriesPrefix: $seriesPrefix, sequentialNumber: $sequentialNumber, invoiceType: $invoiceType, lineItems: $lineItems, taxBreakdowns: $taxBreakdowns, totalAmount: $totalAmount, totalTax: $totalTax, issuedAt: $issuedAt, generatedAt: $generatedAt, status: $status, clientId: $clientId)';
 }
 
 
@@ -522,7 +544,7 @@ abstract mixin class _$InvoiceCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
   factory _$InvoiceCopyWith(_Invoice value, $Res Function(_Invoice) _then) = __$InvoiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, List<InvoiceLineItem> lineItems, DateTime issuedAt, InvoiceStatus status
+ String id, String seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, double totalAmount, double totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, String? clientId
 });
 
 
@@ -539,13 +561,21 @@ class __$InvoiceCopyWithImpl<$Res>
 
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? lineItems = null,Object? issuedAt = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? seriesPrefix = null,Object? sequentialNumber = null,Object? invoiceType = null,Object? lineItems = null,Object? taxBreakdowns = null,Object? totalAmount = null,Object? totalTax = null,Object? issuedAt = null,Object? generatedAt = null,Object? status = null,Object? clientId = freezed,}) {
   return _then(_Invoice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,lineItems: null == lineItems ? _self._lineItems : lineItems // ignore: cast_nullable_to_non_nullable
-as List<InvoiceLineItem>,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as String,seriesPrefix: null == seriesPrefix ? _self.seriesPrefix : seriesPrefix // ignore: cast_nullable_to_non_nullable
+as String,sequentialNumber: null == sequentialNumber ? _self.sequentialNumber : sequentialNumber // ignore: cast_nullable_to_non_nullable
+as int,invoiceType: null == invoiceType ? _self.invoiceType : invoiceType // ignore: cast_nullable_to_non_nullable
+as InvoiceType,lineItems: null == lineItems ? _self._lineItems : lineItems // ignore: cast_nullable_to_non_nullable
+as List<InvoiceLineItem>,taxBreakdowns: null == taxBreakdowns ? _self._taxBreakdowns : taxBreakdowns // ignore: cast_nullable_to_non_nullable
+as List<TaxBreakdown>,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as double,totalTax: null == totalTax ? _self.totalTax : totalTax // ignore: cast_nullable_to_non_nullable
+as double,issuedAt: null == issuedAt ? _self.issuedAt : issuedAt // ignore: cast_nullable_to_non_nullable
+as DateTime,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as InvoiceStatus,
+as InvoiceStatus,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
