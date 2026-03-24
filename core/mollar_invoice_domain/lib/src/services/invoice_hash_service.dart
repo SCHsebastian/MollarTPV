@@ -1,0 +1,126 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:mollar_core/mollar_core.dart';
+
+/// Pure SHA-256 hash computation for Verifactu invoice records.
+///
+/// Implements the hash formulas from Orden HAC/1177/2024, Annex I:
+/// - **Registro de Alta:** Hash for newly issued invoices.
+/// - **Registro de Anulación:** Hash for annulled invoices.
+///
+/// No side effects, no state — deterministic and unit-testable.
+class InvoiceHashService {
+  const InvoiceHashService();
+
+  /// Computes the SHA-256 hash for a Registro de Facturación de Alta.
+  ///
+  /// **Monetary precision note:** [totalTax] and [totalAmount] must be the
+  /// canonical values stored in the database (not recomputed from line items).
+  /// These values are formatted with [toStringAsFixed(2)] which is deterministic
+  /// for any given [double] value. The hash service does not perform rounding —
+  /// callers must ensure values are already correctly rounded to 2 decimal places.
+  String computeAltaHash({
+    required String nif,
+    required String seriesPrefix,
+    required DateTime issuedAt,
+    required InvoiceType invoiceType,
+    required double totalTax,
+    required double totalAmount,
+    required String previousHash,
+    required String generatedAt,
+  }) {
+    final input = buildAltaInput(
+      nif: nif,
+      seriesPrefix: seriesPrefix,
+      issuedAt: issuedAt,
+      invoiceType: invoiceType,
+      totalTax: totalTax,
+      totalAmount: totalAmount,
+      previousHash: previousHash,
+      generatedAt: generatedAt,
+    );
+    return _sha256(input);
+  }
+
+  /// Computes the SHA-256 hash for a Registro de Facturación de Anulación.
+  String computeAnulacionHash({
+    required String nif,
+    required String seriesPrefix,
+    required DateTime issuedAt,
+    required String previousHash,
+    required String generatedAt,
+  }) {
+    final input = buildAnulacionInput(
+      nif: nif,
+      seriesPrefix: seriesPrefix,
+      issuedAt: issuedAt,
+      previousHash: previousHash,
+      generatedAt: generatedAt,
+    );
+    return _sha256(input);
+  }
+
+  /// Builds the input string for a Registro de Alta hash.
+  /// Visible for testing.
+  static String buildAltaInput({
+    required String nif,
+    required String seriesPrefix,
+    required DateTime issuedAt,
+    required InvoiceType invoiceType,
+    required double totalTax,
+    required double totalAmount,
+    required String previousHash,
+    required String generatedAt,
+  }) {
+    final date = _formatDate(issuedAt);
+    final type = switch (invoiceType) {
+      InvoiceType.f1 => 'F1',
+      InvoiceType.f2 => 'F2',
+    };
+    final tax = totalTax.toStringAsFixed(2);
+    final amount = totalAmount.toStringAsFixed(2);
+
+    return 'IDEmisorFactura=$nif'
+        '&NumSerieFactura=$seriesPrefix'
+        '&FechaExpedicionFactura=$date'
+        '&TipoFactura=$type'
+        '&CuotaTotal=$tax'
+        '&ImporteTotal=$amount'
+        '&Huella=$previousHash'
+        '&FechaHoraHusoGenRegistro=$generatedAt';
+  }
+
+  /// Builds the input string for a Registro de Anulación hash.
+  static String buildAnulacionInput({
+    required String nif,
+    required String seriesPrefix,
+    required DateTime issuedAt,
+    required String previousHash,
+    required String generatedAt,
+  }) {
+    final date = _formatDate(issuedAt);
+
+    return 'IDEmisorFacturaAnulada=$nif'
+        '&NumSerieFacturaAnulada=$seriesPrefix'
+        '&FechaExpedicionFacturaAnulada=$date'
+        '&Huella=$previousHash'
+        '&FechaHoraHusoGenRegistro=$generatedAt';
+  }
+
+  /// Formats a [DateTime] as DD-MM-YYYY (zero-padded).
+  ///
+  /// The caller must ensure [date] is in local time (Spain timezone).
+  /// Drift stores DateTime as UTC — convert with `.toLocal()` before passing.
+  static String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+    return '$day-$month-$year';
+  }
+
+  static String _sha256(String input) {
+    final bytes = utf8.encode(input);
+    return sha256.convert(bytes).toString();
+  }
+}

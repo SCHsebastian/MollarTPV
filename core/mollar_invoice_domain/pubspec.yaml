@@ -7,6 +7,7 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
+  crypto: ^3.0.6
   fpdart: ^1.1.0
   freezed_annotation: ^3.0.0
   mollar_business_domain:

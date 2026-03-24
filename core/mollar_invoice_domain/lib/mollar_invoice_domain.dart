@@ -1,6 +1,7 @@
 export 'src/entities/invoice.dart';
 export 'src/entities/tax_breakdown.dart';
 export 'src/repositories/invoice_repository.dart';
+export 'src/services/invoice_hash_service.dart';
 export 'src/services/tax_breakdown_calculator.dart';
 export 'src/usecases/export_invoice_use_case.dart';
 export 'src/usecases/get_invoice_use_case.dart';
