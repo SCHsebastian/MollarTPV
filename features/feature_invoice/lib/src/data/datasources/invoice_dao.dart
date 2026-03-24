@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
 import 'package:feature_invoice/src/data/tables/invoice_tables.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart'
     show InvoiceStatus;
@@ -7,28 +6,60 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart'
 part 'invoice_dao.g.dart';
 
 /// Data Access Object for invoice persistence operations.
-///
-/// Encapsulates all drift queries for invoices and line items.
-/// The repository depends on this DAO, keeping SQL concerns isolated.
-@DriftAccessor(tables: [Invoices, InvoiceLineItems])
+@DriftAccessor(
+  tables: [Invoices, InvoiceLineItems, InvoiceTaxBreakdowns, InvoiceCounters],
+)
 class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     with _$InvoiceDaoMixin {
   InvoiceDao(super.attachedDatabase);
 
-  /// Inserts an invoice record and its line items in a single transaction.
-  Future<void> insertInvoiceWithItems({
+  /// Inserts an invoice, its line items, tax breakdowns, and increments
+  /// the series counter — all in a single atomic transaction.
+  Future<int> insertInvoiceWithDetails({
     required InvoiceRecord invoice,
     required List<LineItemRecord> items,
+    required List<TaxBreakdownRecord> breakdowns,
   }) {
     return transaction(() async {
+      // 1. Get next sequential number atomically.
+      final counter = await (select(invoiceCounters)
+            ..where((t) => t.seriesPrefix.equals(invoice.seriesPrefix)))
+          .getSingleOrNull();
+
+      final nextNumber = (counter?.lastNumber ?? 0) + 1;
+
+      if (counter == null) {
+        await into(invoiceCounters).insert(
+          InvoiceCountersCompanion.insert(
+            seriesPrefix: invoice.seriesPrefix,
+            lastNumber: nextNumber,
+          ),
+        );
+      } else {
+        await (update(invoiceCounters)
+              ..where((t) => t.seriesPrefix.equals(invoice.seriesPrefix)))
+            .write(InvoiceCountersCompanion(
+          lastNumber: Value(nextNumber),
+        ));
+      }
+
+      // 2. Insert the invoice with the sequential number.
       await into(invoices).insert(
         InvoicesCompanion.insert(
           id: invoice.id,
+          seriesPrefix: invoice.seriesPrefix,
+          sequentialNumber: nextNumber,
+          invoiceType: invoice.invoiceType,
+          clientId: Value(invoice.clientId),
+          totalAmount: invoice.totalAmount,
+          totalTax: invoice.totalTax,
           issuedAt: invoice.issuedAt,
+          generatedAt: invoice.generatedAt,
           status: invoice.status,
         ),
       );
 
+      // 3. Insert line items.
       for (final item in items) {
         await into(invoiceLineItems).insert(
           InvoiceLineItemsCompanion.insert(
@@ -41,6 +72,21 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
           ),
         );
       }
+
+      // 4. Insert tax breakdowns.
+      for (final breakdown in breakdowns) {
+        await into(invoiceTaxBreakdowns).insert(
+          InvoiceTaxBreakdownsCompanion.insert(
+            invoiceId: invoice.id,
+            ivaType: breakdown.ivaType,
+            tipoImpositivo: breakdown.tipoImpositivo,
+            baseImponible: breakdown.baseImponible,
+            cuotaIva: breakdown.cuotaIva,
+          ),
+        );
+      }
+
+      return nextNumber;
     });
   }
 
@@ -57,6 +103,15 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         .get();
   }
 
+  /// Retrieves all tax breakdowns for a given [invoiceId].
+  Future<List<TaxBreakdownRecord>> getTaxBreakdownsByInvoiceId(
+    String invoiceId,
+  ) {
+    return (select(invoiceTaxBreakdowns)
+          ..where((t) => t.invoiceId.equals(invoiceId)))
+        .get();
+  }
+
   /// Updates the status of an invoice by [id].
   Future<void> updateInvoiceStatus(String id, String newStatus) {
     return (update(invoices)..where((t) => t.id.equals(id)))
@@ -64,7 +119,6 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
   }
 
   /// Fetch invoices with optional date range and status filters.
-  /// Returns invoices ordered by issuedAt (descending).
   Future<List<InvoiceRecord>> fetchInvoices({
     required DateTime? startDate,
     required DateTime? endDate,

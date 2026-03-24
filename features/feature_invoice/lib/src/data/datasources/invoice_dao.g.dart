@@ -7,6 +7,9 @@ mixin _$InvoiceDaoMixin on DatabaseAccessor<GeneratedDatabase> {
   $InvoicesTable get invoices => attachedDatabase.invoices;
   $InvoiceLineItemsTable get invoiceLineItems =>
       attachedDatabase.invoiceLineItems;
+  $InvoiceTaxBreakdownsTable get invoiceTaxBreakdowns =>
+      attachedDatabase.invoiceTaxBreakdowns;
+  $InvoiceCountersTable get invoiceCounters => attachedDatabase.invoiceCounters;
   InvoiceDaoManager get managers => InvoiceDaoManager(this);
 }
 
@@ -19,5 +22,15 @@ class InvoiceDaoManager {
       $$InvoiceLineItemsTableTableManager(
         _db.attachedDatabase,
         _db.invoiceLineItems,
+      );
+  $$InvoiceTaxBreakdownsTableTableManager get invoiceTaxBreakdowns =>
+      $$InvoiceTaxBreakdownsTableTableManager(
+        _db.attachedDatabase,
+        _db.invoiceTaxBreakdowns,
+      );
+  $$InvoiceCountersTableTableManager get invoiceCounters =>
+      $$InvoiceCountersTableTableManager(
+        _db.attachedDatabase,
+        _db.invoiceCounters,
       );
 }
