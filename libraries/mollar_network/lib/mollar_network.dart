@@ -1,4 +1,6 @@
-/// Mollar Network - Dio client config and interceptors.
-///
-/// This is a skeleton package. Add implementations as needed.
+/// Mollar Network — Dio client config, environment switching, and interceptors.
 library;
+
+export 'src/environment.dart';
+export 'src/environment_config.dart';
+export 'src/mollar_dio.dart';

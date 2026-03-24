@@ -37,6 +37,8 @@ dependencies:
     path: ../core/mollar_invoice_domain
   mollar_l10n:
     path: ../core/mollar_l10n
+  mollar_network:
+    path: ../libraries/mollar_network
   path: ^1.9.1
   path_provider: ^2.1.5
   printing: ^5.14.2

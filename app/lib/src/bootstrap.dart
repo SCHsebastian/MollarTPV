@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_tpv/src/app.dart';
+import 'package:mollar_tpv/src/di/injection.dart';
+import 'package:mollar_tpv/src/preferences/app_preferences.dart';
+import 'package:mollar_tpv/src/router/app_router.dart';
+import 'package:mollar_tpv/src/router/onboarding_guard.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Shared bootstrap for all environment entry points.
+///
+/// Each `main_*.dart` calls this with the appropriate [AppEnvironment].
+Future<void> bootstrap(AppEnvironment environment) async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final config = EnvironmentConfig.fromEnvironment(environment);
+  await initDependencies(config: config);
+
+  final prefs = AppPreferences(
+    prefs: await SharedPreferences.getInstance(),
+  );
+
+  final guard = sl<OnboardingGuard>();
+  await guard.check();
+  AppRouter.init(guard);
+
+  runApp(App(preferences: prefs));
+}

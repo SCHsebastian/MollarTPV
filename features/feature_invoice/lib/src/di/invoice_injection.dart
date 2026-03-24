@@ -8,6 +8,7 @@ import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_network/mollar_network.dart';
 
 /// Registers all invoice feature dependencies in the service locator.
 ///
@@ -48,7 +49,11 @@ void registerInvoiceFeature(GetIt sl) {
     )
 
     // --- Repositories ---
-    ..registerLazySingleton(() => const InvoiceQrService())
+    ..registerLazySingleton(
+      () => InvoiceQrService(
+        baseUrl: sl<EnvironmentConfig>().aeatQrBaseUrl,
+      ),
+    )
     ..registerLazySingleton(() => const ReceiptPdfBuilder())
     ..registerLazySingleton<InvoiceRepository>(
       () => InvoiceRepositoryImpl(

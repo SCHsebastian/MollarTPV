@@ -7,6 +7,7 @@ import 'package:feature_settings/feature_settings.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
@@ -19,7 +20,16 @@ final GetIt sl = GetIt.instance;
 /// Called once at app startup before `runApp`.
 /// Each feature provides its own registration function,
 /// keeping the global setup clean and modular.
-Future<void> initDependencies() async {
+///
+/// [config] provides environment-specific URLs and settings.
+Future<void> initDependencies({
+  required EnvironmentConfig config,
+}) async {
+  // --- Core: Environment & Network ---
+  sl
+    ..registerSingleton<EnvironmentConfig>(config)
+    ..registerLazySingleton(() => MollarDio(config));
+
   // --- Core: Database ---
   final db = AppDatabase();
   sl

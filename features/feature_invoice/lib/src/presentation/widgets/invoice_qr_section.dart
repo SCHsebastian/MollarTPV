@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -24,7 +25,7 @@ class InvoiceQrSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    const qrService = InvoiceQrService();
+    final qrService = GetIt.instance<InvoiceQrService>();
     final url = qrService.generateVerificationUrl(
       nif: nif,
       seriesPrefix: invoice.seriesPrefix,
@@ -34,34 +35,41 @@ class InvoiceQrSection extends StatelessWidget {
       totalAmount: invoice.totalAmount,
     );
 
-    return Column(
-      children: [
-        const SizedBox(height: 16),
-        Text(
-          context.l10n.invoiceVerificationQr,
-          style: Theme.of(context).textTheme.titleSmall,
-        ),
-        const SizedBox(height: 8),
-        QrImageView(
-          data: url,
-          size: 150,
-        ),
-        const SizedBox(height: 8),
-        Text(
-          context.l10n.invoiceVerifactuLabel,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-        ),
-        Text(
-          context.l10n.invoiceHashFingerprint(
-            '${invoice.currentHash!.substring(0, 8)}...',
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final qrColor = isDark ? Colors.white : Colors.black;
+
+    return Center(
+      child: Column(
+        children: [
+          const SizedBox(height: 16),
+          Text(
+            context.l10n.invoiceVerificationQr,
+            style: Theme.of(context).textTheme.titleSmall,
           ),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
-              ),
-        ),
-      ],
+          const SizedBox(height: 8),
+          QrImageView(
+            data: url,
+            size: 150,
+            eyeStyle: QrEyeStyle(color: qrColor),
+            dataModuleStyle: QrDataModuleStyle(color: qrColor),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            context.l10n.invoiceVerifactuLabel,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          Text(
+            context.l10n.invoiceHashFingerprint(
+              '${invoice.currentHash!.substring(0, 8)}...',
+            ),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                ),
+          ),
+        ],
+      ),
     );
   }
 }

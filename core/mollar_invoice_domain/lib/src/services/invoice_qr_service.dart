@@ -1,23 +1,25 @@
 import 'package:mollar_core/mollar_core.dart';
 
-/// Pure service that generates the AEAT Verifactu verification URL for QR codes.
+/// Pure service that generates the AEAT Verifactu verification URL
+/// for QR codes.
 ///
-/// Implements the URL format specified in the Verifactu regulation for the
-/// pre-production validation endpoint. The URL encodes the key invoice fields
-/// so the tax agency can locate and verify the invoice record.
-///
-/// No side effects, no state — deterministic and unit-testable.
+/// The [baseUrl] is injected at construction time so different
+/// environments (sandbox vs production) can use different endpoints
+/// without the domain layer depending on network configuration.
 class InvoiceQrService {
-  const InvoiceQrService();
+  const InvoiceQrService({
+    this.baseUrl = defaultBaseUrl,
+  });
 
-  static const _baseUrl = 'https://prewww2.aeat.es'
+  /// AEAT sandbox (pre-production) URL — used as default.
+  static const defaultBaseUrl = 'https://prewww2.aeat.es'
       '/wlpl/TIKE-CONT/ValidarQR';
 
-  /// Generates the AEAT verification URL to embed in the invoice QR code.
-  ///
-  /// [seriesPrefix] and [sequentialNumber] are combined into the `numserie`
-  /// parameter — the sequential number is zero-padded to 6 digits.
-  /// [totalAmount] is formatted with exactly 2 decimal places.
+  /// The AEAT QR verification base URL for the current environment.
+  final String baseUrl;
+
+  /// Generates the AEAT verification URL to embed in the invoice
+  /// QR code.
   String generateVerificationUrl({
     required String nif,
     required String seriesPrefix,
@@ -35,7 +37,7 @@ class InvoiceQrService {
     };
     final importe = totalAmount.toStringAsFixed(2);
 
-    return '$_baseUrl'
+    return '$baseUrl'
         '?nif=$nif'
         '&numserie=$numSerie'
         '&fecha=$fecha'
@@ -43,10 +45,6 @@ class InvoiceQrService {
         '&importe=$importe';
   }
 
-  /// Formats a [DateTime] as DD-MM-YYYY (zero-padded).
-  ///
-  /// The caller must ensure [date] is in local time (Spain timezone).
-  /// Drift stores DateTime as UTC — convert with `.toLocal()` before passing.
   static String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
     final month = date.month.toString().padLeft(2, '0');

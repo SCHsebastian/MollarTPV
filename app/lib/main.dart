@@ -1,23 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:mollar_tpv/src/app.dart';
-import 'package:mollar_tpv/src/di/injection.dart';
-import 'package:mollar_tpv/src/preferences/app_preferences.dart';
-import 'package:mollar_tpv/src/router/app_router.dart';
-import 'package:mollar_tpv/src/router/onboarding_guard.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_tpv/src/bootstrap.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await initDependencies();
-
-  final prefs = AppPreferences(
-    prefs: await SharedPreferences.getInstance(),
-  );
-
-  // Check if business config exists before building the router.
-  final guard = sl<OnboardingGuard>();
-  await guard.check();
-  AppRouter.init(guard);
-
-  runApp(App(preferences: prefs));
-}
+/// Default entry point — uses dev environment.
+///
+/// For other environments, use:
+///   flutter run -t lib/main_dev.dart
+///   flutter run -t lib/main_stage.dart
+///   flutter run -t lib/main_pre.dart
+///   flutter run -t lib/main_pro.dart
+Future<void> main() => bootstrap(AppEnvironment.dev);

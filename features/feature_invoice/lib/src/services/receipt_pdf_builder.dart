@@ -4,6 +4,7 @@ import 'package:feature_invoice/src/services/receipt_data.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 
 /// Builds a receipt PDF from [ReceiptData].
 ///
@@ -13,7 +14,17 @@ class ReceiptPdfBuilder {
   const ReceiptPdfBuilder();
 
   Future<Uint8List> build(ReceiptData data) async {
-    final pdf = pw.Document();
+    final regular = await PdfGoogleFonts.robotoRegular();
+    final bold = await PdfGoogleFonts.robotoBold();
+    final symbolFont = await PdfGoogleFonts.notoSansSymbols2Regular();
+
+    final pdf = pw.Document(
+      theme: pw.ThemeData.withFont(
+        base: regular,
+        bold: bold,
+        fontFallback: [symbolFont],
+      ),
+    );
     final invoice = data.invoice;
 
     pdf.addPage(
@@ -98,7 +109,7 @@ class ReceiptPdfBuilder {
                     ),
                     pw.SizedBox(width: 8),
                     pw.Text(
-                      '${item.totalPrice.toStringAsFixed(2)} \u20AC',
+                      '${item.totalPrice.toStringAsFixed(2)} \u20ac',
                       style: const pw.TextStyle(fontSize: 9),
                     ),
                   ],
@@ -125,10 +136,10 @@ class ReceiptPdfBuilder {
                     flex: 2,
                   ),
                   _cell(
-                    '${b.baseImponible.toStringAsFixed(2)} \u20AC',
+                    '${b.baseImponible.toStringAsFixed(2)} \u20ac',
                   ),
                   _cell(
-                    '${b.cuotaIva.toStringAsFixed(2)} \u20AC',
+                    '${b.cuotaIva.toStringAsFixed(2)} \u20ac',
                   ),
                 ],
               ),
@@ -228,7 +239,7 @@ class ReceiptPdfBuilder {
           ),
         ),
         pw.Text(
-          '$amount \u20AC',
+          '$amount \u20ac',
           style: pw.TextStyle(
             fontSize: fontSize,
             fontWeight: bold ? pw.FontWeight.bold : null,

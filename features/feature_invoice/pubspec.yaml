@@ -21,6 +21,8 @@ dependencies:
     path: ../../core/mollar_design_system
   mollar_l10n:
     path: ../../core/mollar_l10n
+  mollar_network:
+    path: ../../libraries/mollar_network
   qr_flutter: ^4.1.0
   drift: ^2.16.0
   flutter_bloc: ^9.1.0

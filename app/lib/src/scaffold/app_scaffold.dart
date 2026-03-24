@@ -119,26 +119,28 @@ class _ScaffoldBody extends StatelessWidget {
 
     // During onboarding, show only the page content (no nav rail).
     if (!guard.isConfigured) {
-      return Scaffold(body: child);
+      return Scaffold(body: SafeArea(child: child));
     }
 
     final items = navigationItems(context);
     return Scaffold(
-      body: Row(
-        children: [
-          MollarSideRail(
-            items: items,
-            currentLocation: currentLocation,
-            isExpanded: navState.isExpanded,
-            onToggleExpanded: navState.toggleExpanded,
-            onNavigate: (routeName) {
-              final item = items
-                  .firstWhere((i) => i.routeName == routeName);
-              AppRouter.router.go(item.route);
-            },
-          ),
-          Expanded(child: child),
-        ],
+      body: SafeArea(
+        child: Row(
+          children: [
+            MollarSideRail(
+              items: items,
+              currentLocation: currentLocation,
+              isExpanded: navState.isExpanded,
+              onToggleExpanded: navState.toggleExpanded,
+              onNavigate: (routeName) {
+                final item = items
+                    .firstWhere((i) => i.routeName == routeName);
+                AppRouter.router.go(item.route);
+              },
+            ),
+            Expanded(child: child),
+          ],
+        ),
       ),
     );
   }

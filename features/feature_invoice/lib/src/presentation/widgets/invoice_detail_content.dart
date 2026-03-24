@@ -2,11 +2,16 @@ import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_event.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_state.dart';
 import 'package:feature_invoice/src/presentation/widgets/invoice_qr_section.dart';
+import 'package:feature_invoice/src/services/receipt_data.dart';
+import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
+import 'package:printing/printing.dart';
 
 /// Reusable invoice detail content used by both the mobile detail page
 /// and the tablet inline panel.
@@ -214,9 +219,7 @@ class _DetailBody extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => context
-                    .read<InvoiceDetailBloc>()
-                    .add(const ReprintReceiptEvent()),
+                onPressed: () => _printInvoice(context),
                 icon: const Icon(Icons.print),
                 label: const Text('Imprimir'),
               ),
@@ -247,6 +250,40 @@ class _DetailBody extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Future<void> _printInvoice(BuildContext context) async {
+    final configRepo = GetIt.instance<BusinessConfigRepository>();
+    final configResult = await configRepo.getConfig();
+    final config = configResult.getOrElse((_) => null);
+    if (config == null) return;
+
+    final qrService = GetIt.instance<InvoiceQrService>();
+    final qrUrl = qrService.generateVerificationUrl(
+      nif: config.nif.value,
+      seriesPrefix: invoice.seriesPrefix,
+      sequentialNumber: invoice.sequentialNumber,
+      issuedAt: invoice.issuedAt,
+      invoiceType: invoice.invoiceType,
+      totalAmount: invoice.totalAmount,
+    );
+
+    final receiptData = ReceiptData(
+      businessName: config.nombreRazon,
+      businessNif: config.nif.value,
+      businessAddress:
+          '${config.street}, ${config.postalCode} ${config.city}',
+      invoice: invoice,
+      qrUrl: qrUrl,
+    );
+
+    const pdfBuilder = ReceiptPdfBuilder();
+    final bytes = await pdfBuilder.build(receiptData);
+
+    await Printing.sharePdf(
+      bytes: bytes,
+      filename: '${invoice.displayNumber}.pdf',
     );
   }
 
