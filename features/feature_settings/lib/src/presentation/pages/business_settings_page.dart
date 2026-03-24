@@ -4,6 +4,7 @@ import 'package:feature_settings/src/presentation/bloc/business_settings_state.d
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Business configuration form page.
 ///
@@ -105,8 +106,8 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
             }
           case BusinessSettingsSaved():
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Configuración guardada'),
+              SnackBar(
+                content: Text(context.l10n.settingsSaved),
               ),
             );
           case BusinessSettingsError(:final message):
@@ -121,7 +122,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         final isLoading = state is BusinessSettingsLoading;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Datos de empresa')),
+          appBar: AppBar(title: Text(context.l10n.settingsTitle)),
           body: isLoading
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
@@ -132,51 +133,51 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                       crossAxisAlignment:
                           CrossAxisAlignment.stretch,
                       children: [
-                        _SectionHeader('Identificación fiscal'),
+                        _SectionHeader(context.l10n.sectionFiscalId),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _nifController,
-                          decoration: const InputDecoration(
-                            labelText: 'NIF / CIF / NIE *',
-                            prefixIcon: Icon(Icons.badge),
-                            hintText: 'Ej: B12345678',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldNifCifNie,
+                            prefixIcon: const Icon(Icons.badge),
+                            hintText: context.l10n.fieldNifCifNieHint,
                           ),
                           textCapitalization:
                               TextCapitalization.characters,
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Campo obligatorio'
+                              ? context.l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nombreRazonController,
-                          decoration: const InputDecoration(
-                            labelText: 'Razón social *',
-                            prefixIcon: Icon(Icons.business),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldRazonSocial,
+                            prefixIcon: const Icon(Icons.business),
                           ),
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Campo obligatorio'
+                              ? context.l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _nombreComercialController,
-                          decoration: const InputDecoration(
-                            labelText: 'Nombre comercial',
-                            prefixIcon: Icon(Icons.storefront),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldNombreComercial,
+                            prefixIcon: const Icon(Icons.storefront),
                           ),
                         ),
                         const SizedBox(height: 32),
-                        _SectionHeader('Dirección'),
+                        _SectionHeader(context.l10n.sectionAddress),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _streetController,
-                          decoration: const InputDecoration(
-                            labelText: 'Calle y número *',
-                            prefixIcon: Icon(Icons.location_on),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldStreet,
+                            prefixIcon: const Icon(Icons.location_on),
                           ),
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Campo obligatorio'
+                              ? context.l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 16),
@@ -185,14 +186,14 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                             Expanded(
                               child: TextFormField(
                                 controller: _postalCodeController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Código postal *',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.fieldPostalCode,
                                 ),
                                 keyboardType:
                                     TextInputType.number,
                                 validator: (v) =>
                                     v == null || v.isEmpty
-                                        ? 'Obligatorio'
+                                        ? context.l10n.validationShortRequired
                                         : null,
                               ),
                             ),
@@ -201,12 +202,12 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                               flex: 2,
                               child: TextFormField(
                                 controller: _cityController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Ciudad *',
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.fieldCity,
                                 ),
                                 validator: (v) =>
                                     v == null || v.isEmpty
-                                        ? 'Obligatorio'
+                                        ? context.l10n.validationShortRequired
                                         : null,
                               ),
                             ),
@@ -215,23 +216,23 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _provinceController,
-                          decoration: const InputDecoration(
-                            labelText: 'Provincia *',
-                            prefixIcon: Icon(Icons.map),
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldProvince,
+                            prefixIcon: const Icon(Icons.map),
                           ),
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Campo obligatorio'
+                              ? context.l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 32),
-                        _SectionHeader('Facturación'),
+                        _SectionHeader(context.l10n.sectionBilling),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
                           initialValue: _seriesPrefix,
-                          decoration: const InputDecoration(
-                            labelText: 'Serie de factura *',
+                          decoration: InputDecoration(
+                            labelText: context.l10n.fieldInvoiceSeries,
                             prefixIcon:
-                                Icon(Icons.format_list_numbered),
+                                const Icon(Icons.format_list_numbered),
                           ),
                           items: List.generate(26, (i) {
                             final letter = String.fromCharCode(
@@ -239,7 +240,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                             );
                             return DropdownMenuItem(
                               value: letter,
-                              child: Text('Serie $letter'),
+                              child: Text(context.l10n.seriesLabel(letter)),
                             );
                           }),
                           onChanged: (v) {
@@ -252,21 +253,21 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         TextFormField(
                           controller:
                               _installationNumberController,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText:
-                                'Número de instalación *',
-                            prefixIcon: Icon(Icons.devices),
-                            hintText: 'Ej: 001',
+                                context.l10n.fieldInstallationNumber,
+                            prefixIcon: const Icon(Icons.devices),
+                            hintText: context.l10n.fieldInstallationNumberHint,
                           ),
                           validator: (v) => v == null || v.isEmpty
-                              ? 'Campo obligatorio'
+                              ? context.l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 32),
                         FilledButton.icon(
                           onPressed: isLoading ? null : _onSave,
                           icon: const Icon(Icons.save),
-                          label: const Text('Guardar'),
+                          label: Text(context.l10n.save),
                         ),
                       ],
                     ),
