@@ -1,0 +1,15 @@
+name: mollar_design_system
+description: Mollar UI kit - atoms, molecules, organisms, theme
+publish_to: 'none'
+version: 0.0.1
+environment:
+  sdk: ^3.11.0
+dependencies:
+  flutter:
+    sdk: flutter
+  google_fonts: ^8.0.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: any
+resolution: workspace

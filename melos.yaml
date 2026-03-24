@@ -1,0 +1,7 @@
+name: mollar_tpv
+
+packages:
+  - app
+  - core/**
+  - features/**
+  - libraries/**

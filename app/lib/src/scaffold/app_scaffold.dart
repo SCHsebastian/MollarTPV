@@ -1,0 +1,113 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_tpv/src/router/app_router.dart';
+import 'package:mollar_tpv/src/router/onboarding_guard.dart';
+import 'package:mollar_tpv/src/scaffold/navigation_config.dart';
+import 'package:mollar_tpv/src/scaffold/navigation_state.dart';
+import 'package:provider/provider.dart';
+
+/// App-level scaffold wrapping content with side rail navigation.
+///
+/// Manages side rail state (expanded/collapsed), persists it to storage,
+/// and provides route-aware highlighting for active nav items.
+///
+/// Because this widget lives inside MaterialApp.router's `builder`,
+/// GoRouter is NOT available via context here — we use the
+/// [AppRouter.router] singleton directly instead.
+class AppScaffold extends StatefulWidget {
+  const AppScaffold({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  State<AppScaffold> createState() => _AppScaffoldState();
+}
+
+class _AppScaffoldState extends State<AppScaffold> {
+  late final NavigationState _navigationState;
+  String _currentLocation = '/';
+
+  @override
+  void initState() {
+    super.initState();
+    _navigationState = NavigationState();
+    unawaited(_navigationState.loadState());
+
+    // Read the initial location and listen for changes.
+    _currentLocation =
+        AppRouter.router.routeInformationProvider.value.uri.path;
+    AppRouter.router.routeInformationProvider
+        .addListener(_onLocationChanged);
+  }
+
+  void _onLocationChanged() {
+    if (mounted) {
+      setState(() {
+        _currentLocation =
+            AppRouter.router.routeInformationProvider.value.uri.path;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    AppRouter.router.routeInformationProvider
+        .removeListener(_onLocationChanged);
+    _navigationState.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<NavigationState>.value(
+      value: _navigationState,
+      child: _ScaffoldBody(
+        currentLocation: _currentLocation,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Inner widget that rebuilds when navigation state changes.
+class _ScaffoldBody extends StatelessWidget {
+  const _ScaffoldBody({
+    required this.currentLocation,
+    required this.child,
+  });
+
+  final String currentLocation;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final navState = context.watch<NavigationState>();
+    final guard = context.watch<OnboardingGuard>();
+
+    // During onboarding, show only the page content (no nav rail).
+    if (!guard.isConfigured) {
+      return Scaffold(body: child);
+    }
+
+    return Scaffold(
+      body: Row(
+        children: [
+          MollarSideRail(
+            items: navigationItems,
+            currentLocation: currentLocation,
+            isExpanded: navState.isExpanded,
+            onToggleExpanded: navState.toggleExpanded,
+            onNavigate: (routeName) {
+              final item = navigationItems
+                  .firstWhere((i) => i.routeName == routeName);
+              AppRouter.router.go(item.route);
+            },
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}

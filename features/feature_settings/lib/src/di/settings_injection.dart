@@ -1,0 +1,41 @@
+import 'package:drift/drift.dart';
+import 'package:feature_settings/src/data/datasources/business_config_dao.dart';
+import 'package:feature_settings/src/data/repositories/business_config_repository_impl.dart';
+import 'package:feature_settings/src/domain/usecases/get_business_config_use_case.dart';
+import 'package:feature_settings/src/domain/usecases/save_business_config_use_case.dart';
+import 'package:feature_settings/src/presentation/bloc/business_settings_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
+
+/// Registers all settings feature dependencies in the service locator.
+///
+/// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
+///
+/// The caller must ensure a [GeneratedDatabase] instance is already registered
+/// in [sl] before calling this function (handled by the app-level DI setup).
+void registerSettingsFeature(GetIt sl) {
+  sl
+    // --- DAOs ---
+    ..registerLazySingleton(
+      () => BusinessConfigDao(sl<GeneratedDatabase>()),
+    )
+
+    // --- Repositories (registered against core interface) ---
+    ..registerLazySingleton<BusinessConfigRepository>(
+      () => BusinessConfigRepositoryImpl(businessConfigDao: sl()),
+    )
+
+    // --- Use Cases ---
+    ..registerLazySingleton(() => GetBusinessConfigUseCase(sl()))
+    ..registerLazySingleton(
+      () => SaveBusinessConfigUseCase(sl()),
+    )
+
+    // --- BLoCs (factory: new instance per screen) ---
+    ..registerFactory(
+      () => BusinessSettingsBloc(
+        getBusinessConfigUseCase: sl(),
+        saveBusinessConfigUseCase: sl(),
+      ),
+    );
+}

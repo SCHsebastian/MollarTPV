@@ -1,0 +1,54 @@
+name: mollar_tpv
+description: "Mollar TPV - Point of Sale System"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  drift: ^2.16.0
+  feature_catalog:
+    path: ../features/feature_catalog
+  feature_client:
+    path: ../features/feature_client
+  feature_invoice:
+    path: ../features/feature_invoice
+  feature_pos:
+    path: ../features/feature_pos
+  feature_settings:
+    path: ../features/feature_settings
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.0
+  get_it: ^8.0.3
+  go_router: ^17.1.0
+  mollar_business_domain:
+    path: ../core/mollar_business_domain
+  mollar_catalog_domain:
+    path: ../core/mollar_catalog_domain
+  mollar_client_domain:
+    path: ../core/mollar_client_domain
+  mollar_core:
+    path: ../core/mollar_core
+  mollar_design_system:
+    path: ../core/mollar_design_system
+  mollar_invoice_domain:
+    path: ../core/mollar_invoice_domain
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  provider: ^6.1.5+1
+  shared_preferences: ^2.5.3
+  sqlite3_flutter_libs: ^0.5.20
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  fpdart: ^1.1.0
+  mocktail: any
+  very_good_analysis: any
+
+resolution: workspace
+
+flutter:
+  uses-material-design: true

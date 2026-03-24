@@ -1,0 +1,17 @@
+name: mollar_network
+description: Network utilities and Dio configuration
+publish_to: 'none'
+version: 0.0.1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  dio: ^5.8.0+1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: any
+
+resolution: workspace

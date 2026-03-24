@@ -1,0 +1,68 @@
+import 'package:drift/drift.dart';
+import 'package:feature_catalog/src/data/datasources/category_dao.dart';
+import 'package:feature_catalog/src/data/datasources/product_dao.dart';
+import 'package:feature_catalog/src/data/repositories/category_repository_impl.dart';
+import 'package:feature_catalog/src/data/repositories/product_repository_impl.dart';
+import 'package:feature_catalog/src/domain/usecases/create_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/create_product_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/delete_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/delete_product_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/get_categories_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/get_product_by_barcode_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/get_products_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/update_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/update_product_use_case.dart';
+import 'package:feature_catalog/src/presentation/bloc/category_bloc.dart';
+import 'package:feature_catalog/src/presentation/bloc/product_bloc.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+
+/// Registers all catalog feature dependencies in the service locator.
+///
+/// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
+///
+/// **Prerequisite:** The caller must have registered a [GeneratedDatabase]
+/// instance before calling this.
+void registerCatalogFeature(GetIt sl) {
+  sl
+    // --- DAOs ---
+    ..registerLazySingleton(() => CategoryDao(sl<GeneratedDatabase>()))
+    ..registerLazySingleton(() => ProductDao(sl<GeneratedDatabase>()))
+
+    // --- Repositories (registered against domain interfaces) ---
+    ..registerLazySingleton<CategoryRepository>(
+      () => CategoryRepositoryImpl(categoryDao: sl()),
+    )
+    ..registerLazySingleton<ProductRepository>(
+      () => ProductRepositoryImpl(productDao: sl()),
+    )
+
+    // --- Use Cases ---
+    ..registerLazySingleton(() => GetCategoriesUseCase(sl()))
+    ..registerLazySingleton(() => CreateCategoryUseCase(sl()))
+    ..registerLazySingleton(() => UpdateCategoryUseCase(sl()))
+    ..registerLazySingleton(() => DeleteCategoryUseCase(sl()))
+    ..registerLazySingleton(() => GetProductsUseCase(sl()))
+    ..registerLazySingleton(() => CreateProductUseCase(sl()))
+    ..registerLazySingleton(() => UpdateProductUseCase(sl()))
+    ..registerLazySingleton(() => DeleteProductUseCase(sl()))
+    ..registerLazySingleton(() => GetProductByBarcodeUseCase(sl()))
+
+    // --- BLoCs (factory: new instance per screen) ---
+    ..registerFactory(
+      () => CategoryBloc(
+        getCategoriesUseCase: sl(),
+        createCategoryUseCase: sl(),
+        updateCategoryUseCase: sl(),
+        deleteCategoryUseCase: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => ProductBloc(
+        getProductsUseCase: sl(),
+        createProductUseCase: sl(),
+        updateProductUseCase: sl(),
+        deleteProductUseCase: sl(),
+      ),
+    );
+}

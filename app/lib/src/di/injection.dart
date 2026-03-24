@@ -1,0 +1,48 @@
+import 'package:drift/drift.dart';
+import 'package:feature_catalog/feature_catalog.dart';
+import 'package:feature_client/feature_client.dart';
+import 'package:feature_invoice/feature_invoice.dart';
+import 'package:feature_pos/feature_pos.dart';
+import 'package:feature_settings/feature_settings.dart';
+import 'package:get_it/get_it.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_tpv/src/database/app_database.dart';
+import 'package:mollar_tpv/src/router/onboarding_guard.dart';
+
+/// Global service locator instance.
+final GetIt sl = GetIt.instance;
+
+/// Initializes all dependency injection registrations.
+///
+/// Called once at app startup before `runApp`.
+/// Each feature provides its own registration function,
+/// keeping the global setup clean and modular.
+Future<void> initDependencies() async {
+  // --- Core: Database ---
+  final db = AppDatabase();
+  sl
+    ..registerLazySingleton<GeneratedDatabase>(() => db)
+    ..registerLazySingleton(() => db);
+
+  // --- Feature: Invoice ---
+  registerInvoiceFeature(sl);
+
+  // --- Feature: Catalog ---
+  registerCatalogFeature(sl);
+
+  // --- Feature: POS ---
+  registerPosFeature(sl);
+
+  // --- Feature: Settings ---
+  registerSettingsFeature(sl);
+
+  // --- Feature: Client ---
+  registerClientFeature(sl);
+
+  // --- App: Onboarding Guard ---
+  sl.registerLazySingleton(
+    () => OnboardingGuard(
+      repository: sl<BusinessConfigRepository>(),
+    ),
+  );
+}
