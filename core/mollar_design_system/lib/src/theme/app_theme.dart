@@ -30,10 +30,7 @@ abstract final class AppTheme {
 
   static ThemeData get dark => ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          brightness: Brightness.dark,
-        ),
+        colorScheme: AppColors.darkScheme,
         textTheme: AppTypography.textTheme,
         appBarTheme: const AppBarTheme(
           centerTitle: true,

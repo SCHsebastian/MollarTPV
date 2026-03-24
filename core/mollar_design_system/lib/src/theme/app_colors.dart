@@ -63,6 +63,62 @@ abstract final class AppColors {
   static const background = Color(0xFFF8F9FA);
   static const onBackground = Color(0xFF191C1D);
 
+  // ── Dark brand colors ─────────────────────────────────────────────
+  static const darkPrimary = Color(0xFF95D4B3);
+  static const darkOnPrimary = Color(0xFF003822);
+  static const darkPrimaryContainer = Color(0xFF0F5238);
+  static const darkOnPrimaryContainer = Color(0xFFB1F0CE);
+  static const darkPrimaryFixed = Color(0xFFB1F0CE);
+  static const darkPrimaryFixedDim = Color(0xFF95D4B3);
+  static const darkOnPrimaryFixed = Color(0xFF002114);
+  static const darkOnPrimaryFixedVariant = Color(0xFF0E5138);
+
+  static const darkSecondary = Color(0xFFFFB4A1);
+  static const darkOnSecondary = Color(0xFF5C1900);
+  static const darkSecondaryContainer = Color(0xFF7C2E19);
+  static const darkOnSecondaryContainer = Color(0xFFFFDBD2);
+  static const darkSecondaryFixed = Color(0xFFFFDBD2);
+  static const darkSecondaryFixedDim = Color(0xFFFFB4A1);
+  static const darkOnSecondaryFixed = Color(0xFF3C0800);
+  static const darkOnSecondaryFixedVariant = Color(0xFF7C2E19);
+
+  static const darkTertiary = Color(0xFF9FD1B8);
+  static const darkOnTertiary = Color(0xFF003824);
+  static const darkTertiaryContainer = Color(0xFF1F4F3C);
+  static const darkOnTertiaryContainer = Color(0xFFBBEED4);
+  static const darkTertiaryFixed = Color(0xFFBBEED4);
+  static const darkTertiaryFixedDim = Color(0xFF9FD1B8);
+  static const darkOnTertiaryFixed = Color(0xFF002115);
+  static const darkOnTertiaryFixedVariant = Color(0xFF1F4F3C);
+
+  static const darkError = Color(0xFFFFB4AB);
+  static const darkOnError = Color(0xFF690005);
+  static const darkErrorContainer = Color(0xFF93000A);
+  static const darkOnErrorContainer = Color(0xFFFFDAD6);
+
+  static const darkSurface = Color(0xFF121416);
+  static const darkOnSurface = Color(0xFFE2E3E4);
+  static const darkSurfaceDim = Color(0xFF121416);
+  static const darkSurfaceBright = Color(0xFF383A3C);
+  static const darkSurfaceVariant = Color(0xFF404943);
+  static const darkOnSurfaceVariant = Color(0xFFBFC9C1);
+  static const darkSurfaceTint = Color(0xFF95D4B3);
+  static const darkSurfaceContainerLowest = Color(0xFF0D0F10);
+  static const darkSurfaceContainerLow = Color(0xFF1A1C1E);
+  static const darkSurfaceContainer = Color(0xFF1E2022);
+  static const darkSurfaceContainerHigh = Color(0xFF292B2D);
+  static const darkSurfaceContainerHighest = Color(0xFF343638);
+
+  static const darkInverseSurface = Color(0xFFE2E3E4);
+  static const darkOnInverseSurface = Color(0xFF2E3132);
+  static const darkInversePrimary = Color(0xFF0F5238);
+
+  static const darkOutline = Color(0xFF89938C);
+  static const darkOutlineVariant = Color(0xFF404943);
+
+  static const darkBackground = Color(0xFF121416);
+  static const darkOnBackground = Color(0xFFE2E3E4);
+
   // ── Light ColorScheme ──────────────────────────────────────────────
   static const lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -110,5 +166,54 @@ abstract final class AppColors {
     outline: outline,
     outlineVariant: outlineVariant,
     surfaceTint: surfaceTint,
+  );
+
+  // ── Dark ColorScheme ───────────────────────────────────────────────
+  static const darkScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: darkPrimary,
+    onPrimary: darkOnPrimary,
+    primaryContainer: darkPrimaryContainer,
+    onPrimaryContainer: darkOnPrimaryContainer,
+    primaryFixed: darkPrimaryFixed,
+    primaryFixedDim: darkPrimaryFixedDim,
+    onPrimaryFixed: darkOnPrimaryFixed,
+    onPrimaryFixedVariant: darkOnPrimaryFixedVariant,
+    secondary: darkSecondary,
+    onSecondary: darkOnSecondary,
+    secondaryContainer: darkSecondaryContainer,
+    onSecondaryContainer: darkOnSecondaryContainer,
+    secondaryFixed: darkSecondaryFixed,
+    secondaryFixedDim: darkSecondaryFixedDim,
+    onSecondaryFixed: darkOnSecondaryFixed,
+    onSecondaryFixedVariant: darkOnSecondaryFixedVariant,
+    tertiary: darkTertiary,
+    onTertiary: darkOnTertiary,
+    tertiaryContainer: darkTertiaryContainer,
+    onTertiaryContainer: darkOnTertiaryContainer,
+    tertiaryFixed: darkTertiaryFixed,
+    tertiaryFixedDim: darkTertiaryFixedDim,
+    onTertiaryFixed: darkOnTertiaryFixed,
+    onTertiaryFixedVariant: darkOnTertiaryFixedVariant,
+    error: darkError,
+    onError: darkOnError,
+    errorContainer: darkErrorContainer,
+    onErrorContainer: darkOnErrorContainer,
+    surface: darkSurface,
+    onSurface: darkOnSurface,
+    surfaceDim: darkSurfaceDim,
+    surfaceBright: darkSurfaceBright,
+    surfaceContainerLowest: darkSurfaceContainerLowest,
+    surfaceContainerLow: darkSurfaceContainerLow,
+    surfaceContainer: darkSurfaceContainer,
+    surfaceContainerHigh: darkSurfaceContainerHigh,
+    surfaceContainerHighest: darkSurfaceContainerHighest,
+    onSurfaceVariant: darkOnSurfaceVariant,
+    inverseSurface: darkInverseSurface,
+    onInverseSurface: darkOnInverseSurface,
+    inversePrimary: darkInversePrimary,
+    outline: darkOutline,
+    outlineVariant: darkOutlineVariant,
+    surfaceTint: darkSurfaceTint,
   );
 }

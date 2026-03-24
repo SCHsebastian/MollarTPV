@@ -10,62 +10,81 @@ import 'package:google_fonts/google_fonts.dart';
 /// (similar to how Compose downloads from fonts.google.com).
 abstract final class AppTypography {
   static TextTheme get textTheme {
-    final headline = GoogleFonts.plusJakartaSansTextTheme();
-    final body = GoogleFonts.manropeTextTheme();
+    // Use GoogleFonts.xxxTextTheme() with no base to avoid baking in
+    // light-mode text colors. By leaving color null, Material 3 will
+    // automatically tint every style with colorScheme.onSurface /
+    // onSurfaceVariant so it adapts to both light and dark themes.
+    final headlineStyle = GoogleFonts.plusJakartaSans();
+    final bodyStyle = GoogleFonts.manrope();
 
     return TextTheme(
       // ── Display ──────────────────────────────────────────
-      displayLarge: headline.displayLarge?.copyWith(
+      displayLarge: headlineStyle.copyWith(
+        fontSize: 57,
         fontWeight: FontWeight.w800,
       ),
-      displayMedium: headline.displayMedium?.copyWith(
+      displayMedium: headlineStyle.copyWith(
+        fontSize: 45,
         fontWeight: FontWeight.w700,
       ),
-      displaySmall: headline.displaySmall?.copyWith(
+      displaySmall: headlineStyle.copyWith(
+        fontSize: 36,
         fontWeight: FontWeight.w700,
       ),
 
       // ── Headline ─────────────────────────────────────────
-      headlineLarge: headline.headlineLarge?.copyWith(
+      headlineLarge: headlineStyle.copyWith(
+        fontSize: 32,
         fontWeight: FontWeight.w700,
       ),
-      headlineMedium: headline.headlineMedium?.copyWith(
+      headlineMedium: headlineStyle.copyWith(
+        fontSize: 28,
         fontWeight: FontWeight.w700,
       ),
-      headlineSmall: headline.headlineSmall?.copyWith(
+      headlineSmall: headlineStyle.copyWith(
+        fontSize: 24,
         fontWeight: FontWeight.w600,
       ),
 
       // ── Title ────────────────────────────────────────────
-      titleLarge: headline.titleLarge?.copyWith(
+      titleLarge: headlineStyle.copyWith(
+        fontSize: 22,
         fontWeight: FontWeight.w700,
       ),
-      titleMedium: headline.titleMedium?.copyWith(
+      titleMedium: headlineStyle.copyWith(
+        fontSize: 16,
         fontWeight: FontWeight.w600,
       ),
-      titleSmall: headline.titleSmall?.copyWith(
+      titleSmall: headlineStyle.copyWith(
+        fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
 
       // ── Body ─────────────────────────────────────────────
-      bodyLarge: body.bodyLarge?.copyWith(
+      bodyLarge: bodyStyle.copyWith(
+        fontSize: 16,
         fontWeight: FontWeight.w400,
       ),
-      bodyMedium: body.bodyMedium?.copyWith(
+      bodyMedium: bodyStyle.copyWith(
+        fontSize: 14,
         fontWeight: FontWeight.w400,
       ),
-      bodySmall: body.bodySmall?.copyWith(
+      bodySmall: bodyStyle.copyWith(
+        fontSize: 12,
         fontWeight: FontWeight.w400,
       ),
 
       // ── Label ────────────────────────────────────────────
-      labelLarge: body.labelLarge?.copyWith(
+      labelLarge: bodyStyle.copyWith(
+        fontSize: 14,
         fontWeight: FontWeight.w600,
       ),
-      labelMedium: body.labelMedium?.copyWith(
+      labelMedium: bodyStyle.copyWith(
+        fontSize: 12,
         fontWeight: FontWeight.w500,
       ),
-      labelSmall: body.labelSmall?.copyWith(
+      labelSmall: bodyStyle.copyWith(
+        fontSize: 11,
         fontWeight: FontWeight.w500,
       ),
     );
