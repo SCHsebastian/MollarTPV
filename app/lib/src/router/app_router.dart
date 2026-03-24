@@ -3,9 +3,12 @@ import 'package:feature_client/feature_client.dart';
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_pos/feature_pos.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
+import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 
 abstract final class AppRouter {
@@ -19,11 +22,11 @@ abstract final class AppRouter {
       initialLocation: '/',
       refreshListenable: guard,
       redirect: (context, state) {
-        final onSettings =
-            state.matchedLocation == SettingsRoutes.basePath;
+        final location = state.matchedLocation;
+        final onSettings = location.startsWith(SettingsRoutes.basePath);
 
         if (!guard.isConfigured && !onSettings) {
-          return SettingsRoutes.basePath;
+          return '${SettingsRoutes.basePath}/${SettingsRoutes.businessPath}';
         }
         return null;
       },
@@ -87,20 +90,40 @@ abstract final class AppRouter {
           path: SettingsRoutes.basePath,
           name: SettingsRoutes.settingsName,
           builder: (context, state) {
-            return BlocProvider(
-              create: (_) => GetIt.instance<BusinessSettingsBloc>()
-                ..add(const BusinessSettingsLoadRequested()),
-              child:
-                  BlocListener<BusinessSettingsBloc, BusinessSettingsState>(
-                listenWhen: (previous, current) =>
-                    current is BusinessSettingsSaved,
-                listener: (context, state) {
-                  GetIt.instance<OnboardingGuard>().markConfigured();
-                },
-                child: const BusinessSettingsPage(),
+            final prefs = context.read<AppPreferences>();
+            return ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => SettingsHubPage(
+                themeMode: prefs.themeMode,
+                locale: prefs.locale,
+                onThemeModeChanged: prefs.setThemeMode,
+                onLocaleChanged: prefs.setLocale,
+                supportedLocales:
+                    AppLocalizations.supportedLocales.toList(),
               ),
             );
           },
+          routes: [
+            GoRoute(
+              path: SettingsRoutes.businessPath,
+              name: SettingsRoutes.businessName,
+              builder: (context, state) {
+                return BlocProvider(
+                  create: (_) => GetIt.instance<BusinessSettingsBloc>()
+                    ..add(const BusinessSettingsLoadRequested()),
+                  child: BlocListener<BusinessSettingsBloc,
+                      BusinessSettingsState>(
+                    listenWhen: (previous, current) =>
+                        current is BusinessSettingsSaved,
+                    listener: (context, state) {
+                      GetIt.instance<OnboardingGuard>().markConfigured();
+                    },
+                    child: const BusinessSettingsPage(),
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ],
     );

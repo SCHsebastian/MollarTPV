@@ -122,7 +122,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         final isLoading = state is BusinessSettingsLoading;
 
         return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.settingsTitle)),
+          appBar: AppBar(title: Text(context.l10n.settingsBusinessData)),
           body: isLoading
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(

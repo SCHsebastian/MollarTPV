@@ -91,16 +91,17 @@ class _ScaffoldBody extends StatelessWidget {
       return Scaffold(body: child);
     }
 
+    final items = navigationItems(context);
     return Scaffold(
       body: Row(
         children: [
           MollarSideRail(
-            items: navigationItems,
+            items: items,
             currentLocation: currentLocation,
             isExpanded: navState.isExpanded,
             onToggleExpanded: navState.toggleExpanded,
             onNavigate: (routeName) {
-              final item = navigationItems
+              final item = items
                   .firstWhere((i) => i.routeName == routeName);
               AppRouter.router.go(item.route);
             },

@@ -9,6 +9,21 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get navPos => 'TPV';
+
+  @override
+  String get navCatalog => 'Catálogo';
+
+  @override
+  String get navHistory => 'Historial';
+
+  @override
+  String get navClients => 'Clientes';
+
+  @override
+  String get navSettings => 'Ajustes';
+
+  @override
   String get cancel => 'Cancelar';
 
   @override
@@ -97,10 +112,31 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get settingsTitle => 'Datos de empresa';
+  String get settingsTitle => 'Ajustes';
 
   @override
   String get settingsSaved => 'Configuración guardada';
+
+  @override
+  String get settingsBusinessData => 'Datos de empresa';
+
+  @override
+  String get settingsBusinessDataSubtitle => 'NIF/CIF y dirección fiscal';
+
+  @override
+  String get settingsLanguage => 'Idioma';
+
+  @override
+  String get settingsTheme => 'Apariencia';
+
+  @override
+  String get settingsThemeLight => 'Claro';
+
+  @override
+  String get settingsThemeDark => 'Oscuro';
+
+  @override
+  String get settingsThemeSystem => 'Sistema';
 
   @override
   String get clientsTitle => 'Clientes';

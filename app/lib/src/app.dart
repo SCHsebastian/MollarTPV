@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
+import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/scaffold/app_scaffold.dart';
@@ -13,26 +14,39 @@ import 'package:provider/provider.dart';
 /// are scoped at the route level (see each feature's route definitions),
 /// NOT globally, to keep the widget tree lean.
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({required this.preferences, super.key});
+
+  final AppPreferences preferences;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<OnboardingGuard>.value(
-      value: sl<OnboardingGuard>(),
-      child: MaterialApp.router(
-        title: 'Mollar TPV',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('es'),
-        routerConfig: AppRouter.router,
-        builder: (context, child) {
-          return AppScaffold(
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<OnboardingGuard>.value(
+          value: sl<OnboardingGuard>(),
+        ),
+        ChangeNotifierProvider<AppPreferences>.value(
+          value: preferences,
+        ),
+      ],
+      child: ListenableBuilder(
+        listenable: preferences,
+        builder: (context, _) => MaterialApp.router(
+          title: 'Mollar TPV',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: preferences.themeMode,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: preferences.locale,
+          routerConfig: AppRouter.router,
+          builder: (context, child) {
+            return AppScaffold(
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+        ),
       ),
     );
   }

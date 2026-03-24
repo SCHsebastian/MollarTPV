@@ -1,4 +1,9 @@
 key,es
+navPos,TPV
+navCatalog,Catálogo
+navHistory,Historial
+navClients,Clientes
+navSettings,Ajustes
 cancel,Cancelar
 delete,Eliminar
 save,Guardar
@@ -27,8 +32,15 @@ fieldInvoiceSeries,Serie de factura *
 fieldInstallationNumber,Número de instalación *
 fieldInstallationNumberHint,Ej: 001
 seriesLabel,Serie {letter}
-settingsTitle,Datos de empresa
+settingsTitle,Ajustes
 settingsSaved,Configuración guardada
+settingsBusinessData,Datos de empresa
+settingsBusinessDataSubtitle,NIF/CIF y dirección fiscal
+settingsLanguage,Idioma
+settingsTheme,Apariencia
+settingsThemeLight,Claro
+settingsThemeDark,Oscuro
+settingsThemeSystem,Sistema
 clientsTitle,Clientes
 clientsSearchHint,Buscar clientes...
 clientsEmpty,"Sin clientes.\nPulsa + para añadir."

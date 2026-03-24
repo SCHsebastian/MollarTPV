@@ -94,6 +94,36 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('es')];
 
+  /// No description provided for @navPos.
+  ///
+  /// In es, this message translates to:
+  /// **'TPV'**
+  String get navPos;
+
+  /// No description provided for @navCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo'**
+  String get navCatalog;
+
+  /// No description provided for @navHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial'**
+  String get navHistory;
+
+  /// No description provided for @navClients.
+  ///
+  /// In es, this message translates to:
+  /// **'Clientes'**
+  String get navClients;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get navSettings;
+
   /// No description provided for @cancel.
   ///
   /// In es, this message translates to:
@@ -265,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Datos de empresa'**
+  /// **'Ajustes'**
   String get settingsTitle;
 
   /// No description provided for @settingsSaved.
@@ -273,6 +303,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Configuración guardada'**
   String get settingsSaved;
+
+  /// No description provided for @settingsBusinessData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de empresa'**
+  String get settingsBusinessData;
+
+  /// No description provided for @settingsBusinessDataSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'NIF/CIF y dirección fiscal'**
+  String get settingsBusinessDataSubtitle;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In es, this message translates to:
+  /// **'Idioma'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get settingsThemeSystem;
 
   /// No description provided for @clientsTitle.
   ///
