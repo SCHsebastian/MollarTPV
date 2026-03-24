@@ -156,4 +156,45 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
     return query.get();
   }
+
+  // ---------------------------------------------------------------------------
+  // Hash chain operations
+  // ---------------------------------------------------------------------------
+
+  /// Inserts a new hash record into the chain.
+  Future<void> insertHash(InvoiceHashesCompanion record) {
+    return into(invoiceHashes).insert(record);
+  }
+
+  /// Returns the last hash record for a given [prefix], or null if none.
+  Future<InvoiceHashRecord?> getLastHashForSeries(String prefix) {
+    return (select(invoiceHashes)
+          ..where((t) => t.seriesPrefix.equals(prefix))
+          ..orderBy([(t) => OrderingTerm.desc(t.sequenceNumber)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Returns all hash records for a [prefix], ordered by sequence number.
+  Future<List<InvoiceHashRecord>> getFullChain(String prefix) {
+    return (select(invoiceHashes)
+          ..where((t) => t.seriesPrefix.equals(prefix))
+          ..orderBy([(t) => OrderingTerm.asc(t.sequenceNumber)]))
+        .get();
+  }
+
+  /// Returns the hash record for a specific invoice, or null.
+  Future<InvoiceHashRecord?> getHashByInvoiceId(String invoiceId) {
+    return (select(invoiceHashes)
+          ..where((t) => t.invoiceId.equals(invoiceId)))
+        .getSingleOrNull();
+  }
+
+  /// Returns all distinct series prefixes that have hash records.
+  Future<List<String>> getAllHashSeriesPrefixes() async {
+    final query = selectOnly(invoiceHashes, distinct: true)
+      ..addColumns([invoiceHashes.seriesPrefix]);
+    final rows = await query.get();
+    return rows.map((row) => row.read(invoiceHashes.seriesPrefix)!).toList();
+  }
 }

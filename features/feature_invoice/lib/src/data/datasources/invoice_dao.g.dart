@@ -1,39 +1,24 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// Hand-maintained: uses dynamic casts for GeneratedDatabase compatibility.
 
 part of 'invoice_dao.dart';
 
 // ignore_for_file: type=lint
 mixin _$InvoiceDaoMixin on DatabaseAccessor<GeneratedDatabase> {
-  $InvoicesTable get invoices => attachedDatabase.invoices;
+  // ignore: avoid_dynamic_calls
+  $InvoicesTable get invoices =>
+      (attachedDatabase as dynamic).invoices as $InvoicesTable;
+  // ignore: avoid_dynamic_calls
   $InvoiceLineItemsTable get invoiceLineItems =>
-      attachedDatabase.invoiceLineItems;
+      (attachedDatabase as dynamic).invoiceLineItems as $InvoiceLineItemsTable;
+  // ignore: avoid_dynamic_calls
   $InvoiceTaxBreakdownsTable get invoiceTaxBreakdowns =>
-      attachedDatabase.invoiceTaxBreakdowns;
-  $InvoiceCountersTable get invoiceCounters => attachedDatabase.invoiceCounters;
-  $InvoiceHashesTable get invoiceHashes => attachedDatabase.invoiceHashes;
-  InvoiceDaoManager get managers => InvoiceDaoManager(this);
-}
-
-class InvoiceDaoManager {
-  final _$InvoiceDaoMixin _db;
-  InvoiceDaoManager(this._db);
-  $$InvoicesTableTableManager get invoices =>
-      $$InvoicesTableTableManager(_db.attachedDatabase, _db.invoices);
-  $$InvoiceLineItemsTableTableManager get invoiceLineItems =>
-      $$InvoiceLineItemsTableTableManager(
-        _db.attachedDatabase,
-        _db.invoiceLineItems,
-      );
-  $$InvoiceTaxBreakdownsTableTableManager get invoiceTaxBreakdowns =>
-      $$InvoiceTaxBreakdownsTableTableManager(
-        _db.attachedDatabase,
-        _db.invoiceTaxBreakdowns,
-      );
-  $$InvoiceCountersTableTableManager get invoiceCounters =>
-      $$InvoiceCountersTableTableManager(
-        _db.attachedDatabase,
-        _db.invoiceCounters,
-      );
-  $$InvoiceHashesTableTableManager get invoiceHashes =>
-      $$InvoiceHashesTableTableManager(_db.attachedDatabase, _db.invoiceHashes);
+      (attachedDatabase as dynamic).invoiceTaxBreakdowns
+          as $InvoiceTaxBreakdownsTable;
+  // ignore: avoid_dynamic_calls
+  $InvoiceCountersTable get invoiceCounters =>
+      (attachedDatabase as dynamic).invoiceCounters as $InvoiceCountersTable;
+  // ignore: avoid_dynamic_calls
+  $InvoiceHashesTable get invoiceHashes =>
+      (attachedDatabase as dynamic).invoiceHashes as $InvoiceHashesTable;
 }
