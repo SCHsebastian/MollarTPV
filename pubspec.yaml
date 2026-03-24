@@ -12,3 +12,40 @@ workspace:
 
 dev_dependencies:
   melos: ^7.0.0
+
+melos:
+  scripts:
+    analyze:
+      description: Run static analysis across all packages
+      exec: flutter analyze
+
+    format:
+      description: Format all Dart code
+      exec: dart format .
+
+    format_check:
+      description: Check formatting (CI-friendly)
+      exec: dart format --set-exit-if-changed .
+
+    test:
+      description: Run all tests
+      exec: flutter test --concurrency=4
+
+    generate:
+      description: Run build_runner in packages that need it
+      exec: dart run build_runner build --delete-conflicting-outputs
+      packageFilters:
+        dependsOn: build_runner
+
+    clean:
+      description: Deep clean all packages
+      exec: flutter clean
+
+    prepare:
+      description: Full workspace setup from scratch
+      steps:
+        - clean
+        - bootstrap
+        - generate
+        - analyze
+        - test

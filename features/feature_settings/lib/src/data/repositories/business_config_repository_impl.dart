@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:feature_settings/src/data/converters/spanish_tax_id_converter.dart';
 import 'package:feature_settings/src/data/datasources/business_config_dao.dart';
+import 'package:feature_settings/src/data/datasources/settings_database.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';

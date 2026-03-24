@@ -1,4 +1,0 @@
-# Run test files in parallel (default is 1 for flutter test).
-# Each test file runs in its own isolate, so this is safe as long as
-# tests don't share mutable global state.
-concurrency: 4
