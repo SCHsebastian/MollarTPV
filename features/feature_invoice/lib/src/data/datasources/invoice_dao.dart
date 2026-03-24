@@ -269,10 +269,17 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
         .get();
   }
 
-  /// Returns the hash record for a specific invoice, or null.
+  /// Returns the most recent hash record for a specific invoice, or null.
+  ///
+  /// An invoice can have more than one hash record after voiding (an `alta`
+  /// record and an `anulacion` record both share the same [invoiceId]).
+  /// We return the one with the highest sequence number so callers always
+  /// see the current state of the chain for that invoice.
   Future<InvoiceHashRecord?> getHashByInvoiceId(String invoiceId) {
     return (select(invoiceHashes)
-          ..where((t) => t.invoiceId.equals(invoiceId)))
+          ..where((t) => t.invoiceId.equals(invoiceId))
+          ..orderBy([(t) => OrderingTerm.desc(t.sequenceNumber)])
+          ..limit(1))
         .getSingleOrNull();
   }
 
