@@ -7,6 +7,7 @@ import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
@@ -73,8 +74,22 @@ class _DetailBody extends StatelessWidget {
   final Invoice invoice;
   final String nif;
 
+  Color _statusColor(BuildContext context, InvoiceStatus status) {
+    final colors = Theme.of(context).colorScheme;
+    return switch (status) {
+      InvoiceStatus.issued => colors.primary,
+      InvoiceStatus.paid => Colors.green,
+      InvoiceStatus.annulled => colors.error,
+      InvoiceStatus.corrected => Colors.amber.shade700,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final textStyle = invoice.status == InvoiceStatus.annulled
+        ? const TextStyle(decoration: TextDecoration.lineThrough)
+        : null;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -85,13 +100,28 @@ class _DetailBody extends StatelessWidget {
             children: [
               Chip(
                 label: Text(
-                  invoice.invoiceType == InvoiceType.f1
-                      ? context.l10n.invoiceTypeF1Full
-                      : context.l10n.invoiceTypeF2Full,
+                  switch (invoice.invoiceType) {
+                    InvoiceType.f1 => context.l10n.invoiceTypeF1Full,
+                    InvoiceType.f2 => context.l10n.invoiceTypeF2Full,
+                    InvoiceType.r1 => 'Rectificativa (R1)',
+                    InvoiceType.r5 => 'Rectificativa (R5)',
+                  },
                 ),
               ),
               const Spacer(),
-              Chip(label: Text(invoice.status.name.toUpperCase())),
+              Chip(
+                label: Text(
+                  invoice.status.name.toUpperCase(),
+                  style: TextStyle(
+                    color: _statusColor(context, invoice.status),
+                  ),
+                ),
+                backgroundColor: _statusColor(context, invoice.status)
+                    .withValues(alpha: 0.15),
+                side: BorderSide(
+                  color: _statusColor(context, invoice.status),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -101,9 +131,68 @@ class _DetailBody extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(context.l10n.invoiceDate(_formatDate(invoice.issuedAt))),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+
+          // Annulled / corrected banners
+          if (invoice.status == InvoiceStatus.annulled) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.block,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'This invoice has been voided',
+                      style: TextStyle(
+                        color:
+                            Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+
+          if (invoice.status == InvoiceStatus.corrected) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.amber.shade50,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.edit_note, color: Colors.amber.shade700),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'This invoice has been corrected by a rectificativa',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+
+          const SizedBox(height: 8),
           const Divider(),
           const SizedBox(height: 8),
+
           // Line items
           Text(
             context.l10n.invoiceLineItems,
@@ -116,16 +205,20 @@ class _DetailBody extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(child: Text(item.description)),
-                  Text('x${item.quantity}'),
+                  Expanded(child: Text(item.description, style: textStyle)),
+                  Text('x${item.quantity}', style: textStyle),
                   const SizedBox(width: 16),
-                  Text('${item.totalPrice.toStringAsFixed(2)} \u20AC'),
+                  Text(
+                    '${item.totalPrice.toStringAsFixed(2)} \u20AC',
+                    style: textStyle,
+                  ),
                 ],
               ),
             ),
           ),
           const Divider(),
           const SizedBox(height: 8),
+
           // Tax breakdown table
           Text(
             context.l10n.invoiceTaxBreakdown,
@@ -169,6 +262,7 @@ class _DetailBody extends StatelessWidget {
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 8),
+
           // Totals
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -211,17 +305,56 @@ class _DetailBody extends StatelessWidget {
               ),
             ],
           ),
+
+          // Payment info
+          if (invoice.payments.isNotEmpty) ...[
+            const Divider(),
+            const SizedBox(height: 8),
+            Text(
+              'Payment',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ...invoice.payments.map(
+              (p) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          p.method == PaymentMethod.cash
+                              ? Icons.payments
+                              : Icons.credit_card,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          p.method == PaymentMethod.cash ? 'Cash' : 'Card',
+                        ),
+                      ],
+                    ),
+                    Text('${p.amount.toStringAsFixed(2)} \u20AC'),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+
           // QR verification section
           InvoiceQrSection(invoice: invoice, nif: nif),
           const SizedBox(height: 24),
-          // Action buttons
-          if (invoice.status != InvoiceStatus.annulled) ...[
+
+          // Action buttons — paid: all actions; annulled/corrected: print/pdf only
+          if (invoice.status == InvoiceStatus.paid) ...[
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () => _printInvoice(context),
                 icon: const Icon(Icons.print),
-                label: const Text('Imprimir'),
+                label: const Text('Print'),
               ),
             ),
             const SizedBox(height: 8),
@@ -245,6 +378,45 @@ class _DetailBody extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.error,
                 ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () {
+                  GoRouter.of(context).push(
+                    '/history/${invoice.id}/rectificativa',
+                  );
+                },
+                icon: const Icon(Icons.edit_note),
+                label: const Text('Rectify'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.amber.shade700,
+                ),
+              ),
+            ),
+          ],
+
+          if (invoice.status == InvoiceStatus.annulled ||
+              invoice.status == InvoiceStatus.corrected) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _printInvoice(context),
+                icon: const Icon(Icons.print),
+                label: const Text('Print'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => context
+                    .read<InvoiceDetailBloc>()
+                    .add(const ExportToPdfEvent()),
+                icon: const Icon(Icons.picture_as_pdf),
+                label: Text(context.l10n.invoiceExportPdf),
               ),
             ),
           ],
