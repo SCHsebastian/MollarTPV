@@ -56,7 +56,12 @@ abstract class Invoice with _$Invoice {
 
   /// Display number: e.g., "AF2-000001".
   String get displayNumber {
-    final type = invoiceType == InvoiceType.f1 ? 'F1' : 'F2';
+    final type = switch (invoiceType) {
+      InvoiceType.f1 => 'F1',
+      InvoiceType.f2 => 'F2',
+      InvoiceType.r1 => 'R1',
+      InvoiceType.r5 => 'R5',
+    };
     final num = sequentialNumber.toString().padLeft(6, '0');
     return '$seriesPrefix$type-$num';
   }
