@@ -36,7 +36,10 @@ void registerInvoiceFeature(GetIt sl) {
         ))
     ..registerLazySingleton(() => GetInvoicesUseCase(sl()))
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
-    ..registerLazySingleton(() => VoidInvoiceUseCase(sl()))
+    ..registerLazySingleton(() => VoidInvoiceUseCase(
+          invoiceRepository: sl(),
+          businessConfigRepository: sl(),
+        ))
     ..registerLazySingleton(() => ExportInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VerifyHashChainUseCase(
           hashRepository: sl(),

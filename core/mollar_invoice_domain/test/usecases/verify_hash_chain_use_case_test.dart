@@ -20,7 +20,7 @@ void main() {
     );
   });
 
-  HashChainLink _link({
+  HashChainLink link({
     required int seq,
     required String hash,
     String? previousHash,
@@ -29,6 +29,7 @@ void main() {
     double totalTax = 4.34,
     double totalAmount = 25.00,
     String generatedAt = '2027-01-15T19:20:30+01:00',
+    String recordType = 'alta',
   }) {
     return HashChainLink(
       invoiceId: 'inv-$seq',
@@ -41,6 +42,7 @@ void main() {
       totalAmount: totalAmount,
       generatedAt: generatedAt,
       storedHash: hash,
+      recordType: recordType,
       storedPreviousHash: previousHash,
     );
   }
@@ -73,7 +75,7 @@ void main() {
 
       when(() => mockRepo.getChainForVerification('A'))
           .thenAnswer((_) async => Right([
-                _link(seq: 1, hash: hash),
+                link(seq: 1, hash: hash),
               ]));
 
       final result = await useCase.verify('A');
@@ -106,8 +108,8 @@ void main() {
 
       when(() => mockRepo.getChainForVerification('A'))
           .thenAnswer((_) async => Right([
-                _link(seq: 1, hash: hash1),
-                _link(
+                link(seq: 1, hash: hash1),
+                link(
                   seq: 2,
                   hash: hash2,
                   previousHash: hash1,
@@ -124,7 +126,7 @@ void main() {
     test('detects tampered hash', () async {
       when(() => mockRepo.getChainForVerification('A'))
           .thenAnswer((_) async => Right([
-                _link(
+                link(
                   seq: 1,
                   hash: 'tampered_hash_value_that_is_wrong',
                 ),
@@ -164,8 +166,8 @@ void main() {
 
       when(() => mockRepo.getChainForVerification('A'))
           .thenAnswer((_) async => Right([
-                _link(seq: 1, hash: hash1),
-                _link(
+                link(seq: 1, hash: hash1),
+                link(
                   seq: 2,
                   hash: hash2WithWrongChain,
                   previousHash: wrongPrevious,

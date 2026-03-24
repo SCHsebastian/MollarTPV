@@ -204,16 +204,13 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
   }
 
   @override
-  Future<Either<Failure, void>> voidInvoice(String invoiceId) async {
-    try {
-      await _invoiceDao.updateInvoiceStatus(
-        invoiceId,
-        InvoiceStatus.annulled.name,
-      );
-      return const Right(null);
-    } on Exception catch (e) {
-      return Left(CacheFailure('Failed to void invoice: $e'));
-    }
+  Future<Either<Failure, VoidResult>> voidInvoice({
+    required String invoiceId,
+    required String nif,
+    required String generatedAt,
+  }) async {
+    // TODO(sp5-7): Full implementation — insert anulación hash record.
+    throw UnimplementedError('Will be implemented in Task 7');
   }
 
   @override

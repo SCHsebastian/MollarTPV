@@ -14,6 +14,7 @@ class HashChainLink {
     required this.totalAmount,
     required this.generatedAt,
     required this.storedHash,
+    required this.recordType,
     this.storedPreviousHash,
   });
 
@@ -27,6 +28,10 @@ class HashChainLink {
   final double totalAmount;
   final String generatedAt;
   final String storedHash;
+
+  /// Record type: `"alta"` for issued invoices, `"anulacion"` for voided ones.
+  final String recordType;
+
   final String? storedPreviousHash;
 }
 

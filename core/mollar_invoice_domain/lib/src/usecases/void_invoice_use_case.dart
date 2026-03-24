@@ -1,15 +1,86 @@
 import 'package:fpdart/fpdart.dart';
+import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 
-/// Voids (cancels) an invoice by its ID.
-class VoidInvoiceUseCase extends UseCase<void, String> {
-  VoidInvoiceUseCase(this._repository);
+/// Voids (annuls) an invoice after applying domain validations:
+/// - Invoice must be in [InvoiceStatus.paid] state.
+/// - Business configuration must be present (NIF required for hash).
+/// - Device clock must not be behind the last recorded timestamp.
+///
+/// On success, delegates to [InvoiceRepository.voidInvoice] which inserts
+/// the Registro de Anulación into the hash chain and updates the status.
+class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
+  VoidInvoiceUseCase({
+    required InvoiceRepository invoiceRepository,
+    required BusinessConfigRepository businessConfigRepository,
+  })  : _invoiceRepository = invoiceRepository,
+        _configRepository = businessConfigRepository;
 
-  final InvoiceRepository _repository;
+  final InvoiceRepository _invoiceRepository;
+  final BusinessConfigRepository _configRepository;
+
+  static String _formatGeneratedAt(DateTime dateTime) {
+    final local = dateTime.toLocal();
+    final offset = local.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    final iso = local.toIso8601String().split('.').first;
+    return '$iso$sign$hours:$minutes';
+  }
 
   @override
-  Future<Either<Failure, void>> call(String invoiceId) {
-    return _repository.voidInvoice(invoiceId);
+  Future<Either<Failure, VoidResult>> call(String invoiceId) async {
+    // 1. Fetch invoice
+    final invoiceResult = await _invoiceRepository.getInvoiceById(invoiceId);
+    return invoiceResult.fold(
+      Left.new,
+      (invoice) async {
+        // 2. Validate status
+        if (invoice.status != InvoiceStatus.paid) {
+          return Left(ValidationFailure(
+            'Only paid invoices can be voided. '
+            'Current status: ${invoice.status.name}.',
+          ));
+        }
+
+        // 3. Get business config
+        final configResult = await _configRepository.getConfig();
+        return configResult.fold(
+          Left.new,
+          (config) async {
+            if (config == null) {
+              return const Left(ValidationFailure(
+                'Business configuration required.',
+              ));
+            }
+
+            // 4. Clock guard
+            final tsResult = await _invoiceRepository.getLastInvoiceTimestamp(
+              invoice.seriesPrefix,
+            );
+            return tsResult.fold(
+              Left.new,
+              (lastTs) async {
+                if (lastTs != null && DateTime.now().isBefore(lastTs)) {
+                  return const Left(ValidationFailure(
+                    'System clock appears behind. Verify device clock.',
+                  ));
+                }
+
+                // 5. Delegate to repository
+                return _invoiceRepository.voidInvoice(
+                  invoiceId: invoiceId,
+                  nif: config.nif.value,
+                  generatedAt: _formatGeneratedAt(DateTime.now()),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
   }
 }

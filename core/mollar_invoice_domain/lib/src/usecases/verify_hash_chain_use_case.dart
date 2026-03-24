@@ -68,17 +68,25 @@ class VerifyHashChainUseCase {
             ));
           }
 
-          // 2. Recompute hash and compare.
-          final recomputed = _hashService.computeAltaHash(
-            nif: link.nif,
-            seriesPrefix: link.seriesPrefix,
-            issuedAt: link.issuedAt,
-            invoiceType: link.invoiceType,
-            totalTax: link.totalTax,
-            totalAmount: link.totalAmount,
-            previousHash: link.storedPreviousHash ?? '',
-            generatedAt: link.generatedAt,
-          );
+          // 2. Recompute hash and compare (formula depends on record type).
+          final recomputed = link.recordType == 'anulacion'
+              ? _hashService.computeAnulacionHash(
+                  nif: link.nif,
+                  seriesPrefix: link.seriesPrefix,
+                  issuedAt: link.issuedAt,
+                  previousHash: link.storedPreviousHash ?? '',
+                  generatedAt: link.generatedAt,
+                )
+              : _hashService.computeAltaHash(
+                  nif: link.nif,
+                  seriesPrefix: link.seriesPrefix,
+                  issuedAt: link.issuedAt,
+                  invoiceType: link.invoiceType,
+                  totalTax: link.totalTax,
+                  totalAmount: link.totalAmount,
+                  previousHash: link.storedPreviousHash ?? '',
+                  generatedAt: link.generatedAt,
+                );
 
           if (recomputed != link.storedHash) {
             brokenLinks.add(BrokenLink(

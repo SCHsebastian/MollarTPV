@@ -38,6 +38,7 @@ class InvoiceHashRepositoryImpl implements InvoiceHashRepository {
           totalAmount: invoice.totalAmount,
           generatedAt: hash.generatedAtIso,
           storedHash: hash.currentHash,
+          recordType: hash.recordType,
           storedPreviousHash: hash.previousHash,
         ));
       }

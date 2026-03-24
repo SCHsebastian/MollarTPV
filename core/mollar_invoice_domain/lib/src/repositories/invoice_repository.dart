@@ -4,6 +4,17 @@ import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
 
+/// Result of voiding an invoice.
+class VoidResult {
+  const VoidResult({
+    required this.voidedInvoice,
+    required this.anulacionHash,
+  });
+
+  final Invoice voidedInvoice;
+  final String anulacionHash;
+}
+
 /// Domain contract for invoice persistence.
 ///
 /// The domain layer defines WHAT it needs; the data layer decides HOW.
@@ -36,8 +47,12 @@ abstract class InvoiceRepository {
   /// Retrieves a single invoice by [invoiceId].
   Future<Either<Failure, Invoice>> getInvoiceById(String invoiceId);
 
-  /// Marks an invoice as cancelled (voided).
-  Future<Either<Failure, void>> voidInvoice(String invoiceId);
+  /// Voids an invoice: inserts anulación hash record, updates status.
+  Future<Either<Failure, VoidResult>> voidInvoice({
+    required String invoiceId,
+    required String nif,
+    required String generatedAt,
+  });
 
   /// Exports an invoice to PDF and returns the file path.
   Future<Either<Failure, String>> exportInvoiceToPdf(String invoiceId);
