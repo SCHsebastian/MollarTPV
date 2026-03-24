@@ -10,15 +10,14 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
-class MockIssueInvoiceUseCase extends Mock
-    implements IssueInvoiceUseCase {}
+class MockProcessSaleUseCase extends Mock implements ProcessSaleUseCase {}
 
 /// Helper: creates a CartState with items in order #1 (the default).
 CartState _stateWith(List<CartItem> items) =>
     CartState(orders: {1: items});
 
 void main() {
-  late MockIssueInvoiceUseCase mockIssueInvoice;
+  late MockProcessSaleUseCase mockProcessSale;
   late CartBloc bloc;
 
   const testProduct = Product(
@@ -38,8 +37,8 @@ void main() {
   );
 
   setUp(() {
-    mockIssueInvoice = MockIssueInvoiceUseCase();
-    bloc = CartBloc(issueInvoiceUseCase: mockIssueInvoice);
+    mockProcessSale = MockProcessSaleUseCase();
+    bloc = CartBloc(processSaleUseCase: mockProcessSale);
   });
 
   tearDown(() => bloc.close());
@@ -259,18 +258,15 @@ void main() {
       status: InvoiceStatus.issued,
     );
 
+    const cashPayment = PaymentEntry(
+      method: PaymentMethod.cash,
+      amount: 10,
+    );
+
+    // --- checkoutPressed (F2 path) ---
+
     blocTest<CartBloc, CartState>(
-      'checkoutPressed issues invoice and switches to new empty order',
-      setUp: () {
-        registerFallbackValue(
-          const IssueInvoiceParams(
-            lineItems: [],
-            invoiceType: InvoiceType.f2,
-          ),
-        );
-        when(() => mockIssueInvoice(any()))
-            .thenAnswer((_) async => Right(invoiceResult));
-      },
+      'checkoutPressed emits showPaymentSheet: true (not isProcessing)',
       build: () => bloc,
       seed: () => _stateWith(
         [const CartItem(product: testProduct, quantity: 2)],
@@ -278,13 +274,90 @@ void main() {
       act: (b) => b.add(const CartCheckoutPressed()),
       expect: () => [
         isA<CartState>()
-            .having((s) => s.isProcessing, 'isProcessing', true),
+            .having((s) => s.showPaymentSheet, 'showPaymentSheet', true)
+            .having((s) => s.isProcessing, 'isProcessing', false),
+      ],
+    );
+
+    blocTest<CartBloc, CartState>(
+      'checkoutPressed does nothing when cart is empty',
+      build: () => bloc,
+      act: (b) => b.add(const CartCheckoutPressed()),
+      expect: () => <CartState>[],
+    );
+
+    blocTest<CartBloc, CartState>(
+      'checkoutPressed above 3000€ routes to client picker instead',
+      build: () => bloc,
+      seed: () => _stateWith(
+        // 3001 × €1 pvp = €3001 total
+        [
+          CartItem(
+            product: const Product(
+              id: 'exp',
+              name: 'Expensive',
+              ticketName: 'Expensive',
+              pvp: 3001,
+              ivaType: IvaType.general,
+            ),
+            quantity: 1,
+          ),
+        ],
+      ),
+      act: (b) => b.add(const CartCheckoutPressed()),
+      expect: () => [
+        isA<CartState>()
+            .having(
+              (s) => s.navigateToClientPicker,
+              'navigateToClientPicker',
+              true,
+            )
+            .having((s) => s.f1Required, 'f1Required', true)
+            .having((s) => s.showPaymentSheet, 'showPaymentSheet', false),
+      ],
+    );
+
+    // --- paymentConfirmed ---
+
+    blocTest<CartBloc, CartState>(
+      'paymentConfirmed calls ProcessSaleUseCase and clears cart on success',
+      setUp: () {
+        registerFallbackValue(
+          const ProcessSaleParams(
+            lineItems: [],
+            invoiceType: InvoiceType.f2,
+            payments: [],
+          ),
+        );
+        when(() => mockProcessSale(any<ProcessSaleParams>()))
+            .thenAnswer(
+          (_) async => Right<Failure, SaleResult>(
+            SaleResult(invoice: invoiceResult, change: 4.75),
+          ),
+        );
+      },
+      build: () => bloc,
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 2)],
+      ),
+      act: (b) => b.add(
+        const CartPaymentConfirmed(payments: [cashPayment]),
+      ),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.isProcessing, 'isProcessing', true)
+            .having((s) => s.showPaymentSheet, 'showPaymentSheet', false),
         isA<CartState>()
             .having((s) => s.items, 'items', isEmpty)
             .having(
               (s) => s.checkoutInvoiceId,
               'invoiceId',
               'inv-1',
+            )
+            .having(
+              (s) => s.checkoutChange,
+              'change',
+              closeTo(4.75, 0.001),
             )
             .having((s) => s.isProcessing, 'isProcessing', false)
             .having(
@@ -296,23 +369,27 @@ void main() {
     );
 
     blocTest<CartBloc, CartState>(
-      'checkoutPressed emits error on failure',
+      'paymentConfirmed emits checkoutError on failure',
       setUp: () {
         registerFallbackValue(
-          const IssueInvoiceParams(
+          const ProcessSaleParams(
             lineItems: [],
             invoiceType: InvoiceType.f2,
+            payments: [],
           ),
         );
-        when(() => mockIssueInvoice(any())).thenAnswer(
-          (_) async => const Left(CacheFailure('DB error')),
+        when(() => mockProcessSale(any<ProcessSaleParams>())).thenAnswer(
+          (_) async =>
+              const Left<Failure, SaleResult>(CacheFailure('DB error')),
         );
       },
       build: () => bloc,
       seed: () => _stateWith(
         [const CartItem(product: testProduct, quantity: 1)],
       ),
-      act: (b) => b.add(const CartCheckoutPressed()),
+      act: (b) => b.add(
+        const CartPaymentConfirmed(payments: [cashPayment]),
+      ),
       expect: () => [
         isA<CartState>()
             .having((s) => s.isProcessing, 'isProcessing', true),
@@ -323,11 +400,19 @@ void main() {
       ],
     );
 
+    // --- paymentDismissed ---
+
     blocTest<CartBloc, CartState>(
-      'checkoutPressed does nothing when cart is empty',
+      'paymentDismissed resets showPaymentSheet flag',
       build: () => bloc,
-      act: (b) => b.add(const CartCheckoutPressed()),
-      expect: () => <CartState>[],
+      seed: () => _stateWith(
+        [const CartItem(product: testProduct, quantity: 1)],
+      ).copyWith(showPaymentSheet: true),
+      act: (b) => b.add(const CartPaymentDismissed()),
+      expect: () => [
+        isA<CartState>()
+            .having((s) => s.showPaymentSheet, 'showPaymentSheet', false),
+      ],
     );
   });
 

@@ -25,6 +25,15 @@ abstract class CartState with _$CartState {
 
     /// When true, checkout was blocked because F1 is required (> 3,000€).
     @Default(false) bool f1Required,
+
+    /// When true, the UI should show the payment bottom sheet.
+    @Default(false) bool showPaymentSheet,
+
+    /// Change amount from the last successful checkout.
+    @Default(0.0) double checkoutChange,
+
+    /// Client ID stored while waiting for payment confirmation (F1 flow).
+    String? pendingClientId,
   }) = _CartState;
 
   const CartState._();

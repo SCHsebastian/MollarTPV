@@ -6,8 +6,8 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 class CartBloc extends Bloc<CartEvent, CartState> {
-  CartBloc({required IssueInvoiceUseCase issueInvoiceUseCase})
-      : _issueInvoice = issueInvoiceUseCase,
+  CartBloc({required ProcessSaleUseCase processSaleUseCase})
+      : _processSale = processSaleUseCase,
         super(const CartState()) {
     on<CartProductAdded>(_onProductAdded);
     on<CartProductDecremented>(_onProductDecremented);
@@ -21,9 +21,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartFacturaCompletaPressed>(_onFacturaCompleta);
     on<CartClientSelected>(_onClientSelected);
     on<CartClientSelectionCancelled>(_onClientSelectionCancelled);
+    on<CartPaymentConfirmed>(_onPaymentConfirmed);
+    on<CartPaymentDismissed>(_onPaymentDismissed);
   }
 
-  final IssueInvoiceUseCase _issueInvoice;
+  final ProcessSaleUseCase _processSale;
 
   /// Returns a new orders map with [items] set for the active order.
   Map<int, List<CartItem>> _updatedOrders(List<CartItem> items) {
@@ -122,9 +124,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       return;
     }
 
-    // Default: F2 checkout.
-    emit(state.copyWith(isProcessing: true, checkoutError: null));
-    await _checkout(emit, InvoiceType.f2, null);
+    // Show payment bottom sheet for F2 checkout.
+    emit(state.copyWith(
+      showPaymentSheet: true,
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
   }
 
   void _onFacturaCompleta(
@@ -143,12 +148,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     CartClientSelected event,
     Emitter<CartState> emit,
   ) async {
+    // Store the client ID and open the payment sheet.
     emit(state.copyWith(
       navigateToClientPicker: false,
-      isProcessing: true,
+      pendingClientId: event.clientId,
+      showPaymentSheet: true,
       checkoutError: null,
     ));
-    await _checkout(emit, InvoiceType.f1, event.clientId);
   }
 
   void _onClientSelectionCancelled(
@@ -163,11 +169,16 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ));
   }
 
-  Future<void> _checkout(
+  Future<void> _onPaymentConfirmed(
+    CartPaymentConfirmed event,
     Emitter<CartState> emit,
-    InvoiceType invoiceType,
-    String? clientId,
   ) async {
+    emit(state.copyWith(
+      isProcessing: true,
+      showPaymentSheet: false,
+      checkoutError: null,
+    ));
+
     final lineItems = state.items
         .map(
           (item) => InvoiceLineItem(
@@ -180,20 +191,22 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         )
         .toList();
 
-    final result = await _issueInvoice(
-      IssueInvoiceParams(
-        lineItems: lineItems,
-        invoiceType: invoiceType,
-        clientId: clientId,
-      ),
-    );
+    final invoiceType =
+        state.pendingClientId != null ? InvoiceType.f1 : InvoiceType.f2;
+
+    final result = await _processSale(ProcessSaleParams(
+      lineItems: lineItems,
+      invoiceType: invoiceType,
+      payments: event.payments,
+      clientId: state.pendingClientId,
+    ));
 
     result.fold(
-      (failure) => emit(state.copyWith(
+      (Failure failure) => emit(state.copyWith(
         isProcessing: false,
         checkoutError: failure.message,
       )),
-      (invoice) {
+      (SaleResult sale) {
         // Remove the paid order, switch to a fresh empty order.
         final orders = Map<int, List<CartItem>>.of(state.orders)
           ..remove(state.activeOrderId);
@@ -204,11 +217,22 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           activeOrderId: newId,
           nextOrderId: newId + 1,
           isProcessing: false,
-          checkoutInvoiceId: invoice.id,
+          checkoutInvoiceId: sale.invoice.id,
+          checkoutChange: sale.change,
           f1Required: false,
+          pendingClientId: null,
         ));
       },
     );
+  }
+
+  void _onPaymentDismissed(
+    CartPaymentDismissed event,
+    Emitter<CartState> emit,
+  ) {
+    emit(state.copyWith(
+      showPaymentSheet: false,
+    ));
   }
 
   void _onNewOrder(CartNewOrder event, Emitter<CartState> emit) {

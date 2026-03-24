@@ -34,6 +34,9 @@ void registerInvoiceFeature(GetIt sl) {
           invoiceRepository: sl(),
           businessConfigRepository: sl(),
         ))
+    ..registerLazySingleton(() => ProcessSaleUseCase(
+          issueInvoice: sl(),
+        ))
     ..registerLazySingleton(() => GetInvoicesUseCase(sl()))
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VoidInvoiceUseCase(

@@ -40,7 +40,8 @@ class CartPanel extends StatelessWidget {
           (curr.checkoutInvoiceId != null &&
               prev.checkoutInvoiceId == null) ||
           (curr.navigateToClientPicker &&
-              !prev.navigateToClientPicker),
+              !prev.navigateToClientPicker) ||
+          (curr.showPaymentSheet && !prev.showPaymentSheet),
       listener: (context, state) {
         if (state.checkoutInvoiceId != null) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -52,6 +53,11 @@ class CartPanel extends StatelessWidget {
         if (state.navigateToClientPicker) {
           unawaited(_navigateToClientPicker(context));
         }
+        // NOTE: showPaymentSheet is intentionally NOT handled here.
+        // feature_pos cannot import feature_invoice (architecture rule).
+        // The app layer (app_router.dart / PosPage wrapper) must listen
+        // for state.showPaymentSheet and call PaymentBottomSheet.show,
+        // then dispatch CartPaymentConfirmed or CartPaymentDismissed.
       },
       builder: (context, state) {
         return Container(

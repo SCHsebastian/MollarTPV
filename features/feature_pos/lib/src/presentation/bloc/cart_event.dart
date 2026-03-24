@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 part 'cart_event.freezed.dart';
 
@@ -52,4 +53,12 @@ sealed class CartEvent with _$CartEvent {
   /// User cancelled client picker — return to cart.
   const factory CartEvent.clientSelectionCancelled() =
       CartClientSelectionCancelled;
+
+  /// Payment confirmed with entries from the payment bottom sheet.
+  const factory CartEvent.paymentConfirmed({
+    required List<PaymentEntry> payments,
+  }) = CartPaymentConfirmed;
+
+  /// User dismissed the payment sheet without paying.
+  const factory CartEvent.paymentDismissed() = CartPaymentDismissed;
 }
