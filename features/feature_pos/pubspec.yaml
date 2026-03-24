@@ -19,6 +19,7 @@ dependencies:
     path: ../../core/mollar_design_system
   feature_catalog:
     path: ../feature_catalog
+  go_router: ^17.1.0
   flutter_bloc: ^9.1.0
   fpdart: ^1.1.0
   freezed_annotation: ^3.0.0

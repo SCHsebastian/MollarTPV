@@ -1,10 +1,30 @@
+import 'dart:async';
+
 import 'package:feature_pos/src/presentation/bloc/cart_bloc.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_event.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_state.dart';
 import 'package:feature_pos/src/presentation/widgets/quantity_stepper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mollar_core/mollar_core.dart'; // IvaType for tax breakdown label
+import 'package:go_router/go_router.dart';
+import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+
+Future<void> _navigateToClientPicker(BuildContext context) async {
+  final result = await GoRouter.of(context).push<Client>(
+    '/clients/select',
+  );
+  if (!context.mounted) return;
+  if (result != null) {
+    context
+        .read<CartBloc>()
+        .add(CartClientSelected(clientId: result.id));
+  } else {
+    context
+        .read<CartBloc>()
+        .add(const CartClientSelectionCancelled());
+  }
+}
 
 /// Right-side panel displaying the current cart, totals, and pay button.
 class CartPanel extends StatelessWidget {
@@ -16,14 +36,21 @@ class CartPanel extends StatelessWidget {
 
     return BlocConsumer<CartBloc, CartState>(
       listenWhen: (prev, curr) =>
-          curr.checkoutInvoiceId != null &&
-          prev.checkoutInvoiceId == null,
+          (curr.checkoutInvoiceId != null &&
+              prev.checkoutInvoiceId == null) ||
+          (curr.navigateToClientPicker &&
+              !prev.navigateToClientPicker),
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invoice issued successfully!'),
-          ),
-        );
+        if (state.checkoutInvoiceId != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Invoice issued successfully!'),
+            ),
+          );
+        }
+        if (state.navigateToClientPicker) {
+          unawaited(_navigateToClientPicker(context));
+        }
       },
       builder: (context, state) {
         return Container(
@@ -283,6 +310,20 @@ class _CartSummary extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
+          // Factura completa button
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: state.isProcessing
+                  ? null
+                  : () => context
+                      .read<CartBloc>()
+                      .add(const CartFacturaCompletaPressed()),
+              icon: const Icon(Icons.description_outlined),
+              label: const Text('Factura completa (F1)'),
+            ),
+          ),
+          const SizedBox(height: 4),
           // Pay button
           SizedBox(
             width: double.infinity,
