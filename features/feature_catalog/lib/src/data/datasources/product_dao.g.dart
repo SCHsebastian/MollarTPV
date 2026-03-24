@@ -1,4 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
+// Hand-maintained: uses dynamic casts for GeneratedDatabase compatibility.
 
 part of 'product_dao.dart';
 
