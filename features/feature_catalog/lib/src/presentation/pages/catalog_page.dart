@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -54,12 +55,18 @@ class _CatalogPageState extends State<CatalogPage>
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Catalog'),
+          title: Text(context.l10n.catalogTitle),
           bottom: TabBar(
             controller: _tabController,
-            tabs: const [
-              Tab(icon: Icon(Icons.category), text: 'Categories'),
-              Tab(icon: Icon(Icons.inventory_2), text: 'Products'),
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.category),
+                text: context.l10n.catalogTabCategories,
+              ),
+              Tab(
+                icon: const Icon(Icons.inventory_2),
+                text: context.l10n.catalogTabProducts,
+              ),
             ],
           ),
         ),
@@ -94,9 +101,9 @@ class _CategoriesTab extends StatelessWidget {
                 ),
               CategoryError(:final message) => _ErrorView(message: message),
               CategorySuccess(:final categories) => categories.isEmpty
-                  ? const _EmptyView(
+                  ? _EmptyView(
                       icon: Icons.category_outlined,
-                      message: 'No categories yet.\nTap + to add one.',
+                      message: context.l10n.catalogCategoriesEmpty,
                     )
                   : _CategoryGrid(categories: categories),
             };
@@ -109,7 +116,7 @@ class _CategoriesTab extends StatelessWidget {
             heroTag: 'fab_categories',
             onPressed: () => _showCategoryDialog(context),
             icon: const Icon(Icons.add),
-            label: const Text('Add Category'),
+            label: Text(context.l10n.catalogAddCategory),
           ),
         ),
       ],
@@ -224,14 +231,16 @@ class _CategoryCard extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${category.name}"?'),
-        content: const Text(
-          'What should happen to products in this category?',
+        title: Text(
+          context.l10n.catalogDeleteCategoryConfirm(category.name),
+        ),
+        content: Text(
+          context.l10n.catalogDeleteCategoryQuestion,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () {
@@ -243,7 +252,7 @@ class _CategoryCard extends StatelessWidget {
                   );
               Navigator.of(dialogContext).pop(false);
             },
-            child: const Text('Remove only category'),
+            child: Text(context.l10n.catalogRemoveCategoryOnly),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -258,7 +267,7 @@ class _CategoryCard extends StatelessWidget {
                   );
               Navigator.of(dialogContext).pop(false);
             },
-            child: const Text('Remove category and products'),
+            child: Text(context.l10n.catalogRemoveCategoryAndProducts),
           ),
         ],
       ),
@@ -362,7 +371,11 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     final theme = Theme.of(context);
 
     return AlertDialog(
-      title: Text(_isEditing ? 'Edit Category' : 'New Category'),
+      title: Text(
+        _isEditing
+            ? context.l10n.catalogEditCategory
+            : context.l10n.catalogNewCategory,
+      ),
       content: SizedBox(
         width: 360,
         child: Form(
@@ -383,16 +396,21 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
               TextFormField(
                 controller: _nameCtrl,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Category name',
-                  prefixIcon: Icon(Icons.label_outline),
+                decoration: InputDecoration(
+                  labelText: context.l10n.catalogFieldCategoryName,
+                  prefixIcon: const Icon(Icons.label_outline),
                 ),
                 validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+                    (v == null || v.trim().isEmpty)
+                        ? context.l10n.catalogValidationNameRequired
+                        : null,
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 20),
-              Text('Color', style: theme.textTheme.labelLarge),
+              Text(
+                context.l10n.catalogColor,
+                style: theme.textTheme.labelLarge,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -442,7 +460,10 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
               // Preview
               Row(
                 children: [
-                  Text('Preview:', style: theme.textTheme.labelLarge),
+                  Text(
+                    context.l10n.catalogPreview,
+                    style: theme.textTheme.labelLarge,
+                  ),
                   const SizedBox(width: 12),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -474,11 +495,13 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(_isEditing ? 'Save' : 'Create'),
+          child: Text(
+            _isEditing ? context.l10n.save : context.l10n.create,
+          ),
         ),
       ],
     );
@@ -532,10 +555,10 @@ class _ProductsTabState extends State<_ProductsTab> {
                           ),
                         Expanded(
                           child: products.isEmpty
-                              ? const _EmptyView(
+                              ? _EmptyView(
                                   icon: Icons.inventory_2_outlined,
                                   message:
-                                      'No products yet.\nTap + to add one.',
+                                      context.l10n.catalogProductsEmpty,
                                 )
                               : _ProductList(
                                   products: products,
@@ -552,7 +575,7 @@ class _ProductsTabState extends State<_ProductsTab> {
                         onPressed: () =>
                             _showProductDialog(context, categories),
                         icon: const Icon(Icons.add),
-                        label: const Text('Add Product'),
+                        label: Text(context.l10n.catalogAddProduct),
                       ),
                     ),
                   ],
@@ -600,14 +623,14 @@ class _CategoryFilterBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: DropdownButtonFormField<String?>(
         initialValue: selectedId,
-        decoration: const InputDecoration(
-          labelText: 'Filter by category',
-          prefixIcon: Icon(Icons.filter_list),
+        decoration: InputDecoration(
+          labelText: context.l10n.catalogFilterByCategory,
+          prefixIcon: const Icon(Icons.filter_list),
           isDense: true,
         ),
         items: [
-          const DropdownMenuItem(
-            child: Text('All categories'),
+          DropdownMenuItem(
+            child: Text(context.l10n.catalogAllCategories),
           ),
           ...categories.map(
             (c) => DropdownMenuItem(
@@ -696,8 +719,8 @@ class _ProductTile extends StatelessWidget {
           ),
           subtitle: Text(
             product.ticketName != product.name
-                ? 'Ticket: ${product.ticketName}'
-                : (category?.name ?? 'No category'),
+                ? context.l10n.catalogTicketLabel(product.ticketName)
+                : (category?.name ?? context.l10n.catalogNoCategory),
             style: theme.textTheme.bodySmall,
           ),
           trailing: Row(
@@ -748,12 +771,14 @@ class _ProductTile extends StatelessWidget {
     return showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${product.name}"?'),
-        content: const Text('This action cannot be undone.'),
+        title: Text(
+          context.l10n.catalogDeleteProductConfirm(product.name),
+        ),
+        content: Text(context.l10n.actionCannotBeUndone),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -765,7 +790,7 @@ class _ProductTile extends StatelessWidget {
                   );
               Navigator.of(dialogContext).pop(false);
             },
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -796,11 +821,11 @@ class _IvaBadge extends StatelessWidget {
 
   final IvaType ivaType;
 
-  String get _label => switch (ivaType) {
-        IvaType.general => '21% IVA',
-        IvaType.reducido => '10% IVA',
-        IvaType.superreducido => '4% IVA',
-        IvaType.exento => 'Exento',
+  String _label(BuildContext context) => switch (ivaType) {
+        IvaType.general => context.l10n.catalogIvaGeneral,
+        IvaType.reducido => context.l10n.catalogIvaReducido,
+        IvaType.superreducido => context.l10n.catalogIvaSuperreducido,
+        IvaType.exento => context.l10n.catalogIvaExento,
       };
 
   Color get _color => switch (ivaType) {
@@ -820,7 +845,7 @@ class _IvaBadge extends StatelessWidget {
         border: Border.all(color: _color.withValues(alpha: 0.5)),
       ),
       child: Text(
-        _label,
+        _label(context),
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
@@ -934,7 +959,11 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(_isEditing ? 'Edit Product' : 'New Product'),
+      title: Text(
+        _isEditing
+            ? context.l10n.catalogEditProduct
+            : context.l10n.catalogNewProduct,
+      ),
       content: SizedBox(
         width: 420,
         child: Form(
@@ -958,12 +987,12 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 TextFormField(
                   controller: _nameCtrl,
                   autofocus: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Product name *',
-                    prefixIcon: Icon(Icons.inventory_2_outlined),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogFieldProductName,
+                    prefixIcon: const Icon(Icons.inventory_2_outlined),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Name is required'
+                      ? context.l10n.catalogValidationNameRequired
                       : null,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -973,10 +1002,12 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 TextFormField(
                   controller: _ticketNameCtrl,
                   decoration: InputDecoration(
-                    labelText: 'Ticket name (optional)',
+                    labelText: context.l10n.catalogFieldTicketName,
                     hintText: _nameCtrl.text.trim().isEmpty
-                        ? 'Defaults to product name'
-                        : 'Defaults to "${_nameCtrl.text.trim()}"',
+                        ? context.l10n.catalogFieldTicketNameHint
+                        : context.l10n.catalogFieldTicketNameHintWithName(
+                            _nameCtrl.text.trim(),
+                          ),
                     prefixIcon: const Icon(Icons.receipt_outlined),
                   ),
                 ),
@@ -985,19 +1016,23 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 // PVP
                 TextFormField(
                   controller: _pvpCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'PVP (tax-inclusive price) *',
-                    prefixIcon: Icon(Icons.euro),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogFieldPvp,
+                    prefixIcon: const Icon(Icons.euro),
                     prefixText: '€ ',
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Price required';
+                    if (v == null || v.trim().isEmpty) {
+                      return context.l10n.catalogValidationPriceRequired;
+                    }
                     final parsed =
                         double.tryParse(v.replaceAll(',', '.')) ?? -1;
-                    if (parsed <= 0) return 'Must be greater than 0';
+                    if (parsed <= 0) {
+                      return context.l10n.catalogValidationPricePositive;
+                    }
                     return null;
                   },
                 ),
@@ -1006,16 +1041,17 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 // IVA type
                 DropdownButtonFormField<IvaType>(
                   initialValue: _selectedIvaType,
-                  decoration: const InputDecoration(
-                    labelText: 'IVA type *',
-                    prefixIcon: Icon(Icons.percent),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogFieldIvaType,
+                    prefixIcon: const Icon(Icons.percent),
                   ),
                   items: IvaType.values.map((type) {
                     final label = switch (type) {
-                      IvaType.general => '21% IVA (General)',
-                      IvaType.reducido => '10% IVA (Reducido)',
-                      IvaType.superreducido => '4% IVA (Superreducido)',
-                      IvaType.exento => 'Exento (0%)',
+                      IvaType.general => context.l10n.catalogIvaGeneral,
+                      IvaType.reducido => context.l10n.catalogIvaReducido,
+                      IvaType.superreducido =>
+                        context.l10n.catalogIvaSuperreducido,
+                      IvaType.exento => context.l10n.catalogIvaExento,
                     };
                     return DropdownMenuItem(value: type, child: Text(label));
                   }).toList(),
@@ -1028,13 +1064,13 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 if (widget.categories.isNotEmpty) ...[
                   DropdownButtonFormField<String?>(
                     initialValue: _selectedCategoryId,
-                    decoration: const InputDecoration(
-                      labelText: 'Category (optional)',
-                      prefixIcon: Icon(Icons.category_outlined),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.catalogFieldCategory,
+                      prefixIcon: const Icon(Icons.category_outlined),
                     ),
                     items: [
-                      const DropdownMenuItem(
-                        child: Text('No category'),
+                      DropdownMenuItem(
+                        child: Text(context.l10n.catalogNoCategory),
                       ),
                       ...widget.categories.map(
                         (c) => DropdownMenuItem(
@@ -1065,9 +1101,9 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 // Barcode
                 TextFormField(
                   controller: _barcodeCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Barcode (optional)',
-                    prefixIcon: Icon(Icons.barcode_reader),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.catalogFieldBarcode,
+                    prefixIcon: const Icon(Icons.barcode_reader),
                   ),
                 ),
               ],
@@ -1078,11 +1114,13 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text(_isEditing ? 'Save' : 'Create'),
+          child: Text(
+            _isEditing ? context.l10n.save : context.l10n.create,
+          ),
         ),
       ],
     );
@@ -1159,7 +1197,7 @@ class _ImagePickerAvatar extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt),
-                title: const Text('Take a photo'),
+                title: Text(context.l10n.catalogTakePhoto),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _pickImage(context, ImageSource.camera);
@@ -1167,7 +1205,7 @@ class _ImagePickerAvatar extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: const Text('Choose from gallery'),
+                title: Text(context.l10n.catalogChooseGallery),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _pickImage(context, ImageSource.gallery);
@@ -1180,7 +1218,7 @@ class _ImagePickerAvatar extends StatelessWidget {
                     color: Theme.of(context).colorScheme.error,
                   ),
                   title: Text(
-                    'Remove image',
+                    context.l10n.catalogRemoveImage,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,
                     ),
