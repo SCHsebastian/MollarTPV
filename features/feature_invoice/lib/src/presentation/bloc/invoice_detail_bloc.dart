@@ -104,15 +104,20 @@ class InvoiceDetailBloc
     if (currentState is! InvoiceDetailLoaded) return;
 
     final invoice = currentState.invoice;
-    final nif = currentState.nif;
-    emit(InvoiceDetailActionInProgress(invoice: invoice, nif: nif));
-
-    // TODO(sebastian): Implement print logic.
     emit(
-      InvoiceDetailActionSuccess(
-        invoice: invoice,
-        message: 'Print dialog opened',
-        nif: nif,
+      InvoiceDetailActionInProgress(invoice: invoice, nif: currentState.nif),
+    );
+
+    final result = await _exportInvoice(invoice.id);
+
+    result.fold(
+      (failure) => emit(InvoiceDetailError(failure)),
+      (path) => emit(
+        InvoiceDetailActionSuccess(
+          invoice: invoice,
+          message: 'Receipt ready: $path',
+          nif: currentState.nif,
+        ),
       ),
     );
   }

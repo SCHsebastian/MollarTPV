@@ -216,6 +216,17 @@ class _DetailBody extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => context
                     .read<InvoiceDetailBloc>()
+                    .add(const ReprintReceiptEvent()),
+                icon: const Icon(Icons.print),
+                label: const Text('Imprimir'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => context
+                    .read<InvoiceDetailBloc>()
                     .add(const ExportToPdfEvent()),
                 icon: const Icon(Icons.picture_as_pdf),
                 label: Text(context.l10n.invoiceExportPdf),
