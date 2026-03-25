@@ -148,7 +148,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientsSearchHint => 'Buscar clientes...';
 
   @override
-  String get clientsEmpty => 'Sin clientes.\nPulsa + para añadir.';
+  String get clientsEmpty => 'Sin clientes.\\nPulsa + para añadir.';
 
   @override
   String get clientsEmptyShort => 'Sin clientes.';
@@ -336,14 +336,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogTabProducts => 'Productos';
 
   @override
-  String get catalogEmpty => 'Sin elementos aún.\nToca + para añadir.';
+  String get catalogEmpty => 'Sin elementos aún.\\nToca + para añadir.';
 
   @override
   String get catalogCategoriesEmpty =>
-      'Sin categorías aún.\nToca + para añadir.';
+      'Sin categorías aún.\\nToca + para añadir.';
 
   @override
-  String get catalogProductsEmpty => 'Sin productos aún.\nToca + para añadir.';
+  String get catalogProductsEmpty => 'Sin productos aún.\\nToca + para añadir.';
 
   @override
   String get catalogAddCategory => 'Añadir categoría';
@@ -473,4 +473,233 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get invoiceVerificationQr => 'Código QR de verificación';
+
+  @override
+  String get invoiceTypeR1Full => 'Rectificativa (R1)';
+
+  @override
+  String get invoiceTypeR5Full => 'Rectificativa (R5)';
+
+  @override
+  String get invoiceVoided => 'Esta factura ha sido anulada';
+
+  @override
+  String get invoiceCorrected =>
+      'Esta factura ha sido corregida por una rectificativa';
+
+  @override
+  String get invoicePayment => 'Pago';
+
+  @override
+  String get paymentCash => 'Efectivo';
+
+  @override
+  String get paymentCard => 'Tarjeta';
+
+  @override
+  String get invoicePrint => 'Imprimir';
+
+  @override
+  String get invoiceRectify => 'Rectificar';
+
+  @override
+  String get paymentTotal => 'Total';
+
+  @override
+  String get paymentChange => 'Cambio';
+
+  @override
+  String paymentConfirmChange(String change) {
+    return 'Confirmar — Cambio: $change€';
+  }
+
+  @override
+  String get paymentEnterAmount => 'Introduce importe';
+
+  @override
+  String get paymentCardPayment => 'Pago con tarjeta';
+
+  @override
+  String get paymentConfirmCard => 'Confirmar pago con tarjeta';
+
+  @override
+  String get paymentRemaining => 'Restante';
+
+  @override
+  String get paymentSplit => 'Dividir';
+
+  @override
+  String get paymentConfirmSplit => 'Confirmar pago dividido';
+
+  @override
+  String get paymentEnterAmountAbove => 'Introduce importe arriba';
+
+  @override
+  String paymentAddMethod(String method, String amount) {
+    return 'Añadir $method $amount€';
+  }
+
+  @override
+  String get paymentExact => 'Exacto';
+
+  @override
+  String get paymentRest => 'Resto';
+
+  @override
+  String get paymentCashTendered => 'Efectivo entregado';
+
+  @override
+  String get paymentCashAmount => 'Importe en efectivo';
+
+  @override
+  String get paymentCardAmount => 'Importe con tarjeta';
+
+  @override
+  String get rectificativaTitle => 'Rectificativa';
+
+  @override
+  String get rectificativaCorrectingInvoice => 'Corrigiendo factura';
+
+  @override
+  String get rectificativaChooseMethod => 'Elige método de corrección';
+
+  @override
+  String get rectificativaChooseMethodDesc =>
+      'Selecciona cómo la rectificativa corregirá la factura original.';
+
+  @override
+  String get rectificativaSustitution => 'Por Sustitución';
+
+  @override
+  String get rectificativaSustitutionDesc =>
+      'Reemplaza la factura completa con líneas corregidas. Úsalo cuando necesites actualizar cantidades o precios.';
+
+  @override
+  String get rectificativaDiferencias => 'Por Diferencias';
+
+  @override
+  String get rectificativaDiferenciasDesc =>
+      'Registra solo el importe de ajuste (positivo o negativo). Úsalo para una corrección de precio o recargo.';
+
+  @override
+  String get rectificativaSelect => 'Seleccionar';
+
+  @override
+  String get rectificativaNewTotal => 'Nuevo total';
+
+  @override
+  String get rectificativaContinue => 'Continuar a confirmación';
+
+  @override
+  String get rectificativaQty => 'Cant.';
+
+  @override
+  String get rectificativaUnitPrice => 'Precio ud. (€)';
+
+  @override
+  String get rectificativaIva => 'IVA';
+
+  @override
+  String rectificativaLineTotal(String total) {
+    return 'Total línea: $total €';
+  }
+
+  @override
+  String get rectificativaEnterAdjustment => 'Introduce ajuste';
+
+  @override
+  String get rectificativaAdjustmentDesc =>
+      'Introduce un importe negativo para reembolso, positivo para recargo.';
+
+  @override
+  String get rectificativaDescription => 'Descripción (opcional)';
+
+  @override
+  String get rectificativaDescriptionHint => 'Ej: Corrección de precio';
+
+  @override
+  String get rectificativaAmount => 'Importe (€)';
+
+  @override
+  String get rectificativaAmountHint => 'Ej: -5,00 o 3,50';
+
+  @override
+  String get rectificativaRefund => 'Reembolso';
+
+  @override
+  String get rectificativaSurcharge => 'Recargo';
+
+  @override
+  String get rectificativaIvaType => 'Tipo de IVA';
+
+  @override
+  String get rectificativaConfirmTitle => 'Confirmar rectificativa';
+
+  @override
+  String get rectificativaConfirmDesc => 'Revisa los detalles antes de emitir.';
+
+  @override
+  String get rectificativaOriginalInvoice => 'Factura original';
+
+  @override
+  String get rectificativaType => 'Tipo';
+
+  @override
+  String get rectificativaMethod => 'Método';
+
+  @override
+  String get rectificativaSeriesPrefix => 'Prefijo de serie';
+
+  @override
+  String get rectificativaLineItems => 'Líneas de detalle';
+
+  @override
+  String get rectificativaIssue => 'Emitir Rectificativa';
+
+  @override
+  String get invoiceTypeR1Label => 'R1 — Rectificativa';
+
+  @override
+  String get invoiceTypeR5Label => 'R5 — Rectificativa simplificada';
+
+  @override
+  String get hashChainWarningTitle => 'Alerta de cadena hash';
+
+  @override
+  String hashChainWarningBody(String count) {
+    return 'Problema de integridad en la cadena de facturas detectado en $count series. Contacta con soporte.';
+  }
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get catalogCategoryPreview => 'Categoría';
+
+  @override
+  String get posF1ClientRequired =>
+      'El total supera 3.000 €. Se requiere un cliente para factura F1.';
+
+  @override
+  String get validationInvalidNif => 'NIF/CIF/NIE no válido';
+
+  @override
+  String get validationInvalidPostalCode => 'Código postal no válido';
+
+  @override
+  String get validationPostalCodeProvinceMismatch =>
+      'El CP no coincide con la provincia';
+
+  @override
+  String validationMaxLength(String max) {
+    return 'Máximo $max caracteres';
+  }
+
+  @override
+  String validationMaxDecimals(String max) {
+    return 'Máximo $max decimales';
+  }
+
+  @override
+  String get validationPositiveAmount => 'Debe ser mayor que 0';
 }

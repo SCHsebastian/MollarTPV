@@ -1,0 +1,351 @@
+{
+  "@@locale": "ca",
+  "applicationTitle": "Mollar TPV",
+  "navPos": "TPV",
+  "navCatalog": "Catàleg",
+  "navHistory": "Historial",
+  "navClients": "Clients",
+  "navSettings": "Ajustos",
+  "cancel": "Cancel·lar",
+  "delete": "Eliminar",
+  "save": "Desar",
+  "retry": "Reintentar",
+  "create": "Crear",
+  "edit": "Editar",
+  "actionCannotBeUndone": "Aquesta acció no es pot desfer.",
+  "errorWithMessage": "Error: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "validationRequired": "Camp obligatori",
+  "validationShortRequired": "Obligatori",
+  "fieldNifCifNie": "NIF / CIF / NIE *",
+  "fieldNifCifNieHint": "Ex: B12345678",
+  "fieldRazonSocial": "Raó social *",
+  "fieldNombreComercial": "Nom comercial",
+  "fieldStreet": "Carrer i número *",
+  "fieldPostalCode": "Codi postal *",
+  "fieldCity": "Ciutat *",
+  "fieldProvince": "Província *",
+  "fieldCalle": "Carrer",
+  "fieldCp": "C.P.",
+  "fieldNombre": "Nom *",
+  "sectionFiscalId": "Identificació fiscal",
+  "sectionAddress": "Adreça",
+  "sectionBilling": "Facturació",
+  "fieldInvoiceSeries": "Sèrie de factura *",
+  "fieldInstallationNumber": "Número d'instal·lació *",
+  "fieldInstallationNumberHint": "Ex: 001",
+  "seriesLabel": "Sèrie {letter}",
+  "@seriesLabel": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Ajustos",
+  "settingsSaved": "Configuració desada",
+  "settingsBusinessData": "Dades d'empresa",
+  "settingsBusinessDataSubtitle": "NIF/CIF i adreça fiscal",
+  "settingsLanguage": "Idioma",
+  "settingsTheme": "Aparença",
+  "settingsThemeLight": "Clar",
+  "settingsThemeDark": "Fosc",
+  "settingsThemeSystem": "Sistema",
+  "clientsTitle": "Clients",
+  "clientsSearchHint": "Cercar clients...",
+  "clientsEmpty": "Sense clients.\\nPrem + per afegir.",
+  "clientsEmptyShort": "Sense clients.",
+  "clientNew": "Nou client",
+  "clientEdit": "Editar client",
+  "clientDeleteConfirm": "Eliminar \"{name}\"?",
+  "@clientDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientTooltipEdit": "Editar",
+  "clientTooltipDelete": "Eliminar",
+  "clientValidationNifRequired": "NIF/CIF/NIE és obligatori",
+  "clientValidationNameRequired": "El nom és obligatori",
+  "clientSelectTitle": "Seleccionar client",
+  "invoicesTitle": "Factures",
+  "invoiceDetailsTitle": "Detalls de factura",
+  "invoicesEmpty": "Encara no hi ha factures",
+  "invoiceCreate": "Crear factura",
+  "invoiceSelectPrompt": "Selecciona una factura",
+  "invoiceTypeF1": "F1",
+  "invoiceTypeF2": "F2",
+  "invoiceTypeF1Full": "F1 — Completa",
+  "invoiceTypeF2Full": "F2 — Simplificada",
+  "invoiceDate": "Data: {date}",
+  "@invoiceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLineItems": "Línies de detall",
+  "invoiceTaxBreakdown": "Desglossament d'impostos",
+  "invoiceTaxHeaderIva": "IVA",
+  "invoiceTaxHeaderBase": "Base",
+  "invoiceTaxHeaderTax": "Impost",
+  "invoiceTaxHeaderRate": "Tipus",
+  "invoiceBase": "Base:",
+  "invoiceTax": "Impost:",
+  "invoiceTotal": "Total:",
+  "invoiceExportPdf": "Exportar a PDF",
+  "invoiceVoid": "Anul·lar factura",
+  "invoiceVoidConfirmTitle": "Anul·lar factura?",
+  "invoiceVoidConfirmBody": "Aquesta acció no es pot desfer. La factura es marcarà com a anul·lada.",
+  "invoiceVoidAction": "Anul·lar",
+  "categories": "Categories",
+  "categoryAll": "Tots",
+  "categoryNone": "Sense categoria",
+  "posNoProducts": "No hi ha productes en aquesta categoria.",
+  "posInvoiceSuccess": "Factura emesa amb èxit!",
+  "posNewOrder": "Nova comanda",
+  "posDeleteOrder": "Eliminar comanda",
+  "posClearOrder": "Netejar comanda",
+  "posEmptyCart": "Toca un producte per començar",
+  "posSubtotal": "Subtotal",
+  "posTotal": "TOTAL",
+  "posCheckoutF1": "Factura completa (F1)",
+  "posProcessing": "Processant...",
+  "posPayAmount": "Cobrar €{amount}",
+  "@posPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderLabel": "Comanda #{orderId}",
+  "@posOrderLabel": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderLabelWithCount": "Comanda #{orderId} ({count})",
+  "@posOrderLabelWithCount": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderEmpty": "(buit)",
+  "posBackToCategories": "Tornar a categories",
+  "ivaGeneral21": "IVA 21%",
+  "ivaReducido10": "IVA 10%",
+  "ivaSuperreducido4": "IVA 4%",
+  "ivaExento": "Exempt",
+  "catalogTitle": "Catàleg",
+  "catalogTabCategories": "Categories",
+  "catalogTabProducts": "Productes",
+  "catalogEmpty": "Sense elements encara.\\nPrem + per afegir.",
+  "catalogCategoriesEmpty": "Sense categories encara.\\nPrem + per afegir.",
+  "catalogProductsEmpty": "Sense productes encara.\\nPrem + per afegir.",
+  "catalogAddCategory": "Afegir categoria",
+  "catalogNewCategory": "Nova categoria",
+  "catalogEditCategory": "Editar categoria",
+  "catalogDeleteCategoryConfirm": "Eliminar \"{name}\"?",
+  "@catalogDeleteCategoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDeleteCategoryQuestion": "Què fer amb els productes d'aquesta categoria?",
+  "catalogRemoveCategoryOnly": "Eliminar només categoria",
+  "catalogRemoveCategoryAndProducts": "Eliminar categoria i productes",
+  "catalogFieldCategoryName": "Nom de categoria",
+  "catalogValidationNameRequired": "El nom és obligatori",
+  "catalogColor": "Color",
+  "catalogPreview": "Vista prèvia:",
+  "catalogAddProduct": "Afegir producte",
+  "catalogNewProduct": "Nou producte",
+  "catalogEditProduct": "Editar producte",
+  "catalogDeleteProductConfirm": "Eliminar \"{name}\"?",
+  "@catalogDeleteProductConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogFieldProductName": "Nom del producte *",
+  "catalogFieldTicketName": "Nom al tiquet (opcional)",
+  "catalogFieldTicketNameHint": "Per defecte el nom del producte",
+  "catalogFieldTicketNameHintWithName": "Per defecte \"{name}\"",
+  "@catalogFieldTicketNameHintWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogFieldPvp": "PVP (preu amb IVA) *",
+  "catalogFieldIvaType": "Tipus d'IVA *",
+  "catalogFieldCategory": "Categoria (opcional)",
+  "catalogFieldBarcode": "Codi de barres (opcional)",
+  "catalogFilterByCategory": "Filtrar per categoria",
+  "catalogAllCategories": "Totes les categories",
+  "catalogNoCategory": "Sense categoria",
+  "catalogIvaGeneral": "21% IVA (General)",
+  "catalogIvaReducido": "10% IVA (Reduït)",
+  "catalogIvaSuperreducido": "4% IVA (Superreduït)",
+  "catalogIvaExento": "Exempt (0%)",
+  "catalogTakePhoto": "Fer foto",
+  "catalogChooseGallery": "Triar de galeria",
+  "catalogRemoveImage": "Eliminar imatge",
+  "catalogTicketLabel": "Tiquet: {name}",
+  "@catalogTicketLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogValidationPriceRequired": "Preu obligatori",
+  "catalogValidationPricePositive": "Ha de ser més gran que 0",
+  "invoiceVerifactuLabel": "VERI*FACTU",
+  "invoiceHashFingerprint": "Hash: {hash}",
+  "@invoiceHashFingerprint": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceVerificationQr": "Codi QR de verificació",
+  "invoiceTypeR1Full": "Rectificativa (R1)",
+  "invoiceTypeR5Full": "Rectificativa (R5)",
+  "invoiceVoided": "Aquesta factura ha estat anul·lada",
+  "invoiceCorrected": "Aquesta factura ha estat corregida per una rectificativa",
+  "invoicePayment": "Pagament",
+  "paymentCash": "Efectiu",
+  "paymentCard": "Targeta",
+  "invoicePrint": "Imprimir",
+  "invoiceRectify": "Rectificar",
+  "paymentTotal": "Total",
+  "paymentChange": "Canvi",
+  "paymentConfirmChange": "Confirmar — Canvi: {change}€",
+  "@paymentConfirmChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentEnterAmount": "Introdueix import",
+  "paymentCardPayment": "Pagament amb targeta",
+  "paymentConfirmCard": "Confirmar pagament amb targeta",
+  "paymentRemaining": "Restant",
+  "paymentSplit": "Dividir",
+  "paymentConfirmSplit": "Confirmar pagament dividit",
+  "paymentEnterAmountAbove": "Introdueix import a dalt",
+  "paymentAddMethod": "Afegir {method} {amount}€",
+  "@paymentAddMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentExact": "Exacte",
+  "paymentRest": "Resta",
+  "paymentCashTendered": "Efectiu lliurat",
+  "paymentCashAmount": "Import en efectiu",
+  "paymentCardAmount": "Import amb targeta",
+  "rectificativaTitle": "Rectificativa",
+  "rectificativaCorrectingInvoice": "Corregint factura",
+  "rectificativaChooseMethod": "Tria mètode de correcció",
+  "rectificativaChooseMethodDesc": "Selecciona com la rectificativa corregirà la factura original.",
+  "rectificativaSustitution": "Per Substitució",
+  "rectificativaSustitutionDesc": "Reemplaça la factura completa amb línies corregides. Usa-ho quan necessitis actualitzar quantitats o preus.",
+  "rectificativaDiferencias": "Per Diferències",
+  "rectificativaDiferenciasDesc": "Registra només l'import d'ajust (positiu o negatiu). Usa-ho per a una correcció de preu o recàrrec.",
+  "rectificativaSelect": "Seleccionar",
+  "rectificativaNewTotal": "Nou total",
+  "rectificativaContinue": "Continuar a confirmació",
+  "rectificativaQty": "Quant.",
+  "rectificativaUnitPrice": "Preu ud. (€)",
+  "rectificativaIva": "IVA",
+  "rectificativaLineTotal": "Total línia: {total} €",
+  "@rectificativaLineTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificativaEnterAdjustment": "Introdueix ajust",
+  "rectificativaAdjustmentDesc": "Introdueix un import negatiu per reemborsament, positiu per recàrrec.",
+  "rectificativaDescription": "Descripció (opcional)",
+  "rectificativaDescriptionHint": "Ex: Correcció de preu",
+  "rectificativaAmount": "Import (€)",
+  "rectificativaAmountHint": "Ex: -5,00 o 3,50",
+  "rectificativaRefund": "Reemborsament",
+  "rectificativaSurcharge": "Recàrrec",
+  "rectificativaIvaType": "Tipus d'IVA",
+  "rectificativaConfirmTitle": "Confirmar rectificativa",
+  "rectificativaConfirmDesc": "Revisa els detalls abans d'emetre.",
+  "rectificativaOriginalInvoice": "Factura original",
+  "rectificativaType": "Tipus",
+  "rectificativaMethod": "Mètode",
+  "rectificativaSeriesPrefix": "Prefix de sèrie",
+  "rectificativaLineItems": "Línies de detall",
+  "rectificativaIssue": "Emetre Rectificativa",
+  "invoiceTypeR1Label": "R1 — Rectificativa",
+  "invoiceTypeR5Label": "R5 — Rectificativa simplificada",
+  "hashChainWarningTitle": "Alerta de cadena hash",
+  "hashChainWarningBody": "Problema d'integritat en la cadena de factures detectat en {count} sèries. Contacta amb suport.",
+  "@hashChainWarningBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ok": "OK",
+  "catalogCategoryPreview": "Categoria",
+  "posF1ClientRequired": "El total supera 3.000 €. Es requereix un client per a factura F1.",
+  "validationInvalidNif": "NIF/CIF/NIE no vàlid",
+  "validationInvalidPostalCode": "Codi postal no vàlid",
+  "validationPostalCodeProvinceMismatch": "El CP no coincideix amb la província",
+  "validationMaxLength": "Màxim {max} caràcters",
+  "@validationMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationMaxDecimals": "Màxim {max} decimals",
+  "@validationMaxDecimals": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationPositiveAmount": "Ha de ser més gran que 0"
+}

@@ -59,7 +59,7 @@
   "settingsThemeSystem": "Sistema",
   "clientsTitle": "Clientes",
   "clientsSearchHint": "Buscar clientes...",
-  "clientsEmpty": "Sin clientes.\nPulsa + para añadir.",
+  "clientsEmpty": "Sin clientes.\\nPulsa + para añadir.",
   "clientsEmptyShort": "Sin clientes.",
   "clientNew": "Nuevo cliente",
   "clientEdit": "Editar cliente",
@@ -156,9 +156,9 @@
   "catalogTitle": "Catálogo",
   "catalogTabCategories": "Categorías",
   "catalogTabProducts": "Productos",
-  "catalogEmpty": "Sin elementos aún.\nToca + para añadir.",
-  "catalogCategoriesEmpty": "Sin categorías aún.\nToca + para añadir.",
-  "catalogProductsEmpty": "Sin productos aún.\nToca + para añadir.",
+  "catalogEmpty": "Sin elementos aún.\\nToca + para añadir.",
+  "catalogCategoriesEmpty": "Sin categorías aún.\\nToca + para añadir.",
+  "catalogProductsEmpty": "Sin productos aún.\\nToca + para añadir.",
   "catalogAddCategory": "Añadir categoría",
   "catalogNewCategory": "Nueva categoría",
   "catalogEditCategory": "Editar categoría",
@@ -232,5 +232,120 @@
       }
     }
   },
-  "invoiceVerificationQr": "Código QR de verificación"
+  "invoiceVerificationQr": "Código QR de verificación",
+  "invoiceTypeR1Full": "Rectificativa (R1)",
+  "invoiceTypeR5Full": "Rectificativa (R5)",
+  "invoiceVoided": "Esta factura ha sido anulada",
+  "invoiceCorrected": "Esta factura ha sido corregida por una rectificativa",
+  "invoicePayment": "Pago",
+  "paymentCash": "Efectivo",
+  "paymentCard": "Tarjeta",
+  "invoicePrint": "Imprimir",
+  "invoiceRectify": "Rectificar",
+  "paymentTotal": "Total",
+  "paymentChange": "Cambio",
+  "paymentConfirmChange": "Confirmar — Cambio: {change}€",
+  "@paymentConfirmChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentEnterAmount": "Introduce importe",
+  "paymentCardPayment": "Pago con tarjeta",
+  "paymentConfirmCard": "Confirmar pago con tarjeta",
+  "paymentRemaining": "Restante",
+  "paymentSplit": "Dividir",
+  "paymentConfirmSplit": "Confirmar pago dividido",
+  "paymentEnterAmountAbove": "Introduce importe arriba",
+  "paymentAddMethod": "Añadir {method} {amount}€",
+  "@paymentAddMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentExact": "Exacto",
+  "paymentRest": "Resto",
+  "paymentCashTendered": "Efectivo entregado",
+  "paymentCashAmount": "Importe en efectivo",
+  "paymentCardAmount": "Importe con tarjeta",
+  "rectificativaTitle": "Rectificativa",
+  "rectificativaCorrectingInvoice": "Corrigiendo factura",
+  "rectificativaChooseMethod": "Elige método de corrección",
+  "rectificativaChooseMethodDesc": "Selecciona cómo la rectificativa corregirá la factura original.",
+  "rectificativaSustitution": "Por Sustitución",
+  "rectificativaSustitutionDesc": "Reemplaza la factura completa con líneas corregidas. Úsalo cuando necesites actualizar cantidades o precios.",
+  "rectificativaDiferencias": "Por Diferencias",
+  "rectificativaDiferenciasDesc": "Registra solo el importe de ajuste (positivo o negativo). Úsalo para una corrección de precio o recargo.",
+  "rectificativaSelect": "Seleccionar",
+  "rectificativaNewTotal": "Nuevo total",
+  "rectificativaContinue": "Continuar a confirmación",
+  "rectificativaQty": "Cant.",
+  "rectificativaUnitPrice": "Precio ud. (€)",
+  "rectificativaIva": "IVA",
+  "rectificativaLineTotal": "Total línea: {total} €",
+  "@rectificativaLineTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificativaEnterAdjustment": "Introduce ajuste",
+  "rectificativaAdjustmentDesc": "Introduce un importe negativo para reembolso, positivo para recargo.",
+  "rectificativaDescription": "Descripción (opcional)",
+  "rectificativaDescriptionHint": "Ej: Corrección de precio",
+  "rectificativaAmount": "Importe (€)",
+  "rectificativaAmountHint": "Ej: -5,00 o 3,50",
+  "rectificativaRefund": "Reembolso",
+  "rectificativaSurcharge": "Recargo",
+  "rectificativaIvaType": "Tipo de IVA",
+  "rectificativaConfirmTitle": "Confirmar rectificativa",
+  "rectificativaConfirmDesc": "Revisa los detalles antes de emitir.",
+  "rectificativaOriginalInvoice": "Factura original",
+  "rectificativaType": "Tipo",
+  "rectificativaMethod": "Método",
+  "rectificativaSeriesPrefix": "Prefijo de serie",
+  "rectificativaLineItems": "Líneas de detalle",
+  "rectificativaIssue": "Emitir Rectificativa",
+  "invoiceTypeR1Label": "R1 — Rectificativa",
+  "invoiceTypeR5Label": "R5 — Rectificativa simplificada",
+  "hashChainWarningTitle": "Alerta de cadena hash",
+  "hashChainWarningBody": "Problema de integridad en la cadena de facturas detectado en {count} series. Contacta con soporte.",
+  "@hashChainWarningBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ok": "OK",
+  "catalogCategoryPreview": "Categoría",
+  "posF1ClientRequired": "El total supera 3.000 €. Se requiere un cliente para factura F1.",
+  "validationInvalidNif": "NIF/CIF/NIE no válido",
+  "validationInvalidPostalCode": "Código postal no válido",
+  "validationPostalCodeProvinceMismatch": "El CP no coincide con la provincia",
+  "validationMaxLength": "Máximo {max} caracteres",
+  "@validationMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationMaxDecimals": "Máximo {max} decimales",
+  "@validationMaxDecimals": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationPositiveAmount": "Debe ser mayor que 0"
 }

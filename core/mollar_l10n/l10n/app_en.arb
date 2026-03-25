@@ -1,0 +1,351 @@
+{
+  "@@locale": "en",
+  "applicationTitle": "Mollar POS",
+  "navPos": "POS",
+  "navCatalog": "Catalog",
+  "navHistory": "History",
+  "navClients": "Clients",
+  "navSettings": "Settings",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "retry": "Retry",
+  "create": "Create",
+  "edit": "Edit",
+  "actionCannotBeUndone": "This action cannot be undone.",
+  "errorWithMessage": "Error: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "validationRequired": "Required field",
+  "validationShortRequired": "Required",
+  "fieldNifCifNie": "NIF / CIF / NIE *",
+  "fieldNifCifNieHint": "e.g. B12345678",
+  "fieldRazonSocial": "Legal name *",
+  "fieldNombreComercial": "Trade name",
+  "fieldStreet": "Street and number *",
+  "fieldPostalCode": "Postal code *",
+  "fieldCity": "City *",
+  "fieldProvince": "Province *",
+  "fieldCalle": "Street",
+  "fieldCp": "Postcode",
+  "fieldNombre": "Name *",
+  "sectionFiscalId": "Tax identification",
+  "sectionAddress": "Address",
+  "sectionBilling": "Billing",
+  "fieldInvoiceSeries": "Invoice series *",
+  "fieldInstallationNumber": "Installation number *",
+  "fieldInstallationNumberHint": "e.g. 001",
+  "seriesLabel": "Series {letter}",
+  "@seriesLabel": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "settingsSaved": "Settings saved",
+  "settingsBusinessData": "Business data",
+  "settingsBusinessDataSubtitle": "NIF/CIF and tax address",
+  "settingsLanguage": "Language",
+  "settingsTheme": "Appearance",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsThemeSystem": "System",
+  "clientsTitle": "Clients",
+  "clientsSearchHint": "Search clients...",
+  "clientsEmpty": "No clients.\\nTap + to add.",
+  "clientsEmptyShort": "No clients.",
+  "clientNew": "New client",
+  "clientEdit": "Edit client",
+  "clientDeleteConfirm": "Delete \"{name}\"?",
+  "@clientDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientTooltipEdit": "Edit",
+  "clientTooltipDelete": "Delete",
+  "clientValidationNifRequired": "NIF/CIF/NIE is required",
+  "clientValidationNameRequired": "Name is required",
+  "clientSelectTitle": "Select client",
+  "invoicesTitle": "Invoices",
+  "invoiceDetailsTitle": "Invoice details",
+  "invoicesEmpty": "No invoices yet",
+  "invoiceCreate": "Create invoice",
+  "invoiceSelectPrompt": "Select an invoice",
+  "invoiceTypeF1": "F1",
+  "invoiceTypeF2": "F2",
+  "invoiceTypeF1Full": "F1 — Full",
+  "invoiceTypeF2Full": "F2 — Simplified",
+  "invoiceDate": "Date: {date}",
+  "@invoiceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceLineItems": "Line items",
+  "invoiceTaxBreakdown": "Tax breakdown",
+  "invoiceTaxHeaderIva": "VAT",
+  "invoiceTaxHeaderBase": "Base",
+  "invoiceTaxHeaderTax": "Tax",
+  "invoiceTaxHeaderRate": "Rate",
+  "invoiceBase": "Base:",
+  "invoiceTax": "Tax:",
+  "invoiceTotal": "Total:",
+  "invoiceExportPdf": "Export to PDF",
+  "invoiceVoid": "Void invoice",
+  "invoiceVoidConfirmTitle": "Void invoice?",
+  "invoiceVoidConfirmBody": "This action cannot be undone. The invoice will be marked as voided.",
+  "invoiceVoidAction": "Void",
+  "categories": "Categories",
+  "categoryAll": "All",
+  "categoryNone": "No category",
+  "posNoProducts": "No products in this category.",
+  "posInvoiceSuccess": "Invoice issued successfully!",
+  "posNewOrder": "New order",
+  "posDeleteOrder": "Delete order",
+  "posClearOrder": "Clear order",
+  "posEmptyCart": "Tap a product to start",
+  "posSubtotal": "Subtotal",
+  "posTotal": "TOTAL",
+  "posCheckoutF1": "Full invoice (F1)",
+  "posProcessing": "Processing...",
+  "posPayAmount": "Charge €{amount}",
+  "@posPayAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderLabel": "Order #{orderId}",
+  "@posOrderLabel": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderLabelWithCount": "Order #{orderId} ({count})",
+  "@posOrderLabelWithCount": {
+    "placeholders": {
+      "orderId": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "posOrderEmpty": "(empty)",
+  "posBackToCategories": "Back to categories",
+  "ivaGeneral21": "VAT 21%",
+  "ivaReducido10": "VAT 10%",
+  "ivaSuperreducido4": "VAT 4%",
+  "ivaExento": "Exempt",
+  "catalogTitle": "Catalog",
+  "catalogTabCategories": "Categories",
+  "catalogTabProducts": "Products",
+  "catalogEmpty": "No items yet.\\nTap + to add.",
+  "catalogCategoriesEmpty": "No categories yet.\\nTap + to add.",
+  "catalogProductsEmpty": "No products yet.\\nTap + to add.",
+  "catalogAddCategory": "Add category",
+  "catalogNewCategory": "New category",
+  "catalogEditCategory": "Edit category",
+  "catalogDeleteCategoryConfirm": "Delete \"{name}\"?",
+  "@catalogDeleteCategoryConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogDeleteCategoryQuestion": "What to do with products in this category?",
+  "catalogRemoveCategoryOnly": "Remove category only",
+  "catalogRemoveCategoryAndProducts": "Remove category and products",
+  "catalogFieldCategoryName": "Category name",
+  "catalogValidationNameRequired": "Name is required",
+  "catalogColor": "Colour",
+  "catalogPreview": "Preview:",
+  "catalogAddProduct": "Add product",
+  "catalogNewProduct": "New product",
+  "catalogEditProduct": "Edit product",
+  "catalogDeleteProductConfirm": "Delete \"{name}\"?",
+  "@catalogDeleteProductConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogFieldProductName": "Product name *",
+  "catalogFieldTicketName": "Ticket name (optional)",
+  "catalogFieldTicketNameHint": "Defaults to product name",
+  "catalogFieldTicketNameHintWithName": "Defaults to \"{name}\"",
+  "@catalogFieldTicketNameHintWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogFieldPvp": "RRP (price incl. VAT) *",
+  "catalogFieldIvaType": "VAT type *",
+  "catalogFieldCategory": "Category (optional)",
+  "catalogFieldBarcode": "Barcode (optional)",
+  "catalogFilterByCategory": "Filter by category",
+  "catalogAllCategories": "All categories",
+  "catalogNoCategory": "No category",
+  "catalogIvaGeneral": "21% VAT (General)",
+  "catalogIvaReducido": "10% VAT (Reduced)",
+  "catalogIvaSuperreducido": "4% VAT (Super-reduced)",
+  "catalogIvaExento": "Exempt (0%)",
+  "catalogTakePhoto": "Take photo",
+  "catalogChooseGallery": "Choose from gallery",
+  "catalogRemoveImage": "Remove image",
+  "catalogTicketLabel": "Ticket: {name}",
+  "@catalogTicketLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogValidationPriceRequired": "Price required",
+  "catalogValidationPricePositive": "Must be greater than 0",
+  "invoiceVerifactuLabel": "VERI*FACTU",
+  "invoiceHashFingerprint": "Hash: {hash}",
+  "@invoiceHashFingerprint": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "invoiceVerificationQr": "Verification QR code",
+  "invoiceTypeR1Full": "Corrective (R1)",
+  "invoiceTypeR5Full": "Corrective (R5)",
+  "invoiceVoided": "This invoice has been voided",
+  "invoiceCorrected": "This invoice has been corrected by a rectificativa",
+  "invoicePayment": "Payment",
+  "paymentCash": "Cash",
+  "paymentCard": "Card",
+  "invoicePrint": "Print",
+  "invoiceRectify": "Rectify",
+  "paymentTotal": "Total",
+  "paymentChange": "Change",
+  "paymentConfirmChange": "Confirm — Change: {change}€",
+  "@paymentConfirmChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentEnterAmount": "Enter amount",
+  "paymentCardPayment": "Card payment",
+  "paymentConfirmCard": "Confirm card payment",
+  "paymentRemaining": "Remaining",
+  "paymentSplit": "Split",
+  "paymentConfirmSplit": "Confirm split payment",
+  "paymentEnterAmountAbove": "Enter amount above",
+  "paymentAddMethod": "Add {method} {amount}€",
+  "@paymentAddMethod": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentExact": "Exact",
+  "paymentRest": "Rest",
+  "paymentCashTendered": "Cash tendered",
+  "paymentCashAmount": "Cash amount",
+  "paymentCardAmount": "Card amount",
+  "rectificativaTitle": "Rectificativa",
+  "rectificativaCorrectingInvoice": "Correcting invoice",
+  "rectificativaChooseMethod": "Choose correction method",
+  "rectificativaChooseMethodDesc": "Select how the rectificativa will correct the original invoice.",
+  "rectificativaSustitution": "By Replacement",
+  "rectificativaSustitutionDesc": "Replace the entire invoice with corrected line items. Use this when quantities or prices need to be updated.",
+  "rectificativaDiferencias": "By Differences",
+  "rectificativaDiferenciasDesc": "Record only the adjustment amount (positive or negative). Use this for a price correction or surcharge.",
+  "rectificativaSelect": "Select",
+  "rectificativaNewTotal": "New total",
+  "rectificativaContinue": "Continue to confirmation",
+  "rectificativaQty": "Qty",
+  "rectificativaUnitPrice": "Unit price (€)",
+  "rectificativaIva": "VAT",
+  "rectificativaLineTotal": "Line total: {total} €",
+  "@rectificativaLineTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "rectificativaEnterAdjustment": "Enter adjustment",
+  "rectificativaAdjustmentDesc": "Enter a negative amount for a refund, positive for a surcharge.",
+  "rectificativaDescription": "Description (optional)",
+  "rectificativaDescriptionHint": "e.g. Price correction",
+  "rectificativaAmount": "Amount (€)",
+  "rectificativaAmountHint": "e.g. -5.00 or 3.50",
+  "rectificativaRefund": "Refund",
+  "rectificativaSurcharge": "Surcharge",
+  "rectificativaIvaType": "VAT type",
+  "rectificativaConfirmTitle": "Confirm rectificativa",
+  "rectificativaConfirmDesc": "Review the details before issuing.",
+  "rectificativaOriginalInvoice": "Original invoice",
+  "rectificativaType": "Type",
+  "rectificativaMethod": "Method",
+  "rectificativaSeriesPrefix": "Series prefix",
+  "rectificativaLineItems": "Line items",
+  "rectificativaIssue": "Issue Rectificativa",
+  "invoiceTypeR1Label": "R1 — Corrective",
+  "invoiceTypeR5Label": "R5 — Simplified corrective",
+  "hashChainWarningTitle": "Hash Chain Warning",
+  "hashChainWarningBody": "Invoice chain integrity issue detected in {count} series. Please contact support.",
+  "@hashChainWarningBody": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "ok": "OK",
+  "catalogCategoryPreview": "Category",
+  "posF1ClientRequired": "Total exceeds €3,000. A client is required for F1 invoice.",
+  "validationInvalidNif": "Invalid NIF/CIF/NIE",
+  "validationInvalidPostalCode": "Invalid postal code",
+  "validationPostalCodeProvinceMismatch": "Postal code doesn't match province",
+  "validationMaxLength": "Maximum {max} characters",
+  "@validationMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationMaxDecimals": "Maximum {max} decimals",
+  "@validationMaxDecimals": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationPositiveAmount": "Must be greater than 0"
+}

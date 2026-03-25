@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ca.dart';
+import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 
 // ignore_for_file: type=lint
@@ -92,7 +94,11 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('es')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ca'),
+    Locale('en'),
+    Locale('es'),
+  ];
 
   /// No description provided for @applicationTitle.
   ///
@@ -367,7 +373,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientsEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin clientes.\nPulsa + para añadir.'**
+  /// **'Sin clientes.\\nPulsa + para añadir.'**
   String get clientsEmpty;
 
   /// No description provided for @clientsEmptyShort.
@@ -721,19 +727,19 @@ abstract class AppLocalizations {
   /// No description provided for @catalogEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin elementos aún.\nToca + para añadir.'**
+  /// **'Sin elementos aún.\\nToca + para añadir.'**
   String get catalogEmpty;
 
   /// No description provided for @catalogCategoriesEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin categorías aún.\nToca + para añadir.'**
+  /// **'Sin categorías aún.\\nToca + para añadir.'**
   String get catalogCategoriesEmpty;
 
   /// No description provided for @catalogProductsEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin productos aún.\nToca + para añadir.'**
+  /// **'Sin productos aún.\\nToca + para añadir.'**
   String get catalogProductsEmpty;
 
   /// No description provided for @catalogAddCategory.
@@ -969,6 +975,426 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Código QR de verificación'**
   String get invoiceVerificationQr;
+
+  /// No description provided for @invoiceTypeR1Full.
+  ///
+  /// In es, this message translates to:
+  /// **'Rectificativa (R1)'**
+  String get invoiceTypeR1Full;
+
+  /// No description provided for @invoiceTypeR5Full.
+  ///
+  /// In es, this message translates to:
+  /// **'Rectificativa (R5)'**
+  String get invoiceTypeR5Full;
+
+  /// No description provided for @invoiceVoided.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta factura ha sido anulada'**
+  String get invoiceVoided;
+
+  /// No description provided for @invoiceCorrected.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta factura ha sido corregida por una rectificativa'**
+  String get invoiceCorrected;
+
+  /// No description provided for @invoicePayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get invoicePayment;
+
+  /// No description provided for @paymentCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get paymentCash;
+
+  /// No description provided for @paymentCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get paymentCard;
+
+  /// No description provided for @invoicePrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir'**
+  String get invoicePrint;
+
+  /// No description provided for @invoiceRectify.
+  ///
+  /// In es, this message translates to:
+  /// **'Rectificar'**
+  String get invoiceRectify;
+
+  /// No description provided for @paymentTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get paymentTotal;
+
+  /// No description provided for @paymentChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio'**
+  String get paymentChange;
+
+  /// No description provided for @paymentConfirmChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar — Cambio: {change}€'**
+  String paymentConfirmChange(String change);
+
+  /// No description provided for @paymentEnterAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce importe'**
+  String get paymentEnterAmount;
+
+  /// No description provided for @paymentCardPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago con tarjeta'**
+  String get paymentCardPayment;
+
+  /// No description provided for @paymentConfirmCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar pago con tarjeta'**
+  String get paymentConfirmCard;
+
+  /// No description provided for @paymentRemaining.
+  ///
+  /// In es, this message translates to:
+  /// **'Restante'**
+  String get paymentRemaining;
+
+  /// No description provided for @paymentSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Dividir'**
+  String get paymentSplit;
+
+  /// No description provided for @paymentConfirmSplit.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar pago dividido'**
+  String get paymentConfirmSplit;
+
+  /// No description provided for @paymentEnterAmountAbove.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce importe arriba'**
+  String get paymentEnterAmountAbove;
+
+  /// No description provided for @paymentAddMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir {method} {amount}€'**
+  String paymentAddMethod(String method, String amount);
+
+  /// No description provided for @paymentExact.
+  ///
+  /// In es, this message translates to:
+  /// **'Exacto'**
+  String get paymentExact;
+
+  /// No description provided for @paymentRest.
+  ///
+  /// In es, this message translates to:
+  /// **'Resto'**
+  String get paymentRest;
+
+  /// No description provided for @paymentCashTendered.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo entregado'**
+  String get paymentCashTendered;
+
+  /// No description provided for @paymentCashAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe en efectivo'**
+  String get paymentCashAmount;
+
+  /// No description provided for @paymentCardAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe con tarjeta'**
+  String get paymentCardAmount;
+
+  /// No description provided for @rectificativaTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Rectificativa'**
+  String get rectificativaTitle;
+
+  /// No description provided for @rectificativaCorrectingInvoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Corrigiendo factura'**
+  String get rectificativaCorrectingInvoice;
+
+  /// No description provided for @rectificativaChooseMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige método de corrección'**
+  String get rectificativaChooseMethod;
+
+  /// No description provided for @rectificativaChooseMethodDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona cómo la rectificativa corregirá la factura original.'**
+  String get rectificativaChooseMethodDesc;
+
+  /// No description provided for @rectificativaSustitution.
+  ///
+  /// In es, this message translates to:
+  /// **'Por Sustitución'**
+  String get rectificativaSustitution;
+
+  /// No description provided for @rectificativaSustitutionDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Reemplaza la factura completa con líneas corregidas. Úsalo cuando necesites actualizar cantidades o precios.'**
+  String get rectificativaSustitutionDesc;
+
+  /// No description provided for @rectificativaDiferencias.
+  ///
+  /// In es, this message translates to:
+  /// **'Por Diferencias'**
+  String get rectificativaDiferencias;
+
+  /// No description provided for @rectificativaDiferenciasDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra solo el importe de ajuste (positivo o negativo). Úsalo para una corrección de precio o recargo.'**
+  String get rectificativaDiferenciasDesc;
+
+  /// No description provided for @rectificativaSelect.
+  ///
+  /// In es, this message translates to:
+  /// **'Seleccionar'**
+  String get rectificativaSelect;
+
+  /// No description provided for @rectificativaNewTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo total'**
+  String get rectificativaNewTotal;
+
+  /// No description provided for @rectificativaContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar a confirmación'**
+  String get rectificativaContinue;
+
+  /// No description provided for @rectificativaQty.
+  ///
+  /// In es, this message translates to:
+  /// **'Cant.'**
+  String get rectificativaQty;
+
+  /// No description provided for @rectificativaUnitPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio ud. (€)'**
+  String get rectificativaUnitPrice;
+
+  /// No description provided for @rectificativaIva.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get rectificativaIva;
+
+  /// No description provided for @rectificativaLineTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total línea: {total} €'**
+  String rectificativaLineTotal(String total);
+
+  /// No description provided for @rectificativaEnterAdjustment.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce ajuste'**
+  String get rectificativaEnterAdjustment;
+
+  /// No description provided for @rectificativaAdjustmentDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un importe negativo para reembolso, positivo para recargo.'**
+  String get rectificativaAdjustmentDesc;
+
+  /// No description provided for @rectificativaDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción (opcional)'**
+  String get rectificativaDescription;
+
+  /// No description provided for @rectificativaDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Corrección de precio'**
+  String get rectificativaDescriptionHint;
+
+  /// No description provided for @rectificativaAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Importe (€)'**
+  String get rectificativaAmount;
+
+  /// No description provided for @rectificativaAmountHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: -5,00 o 3,50'**
+  String get rectificativaAmountHint;
+
+  /// No description provided for @rectificativaRefund.
+  ///
+  /// In es, this message translates to:
+  /// **'Reembolso'**
+  String get rectificativaRefund;
+
+  /// No description provided for @rectificativaSurcharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Recargo'**
+  String get rectificativaSurcharge;
+
+  /// No description provided for @rectificativaIvaType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de IVA'**
+  String get rectificativaIvaType;
+
+  /// No description provided for @rectificativaConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar rectificativa'**
+  String get rectificativaConfirmTitle;
+
+  /// No description provided for @rectificativaConfirmDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los detalles antes de emitir.'**
+  String get rectificativaConfirmDesc;
+
+  /// No description provided for @rectificativaOriginalInvoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura original'**
+  String get rectificativaOriginalInvoice;
+
+  /// No description provided for @rectificativaType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get rectificativaType;
+
+  /// No description provided for @rectificativaMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método'**
+  String get rectificativaMethod;
+
+  /// No description provided for @rectificativaSeriesPrefix.
+  ///
+  /// In es, this message translates to:
+  /// **'Prefijo de serie'**
+  String get rectificativaSeriesPrefix;
+
+  /// No description provided for @rectificativaLineItems.
+  ///
+  /// In es, this message translates to:
+  /// **'Líneas de detalle'**
+  String get rectificativaLineItems;
+
+  /// No description provided for @rectificativaIssue.
+  ///
+  /// In es, this message translates to:
+  /// **'Emitir Rectificativa'**
+  String get rectificativaIssue;
+
+  /// No description provided for @invoiceTypeR1Label.
+  ///
+  /// In es, this message translates to:
+  /// **'R1 — Rectificativa'**
+  String get invoiceTypeR1Label;
+
+  /// No description provided for @invoiceTypeR5Label.
+  ///
+  /// In es, this message translates to:
+  /// **'R5 — Rectificativa simplificada'**
+  String get invoiceTypeR5Label;
+
+  /// No description provided for @hashChainWarningTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Alerta de cadena hash'**
+  String get hashChainWarningTitle;
+
+  /// No description provided for @hashChainWarningBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Problema de integridad en la cadena de facturas detectado en {count} series. Contacta con soporte.'**
+  String hashChainWarningBody(String count);
+
+  /// No description provided for @ok.
+  ///
+  /// In es, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @catalogCategoryPreview.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría'**
+  String get catalogCategoryPreview;
+
+  /// No description provided for @posF1ClientRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'El total supera 3.000 €. Se requiere un cliente para factura F1.'**
+  String get posF1ClientRequired;
+
+  /// No description provided for @validationInvalidNif.
+  ///
+  /// In es, this message translates to:
+  /// **'NIF/CIF/NIE no válido'**
+  String get validationInvalidNif;
+
+  /// No description provided for @validationInvalidPostalCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código postal no válido'**
+  String get validationInvalidPostalCode;
+
+  /// No description provided for @validationPostalCodeProvinceMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'El CP no coincide con la provincia'**
+  String get validationPostalCodeProvinceMismatch;
+
+  /// No description provided for @validationMaxLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} caracteres'**
+  String validationMaxLength(String max);
+
+  /// No description provided for @validationMaxDecimals.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} decimales'**
+  String validationMaxDecimals(String max);
+
+  /// No description provided for @validationPositiveAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe ser mayor que 0'**
+  String get validationPositiveAmount;
 }
 
 class _AppLocalizationsDelegate
@@ -982,7 +1408,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['es'].contains(locale.languageCode);
+      <String>['ca', 'en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -991,6 +1417,10 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ca':
+      return AppLocalizationsCa();
+    case 'en':
+      return AppLocalizationsEn();
     case 'es':
       return AppLocalizationsEs();
   }
