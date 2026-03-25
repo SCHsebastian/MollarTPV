@@ -32,7 +32,7 @@ void main() {
         street: 'Calle Mayor 1',
         postalCode: '46001',
         city: 'Valencia',
-        province: 'Valencia',
+        province: Province.fromCode('46'),
       );
 
       expect(client.street, 'Calle Mayor 1');

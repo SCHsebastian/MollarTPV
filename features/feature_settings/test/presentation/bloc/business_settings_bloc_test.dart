@@ -32,7 +32,7 @@ void main() {
     street: 'Calle Mayor 1',
     postalCode: '28001',
     city: 'Madrid',
-    province: 'Madrid',
+    province: Province.fromCode('28')!,
     invoiceSeriesPrefix: 'FAC',
     installationNumber: '001',
     softwareId: 'MOLLAR-TPV-001',
@@ -106,24 +106,24 @@ void main() {
   // ---------------------------------------------------------------------------
 
   group('BusinessSettingsSaveRequested', () {
-    const saveEventWithValidNif = BusinessSettingsSaveRequested(
+    final saveEventWithValidNif = BusinessSettingsSaveRequested(
       nif: '12345678Z',
       nombreRazon: 'Test Business SL',
       street: 'Calle Mayor 1',
       postalCode: '28001',
       city: 'Madrid',
-      province: 'Madrid',
+      province: Province.fromCode('28')!,
       invoiceSeriesPrefix: 'FAC',
       installationNumber: '001',
     );
 
-    const saveEventWithInvalidNif = BusinessSettingsSaveRequested(
+    final saveEventWithInvalidNif = BusinessSettingsSaveRequested(
       nif: 'INVALID',
       nombreRazon: 'Test Business SL',
       street: 'Calle Mayor 1',
       postalCode: '28001',
       city: 'Madrid',
-      province: 'Madrid',
+      province: Province.fromCode('28')!,
       invoiceSeriesPrefix: 'FAC',
       installationNumber: '001',
     );

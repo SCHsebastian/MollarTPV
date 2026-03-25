@@ -42,7 +42,7 @@ void main() {
     street: 'Calle Mayor 1',
     postalCode: '28001',
     city: 'Madrid',
-    province: 'Madrid',
+    province: Province.fromCode('28'),
   );
 
   final testClients = [testClient];
@@ -164,13 +164,13 @@ void main() {
             .thenAnswer((_) async => Right(testClients));
       },
       build: buildBloc,
-      act: (bloc) => bloc.add(const ClientEvent.createRequested(
+      act: (bloc) => bloc.add(ClientEvent.createRequested(
         nif: '12345678Z',
         name: 'Test Client',
         street: 'Calle Mayor 1',
         postalCode: '28001',
         city: 'Madrid',
-        province: 'Madrid',
+        province: Province.fromCode('28'),
       )),
       expect: () => [
         const ClientLoading(),

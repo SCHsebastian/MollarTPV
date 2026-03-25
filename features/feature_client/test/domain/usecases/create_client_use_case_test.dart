@@ -133,19 +133,19 @@ void main() {
         street: 'Calle Principal 123',
         postalCode: '07001',
         city: 'Palma',
-        province: 'Islas Baleares',
+        province: Province.fromCode('07'),
       );
       when(() => mockRepository.createClient(any()))
           .thenAnswer((_) async => Right(testClient));
 
       await useCase(
-        const CreateClientParams(
+        CreateClientParams(
           nif: '12345678Z',
           name: 'Test Client',
           street: '  Calle Principal 123  ',
           postalCode: '07001',
           city: 'Palma',
-          province: 'Islas Baleares',
+          province: Province.fromCode('07'),
         ),
       );
 
@@ -156,7 +156,7 @@ void main() {
       expect(captured.street, 'Calle Principal 123');
       expect(captured.postalCode, '07001');
       expect(captured.city, 'Palma');
-      expect(captured.province, 'Islas Baleares');
+      expect(captured.province, Province.fromCode('07'));
     });
   });
 }

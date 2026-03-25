@@ -166,20 +166,20 @@ void main() {
         street: 'Calle Nueva 456',
         postalCode: '07002',
         city: 'Palma',
-        province: 'Islas Baleares',
+        province: Province.fromCode('07'),
       );
       when(() => mockRepository.updateClient(any()))
           .thenAnswer((_) async => Right(testClient));
 
       await useCase(
-        const UpdateClientParams(
+        UpdateClientParams(
           id: '123',
           nif: '12345678Z',
           name: 'Updated Client',
           street: '  Calle Nueva 456  ',
           postalCode: '07002',
           city: 'Palma',
-          province: 'Islas Baleares',
+          province: Province.fromCode('07'),
         ),
       );
 
@@ -190,7 +190,7 @@ void main() {
       expect(captured.street, 'Calle Nueva 456');
       expect(captured.postalCode, '07002');
       expect(captured.city, 'Palma');
-      expect(captured.province, 'Islas Baleares');
+      expect(captured.province, Province.fromCode('07'));
     });
   });
 }

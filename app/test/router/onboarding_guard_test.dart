@@ -18,7 +18,7 @@ BusinessConfig _makeConfig() {
     street: 'Calle Test 1',
     postalCode: '08001',
     city: 'Barcelona',
-    province: 'Barcelona',
+    province: Province.fromCode('08')!,
     invoiceSeriesPrefix: 'T',
     installationNumber: '001',
     softwareId: 'SW001',
