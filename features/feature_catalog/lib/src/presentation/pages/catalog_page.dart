@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -393,17 +394,23 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                 ),
               ),
               const SizedBox(height: 16),
-              TextFormField(
+              MollarTextField(
                 controller: _nameCtrl,
                 autofocus: true,
-                decoration: InputDecoration(
-                  labelText: context.l10n.catalogFieldCategoryName,
-                  prefixIcon: const Icon(Icons.label_outline),
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty)
-                        ? context.l10n.catalogValidationNameRequired
-                        : null,
+                label: context.l10n.catalogFieldCategoryName,
+                prefixIcon: Icons.label_outline,
+                validator: (String? v) =>
+                    validateRequired(
+                      v,
+                      errorMessage:
+                          context.l10n.catalogValidationNameRequired,
+                    ) ??
+                    validateMaxLength(
+                      v,
+                      max: 50,
+                      errorMessage: context.l10n.validationMaxLength('50'),
+                    ),
+                textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 20),
@@ -476,7 +483,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                     ),
                     child: Text(
                       _nameCtrl.text.trim().isEmpty
-                          ? 'Category'
+                          ? context.l10n.catalogCategoryPreview
                           : _nameCtrl.text.trim(),
                       style: TextStyle(
                         color: _selectedColor.computeLuminance() > 0.4
@@ -882,6 +889,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   late final TextEditingController _ticketNameCtrl;
   late final TextEditingController _pvpCtrl;
   late final TextEditingController _barcodeCtrl;
+  late final FocusNode _nameFocus;
+  late final FocusNode _ticketNameFocus;
+  late final FocusNode _pvpFocus;
+  late final FocusNode _barcodeFocus;
   late IvaType _selectedIvaType;
   String? _selectedCategoryId;
   String? _imagePath;
@@ -902,6 +913,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       text: prod != null ? prod.pvp.toStringAsFixed(2) : '',
     );
     _barcodeCtrl = TextEditingController(text: prod?.barcode ?? '');
+    _nameFocus = FocusNode();
+    _ticketNameFocus = FocusNode();
+    _pvpFocus = FocusNode();
+    _barcodeFocus = FocusNode();
     _selectedIvaType = prod?.ivaType ?? IvaType.general;
     _selectedCategoryId = prod?.categoryId;
     _imagePath = prod?.imagePath;
@@ -913,6 +928,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
     _ticketNameCtrl.dispose();
     _pvpCtrl.dispose();
     _barcodeCtrl.dispose();
+    _nameFocus.dispose();
+    _ticketNameFocus.dispose();
+    _pvpFocus.dispose();
+    _barcodeFocus.dispose();
     super.dispose();
   }
 
@@ -984,67 +1003,87 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 const SizedBox(height: 16),
 
                 // Name
-                TextFormField(
+                MollarTextField(
                   controller: _nameCtrl,
+                  focusNode: _nameFocus,
                   autofocus: true,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.catalogFieldProductName,
-                    prefixIcon: const Icon(Icons.inventory_2_outlined),
-                  ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? context.l10n.catalogValidationNameRequired
-                      : null,
+                  label: context.l10n.catalogFieldProductName,
+                  prefixIcon: Icons.inventory_2_outlined,
+                  validator: (String? v) =>
+                      validateRequired(
+                        v,
+                        errorMessage:
+                            context.l10n.catalogValidationNameRequired,
+                      ) ??
+                      validateMaxLength(
+                        v,
+                        max: 100,
+                        errorMessage: context.l10n.validationMaxLength('100'),
+                      ),
+                  textInputAction: TextInputAction.next,
                   onChanged: (_) => setState(() {}),
+                  onFieldSubmitted: (_) => _ticketNameFocus.requestFocus(),
                 ),
                 const SizedBox(height: 12),
 
                 // Ticket name
-                TextFormField(
+                MollarTextField(
                   controller: _ticketNameCtrl,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.catalogFieldTicketName,
-                    hintText: _nameCtrl.text.trim().isEmpty
-                        ? context.l10n.catalogFieldTicketNameHint
-                        : context.l10n.catalogFieldTicketNameHintWithName(
-                            _nameCtrl.text.trim(),
-                          ),
-                    prefixIcon: const Icon(Icons.receipt_outlined),
+                  focusNode: _ticketNameFocus,
+                  label: context.l10n.catalogFieldTicketName,
+                  hintText: _nameCtrl.text.trim().isEmpty
+                      ? context.l10n.catalogFieldTicketNameHint
+                      : context.l10n.catalogFieldTicketNameHintWithName(
+                          _nameCtrl.text.trim(),
+                        ),
+                  prefixIcon: Icons.receipt_outlined,
+                  validator: (String? v) => validateMaxLength(
+                    v,
+                    max: 40,
+                    errorMessage: context.l10n.validationMaxLength('40'),
                   ),
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _pvpFocus.requestFocus(),
                 ),
                 const SizedBox(height: 12),
 
                 // PVP
-                TextFormField(
+                MollarTextField(
                   controller: _pvpCtrl,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.catalogFieldPvp,
-                    prefixIcon: const Icon(Icons.euro),
-                    prefixText: '€ ',
-                  ),
+                  focusNode: _pvpFocus,
+                  label: context.l10n.catalogFieldPvp,
+                  prefixIcon: Icons.euro,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
-                      return context.l10n.catalogValidationPriceRequired;
-                    }
-                    final parsed =
-                        double.tryParse(v.replaceAll(',', '.')) ?? -1;
-                    if (parsed <= 0) {
-                      return context.l10n.catalogValidationPricePositive;
-                    }
-                    return null;
-                  },
+                  inputFormatters: const [CurrencyInputFormatter()],
+                  textInputAction: TextInputAction.next,
+                  validator: (String? v) =>
+                      validateRequired(
+                        v,
+                        errorMessage:
+                            context.l10n.catalogValidationPriceRequired,
+                      ) ??
+                      validatePositiveAmount(
+                        v,
+                        errorMessage:
+                            context.l10n.catalogValidationPricePositive,
+                      ) ??
+                      validateMaxDecimals(
+                        v,
+                        max: 2,
+                        errorMessage:
+                            context.l10n.validationMaxDecimals('2'),
+                      ),
+                  onFieldSubmitted: (_) => _barcodeFocus.requestFocus(),
                 ),
                 const SizedBox(height: 12),
 
                 // IVA type
-                DropdownButtonFormField<IvaType>(
-                  initialValue: _selectedIvaType,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.catalogFieldIvaType,
-                    prefixIcon: const Icon(Icons.percent),
-                  ),
+                MollarDropdownField<IvaType>(
+                  label: context.l10n.catalogFieldIvaType,
+                  value: _selectedIvaType,
+                  prefixIcon: Icons.percent,
                   items: IvaType.values.map((type) {
                     final label = switch (type) {
                       IvaType.general => context.l10n.catalogIvaGeneral,
@@ -1062,12 +1101,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
 
                 // Category
                 if (widget.categories.isNotEmpty) ...[
-                  DropdownButtonFormField<String?>(
-                    initialValue: _selectedCategoryId,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.catalogFieldCategory,
-                      prefixIcon: const Icon(Icons.category_outlined),
-                    ),
+                  MollarDropdownField<String?>(
+                    label: context.l10n.catalogFieldCategory,
+                    value: _selectedCategoryId,
+                    prefixIcon: Icons.category_outlined,
                     items: [
                       DropdownMenuItem(
                         child: Text(context.l10n.catalogNoCategory),
@@ -1099,12 +1136,18 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                 ],
 
                 // Barcode
-                TextFormField(
+                MollarTextField(
                   controller: _barcodeCtrl,
-                  decoration: InputDecoration(
-                    labelText: context.l10n.catalogFieldBarcode,
-                    prefixIcon: const Icon(Icons.barcode_reader),
+                  focusNode: _barcodeFocus,
+                  label: context.l10n.catalogFieldBarcode,
+                  prefixIcon: Icons.barcode_reader,
+                  validator: (String? v) => validateMaxLength(
+                    v,
+                    max: 50,
+                    errorMessage: context.l10n.validationMaxLength('50'),
                   ),
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
                 ),
               ],
             ),
