@@ -218,7 +218,12 @@ class _TwoColumnLayout extends StatelessWidget {
             Expanded(
               flex: 5,
               child: (state.activeMethod == PaymentMethod.cash || isSplitMode)
-                  ? _NumpadSection(state: state, isSplitMode: isSplitMode)
+                  ? SingleChildScrollView(
+                      child: _NumpadSection(
+                        state: state,
+                        isSplitMode: isSplitMode,
+                      ),
+                    )
                   : const SizedBox.shrink(),
             ),
           ],
