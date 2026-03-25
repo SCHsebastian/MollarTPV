@@ -6,9 +6,13 @@ import 'package:feature_pos/feature_pos.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
+import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
+import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
 
@@ -66,4 +70,20 @@ Future<void> initDependencies({
         verifyHashChain: sl<VerifyHashChainUseCase>(),
       ),
     );
+
+  // --- Dev: Seed Service (dev mode only) ---
+  if (config.environment == AppEnvironment.dev) {
+    sl
+      ..registerLazySingleton(
+        () => SeedService(
+          businessConfigRepository: sl<BusinessConfigRepository>(),
+          categoryRepository: sl<CategoryRepository>(),
+          productRepository: sl<ProductRepository>(),
+          clientRepository: sl<ClientRepository>(),
+        ),
+      )
+      ..registerFactory(
+        () => DevSeedBloc(seedService: sl<SeedService>()),
+      );
+  }
 }
