@@ -36,7 +36,7 @@ Future<void> bootstrap(AppEnvironment environment) async {
 
   final guard = sl<OnboardingGuard>();
   await guard.check();
-  AppRouter.init(guard);
+  AppRouter.init(guard, config: sl<EnvironmentConfig>());
 
   runApp(App(preferences: prefs));
 }
