@@ -164,7 +164,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(state.copyWith(
       navigateToClientPicker: false,
       checkoutError: state.f1Required
-          ? 'Total exceeds €3,000. A client is required for F1 invoice.'
+          ? 'El total supera 3.000 €. Se requiere un cliente para factura F1.'
           : null,
     ));
   }

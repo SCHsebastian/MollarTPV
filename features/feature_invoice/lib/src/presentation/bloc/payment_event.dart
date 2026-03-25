@@ -38,4 +38,8 @@ sealed class PaymentEvent with _$PaymentEvent {
 
   /// Numpad clear.
   const factory PaymentEvent.clearPressed() = PaymentClearPressed;
+
+  /// User pressed the confirm button. The Bloc creates the final
+  /// entries and emits [PaymentState.confirmedEntries].
+  const factory PaymentEvent.confirmPressed() = PaymentConfirmPressed;
 }

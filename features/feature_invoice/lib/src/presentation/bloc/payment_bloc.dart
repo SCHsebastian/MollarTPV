@@ -6,6 +6,9 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// BLoC that manages payment method selection, amount entry, split payments,
 /// and change calculation for the POS checkout bottom sheet.
+///
+/// All business logic (entry creation, confirmation) lives here.
+/// The UI only dispatches events and reads state.
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   PaymentBloc({required double total})
       : super(PaymentState(total: total)) {
@@ -19,6 +22,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     on<PaymentDigitPressed>(_onDigitPressed);
     on<PaymentBackspacePressed>(_onBackspace);
     on<PaymentClearPressed>(_onClear);
+    on<PaymentConfirmPressed>(_onConfirmPressed);
   }
 
   void _onMethodSelected(
@@ -44,45 +48,22 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     PaymentQuickAmountPressed event,
     Emitter<PaymentState> emit,
   ) {
-    if (state.isSplitMode) {
-      // In split mode, populate current input so the user can review/confirm.
-      emit(state.copyWith(
-        currentInput: event.amount.toStringAsFixed(2),
-      ));
-    } else {
-      // In single-method mode, create the entry directly.
-      final entry = PaymentEntry(
-        method: state.activeMethod,
-        amount: event.amount,
-      );
-      emit(state.copyWith(
-        entries: [...state.entries, entry],
-        currentInput: '',
-      ));
-    }
+    // Populate current input so the user can review before confirming.
+    emit(state.copyWith(
+      currentInput: event.amount.toStringAsFixed(2),
+    ));
   }
 
   void _onExactAmount(
     PaymentExactAmountPressed event,
     Emitter<PaymentState> emit,
   ) {
-    final remaining = state.remaining;
+    final remaining = state.isSplitMode ? state.remaining : state.total;
     if (remaining <= 0) return;
 
-    if (state.isSplitMode) {
-      emit(state.copyWith(
-        currentInput: remaining.toStringAsFixed(2),
-      ));
-    } else {
-      final entry = PaymentEntry(
-        method: state.activeMethod,
-        amount: remaining,
-      );
-      emit(state.copyWith(
-        entries: [...state.entries, entry],
-        currentInput: '',
-      ));
-    }
+    emit(state.copyWith(
+      currentInput: remaining.toStringAsFixed(2),
+    ));
   }
 
   void _onRestAmount(
@@ -120,6 +101,34 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     emit(state.copyWith(entries: entries));
   }
 
+  /// Creates the final payment entries and signals the UI to pop.
+  ///
+  /// - **Cash mode**: creates a single cash entry from [currentInput].
+  /// - **Card mode**: creates a single card entry for the full total.
+  /// - **Split mode**: uses the already-confirmed [entries].
+  void _onConfirmPressed(
+    PaymentConfirmPressed event,
+    Emitter<PaymentState> emit,
+  ) {
+    if (state.isSplitMode) {
+      if (!state.canConfirmSplit) return;
+      emit(state.copyWith(confirmedEntries: state.entries));
+      return;
+    }
+
+    // Non-split: create a single entry for the active method.
+    final amount = state.activeMethod == PaymentMethod.card
+        ? state.total
+        : state.currentAmount;
+    if (amount <= 0) return;
+
+    final entry = PaymentEntry(
+      method: state.activeMethod,
+      amount: amount,
+    );
+    emit(state.copyWith(confirmedEntries: [entry]));
+  }
+
   void _onDigitPressed(
     PaymentDigitPressed event,
     Emitter<PaymentState> emit,
@@ -127,7 +136,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     var input = state.currentInput;
 
     if (event.digit == '.') {
-      if (input.contains('.')) return; // already has a decimal point
+      if (input.contains('.')) return;
       if (input.isEmpty) input = '0';
       emit(state.copyWith(currentInput: '$input.'));
       return;

@@ -80,7 +80,7 @@ class _DetailBody extends StatelessWidget {
       InvoiceStatus.issued => colors.primary,
       InvoiceStatus.paid => Colors.green,
       InvoiceStatus.annulled => colors.error,
-      InvoiceStatus.corrected => Colors.amber.shade700,
+      InvoiceStatus.corrected => colors.tertiary,
     };
   }
 
@@ -103,8 +103,8 @@ class _DetailBody extends StatelessWidget {
                   switch (invoice.invoiceType) {
                     InvoiceType.f1 => context.l10n.invoiceTypeF1Full,
                     InvoiceType.f2 => context.l10n.invoiceTypeF2Full,
-                    InvoiceType.r1 => 'Rectificativa (R1)',
-                    InvoiceType.r5 => 'Rectificativa (R5)',
+                    InvoiceType.r1 => context.l10n.invoiceTypeR1Full,
+                    InvoiceType.r5 => context.l10n.invoiceTypeR5Full,
                   },
                 ),
               ),
@@ -152,7 +152,7 @@ class _DetailBody extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'This invoice has been voided',
+                      context.l10n.invoiceVoided,
                       style: TextStyle(
                         color:
                             Theme.of(context).colorScheme.onErrorContainer,
@@ -171,16 +171,26 @@ class _DetailBody extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
+                color: Theme.of(context).colorScheme.tertiaryContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.edit_note, color: Colors.amber.shade700),
+                  Icon(
+                    Icons.edit_note,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onTertiaryContainer,
+                  ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'This invoice has been corrected by a rectificativa',
+                      context.l10n.invoiceCorrected,
+                      style: TextStyle(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onTertiaryContainer,
+                      ),
                     ),
                   ),
                 ],
@@ -311,7 +321,7 @@ class _DetailBody extends StatelessWidget {
             const Divider(),
             const SizedBox(height: 8),
             Text(
-              'Payment',
+              context.l10n.invoicePayment,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
@@ -331,7 +341,9 @@ class _DetailBody extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          p.method == PaymentMethod.cash ? 'Cash' : 'Card',
+                          p.method == PaymentMethod.cash
+                              ? context.l10n.paymentCash
+                              : context.l10n.paymentCard,
                         ),
                       ],
                     ),
@@ -354,7 +366,7 @@ class _DetailBody extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _printInvoice(context),
                 icon: const Icon(Icons.print),
-                label: const Text('Print'),
+                label: Text(context.l10n.invoicePrint),
               ),
             ),
             const SizedBox(height: 8),
@@ -390,9 +402,9 @@ class _DetailBody extends StatelessWidget {
                   );
                 },
                 icon: const Icon(Icons.edit_note),
-                label: const Text('Rectify'),
+                label: Text(context.l10n.invoiceRectify),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.amber.shade700,
+                  foregroundColor: Theme.of(context).colorScheme.tertiary,
                 ),
               ),
             ),
@@ -405,7 +417,7 @@ class _DetailBody extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _printInvoice(context),
                 icon: const Icon(Icons.print),
-                label: const Text('Print'),
+                label: Text(context.l10n.invoicePrint),
               ),
             ),
             const SizedBox(height: 8),

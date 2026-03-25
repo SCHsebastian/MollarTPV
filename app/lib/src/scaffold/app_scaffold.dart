@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
@@ -56,16 +57,15 @@ class _AppScaffoldState extends State<AppScaffold> {
       final count = brokenChains.length;
       unawaited(showDialog<void>(
         context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Hash Chain Warning'),
+        builder: (dialogContext) => AlertDialog(
+          title: Text(dialogContext.l10n.hashChainWarningTitle),
           content: Text(
-            'Invoice chain integrity issue detected in '
-            '$count series. Please contact support.',
+            dialogContext.l10n.hashChainWarningBody(count.toString()),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('OK'),
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(dialogContext.l10n.ok),
             ),
           ],
         ),

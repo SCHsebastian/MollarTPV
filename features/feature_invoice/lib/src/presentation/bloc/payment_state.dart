@@ -12,6 +12,10 @@ abstract class PaymentState with _$PaymentState {
     @Default([]) List<PaymentEntry> entries,
     @Default('') String currentInput,
     @Default(false) bool isSplitMode,
+
+    /// When non-null the payment has been confirmed and the UI should
+    /// pop with these entries.
+    List<PaymentEntry>? confirmedEntries,
   }) = _PaymentState;
 
   const PaymentState._();
@@ -26,29 +30,36 @@ abstract class PaymentState with _$PaymentState {
   double get totalPaid =>
       entries.fold(0.0, (double s, PaymentEntry e) => s + e.amount);
 
-  /// How much is still owed.
+  /// How much is still owed (from confirmed entries only).
   double get remaining => total - totalPaid;
 
-  /// Change due to the customer (cash only; card never gives change).
-  ///
-  /// Only meaningful when [canConfirm] is true. Calculates cash tendered
-  /// minus the portion of the total that cash must cover (total minus
-  /// non-cash).
-  double get change {
-    if (!canConfirm) return 0;
+  // ── Cash mode (non-split) helpers ──────────────────────────────────────
+
+  /// In cash mode the numpad input is the tendered amount.
+  /// Confirm is enabled when tendered >= total.
+  bool get canConfirmCash => currentAmount >= total - 0.001;
+
+  /// Change due when paying cash (tendered minus total).
+  double get cashChange {
+    if (!canConfirmCash) return 0;
+    return currentAmount - total;
+  }
+
+  // ── Split mode helpers ─────────────────────────────────────────────────
+
+  /// Whether all confirmed split entries fully cover the total.
+  bool get canConfirmSplit => remaining <= 0.001;
+
+  /// Change due to the customer in split mode (cash entries only).
+  double get splitChange {
+    if (!canConfirmSplit) return 0;
     final cashTotal = entries
         .where((PaymentEntry e) => e.method == PaymentMethod.cash)
         .fold(0.0, (double s, PaymentEntry e) => s + e.amount);
-    // No cash tendered means no cash change possible.
     if (cashTotal == 0) return 0;
     final nonCashTotal = totalPaid - cashTotal;
-    // The portion of the bill that cash must cover.
     final cashOwed = total - nonCashTotal;
     final changeAmount = cashTotal - cashOwed;
     return changeAmount < 0 ? 0 : changeAmount;
   }
-
-  /// Whether the total has been fully covered (within floating-point
-  /// tolerance.
-  bool get canConfirm => remaining <= 0.001;
 }

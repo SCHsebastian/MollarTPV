@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// The three tabs available in the payment bottom sheet.
 enum _PaymentTab { cash, card, split }
@@ -26,9 +27,6 @@ class PaymentBottomSheet extends StatelessWidget {
   final double total;
 
   /// Shows the payment sheet adaptively.
-  ///
-  /// - Width > 900 → centred [Dialog].
-  /// - Otherwise → modal bottom sheet.
   static Future<List<PaymentEntry>?> show(
     BuildContext context,
     double total,
@@ -38,8 +36,9 @@ class PaymentBottomSheet extends StatelessWidget {
       return showDialog<List<PaymentEntry>>(
         context: context,
         builder: (_) => Dialog(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600, maxHeight: 500),
+          child: FractionallySizedBox(
+            widthFactor: 0.6,
+            heightFactor: 0.85,
             child: PaymentBottomSheet(total: total),
           ),
         ),
@@ -49,12 +48,9 @@ class PaymentBottomSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        initialChildSize: 0.85,
-        maxChildSize: 0.95,
-        minChildSize: 0.5,
-        expand: false,
-        builder: (_, __) => PaymentBottomSheet(total: total),
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.92,
+        child: PaymentBottomSheet(total: total),
       ),
     );
   }
@@ -85,7 +81,6 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
   void _selectTab(_PaymentTab tab) {
     setState(() => _activeTab = tab);
 
-    // Keep the bloc's activeMethod in sync for the two "real" methods.
     final bloc = context.read<PaymentBloc>();
     switch (tab) {
       case _PaymentTab.cash:
@@ -93,7 +88,6 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
       case _PaymentTab.card:
         bloc.add(const PaymentEvent.methodSelected(PaymentMethod.card));
       case _PaymentTab.split:
-        // Split mode: default active method stays cash until user changes it.
         bloc.add(const PaymentEvent.methodSelected(PaymentMethod.cash));
     }
   }
@@ -102,39 +96,41 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<PaymentBloc, PaymentState>(
-      builder: (context, state) {
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 600;
+    return BlocListener<PaymentBloc, PaymentState>(
+      listenWhen: (prev, curr) => curr.confirmedEntries != null,
+      listener: (context, state) {
+        Navigator.of(context).pop(state.confirmedEntries);
+      },
+      child: BlocBuilder<PaymentBloc, PaymentState>(
+        builder: (context, state) {
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 600;
 
-            final leftPanel = _LeftPanel(
-              state: state,
-              activeTab: _activeTab,
-              isSplitMode: _isSplitMode,
-              onTabSelected: _selectTab,
-              onConfirm: () =>
-                  Navigator.of(context).pop(state.entries),
-            );
+              final leftPanel = _LeftPanel(
+                state: state,
+                activeTab: _activeTab,
+                isSplitMode: _isSplitMode,
+                onTabSelected: _selectTab,
+              );
 
-            if (!isWide) {
-              // ── Phone: single column ──────────────────────────────────────
-              return _SingleColumnLayout(
+              if (!isWide) {
+                return _SingleColumnLayout(
+                  state: state,
+                  isSplitMode: _isSplitMode,
+                  leftPanel: leftPanel,
+                );
+              }
+
+              return _TwoColumnLayout(
                 state: state,
                 isSplitMode: _isSplitMode,
                 leftPanel: leftPanel,
               );
-            }
-
-            // ── Tablet / desktop: two columns ─────────────────────────────
-            return _TwoColumnLayout(
-              state: state,
-              isSplitMode: _isSplitMode,
-              leftPanel: leftPanel,
-            );
-          },
-        );
-      },
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -176,7 +172,6 @@ class _SingleColumnLayout extends StatelessWidget {
               ),
             ),
             leftPanel,
-            // Numpad only for cash and split modes.
             if (state.activeMethod == PaymentMethod.cash || isSplitMode) ...[
               const SizedBox(height: 16),
               _NumpadSection(state: state, isSplitMode: isSplitMode),
@@ -205,36 +200,37 @@ class _TwoColumnLayout extends StatelessWidget {
       borderRadius: const BorderRadius.all(Radius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Left: total, method tabs, split entries, confirm button.
-            Expanded(
-              flex: 5,
-              child: SingleChildScrollView(child: leftPanel),
-            ),
-            const SizedBox(width: 24),
-            // Right: numpad (hidden for card-only mode).
-            Expanded(
-              flex: 5,
-              child: (state.activeMethod == PaymentMethod.cash || isSplitMode)
-                  ? SingleChildScrollView(
+        child: _showNumpad
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 5,
+                    child: SingleChildScrollView(child: leftPanel),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    flex: 5,
+                    child: SingleChildScrollView(
                       child: _NumpadSection(
                         state: state,
                         isSplitMode: isSplitMode,
                       ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
-        ),
+                    ),
+                  ),
+                ],
+              )
+            : SingleChildScrollView(child: leftPanel),
       ),
     );
   }
+
+  bool get _showNumpad =>
+      state.activeMethod == PaymentMethod.cash || isSplitMode;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Left panel: total, method tabs, split list, confirm button.
+// Left panel: total, method tabs, mode content.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _LeftPanel extends StatelessWidget {
@@ -243,14 +239,12 @@ class _LeftPanel extends StatelessWidget {
     required this.activeTab,
     required this.isSplitMode,
     required this.onTabSelected,
-    required this.onConfirm,
   });
 
   final PaymentState state;
   final _PaymentTab activeTab;
   final bool isSplitMode;
   final ValueChanged<_PaymentTab> onTabSelected;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -260,8 +254,7 @@ class _LeftPanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── Total display ─────────────────────────────────────────────────
-        Text('Total', style: theme.textTheme.labelLarge),
+        Text(context.l10n.paymentTotal, style: theme.textTheme.labelLarge),
         Text(
           '${state.total.toStringAsFixed(2)} \u20AC',
           style: theme.textTheme.displaySmall?.copyWith(
@@ -271,23 +264,22 @@ class _LeftPanel extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // ── Method tabs ───────────────────────────────────────────────────
         SegmentedButton<_PaymentTab>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: _PaymentTab.cash,
               icon: Icon(Icons.payments_outlined),
-              label: Text('Cash'),
+              label: Text(context.l10n.paymentCash),
             ),
             ButtonSegment(
               value: _PaymentTab.card,
               icon: Icon(Icons.credit_card_outlined),
-              label: Text('Card'),
+              label: Text(context.l10n.paymentCard),
             ),
             ButtonSegment(
               value: _PaymentTab.split,
               icon: Icon(Icons.call_split_outlined),
-              label: Text('Split'),
+              label: Text(context.l10n.paymentSplit),
             ),
           ],
           selected: {activeTab},
@@ -295,19 +287,14 @@ class _LeftPanel extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // ── Card mode: single confirm button ──────────────────────────────
         if (activeTab == _PaymentTab.card) ...[
-          _CardModeContent(state: state, onConfirm: onConfirm),
+          _CardModeContent(state: state),
         ],
-
-        // ── Split mode: entry list + add button ───────────────────────────
         if (activeTab == _PaymentTab.split) ...[
-          _SplitModeContent(state: state, onConfirm: onConfirm),
+          _SplitModeContent(state: state),
         ],
-
-        // ── Cash mode: summary + confirm ──────────────────────────────────
         if (activeTab == _PaymentTab.cash) ...[
-          _CashModeContent(state: state, onConfirm: onConfirm),
+          _CashModeContent(state: state),
         ],
       ],
     );
@@ -315,21 +302,20 @@ class _LeftPanel extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Mode-specific content widgets
+// Mode-specific content widgets — only read state, dispatch events.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _CashModeContent extends StatelessWidget {
-  const _CashModeContent({required this.state, required this.onConfirm});
+  const _CashModeContent({required this.state});
 
   final PaymentState state;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final canConfirm = state.canConfirm;
-    final change = state.change;
+    final canConfirm = state.canConfirmCash;
+    final change = state.cashChange;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -345,7 +331,7 @@ class _CashModeContent extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Change',
+                  context.l10n.paymentChange,
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.onPrimaryContainer,
                   ),
@@ -363,16 +349,18 @@ class _CashModeContent extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         FilledButton.icon(
-          onPressed: canConfirm ? onConfirm : null,
+          onPressed: canConfirm
+              ? () => context
+                  .read<PaymentBloc>()
+                  .add(const PaymentEvent.confirmPressed())
+              : null,
           icon: const Icon(Icons.check_circle_outline),
           label: Text(
             canConfirm
-                ? 'Confirm — Change: ${change.toStringAsFixed(2)}\u20AC'
-                : 'Enter amount',
-          ),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            textStyle: const TextStyle(fontSize: 16),
+                ? context.l10n.paymentConfirmChange(
+                    change.toStringAsFixed(2),
+                  )
+                : context.l10n.paymentEnterAmount,
           ),
         ),
       ],
@@ -381,10 +369,9 @@ class _CashModeContent extends StatelessWidget {
 }
 
 class _CardModeContent extends StatelessWidget {
-  const _CardModeContent({required this.state, required this.onConfirm});
+  const _CardModeContent({required this.state});
 
   final PaymentState state;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -398,7 +385,7 @@ class _CardModeContent extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Card payment',
+                  context.l10n.paymentCardPayment,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text(
@@ -413,22 +400,11 @@ class _CardModeContent extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         FilledButton.icon(
-          onPressed: () {
-            // Card payment: create a card entry for the full total, then
-            // confirm.
-            context.read<PaymentBloc>().add(
-              const PaymentEvent.exactAmountPressed(),
-            );
-            // Use a post-frame callback so the bloc has time to update before
-            // we pop.
-            WidgetsBinding.instance.addPostFrameCallback((_) => onConfirm());
-          },
+          onPressed: () => context
+              .read<PaymentBloc>()
+              .add(const PaymentEvent.confirmPressed()),
           icon: const Icon(Icons.credit_card),
-          label: const Text('Confirm Card Payment'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            textStyle: const TextStyle(fontSize: 16),
-          ),
+          label: Text(context.l10n.paymentConfirmCard),
         ),
       ],
     );
@@ -436,10 +412,9 @@ class _CardModeContent extends StatelessWidget {
 }
 
 class _SplitModeContent extends StatelessWidget {
-  const _SplitModeContent({required this.state, required this.onConfirm});
+  const _SplitModeContent({required this.state});
 
   final PaymentState state;
-  final VoidCallback onConfirm;
 
   @override
   Widget build(BuildContext context) {
@@ -447,23 +422,23 @@ class _SplitModeContent extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final bloc = context.read<PaymentBloc>();
     final remaining = state.remaining;
-    final canConfirm = state.canConfirm;
+    final canConfirm = state.canConfirmSplit;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // ── Remaining amount indicator ────────────────────────────────────
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Remaining', style: theme.textTheme.labelLarge),
+            Text(
+              context.l10n.paymentRemaining,
+              style: theme.textTheme.labelLarge,
+            ),
             Text(
               '${remaining.clamp(0, double.infinity).toStringAsFixed(2)}'
               ' \u20AC',
               style: theme.textTheme.titleMedium?.copyWith(
-                color: canConfirm
-                    ? colorScheme.primary
-                    : colorScheme.error,
+                color: canConfirm ? colorScheme.primary : colorScheme.error,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -471,13 +446,13 @@ class _SplitModeContent extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // ── Entry list ────────────────────────────────────────────────────
         if (state.entries.isNotEmpty) ...[
           ...state.entries.asMap().entries.map((e) {
             final index = e.key;
             final entry = e.value;
-            final methodLabel =
-                entry.method == PaymentMethod.cash ? 'Cash' : 'Card';
+            final methodLabel = entry.method == PaymentMethod.cash
+                ? context.l10n.paymentCash
+                : context.l10n.paymentCard;
             return Card(
               margin: const EdgeInsets.only(bottom: 8),
               child: ListTile(
@@ -511,18 +486,17 @@ class _SplitModeContent extends StatelessWidget {
           const SizedBox(height: 8),
         ],
 
-        // ── Method selector for the next entry ───────────────────────────
         SegmentedButton<PaymentMethod>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: PaymentMethod.cash,
               icon: Icon(Icons.payments_outlined),
-              label: Text('Cash'),
+              label: Text(context.l10n.paymentCash),
             ),
             ButtonSegment(
               value: PaymentMethod.card,
               icon: Icon(Icons.credit_card_outlined),
-              label: Text('Card'),
+              label: Text(context.l10n.paymentCard),
             ),
           ],
           selected: {state.activeMethod},
@@ -531,37 +505,32 @@ class _SplitModeContent extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // ── Add entry button ──────────────────────────────────────────────
-        _AddEntryButton(state: state, bloc: bloc),
+        _AddEntryButton(state: state),
         const SizedBox(height: 12),
 
-        // ── Confirm button ────────────────────────────────────────────────
         FilledButton.icon(
-          onPressed: canConfirm ? onConfirm : null,
+          onPressed: canConfirm
+              ? () => bloc.add(const PaymentEvent.confirmPressed())
+              : null,
           icon: const Icon(Icons.check_circle_outline),
-          label: const Text('Confirm Split Payment'),
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            textStyle: const TextStyle(fontSize: 16),
-          ),
+          label: Text(context.l10n.paymentConfirmSplit),
         ),
       ],
     );
   }
 }
 
-/// Extracted to keep line lengths in check — shows the "Add Cash/Card X.XX€"
-/// outlined button used in split mode.
 class _AddEntryButton extends StatelessWidget {
-  const _AddEntryButton({required this.state, required this.bloc});
+  const _AddEntryButton({required this.state});
 
   final PaymentState state;
-  final PaymentBloc bloc;
 
   @override
   Widget build(BuildContext context) {
-    final methodLabel =
-        state.activeMethod == PaymentMethod.cash ? 'Cash' : 'Card';
+    final bloc = context.read<PaymentBloc>();
+    final methodLabel = state.activeMethod == PaymentMethod.cash
+        ? context.l10n.paymentCash
+        : context.l10n.paymentCard;
     final amtLabel = state.currentAmount.toStringAsFixed(2);
     final hasAmount = state.currentAmount > 0;
 
@@ -572,11 +541,8 @@ class _AddEntryButton extends StatelessWidget {
       icon: const Icon(Icons.add),
       label: Text(
         hasAmount
-            ? 'Add $methodLabel $amtLabel\u20AC'
-            : 'Enter amount above',
-      ),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(48),
+            ? context.l10n.paymentAddMethod(methodLabel, amtLabel)
+            : context.l10n.paymentEnterAmountAbove,
       ),
     );
   }
@@ -598,9 +564,9 @@ class _NumpadSection extends StatelessWidget {
 
     final label = isSplitMode
         ? (state.activeMethod == PaymentMethod.cash
-            ? 'Cash amount'
-            : 'Card amount')
-        : 'Cash tendered';
+            ? context.l10n.paymentCashAmount
+            : context.l10n.paymentCardAmount)
+        : context.l10n.paymentCashTendered;
 
     return PaymentNumpad(
       currentInput: state.currentInput,
@@ -609,7 +575,6 @@ class _NumpadSection extends StatelessWidget {
       onDigit: (d) => bloc.add(PaymentEvent.digitPressed(d)),
       onBackspace: () => bloc.add(const PaymentEvent.backspacePressed()),
       onClear: () => bloc.add(const PaymentEvent.clearPressed()),
-      onQuickAmount: (a) => bloc.add(PaymentEvent.quickAmountPressed(a)),
       onExact: () => bloc.add(const PaymentEvent.exactAmountPressed()),
       onRest: isSplitMode
           ? () => bloc.add(const PaymentEvent.restAmountPressed())

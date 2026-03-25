@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PaymentState {
 
- double get total; PaymentMethod get activeMethod; List<PaymentEntry> get entries; String get currentInput; bool get isSplitMode;
+ double get total; PaymentMethod get activeMethod; List<PaymentEntry> get entries; String get currentInput; bool get isSplitMode;/// When non-null the payment has been confirmed and the UI should
+/// pop with these entries.
+ List<PaymentEntry>? get confirmedEntries;
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +27,16 @@ $PaymentStateCopyWith<PaymentState> get copyWith => _$PaymentStateCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentState&&(identical(other.total, total) || other.total == total)&&(identical(other.activeMethod, activeMethod) || other.activeMethod == activeMethod)&&const DeepCollectionEquality().equals(other.entries, entries)&&(identical(other.currentInput, currentInput) || other.currentInput == currentInput)&&(identical(other.isSplitMode, isSplitMode) || other.isSplitMode == isSplitMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentState&&(identical(other.total, total) || other.total == total)&&(identical(other.activeMethod, activeMethod) || other.activeMethod == activeMethod)&&const DeepCollectionEquality().equals(other.entries, entries)&&(identical(other.currentInput, currentInput) || other.currentInput == currentInput)&&(identical(other.isSplitMode, isSplitMode) || other.isSplitMode == isSplitMode)&&const DeepCollectionEquality().equals(other.confirmedEntries, confirmedEntries));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,total,activeMethod,const DeepCollectionEquality().hash(entries),currentInput,isSplitMode);
+int get hashCode => Object.hash(runtimeType,total,activeMethod,const DeepCollectionEquality().hash(entries),currentInput,isSplitMode,const DeepCollectionEquality().hash(confirmedEntries));
 
 @override
 String toString() {
-  return 'PaymentState(total: $total, activeMethod: $activeMethod, entries: $entries, currentInput: $currentInput, isSplitMode: $isSplitMode)';
+  return 'PaymentState(total: $total, activeMethod: $activeMethod, entries: $entries, currentInput: $currentInput, isSplitMode: $isSplitMode, confirmedEntries: $confirmedEntries)';
 }
 
 
@@ -45,7 +47,7 @@ abstract mixin class $PaymentStateCopyWith<$Res>  {
   factory $PaymentStateCopyWith(PaymentState value, $Res Function(PaymentState) _then) = _$PaymentStateCopyWithImpl;
 @useResult
 $Res call({
- double total, PaymentMethod activeMethod, List<PaymentEntry> entries, String currentInput, bool isSplitMode
+ double total, PaymentMethod activeMethod, List<PaymentEntry> entries, String currentInput, bool isSplitMode, List<PaymentEntry>? confirmedEntries
 });
 
 
@@ -62,14 +64,15 @@ class _$PaymentStateCopyWithImpl<$Res>
 
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? total = null,Object? activeMethod = null,Object? entries = null,Object? currentInput = null,Object? isSplitMode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? total = null,Object? activeMethod = null,Object? entries = null,Object? currentInput = null,Object? isSplitMode = null,Object? confirmedEntries = freezed,}) {
   return _then(_self.copyWith(
 total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,activeMethod: null == activeMethod ? _self.activeMethod : activeMethod // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,entries: null == entries ? _self.entries : entries // ignore: cast_nullable_to_non_nullable
 as List<PaymentEntry>,currentInput: null == currentInput ? _self.currentInput : currentInput // ignore: cast_nullable_to_non_nullable
 as String,isSplitMode: null == isSplitMode ? _self.isSplitMode : isSplitMode // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,confirmedEntries: freezed == confirmedEntries ? _self.confirmedEntries : confirmedEntries // ignore: cast_nullable_to_non_nullable
+as List<PaymentEntry>?,
   ));
 }
 
@@ -154,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode,  List<PaymentEntry>? confirmedEntries)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentState() when $default != null:
-return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode);case _:
+return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode,_that.confirmedEntries);case _:
   return orElse();
 
 }
@@ -175,10 +178,10 @@ return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode,  List<PaymentEntry>? confirmedEntries)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentState():
-return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode);case _:
+return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode,_that.confirmedEntries);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +198,10 @@ return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double total,  PaymentMethod activeMethod,  List<PaymentEntry> entries,  String currentInput,  bool isSplitMode,  List<PaymentEntry>? confirmedEntries)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentState() when $default != null:
-return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode);case _:
+return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,_that.isSplitMode,_that.confirmedEntries);case _:
   return null;
 
 }
@@ -210,7 +213,7 @@ return $default(_that.total,_that.activeMethod,_that.entries,_that.currentInput,
 
 
 class _PaymentState extends PaymentState {
-  const _PaymentState({required this.total, this.activeMethod = PaymentMethod.cash, final  List<PaymentEntry> entries = const [], this.currentInput = '', this.isSplitMode = false}): _entries = entries,super._();
+  const _PaymentState({required this.total, this.activeMethod = PaymentMethod.cash, final  List<PaymentEntry> entries = const [], this.currentInput = '', this.isSplitMode = false, final  List<PaymentEntry>? confirmedEntries}): _entries = entries,_confirmedEntries = confirmedEntries,super._();
   
 
 @override final  double total;
@@ -224,6 +227,19 @@ class _PaymentState extends PaymentState {
 
 @override@JsonKey() final  String currentInput;
 @override@JsonKey() final  bool isSplitMode;
+/// When non-null the payment has been confirmed and the UI should
+/// pop with these entries.
+ final  List<PaymentEntry>? _confirmedEntries;
+/// When non-null the payment has been confirmed and the UI should
+/// pop with these entries.
+@override List<PaymentEntry>? get confirmedEntries {
+  final value = _confirmedEntries;
+  if (value == null) return null;
+  if (_confirmedEntries is EqualUnmodifiableListView) return _confirmedEntries;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
@@ -235,16 +251,16 @@ _$PaymentStateCopyWith<_PaymentState> get copyWith => __$PaymentStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentState&&(identical(other.total, total) || other.total == total)&&(identical(other.activeMethod, activeMethod) || other.activeMethod == activeMethod)&&const DeepCollectionEquality().equals(other._entries, _entries)&&(identical(other.currentInput, currentInput) || other.currentInput == currentInput)&&(identical(other.isSplitMode, isSplitMode) || other.isSplitMode == isSplitMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentState&&(identical(other.total, total) || other.total == total)&&(identical(other.activeMethod, activeMethod) || other.activeMethod == activeMethod)&&const DeepCollectionEquality().equals(other._entries, _entries)&&(identical(other.currentInput, currentInput) || other.currentInput == currentInput)&&(identical(other.isSplitMode, isSplitMode) || other.isSplitMode == isSplitMode)&&const DeepCollectionEquality().equals(other._confirmedEntries, _confirmedEntries));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,total,activeMethod,const DeepCollectionEquality().hash(_entries),currentInput,isSplitMode);
+int get hashCode => Object.hash(runtimeType,total,activeMethod,const DeepCollectionEquality().hash(_entries),currentInput,isSplitMode,const DeepCollectionEquality().hash(_confirmedEntries));
 
 @override
 String toString() {
-  return 'PaymentState(total: $total, activeMethod: $activeMethod, entries: $entries, currentInput: $currentInput, isSplitMode: $isSplitMode)';
+  return 'PaymentState(total: $total, activeMethod: $activeMethod, entries: $entries, currentInput: $currentInput, isSplitMode: $isSplitMode, confirmedEntries: $confirmedEntries)';
 }
 
 
@@ -255,7 +271,7 @@ abstract mixin class _$PaymentStateCopyWith<$Res> implements $PaymentStateCopyWi
   factory _$PaymentStateCopyWith(_PaymentState value, $Res Function(_PaymentState) _then) = __$PaymentStateCopyWithImpl;
 @override @useResult
 $Res call({
- double total, PaymentMethod activeMethod, List<PaymentEntry> entries, String currentInput, bool isSplitMode
+ double total, PaymentMethod activeMethod, List<PaymentEntry> entries, String currentInput, bool isSplitMode, List<PaymentEntry>? confirmedEntries
 });
 
 
@@ -272,14 +288,15 @@ class __$PaymentStateCopyWithImpl<$Res>
 
 /// Create a copy of PaymentState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? total = null,Object? activeMethod = null,Object? entries = null,Object? currentInput = null,Object? isSplitMode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? total = null,Object? activeMethod = null,Object? entries = null,Object? currentInput = null,Object? isSplitMode = null,Object? confirmedEntries = freezed,}) {
   return _then(_PaymentState(
 total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,activeMethod: null == activeMethod ? _self.activeMethod : activeMethod // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
 as List<PaymentEntry>,currentInput: null == currentInput ? _self.currentInput : currentInput // ignore: cast_nullable_to_non_nullable
 as String,isSplitMode: null == isSplitMode ? _self.isSplitMode : isSplitMode // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,confirmedEntries: freezed == confirmedEntries ? _self._confirmedEntries : confirmedEntries // ignore: cast_nullable_to_non_nullable
+as List<PaymentEntry>?,
   ));
 }
 

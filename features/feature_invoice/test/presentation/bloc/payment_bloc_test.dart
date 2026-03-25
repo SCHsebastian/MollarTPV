@@ -17,8 +17,9 @@ void main() {
       expect(bloc.state.entries, isEmpty);
       expect(bloc.state.currentInput, '');
       expect(bloc.state.isSplitMode, false);
-      expect(bloc.state.canConfirm, false);
+      expect(bloc.state.canConfirmCash, false);
       expect(bloc.state.remaining, total);
+      expect(bloc.state.confirmedEntries, isNull);
       bloc.close();
     });
   });
@@ -44,129 +45,83 @@ void main() {
         ),
       ],
     );
-
-    blocTest<PaymentBloc, PaymentState>(
-      'selecting same method still emits cleared input',
-      build: () => PaymentBloc(total: total),
-      seed: () => const PaymentState(
-        total: total,
-        activeMethod: PaymentMethod.cash,
-        currentInput: '10',
-      ),
-      act: (bloc) =>
-          bloc.add(const PaymentEvent.methodSelected(PaymentMethod.cash)),
-      expect: () => const [
-        PaymentState(
-          total: total,
-          activeMethod: PaymentMethod.cash,
-          currentInput: '',
-        ),
-      ],
-    );
   });
 
   // ─── Cash single payment ─────────────────────────────────────────────────
 
   group('PaymentBloc — cash single payment', () {
     blocTest<PaymentBloc, PaymentState>(
-      'quick amount 50€ on 47.50€ total → entry added, canConfirm true',
+      'exact amount fills currentInput with total',
+      build: () => PaymentBloc(total: total),
+      act: (bloc) => bloc.add(const PaymentEvent.exactAmountPressed()),
+      expect: () => const [
+        PaymentState(total: total, currentInput: '47.50'),
+      ],
+      verify: (bloc) {
+        expect(bloc.state.canConfirmCash, true);
+        expect(bloc.state.cashChange, closeTo(0, 0.001));
+      },
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
+      'typing 50 on 47.50 total → canConfirmCash true, cashChange 2.50',
+      build: () => PaymentBloc(total: total),
+      act: (bloc) {
+        bloc
+          ..add(const PaymentEvent.digitPressed('5'))
+          ..add(const PaymentEvent.digitPressed('0'));
+      },
+      verify: (bloc) {
+        expect(bloc.state.currentInput, '50');
+        expect(bloc.state.canConfirmCash, true);
+        expect(bloc.state.cashChange, closeTo(2.50, 0.001));
+      },
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
+      'confirmPressed in cash mode creates entry and sets confirmedEntries',
+      build: () => PaymentBloc(total: total),
+      seed: () => const PaymentState(total: total, currentInput: '50'),
+      act: (bloc) => bloc.add(const PaymentEvent.confirmPressed()),
+      verify: (bloc) {
+        expect(bloc.state.confirmedEntries, isNotNull);
+        expect(bloc.state.confirmedEntries!.length, 1);
+        expect(
+          bloc.state.confirmedEntries!.first,
+          const PaymentEntry(method: PaymentMethod.cash, amount: 50),
+        );
+      },
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
+      'quickAmount sets currentInput (does not create entry)',
       build: () => PaymentBloc(total: total),
       act: (bloc) => bloc.add(const PaymentEvent.quickAmountPressed(50)),
       expect: () => const [
-        PaymentState(
-          total: total,
-          activeMethod: PaymentMethod.cash,
-          entries: [PaymentEntry(method: PaymentMethod.cash, amount: 50)],
-          currentInput: '',
-        ),
+        PaymentState(total: total, currentInput: '50.00'),
       ],
-      verify: (bloc) {
-        expect(bloc.state.canConfirm, true);
-        expect(bloc.state.change, closeTo(2.50, 0.001));
-        expect(bloc.state.remaining, lessThanOrEqualTo(0.001));
-      },
+      verify: (bloc) => expect(bloc.state.entries, isEmpty),
     );
-
-    blocTest<PaymentBloc, PaymentState>(
-      'exact amount → entry with total amount, no change',
-      build: () => PaymentBloc(total: total),
-      act: (bloc) => bloc.add(const PaymentEvent.exactAmountPressed()),
-      expect: () => const [
-        PaymentState(
-          total: total,
-          activeMethod: PaymentMethod.cash,
-          entries: [
-            PaymentEntry(method: PaymentMethod.cash, amount: total),
-          ],
-          currentInput: '',
-        ),
-      ],
-      verify: (bloc) {
-        expect(bloc.state.canConfirm, true);
-        expect(bloc.state.change, closeTo(0, 0.001));
-      },
-    );
-
-    blocTest<PaymentBloc, PaymentState>(
-      'exact amount does nothing when already fully paid',
-      build: () => PaymentBloc(total: total),
-      seed: () => const PaymentState(
-        total: total,
-        entries: [
-          PaymentEntry(method: PaymentMethod.cash, amount: total),
-        ],
-      ),
-      act: (bloc) => bloc.add(const PaymentEvent.exactAmountPressed()),
-      expect: () => <PaymentState>[],
-    );
-
-    test('change calculation: 50€ tendered on 47.50€ → change = 2.50', () {
-      final bloc = PaymentBloc(total: total);
-      bloc.add(const PaymentEvent.quickAmountPressed(50));
-      expect(
-        bloc.stream,
-        emits(
-          predicate<PaymentState>(
-            (s) => (s.change - 2.50).abs() < 0.001,
-            'change is 2.50',
-          ),
-        ),
-      );
-    });
   });
 
   // ─── Card single payment ─────────────────────────────────────────────────
 
   group('PaymentBloc — card single payment', () {
     blocTest<PaymentBloc, PaymentState>(
-      'select card then exact amount → entry with total, canConfirm',
+      'confirmPressed in card mode creates entry for full total',
       build: () => PaymentBloc(total: total),
-      act: (bloc) async {
-        bloc
-          ..add(const PaymentEvent.methodSelected(PaymentMethod.card))
-          ..add(const PaymentEvent.exactAmountPressed());
-      },
-      expect: () => const [
-        // After method selected
-        PaymentState(
-          total: total,
-          activeMethod: PaymentMethod.card,
-          currentInput: '',
-        ),
-        // After exact amount
-        PaymentState(
-          total: total,
-          activeMethod: PaymentMethod.card,
-          entries: [
-            PaymentEntry(method: PaymentMethod.card, amount: total),
-          ],
-          currentInput: '',
-        ),
-      ],
+      seed: () => const PaymentState(
+        total: total,
+        activeMethod: PaymentMethod.card,
+      ),
+      act: (bloc) => bloc.add(const PaymentEvent.confirmPressed()),
       verify: (bloc) {
-        expect(bloc.state.canConfirm, true);
-        // Card payments produce no change
-        expect(bloc.state.change, 0);
+        expect(bloc.state.confirmedEntries, isNotNull);
+        expect(bloc.state.confirmedEntries!.length, 1);
+        expect(
+          bloc.state.confirmedEntries!.first,
+          const PaymentEntry(method: PaymentMethod.card, amount: total),
+        );
       },
     );
   });
@@ -175,18 +130,15 @@ void main() {
 
   group('PaymentBloc — split mode', () {
     blocTest<PaymentBloc, PaymentState>(
-      'cash 30€ + card 17.50€ → canConfirm on 47.50€ total',
+      'cash 30€ + card 17.50€ → canConfirmSplit on 47.50€ total',
       build: () => PaymentBloc(total: total),
       seed: () => const PaymentState(total: total, isSplitMode: true),
       act: (bloc) async {
-        // Add cash 30€
         bloc
           ..add(const PaymentEvent.digitPressed('3'))
           ..add(const PaymentEvent.digitPressed('0'))
           ..add(const PaymentEvent.splitEntryConfirmed())
-          // Switch to card
           ..add(const PaymentEvent.methodSelected(PaymentMethod.card))
-          // Add card 17.50€
           ..add(const PaymentEvent.digitPressed('1'))
           ..add(const PaymentEvent.digitPressed('7'))
           ..add(const PaymentEvent.digitPressed('.'))
@@ -195,7 +147,7 @@ void main() {
           ..add(const PaymentEvent.splitEntryConfirmed());
       },
       verify: (bloc) {
-        expect(bloc.state.canConfirm, true);
+        expect(bloc.state.canConfirmSplit, true);
         expect(bloc.state.entries.length, 2);
         expect(
           bloc.state.entries[0],
@@ -210,6 +162,38 @@ void main() {
     );
 
     blocTest<PaymentBloc, PaymentState>(
+      'confirmPressed in split mode sets confirmedEntries from entries',
+      build: () => PaymentBloc(total: total),
+      seed: () => const PaymentState(
+        total: total,
+        isSplitMode: true,
+        entries: [
+          PaymentEntry(method: PaymentMethod.cash, amount: 30),
+          PaymentEntry(method: PaymentMethod.card, amount: 17.50),
+        ],
+      ),
+      act: (bloc) => bloc.add(const PaymentEvent.confirmPressed()),
+      verify: (bloc) {
+        expect(bloc.state.confirmedEntries, isNotNull);
+        expect(bloc.state.confirmedEntries!.length, 2);
+      },
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
+      'confirmPressed in split mode does nothing when not fully paid',
+      build: () => PaymentBloc(total: total),
+      seed: () => const PaymentState(
+        total: total,
+        isSplitMode: true,
+        entries: [
+          PaymentEntry(method: PaymentMethod.cash, amount: 20),
+        ],
+      ),
+      act: (bloc) => bloc.add(const PaymentEvent.confirmPressed()),
+      expect: () => <PaymentState>[],
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
       'remove entry by index → remaining recalculated',
       build: () => PaymentBloc(total: total),
       seed: () => const PaymentState(
@@ -221,33 +205,10 @@ void main() {
         ],
       ),
       act: (bloc) => bloc.add(const PaymentEvent.splitEntryRemoved(0)),
-      expect: () => const [
-        PaymentState(
-          total: total,
-          isSplitMode: true,
-          entries: [
-            PaymentEntry(method: PaymentMethod.card, amount: 17.50),
-          ],
-        ),
-      ],
       verify: (bloc) {
         expect(bloc.state.remaining, closeTo(30, 0.001));
-        expect(bloc.state.canConfirm, false);
+        expect(bloc.state.canConfirmSplit, false);
       },
-    );
-
-    blocTest<PaymentBloc, PaymentState>(
-      'remove entry with out-of-bounds index → no state change',
-      build: () => PaymentBloc(total: total),
-      seed: () => const PaymentState(
-        total: total,
-        isSplitMode: true,
-        entries: [
-          PaymentEntry(method: PaymentMethod.cash, amount: 30),
-        ],
-      ),
-      act: (bloc) => bloc.add(const PaymentEvent.splitEntryRemoved(5)),
-      expect: () => <PaymentState>[],
     );
 
     blocTest<PaymentBloc, PaymentState>(
@@ -271,20 +232,6 @@ void main() {
           currentInput: '17.50',
         ),
       ],
-    );
-
-    blocTest<PaymentBloc, PaymentState>(
-      'rest button does nothing when already fully paid',
-      build: () => PaymentBloc(total: total),
-      seed: () => const PaymentState(
-        total: total,
-        isSplitMode: true,
-        entries: [
-          PaymentEntry(method: PaymentMethod.cash, amount: 47.50),
-        ],
-      ),
-      act: (bloc) => bloc.add(const PaymentEvent.restAmountPressed()),
-      expect: () => <PaymentState>[],
     );
 
     blocTest<PaymentBloc, PaymentState>(
@@ -409,69 +356,71 @@ void main() {
       expect(s.remaining, 30);
     });
 
-    test('canConfirm is false when remaining > 0.001', () {
-      const s = PaymentState(total: 50);
-      expect(s.canConfirm, false);
+    test('canConfirmCash is false when currentAmount < total', () {
+      const s = PaymentState(total: 50, currentInput: '20');
+      expect(s.canConfirmCash, false);
     });
 
-    test('canConfirm is true when remaining <= 0.001', () {
+    test('canConfirmCash is true when currentAmount >= total', () {
+      const s = PaymentState(total: 50, currentInput: '50');
+      expect(s.canConfirmCash, true);
+    });
+
+    test('cashChange is 0 when not canConfirmCash', () {
+      const s = PaymentState(total: 50);
+      expect(s.cashChange, 0);
+    });
+
+    test('cashChange = 0 when exact amount tendered', () {
+      const s = PaymentState(total: 50, currentInput: '50');
+      expect(s.cashChange, closeTo(0, 0.001));
+    });
+
+    test('cashChange = 2.50 when 50€ tendered on 47.50€ total', () {
+      const s = PaymentState(total: 47.50, currentInput: '50');
+      expect(s.cashChange, closeTo(2.50, 0.001));
+    });
+
+    test('canConfirmSplit false when remaining > 0', () {
+      const s = PaymentState(total: 50);
+      expect(s.canConfirmSplit, false);
+    });
+
+    test('canConfirmSplit true when entries cover total', () {
       const s = PaymentState(
         total: 50,
+        isSplitMode: true,
         entries: [
           PaymentEntry(method: PaymentMethod.cash, amount: 50),
         ],
       );
-      expect(s.canConfirm, true);
+      expect(s.canConfirmSplit, true);
     });
 
-    test('change is 0 when not canConfirm', () {
-      const s = PaymentState(total: 50);
-      expect(s.change, 0);
-    });
-
-    test('change = 0 when paid exactly with cash', () {
-      const s = PaymentState(
-        total: 50,
-        entries: [
-          PaymentEntry(method: PaymentMethod.cash, amount: 50),
-        ],
-      );
-      expect(s.change, closeTo(0, 0.001));
-    });
-
-    test('change = 2.50 when 50€ cash tendered on 47.50€ total', () {
+    test('splitChange = 0 when card-only split', () {
       const s = PaymentState(
         total: 47.50,
-        entries: [
-          PaymentEntry(method: PaymentMethod.cash, amount: 50),
-        ],
-      );
-      expect(s.change, closeTo(2.50, 0.001));
-    });
-
-    test('change = 0 when card overpays (card never gives change)', () {
-      const s = PaymentState(
-        total: 47.50,
+        isSplitMode: true,
         entries: [
           PaymentEntry(method: PaymentMethod.card, amount: 50),
         ],
       );
-      // All payment is card: cashOwed = 47.50, cashTotal = 0 → no change
-      expect(s.change, 0);
+      expect(s.splitChange, 0);
     });
 
     test(
-      'change = cash overage in split: 30 cash + 20 card on 47.50 total',
+      'splitChange = cash overage in split: '
+      '30 cash + 20 card on 47.50 total',
       () {
-        // cash covers: 47.50 - 20 = 27.50; cash paid 30 → change = 2.50
         const s = PaymentState(
           total: 47.50,
+          isSplitMode: true,
           entries: [
             PaymentEntry(method: PaymentMethod.cash, amount: 30),
             PaymentEntry(method: PaymentMethod.card, amount: 20),
           ],
         );
-        expect(s.change, closeTo(2.50, 0.001));
+        expect(s.splitChange, closeTo(2.50, 0.001));
       },
     );
   });

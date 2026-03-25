@@ -31,22 +31,25 @@ class App extends StatelessWidget {
       ],
       child: ListenableBuilder(
         listenable: preferences,
-        builder: (context, _) => MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.applicationTitle,
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: preferences.themeMode,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: preferences.locale,
-          routerConfig: AppRouter.router,
-          builder: (context, child) {
-            return AppScaffold(
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
-        ),
+        builder: (context, _) {
+          final screenWidth = MediaQuery.of(context).size.width;
+          return MaterialApp.router(
+            onGenerateTitle: (context) => context.l10n.applicationTitle,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(screenWidth: screenWidth),
+            darkTheme: AppTheme.dark(screenWidth: screenWidth),
+            themeMode: preferences.themeMode,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: preferences.locale,
+            routerConfig: AppRouter.router,
+            builder: (context, child) {
+              return AppScaffold(
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// A numeric keypad widget for entering payment amounts in the POS checkout
 /// flow.
@@ -18,7 +19,6 @@ class PaymentNumpad extends StatelessWidget {
     this.onDigit,
     this.onBackspace,
     this.onClear,
-    this.onQuickAmount,
     this.onExact,
     this.onRest,
     this.showRestButton = false,
@@ -39,9 +39,6 @@ class PaymentNumpad extends StatelessWidget {
   /// Called when the user long-presses backspace (clear all).
   final VoidCallback? onClear;
 
-  /// Called when the user taps a quick-amount button.
-  final ValueChanged<double>? onQuickAmount;
-
   /// Called when the user taps "Exact" (fills remaining amount).
   final VoidCallback? onExact;
 
@@ -50,8 +47,6 @@ class PaymentNumpad extends StatelessWidget {
 
   /// Whether to show the "Rest" quick button.
   final bool showRestButton;
-
-  static const _quickAmounts = [20.0, 50.0, 100.0];
 
   static const _numpadKeys = [
     '1', '2', '3',
@@ -104,24 +99,14 @@ class PaymentNumpad extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final amount in _quickAmounts)
-              FilledButton.tonal(
-                onPressed: onQuickAmount != null
-                    ? () => onQuickAmount!(amount)
-                    : null,
-                child: Text(
-                  '${amount.toStringAsFixed(0)}\u20AC',
-                  style: const TextStyle(fontSize: 15),
-                ),
-              ),
             FilledButton(
               onPressed: onExact,
-              child: const Text('Exact'),
+              child: Text(context.l10n.paymentExact),
             ),
             if (showRestButton)
               FilledButton(
                 onPressed: onRest,
-                child: const Text('Rest'),
+                child: Text(context.l10n.paymentRest),
               ),
           ],
         ),
