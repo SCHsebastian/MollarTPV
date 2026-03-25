@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 part 'business_settings_event.freezed.dart';
 
@@ -14,7 +15,7 @@ sealed class BusinessSettingsEvent with _$BusinessSettingsEvent {
     required String street,
     required String postalCode,
     required String city,
-    required String province,
+    required Province province,
     required String invoiceSeriesPrefix,
     required String installationNumber,
   }) = BusinessSettingsSaveRequested;

@@ -119,7 +119,7 @@ return saveRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadRequested,TResult Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  String province,  String invoiceSeriesPrefix,  String installationNumber)?  saveRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadRequested,TResult Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String invoiceSeriesPrefix,  String installationNumber)?  saveRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case BusinessSettingsLoadRequested() when loadRequested != null:
 return loadRequested();case BusinessSettingsSaveRequested() when saveRequested != null:
@@ -141,7 +141,7 @@ return saveRequested(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.str
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadRequested,required TResult Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  String province,  String invoiceSeriesPrefix,  String installationNumber)  saveRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadRequested,required TResult Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String invoiceSeriesPrefix,  String installationNumber)  saveRequested,}) {final _that = this;
 switch (_that) {
 case BusinessSettingsLoadRequested():
 return loadRequested();case BusinessSettingsSaveRequested():
@@ -159,7 +159,7 @@ return saveRequested(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.str
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadRequested,TResult? Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  String province,  String invoiceSeriesPrefix,  String installationNumber)?  saveRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadRequested,TResult? Function( String nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String invoiceSeriesPrefix,  String installationNumber)?  saveRequested,}) {final _that = this;
 switch (_that) {
 case BusinessSettingsLoadRequested() when loadRequested != null:
 return loadRequested();case BusinessSettingsSaveRequested() when saveRequested != null:
@@ -216,7 +216,7 @@ class BusinessSettingsSaveRequested implements BusinessSettingsEvent {
  final  String street;
  final  String postalCode;
  final  String city;
- final  String province;
+ final  Province province;
  final  String invoiceSeriesPrefix;
  final  String installationNumber;
 
@@ -250,7 +250,7 @@ abstract mixin class $BusinessSettingsSaveRequestedCopyWith<$Res> implements $Bu
   factory $BusinessSettingsSaveRequestedCopyWith(BusinessSettingsSaveRequested value, $Res Function(BusinessSettingsSaveRequested) _then) = _$BusinessSettingsSaveRequestedCopyWithImpl;
 @useResult
 $Res call({
- String nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, String province, String invoiceSeriesPrefix, String installationNumber
+ String nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, Province province, String invoiceSeriesPrefix, String installationNumber
 });
 
 
@@ -276,7 +276,7 @@ as String?,street: null == street ? _self.street : street // ignore: cast_nullab
 as String,postalCode: null == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String,province: null == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String,invoiceSeriesPrefix: null == invoiceSeriesPrefix ? _self.invoiceSeriesPrefix : invoiceSeriesPrefix // ignore: cast_nullable_to_non_nullable
+as Province,invoiceSeriesPrefix: null == invoiceSeriesPrefix ? _self.invoiceSeriesPrefix : invoiceSeriesPrefix // ignore: cast_nullable_to_non_nullable
 as String,installationNumber: null == installationNumber ? _self.installationNumber : installationNumber // ignore: cast_nullable_to_non_nullable
 as String,
   ));

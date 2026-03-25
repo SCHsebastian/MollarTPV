@@ -37,7 +37,7 @@ class BusinessConfigRepositoryImpl implements BusinessConfigRepository {
           street: config.street,
           postalCode: config.postalCode,
           city: config.city,
-          province: config.province,
+          province: config.province.code,
           countryCode: Value(config.countryCode),
           invoiceSeriesPrefix: config.invoiceSeriesPrefix,
           installationNumber: config.installationNumber,
@@ -60,7 +60,9 @@ class BusinessConfigRepositoryImpl implements BusinessConfigRepository {
       street: record.street,
       postalCode: record.postalCode,
       city: record.city,
-      province: record.province,
+      province: Province.fromCode(record.province)
+          ?? Province.fromName(record.province)
+          ?? Province.values.first,
       countryCode: record.countryCode,
       invoiceSeriesPrefix: record.invoiceSeriesPrefix,
       installationNumber: record.installationNumber,
