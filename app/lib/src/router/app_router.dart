@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
+import 'package:mollar_tpv/src/logger/logging_navigator_observer.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 
@@ -26,6 +27,7 @@ abstract final class AppRouter {
     router = GoRouter(
       initialLocation: '/',
       refreshListenable: guard,
+      observers: [LoggingNavigatorObserver()],
       redirect: (context, state) {
         final location = state.matchedLocation;
         final onSettings = location.startsWith(SettingsRoutes.basePath);

@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_tpv/src/app.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
@@ -12,6 +14,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Each `main_*.dart` calls this with the appropriate [AppEnvironment].
 Future<void> bootstrap(AppEnvironment environment) async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize logger — ConsoleLogger for debug builds, silent for release.
+  if (kDebugMode) {
+    AppLogger.init(ConsoleLogger());
+  }
+  AppLogger.instance.info(
+    'Starting Mollar TPV (${environment.name})',
+    tag: 'Bootstrap',
+  );
 
   final config = EnvironmentConfig.fromEnvironment(environment);
   await initDependencies(config: config);
