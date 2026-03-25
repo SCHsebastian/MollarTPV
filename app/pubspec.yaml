@@ -57,3 +57,5 @@ resolution: workspace
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/seeds/

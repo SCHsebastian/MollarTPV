@@ -1,0 +1,40 @@
+{
+  "templateName": "Peluquería Demo",
+  "businessConfig": {
+    "nif": "12345678Z",
+    "nombreRazon": "Peluquería Mollar S.L.",
+    "nombreComercial": "Peluquería Mollar",
+    "street": "Carrer de Sant Miquel 42",
+    "postalCode": "07002",
+    "city": "Palma",
+    "province": "Illes Balears",
+    "invoiceSeriesPrefix": "AF2",
+    "installationNumber": "DEV-001",
+    "softwareId": "MOLLAR-TPV-001",
+    "softwareVersion": "1.0.0"
+  },
+  "categories": [
+    { "id": "cat-cortes", "name": "Cortes", "color": 4282339765 },
+    { "id": "cat-color", "name": "Coloración", "color": 4294940672 },
+    { "id": "cat-tratamientos", "name": "Tratamientos", "color": 4283215696 },
+    { "id": "cat-productos", "name": "Productos", "color": 4287349578 }
+  ],
+  "products": [
+    { "id": "p-corte-cab", "name": "Corte caballero", "ticketName": "Corte cab.", "pvp": 15.00, "ivaType": "general", "categoryId": "cat-cortes" },
+    { "id": "p-corte-sra", "name": "Corte señora", "ticketName": "Corte sra.", "pvp": 25.00, "ivaType": "general", "categoryId": "cat-cortes" },
+    { "id": "p-corte-nino", "name": "Corte niño", "ticketName": "Corte niño", "pvp": 10.00, "ivaType": "general", "categoryId": "cat-cortes" },
+    { "id": "p-tinte-raiz", "name": "Tinte raíz", "ticketName": "Tinte raíz", "pvp": 35.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-mechas", "name": "Mechas completas", "ticketName": "Mechas", "pvp": 60.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-bala-completa", "name": "Balayage completo", "ticketName": "Balayage", "pvp": 80.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-keratina", "name": "Tratamiento keratina", "ticketName": "Keratina", "pvp": 45.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
+    { "id": "p-hidratacion", "name": "Hidratación profunda", "ticketName": "Hidratación", "pvp": 20.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
+    { "id": "p-lavado-peinado", "name": "Lavado y peinado", "ticketName": "Lav+peinado", "pvp": 18.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
+    { "id": "p-champu", "name": "Champú profesional", "ticketName": "Champú", "pvp": 12.50, "ivaType": "reducido", "categoryId": "cat-productos" },
+    { "id": "p-mascarilla", "name": "Mascarilla capilar", "ticketName": "Mascarilla", "pvp": 15.90, "ivaType": "reducido", "categoryId": "cat-productos" },
+    { "id": "p-aceite", "name": "Aceite argán", "ticketName": "Aceite", "pvp": 22.00, "ivaType": "reducido", "categoryId": "cat-productos" }
+  ],
+  "clients": [
+    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "city": "Palma", "province": "Illes Balears" }
+  ]
+}

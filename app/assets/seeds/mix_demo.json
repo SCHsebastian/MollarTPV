@@ -1,0 +1,45 @@
+{
+  "templateName": "Mix Demo",
+  "businessConfig": {
+    "nif": "12345678Z",
+    "nombreRazon": "Negocio Demo S.L.",
+    "nombreComercial": "Demo Mollar",
+    "street": "Carrer dels Oms 12",
+    "postalCode": "07003",
+    "city": "Palma",
+    "province": "Illes Balears",
+    "invoiceSeriesPrefix": "AF2",
+    "installationNumber": "DEV-001",
+    "softwareId": "MOLLAR-TPV-001",
+    "softwareVersion": "1.0.0"
+  },
+  "categories": [
+    { "id": "cat-cortes", "name": "Cortes", "color": 4282339765 },
+    { "id": "cat-color", "name": "Coloración", "color": 4294940672 },
+    { "id": "cat-cafes", "name": "Cafés", "color": 4284513675 },
+    { "id": "cat-bebidas", "name": "Bebidas", "color": 4280391411 },
+    { "id": "cat-otros", "name": "Otros servicios", "color": 4287349578 }
+  ],
+  "products": [
+    { "id": "p-corte-cab", "name": "Corte caballero", "ticketName": "Corte cab.", "pvp": 15.00, "ivaType": "general", "categoryId": "cat-cortes" },
+    { "id": "p-corte-sra", "name": "Corte señora", "ticketName": "Corte sra.", "pvp": 25.00, "ivaType": "general", "categoryId": "cat-cortes" },
+    { "id": "p-tinte", "name": "Tinte raíz", "ticketName": "Tinte", "pvp": 35.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-mechas", "name": "Mechas completas", "ticketName": "Mechas", "pvp": 60.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-cafe-solo", "name": "Café solo", "ticketName": "Café solo", "pvp": 1.20, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cafe-leche", "name": "Café con leche", "ticketName": "Café c/leche", "pvp": 1.60, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cortado", "name": "Cortado", "ticketName": "Cortado", "pvp": 1.40, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cana", "name": "Caña de cerveza", "ticketName": "Caña", "pvp": 2.00, "ivaType": "general", "categoryId": "cat-bebidas" },
+    { "id": "p-agua", "name": "Agua mineral", "ticketName": "Agua", "pvp": 1.50, "ivaType": "reducido", "categoryId": "cat-bebidas" },
+    { "id": "p-refresco", "name": "Refresco", "ticketName": "Refresco", "pvp": 2.20, "ivaType": "reducido", "categoryId": "cat-bebidas" },
+    { "id": "p-lavado", "name": "Lavado y peinado", "ticketName": "Lav+peinado", "pvp": 18.00, "ivaType": "general", "categoryId": "cat-otros" },
+    { "id": "p-manicura", "name": "Manicura básica", "ticketName": "Manicura", "pvp": 20.00, "ivaType": "general", "categoryId": "cat-otros" },
+    { "id": "p-depilacion", "name": "Depilación cejas", "ticketName": "Dep. cejas", "pvp": 8.00, "ivaType": "general", "categoryId": "cat-otros" },
+    { "id": "p-tostada", "name": "Tostada con tomate", "ticketName": "Tostada tom.", "pvp": 2.50, "ivaType": "reducido", "categoryId": "cat-otros" },
+    { "id": "p-croissant", "name": "Croissant", "ticketName": "Croissant", "pvp": 2.00, "ivaType": "reducido", "categoryId": "cat-otros" }
+  ],
+  "clients": [
+    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-ana", "nif": "11111111H", "name": "Ana Pérez Soler", "street": "Avinguda Gabriel Alomar 20", "postalCode": "07006", "city": "Palma", "province": "Illes Balears" }
+  ]
+}

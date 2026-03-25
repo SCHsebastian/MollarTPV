@@ -1,0 +1,40 @@
+{
+  "templateName": "Cafetería Demo",
+  "businessConfig": {
+    "nif": "12345678Z",
+    "nombreRazon": "Cafetería Mollar S.L.",
+    "nombreComercial": "Cafetería Mollar",
+    "street": "Plaça Major 8",
+    "postalCode": "07001",
+    "city": "Palma",
+    "province": "Illes Balears",
+    "invoiceSeriesPrefix": "AF2",
+    "installationNumber": "DEV-001",
+    "softwareId": "MOLLAR-TPV-001",
+    "softwareVersion": "1.0.0"
+  },
+  "categories": [
+    { "id": "cat-cafes", "name": "Cafés", "color": 4284513675 },
+    { "id": "cat-bebidas", "name": "Bebidas", "color": 4280391411 },
+    { "id": "cat-tapas", "name": "Tapas", "color": 4294940672 },
+    { "id": "cat-postres", "name": "Postres", "color": 4293467747 }
+  ],
+  "products": [
+    { "id": "p-cafe-solo", "name": "Café solo", "ticketName": "Café solo", "pvp": 1.20, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cortado", "name": "Cortado", "ticketName": "Cortado", "pvp": 1.40, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cafe-leche", "name": "Café con leche", "ticketName": "Café c/leche", "pvp": 1.60, "ivaType": "reducido", "categoryId": "cat-cafes" },
+    { "id": "p-cana", "name": "Caña de cerveza", "ticketName": "Caña", "pvp": 2.00, "ivaType": "general", "categoryId": "cat-bebidas" },
+    { "id": "p-agua", "name": "Agua mineral", "ticketName": "Agua", "pvp": 1.50, "ivaType": "reducido", "categoryId": "cat-bebidas" },
+    { "id": "p-refresco", "name": "Refresco", "ticketName": "Refresco", "pvp": 2.20, "ivaType": "reducido", "categoryId": "cat-bebidas" },
+    { "id": "p-zumo", "name": "Zumo natural naranja", "ticketName": "Zumo nat.", "pvp": 3.50, "ivaType": "reducido", "categoryId": "cat-bebidas" },
+    { "id": "p-tostada", "name": "Tostada con tomate", "ticketName": "Tostada tom.", "pvp": 2.50, "ivaType": "reducido", "categoryId": "cat-tapas" },
+    { "id": "p-pincho-tortilla", "name": "Pincho de tortilla", "ticketName": "Pincho tort.", "pvp": 3.00, "ivaType": "reducido", "categoryId": "cat-tapas" },
+    { "id": "p-bocadillo", "name": "Bocadillo jamón", "ticketName": "Boc. jamón", "pvp": 4.50, "ivaType": "reducido", "categoryId": "cat-tapas" },
+    { "id": "p-tarta-queso", "name": "Tarta de queso", "ticketName": "Tarta queso", "pvp": 4.00, "ivaType": "reducido", "categoryId": "cat-postres" },
+    { "id": "p-croissant", "name": "Croissant", "ticketName": "Croissant", "pvp": 2.00, "ivaType": "reducido", "categoryId": "cat-postres" }
+  ],
+  "clients": [
+    { "id": "cli-ana", "nif": "12345678Z", "name": "Ana Pérez Soler", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-pedro", "nif": "87654321X", "name": "Pedro Fernández Roca", "street": "Avinguda Gabriel Alomar 20", "postalCode": "07006", "city": "Palma", "province": "Illes Balears" }
+  ]
+}
