@@ -21,6 +21,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.0
+  fpdart: ^1.1.0
   get_it: ^8.0.3
   go_router: ^17.1.0
   mollar_business_domain:
@@ -49,7 +50,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  fpdart: ^1.1.0
   mocktail: any
   very_good_analysis: any
 
