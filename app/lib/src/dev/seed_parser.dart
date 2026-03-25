@@ -42,7 +42,11 @@ abstract final class SeedParser {
         street: bcMap['street'] as String,
         postalCode: bcMap['postalCode'] as String,
         city: bcMap['city'] as String,
-        province: bcMap['province'] as String,
+        province: Province.fromName(bcMap['province'] as String)
+            ?? Province.fromCode(bcMap['province'] as String)
+            ?? (throw FormatException(
+              'Unknown province: ${bcMap['province']}',
+            )),
         countryCode: bcMap['countryCode'] as String? ?? 'ES',
         invoiceSeriesPrefix: bcMap['invoiceSeriesPrefix'] as String,
         installationNumber: bcMap['installationNumber'] as String,
@@ -115,7 +119,10 @@ abstract final class SeedParser {
             street: cliMap['street'] as String?,
             postalCode: cliMap['postalCode'] as String?,
             city: cliMap['city'] as String?,
-            province: cliMap['province'] as String?,
+            province: cliMap['province'] != null
+                ? Province.fromName(cliMap['province'] as String)
+                    ?? Province.fromCode(cliMap['province'] as String)
+                : null,
           ),
         );
       }
