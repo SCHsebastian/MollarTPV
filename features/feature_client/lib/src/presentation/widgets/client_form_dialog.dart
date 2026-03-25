@@ -3,6 +3,8 @@ import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Dialog for adding or editing clients.
@@ -26,7 +28,14 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
   late final TextEditingController _streetCtrl;
   late final TextEditingController _postalCodeCtrl;
   late final TextEditingController _cityCtrl;
-  late final TextEditingController _provinceCtrl;
+
+  late final FocusNode _nifFocus;
+  late final FocusNode _nameFocus;
+  late final FocusNode _streetFocus;
+  late final FocusNode _postalCodeFocus;
+  late final FocusNode _cityFocus;
+
+  Province? _selectedProvince;
 
   bool get _isEditing => widget.client != null;
 
@@ -39,8 +48,13 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
     _postalCodeCtrl =
         TextEditingController(text: widget.client?.postalCode ?? '');
     _cityCtrl = TextEditingController(text: widget.client?.city ?? '');
-    _provinceCtrl =
-        TextEditingController(text: widget.client?.province ?? '');
+    _selectedProvince = widget.client?.province;
+
+    _nifFocus = FocusNode();
+    _nameFocus = FocusNode();
+    _streetFocus = FocusNode();
+    _postalCodeFocus = FocusNode();
+    _cityFocus = FocusNode();
   }
 
   @override
@@ -50,7 +64,12 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
     _streetCtrl.dispose();
     _postalCodeCtrl.dispose();
     _cityCtrl.dispose();
-    _provinceCtrl.dispose();
+
+    _nifFocus.dispose();
+    _nameFocus.dispose();
+    _streetFocus.dispose();
+    _postalCodeFocus.dispose();
+    _cityFocus.dispose();
     super.dispose();
   }
 
@@ -67,9 +86,6 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
         : _postalCodeCtrl.text.trim();
     final city =
         _cityCtrl.text.trim().isEmpty ? null : _cityCtrl.text.trim();
-    final province = _provinceCtrl.text.trim().isEmpty
-        ? null
-        : _provinceCtrl.text.trim();
 
     if (_isEditing) {
       bloc.add(
@@ -80,7 +96,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
           street: street,
           postalCode: postalCode,
           city: city,
-          province: province,
+          province: _selectedProvince,
         ),
       );
     } else {
@@ -91,7 +107,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
           street: street,
           postalCode: postalCode,
           city: city,
-          province: province,
+          province: _selectedProvince,
         ),
       );
     }
@@ -100,98 +116,122 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
       title: Text(
-        _isEditing ? context.l10n.clientEdit : context.l10n.clientNew,
+        _isEditing ? l10n.clientEdit : l10n.clientNew,
       ),
       content: SizedBox(
         width: 400,
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextFormField(
-                controller: _nifCtrl,
-                autofocus: !_isEditing,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldNifCifNie,
-                  prefixIcon: const Icon(Icons.badge_outlined),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MollarTextField(
+                  label: l10n.fieldNifCifNie,
+                  controller: _nifCtrl,
+                  focusNode: _nifFocus,
+                  prefixIcon: Icons.badge_outlined,
+                  textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [UpperCaseFormatter()],
+                  textInputAction: TextInputAction.next,
+                  autofocus: !_isEditing,
+                  validator: (v) =>
+                      validateRequired(
+                        v,
+                        errorMessage: l10n.clientValidationNifRequired,
+                      ) ??
+                      validateSpanishTaxId(
+                        v,
+                        errorMessage: l10n.validationInvalidNif,
+                      ),
+                  onFieldSubmitted: (_) => _nameFocus.requestFocus(),
                 ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return context.l10n.clientValidationNifRequired;
-                  }
-                  return null;
-                },
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _nameCtrl,
-                autofocus: _isEditing,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldNombre,
-                  prefixIcon: const Icon(Icons.person_outline),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: l10n.fieldNombre,
+                  controller: _nameCtrl,
+                  focusNode: _nameFocus,
+                  prefixIcon: Icons.person_outline,
+                  textInputAction: TextInputAction.next,
+                  autofocus: _isEditing,
+                  validator: (v) => validateRequired(
+                    v,
+                    errorMessage: l10n.clientValidationNameRequired,
+                  ),
+                  onFieldSubmitted: (_) => _streetFocus.requestFocus(),
                 ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) {
-                    return context.l10n.clientValidationNameRequired;
-                  }
-                  return null;
-                },
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _streetCtrl,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldCalle,
-                  prefixIcon: const Icon(Icons.location_on_outlined),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: l10n.fieldCalle,
+                  controller: _streetCtrl,
+                  focusNode: _streetFocus,
+                  prefixIcon: Icons.location_on_outlined,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _postalCodeFocus.requestFocus(),
                 ),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _postalCodeCtrl,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldCp,
-                  prefixIcon: const Icon(Icons.mail_outline),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: l10n.fieldCp,
+                  controller: _postalCodeCtrl,
+                  focusNode: _postalCodeFocus,
+                  prefixIcon: Icons.mail_outline,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [PostalCodeFormatter()],
+                  textInputAction: TextInputAction.next,
+                  validator: (v) =>
+                      validatePostalCode(
+                        v,
+                        errorMessage: l10n.validationInvalidPostalCode,
+                      ) ??
+                      validatePostalCodeMatchesProvince(
+                        v,
+                        _selectedProvince,
+                        errorMessage: l10n.validationPostalCodeProvinceMismatch,
+                      ),
+                  onFieldSubmitted: (_) => _cityFocus.requestFocus(),
                 ),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _cityCtrl,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldCity,
-                  prefixIcon: const Icon(Icons.apartment_outlined),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: l10n.fieldCity,
+                  controller: _cityCtrl,
+                  focusNode: _cityFocus,
+                  prefixIcon: Icons.apartment_outlined,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
                 ),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _provinceCtrl,
-                decoration: InputDecoration(
-                  labelText: context.l10n.fieldProvince,
-                  prefixIcon: const Icon(Icons.domain_outlined),
+                const SizedBox(height: 16),
+                MollarDropdownField<Province>(
+                  label: l10n.fieldProvince,
+                  value: _selectedProvince,
+                  prefixIcon: Icons.domain_outlined,
+                  items: Province.values
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p,
+                          child: Text(p.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setState(() => _selectedProvince = v),
                 ),
-                onFieldSubmitted: (_) => _submit(),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(context.l10n.cancel),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
           child: Text(
-            _isEditing ? context.l10n.save : context.l10n.create,
+            _isEditing ? l10n.save : l10n.create,
           ),
         ),
       ],
