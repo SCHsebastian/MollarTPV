@@ -57,7 +57,8 @@ String? validatePostalCodeMatchesProvince(
 /// Handles Spanish comma-as-decimal convention.
 String? validatePositiveAmount(String? value, {required String errorMessage}) {
   if (value == null || value.trim().isEmpty) return null;
-  final parsed = double.tryParse(value.replaceAll(',', '.'));
+  final v = value.trim();
+  final parsed = double.tryParse(v.replaceAll(',', '.'));
   if (parsed == null || parsed <= 0) return errorMessage;
   return null;
 }
@@ -69,7 +70,7 @@ String? validateMaxDecimals(
   required String errorMessage,
 }) {
   if (value == null || value.trim().isEmpty) return null;
-  final normalized = value.replaceAll(',', '.');
+  final normalized = value.trim().replaceAll(',', '.');
   final dotIndex = normalized.indexOf('.');
   if (dotIndex == -1) return null;
   if (normalized.length - dotIndex - 1 > max) return errorMessage;
