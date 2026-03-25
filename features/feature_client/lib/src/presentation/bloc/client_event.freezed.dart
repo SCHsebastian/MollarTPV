@@ -128,7 +128,7 @@ return deleteRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadRequested,TResult Function( String query)?  searchRequested,TResult Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  createRequested,TResult Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  updateRequested,TResult Function( String id)?  deleteRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loadRequested,TResult Function( String query)?  searchRequested,TResult Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  createRequested,TResult Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  updateRequested,TResult Function( String id)?  deleteRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ClientsLoadRequested() when loadRequested != null:
 return loadRequested();case ClientsSearchRequested() when searchRequested != null:
@@ -153,7 +153,7 @@ return deleteRequested(_that.id);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadRequested,required TResult Function( String query)  searchRequested,required TResult Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)  createRequested,required TResult Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)  updateRequested,required TResult Function( String id)  deleteRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loadRequested,required TResult Function( String query)  searchRequested,required TResult Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)  createRequested,required TResult Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)  updateRequested,required TResult Function( String id)  deleteRequested,}) {final _that = this;
 switch (_that) {
 case ClientsLoadRequested():
 return loadRequested();case ClientsSearchRequested():
@@ -174,7 +174,7 @@ return deleteRequested(_that.id);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadRequested,TResult? Function( String query)?  searchRequested,TResult? Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  createRequested,TResult? Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  updateRequested,TResult? Function( String id)?  deleteRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loadRequested,TResult? Function( String query)?  searchRequested,TResult? Function( String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  createRequested,TResult? Function( String id,  String nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  updateRequested,TResult? Function( String id)?  deleteRequested,}) {final _that = this;
 switch (_that) {
 case ClientsLoadRequested() when loadRequested != null:
 return loadRequested();case ClientsSearchRequested() when searchRequested != null:
@@ -299,7 +299,7 @@ class ClientCreateRequested implements ClientEvent {
  final  String? street;
  final  String? postalCode;
  final  String? city;
- final  String? province;
+ final  Province? province;
 
 /// Create a copy of ClientEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -331,7 +331,7 @@ abstract mixin class $ClientCreateRequestedCopyWith<$Res> implements $ClientEven
   factory $ClientCreateRequestedCopyWith(ClientCreateRequested value, $Res Function(ClientCreateRequested) _then) = _$ClientCreateRequestedCopyWithImpl;
 @useResult
 $Res call({
- String nif, String name, String? street, String? postalCode, String? city, String? province
+ String nif, String name, String? street, String? postalCode, String? city, Province? province
 });
 
 
@@ -356,7 +356,7 @@ as String,street: freezed == street ? _self.street : street // ignore: cast_null
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String?,
+as Province?,
   ));
 }
 
@@ -376,7 +376,7 @@ class ClientUpdateRequested implements ClientEvent {
  final  String? street;
  final  String? postalCode;
  final  String? city;
- final  String? province;
+ final  Province? province;
 
 /// Create a copy of ClientEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -408,7 +408,7 @@ abstract mixin class $ClientUpdateRequestedCopyWith<$Res> implements $ClientEven
   factory $ClientUpdateRequestedCopyWith(ClientUpdateRequested value, $Res Function(ClientUpdateRequested) _then) = _$ClientUpdateRequestedCopyWithImpl;
 @useResult
 $Res call({
- String id, String nif, String name, String? street, String? postalCode, String? city, String? province
+ String id, String nif, String name, String? street, String? postalCode, String? city, Province? province
 });
 
 
@@ -434,7 +434,7 @@ as String,street: freezed == street ? _self.street : street // ignore: cast_null
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String?,
+as Province?,
   ));
 }
 

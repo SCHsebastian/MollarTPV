@@ -26,7 +26,7 @@ class UpdateClientUseCase extends UseCase<Client, UpdateClientParams> {
           street: params.street?.trim(),
           postalCode: params.postalCode?.trim(),
           city: params.city?.trim(),
-          province: params.province?.trim(),
+          province: params.province,
         );
         return _repository.updateClient(client);
       },
@@ -50,5 +50,5 @@ class UpdateClientParams {
   final String? street;
   final String? postalCode;
   final String? city;
-  final String? province;
+  final Province? province;
 }

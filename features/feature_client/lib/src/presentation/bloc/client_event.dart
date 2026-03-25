@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 part 'client_event.freezed.dart';
 
@@ -16,7 +17,7 @@ sealed class ClientEvent with _$ClientEvent {
     String? street,
     String? postalCode,
     String? city,
-    String? province,
+    Province? province,
   }) = ClientCreateRequested;
 
   const factory ClientEvent.updateRequested({
@@ -26,7 +27,7 @@ sealed class ClientEvent with _$ClientEvent {
     String? street,
     String? postalCode,
     String? city,
-    String? province,
+    Province? province,
   }) = ClientUpdateRequested;
 
   const factory ClientEvent.deleteRequested({

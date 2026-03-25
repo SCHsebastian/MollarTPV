@@ -66,7 +66,7 @@ class ClientRepositoryImpl implements ClientRepository {
           street: Value(client.street),
           postalCode: Value(client.postalCode),
           city: Value(client.city),
-          province: Value(client.province),
+          province: Value(client.province?.code),
         ),
       );
       return Right(client);
@@ -86,7 +86,7 @@ class ClientRepositoryImpl implements ClientRepository {
           street: Value(client.street),
           postalCode: Value(client.postalCode),
           city: Value(client.city),
-          province: Value(client.province),
+          province: Value(client.province?.code),
         ),
       );
       return Right(client);
@@ -113,7 +113,10 @@ class ClientRepositoryImpl implements ClientRepository {
       street: record.street,
       postalCode: record.postalCode,
       city: record.city,
-      province: record.province,
+      province: record.province != null
+          ? Province.fromCode(record.province!) ??
+              Province.fromName(record.province!)
+          : null,
     );
   }
 }
