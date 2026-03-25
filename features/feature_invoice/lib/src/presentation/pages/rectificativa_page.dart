@@ -7,7 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// 3-step wizard for creating a rectificativa invoice.
 ///
@@ -23,7 +25,7 @@ class RectificativaPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Rectificativa'),
+        title: Text(context.l10n.rectificativaTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -40,7 +42,7 @@ class RectificativaPage extends StatelessWidget {
       body: BlocConsumer<RectificativaBloc, RectificativaState>(
         listener: (context, state) {
           if (state is RectificativaSuccess) {
-            GoRouter.of(context).go('/history/${state.rectificativa.id}');
+            GoRouter.of(context).go('/history');
           }
         },
         builder: (context, state) {
@@ -112,7 +114,7 @@ class _ChooseMethodStep extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Correcting invoice',
+                        context.l10n.rectificativaCorrectingInvoice,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -132,12 +134,12 @@ class _ChooseMethodStep extends StatelessWidget {
           const SizedBox(height: 32),
 
           Text(
-            'Choose correction method',
+            context.l10n.rectificativaChooseMethod,
             style: theme.textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
           Text(
-            'Select how the rectificativa will correct the original invoice.',
+            context.l10n.rectificativaChooseMethodDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -148,26 +150,21 @@ class _ChooseMethodStep extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= 600;
-              const sustitutionCard = _MethodCard(
-                title: 'Por Sustitución',
-                subtitle:
-                    'Replace the entire invoice with corrected line items. '
-                    'Use this when quantities or prices need to be updated.',
+              final sustitutionCard = _MethodCard(
+                title: context.l10n.rectificativaSustitution,
+                subtitle: context.l10n.rectificativaSustitutionDesc,
                 icon: Icons.find_replace_outlined,
                 method: CorrectionMethod.sustitution,
               );
-              const diferenciasCard = _MethodCard(
-                title: 'Por Diferencias',
-                subtitle:
-                    'Record only the adjustment amount '
-                    '(positive or negative). '
-                    'Use this for a price correction or surcharge.',
+              final diferenciasCard = _MethodCard(
+                title: context.l10n.rectificativaDiferencias,
+                subtitle: context.l10n.rectificativaDiferenciasDesc,
                 icon: Icons.tune_outlined,
                 method: CorrectionMethod.diferencias,
               );
 
               if (isWide) {
-                return const Row(
+                return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(child: sustitutionCard),
@@ -175,7 +172,7 @@ class _ChooseMethodStep extends StatelessWidget {
                   ],
                 );
               }
-              return const Column(
+              return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [sustitutionCard, diferenciasCard],
               );
@@ -240,7 +237,7 @@ class _MethodCard extends StatelessWidget {
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
                 ),
-                child: const Text('Select'),
+                child: Text(context.l10n.rectificativaSelect),
               ),
             ],
           ),
@@ -351,7 +348,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('New total', style: theme.textTheme.titleMedium),
+                    Text(context.l10n.rectificativaNewTotal, style: theme.textTheme.titleMedium),
                     Text(
                       '${_runningTotal.toStringAsFixed(2)} \u20AC',
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -365,7 +362,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
                 FilledButton.icon(
                   onPressed: _items.isNotEmpty ? _commit : null,
                   icon: const Icon(Icons.arrow_forward),
-                  label: const Text('Continue to Confirmation'),
+                  label: Text(context.l10n.rectificativaContinue),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                     textStyle: const TextStyle(fontSize: 16),
@@ -467,13 +464,9 @@ class _LineItemEditorState extends State<_LineItemEditor> {
                 // Quantity
                 Expanded(
                   flex: 2,
-                  child: TextField(
+                  child: MollarTextField(
+                    label: context.l10n.rectificativaQty,
                     controller: _qtyCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Qty',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
                     keyboardType: TextInputType.number,
                     inputFormatters: [
                       FilteringTextInputFormatter.digitsOnly,
@@ -488,19 +481,23 @@ class _LineItemEditorState extends State<_LineItemEditor> {
                 // Unit price
                 Expanded(
                   flex: 3,
-                  child: TextField(
+                  child: MollarTextField(
+                    label: context.l10n.rectificativaUnitPrice,
                     controller: _priceCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Unit price (\u20AC)',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
+                    inputFormatters: const [
+                      CurrencyInputFormatter(),
+                    ],
+                    validator: (v) => validateMaxDecimals(
+                      v,
+                      max: 2,
+                      errorMessage: context.l10n.validationMaxDecimals('2'),
+                    ),
                     onChanged: (v) {
-                      final price =
-                          double.tryParse(v) ?? widget.item.unitPrice;
+                      final price = double.tryParse(v.replaceAll(',', '.'))
+                          ?? widget.item.unitPrice;
                       widget.onChanged(widget.item.copyWith(unitPrice: price));
                     },
                   ),
@@ -511,16 +508,16 @@ class _LineItemEditorState extends State<_LineItemEditor> {
                   flex: 3,
                   child: DropdownButtonFormField<IvaType>(
                     initialValue: widget.item.ivaType,
-                    decoration: const InputDecoration(
-                      labelText: 'IVA',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.rectificativaIva,
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     items: IvaType.values
                         .map(
                           (t) => DropdownMenuItem<IvaType>(
                             value: t,
-                            child: Text(_ivaLabel(t)),
+                            child: Text(_ivaLabel(context, t)),
                           ),
                         )
                         .toList(),
@@ -537,7 +534,7 @@ class _LineItemEditorState extends State<_LineItemEditor> {
             Align(
               alignment: Alignment.centerRight,
               child: Text(
-                'Line total: $lineTotal \u20AC',
+                context.l10n.rectificativaLineTotal(lineTotal),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -640,7 +637,7 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Correcting invoice',
+                        context.l10n.rectificativaCorrectingInvoice,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -659,10 +656,10 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
           ),
           const SizedBox(height: 24),
 
-          Text('Enter adjustment', style: theme.textTheme.titleLarge),
+          Text(context.l10n.rectificativaEnterAdjustment, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'Enter a negative amount for a refund, positive for a surcharge.',
+            context.l10n.rectificativaAdjustmentDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -672,10 +669,10 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
           // ── Description ─────────────────────────────────────────────────
           TextField(
             controller: _descCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Description (optional)',
-              hintText: 'e.g. Price correction',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.rectificativaDescription,
+              hintText: context.l10n.rectificativaDescriptionHint,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 16),
@@ -688,10 +685,10 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
                 flex: 3,
                 child: TextField(
                   controller: _amountCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Amount (\u20AC)',
-                    hintText: 'e.g. -5.00 or 3.50',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.rectificativaAmount,
+                    hintText: context.l10n.rectificativaAmountHint,
+                    border: const OutlineInputBorder(),
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     signed: true,
@@ -705,7 +702,7 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Chip(
-                    label: Text(_isRefund ? 'Refund' : 'Surcharge'),
+                    label: Text(_isRefund ? context.l10n.rectificativaRefund : context.l10n.rectificativaSurcharge),
                     backgroundColor: _isRefund
                         ? colorScheme.errorContainer
                         : colorScheme.primaryContainer,
@@ -724,15 +721,15 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
           // ── IVA type ─────────────────────────────────────────────────────
           DropdownButtonFormField<IvaType>(
             initialValue: _ivaType,
-            decoration: const InputDecoration(
-              labelText: 'IVA type',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.rectificativaIvaType,
+              border: const OutlineInputBorder(),
             ),
             items: IvaType.values
                 .map(
                   (t) => DropdownMenuItem(
                     value: t,
-                    child: Text(_ivaLabel(t)),
+                    child: Text(_ivaLabel(context, t)),
                   ),
                 )
                 .toList(),
@@ -745,7 +742,7 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
           FilledButton.icon(
             onPressed: _canContinue ? _proceed : null,
             icon: const Icon(Icons.arrow_forward),
-            label: const Text('Continue to Confirmation'),
+            label: Text(context.l10n.rectificativaContinue),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
               textStyle: const TextStyle(fontSize: 16),
@@ -777,10 +774,10 @@ class _ConfirmStep extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Confirm rectificativa', style: theme.textTheme.titleLarge),
+          Text(context.l10n.rectificativaConfirmTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'Review the details below before issuing.',
+            context.l10n.rectificativaConfirmDesc,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -794,27 +791,27 @@ class _ConfirmStep extends StatelessWidget {
               child: Column(
                 children: [
                   _SummaryRow(
-                    label: 'Original invoice',
+                    label: context.l10n.rectificativaOriginalInvoice,
                     value: state.original.displayNumber,
                   ),
                   const Divider(height: 24),
                   _SummaryRow(
-                    label: 'Type',
-                    value: _invoiceTypeLabel(state.rectificativaType),
+                    label: context.l10n.rectificativaType,
+                    value: _invoiceTypeLabel(context, state.rectificativaType),
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
-                    label: 'Method',
-                    value: _correctionMethodLabel(state.method),
+                    label: context.l10n.rectificativaMethod,
+                    value: _correctionMethodLabel(context, state.method),
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
-                    label: 'Series prefix',
+                    label: context.l10n.rectificativaSeriesPrefix,
                     value: state.seriesPrefix,
                   ),
                   const Divider(height: 24),
                   _SummaryRow(
-                    label: 'Amount',
+                    label: context.l10n.rectificativaAmount,
                     value:
                         '${state.totalAmount.toStringAsFixed(2)} \u20AC',
                     valueStyle: theme.textTheme.titleLarge?.copyWith(
@@ -830,7 +827,7 @@ class _ConfirmStep extends StatelessWidget {
 
           // ── Line items summary ───────────────────────────────────────────
           if (state.lineItems.isNotEmpty) ...[
-            Text('Line items', style: theme.textTheme.titleMedium),
+            Text(context.l10n.rectificativaLineItems, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             ...state.lineItems.map(
               (item) => Card(
@@ -840,7 +837,7 @@ class _ConfirmStep extends StatelessWidget {
                   subtitle: Text(
                     '${item.quantity} × '
                     '${item.unitPrice.toStringAsFixed(2)} \u20AC '
-                    '(${_ivaLabel(item.ivaType)})',
+                    '(${_ivaLabel(context, item.ivaType)})',
                   ),
                   trailing: Text(
                     '${item.totalPrice.toStringAsFixed(2)} \u20AC',
@@ -868,7 +865,7 @@ class _ConfirmStep extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.check_circle_outline),
-            label: const Text('Issue Rectificativa'),
+            label: Text(context.l10n.rectificativaIssue),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
               textStyle: const TextStyle(fontSize: 16),
@@ -950,21 +947,26 @@ class _ErrorView extends StatelessWidget {
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-String _ivaLabel(IvaType type) => switch (type) {
-      IvaType.general => 'IVA 21%',
-      IvaType.reducido => 'IVA 10%',
-      IvaType.superreducido => 'IVA 4%',
-      IvaType.exento => 'Exento',
+String _ivaLabel(BuildContext context, IvaType type) => switch (type) {
+      IvaType.general => context.l10n.ivaGeneral21,
+      IvaType.reducido => context.l10n.ivaReducido10,
+      IvaType.superreducido => context.l10n.ivaSuperreducido4,
+      IvaType.exento => context.l10n.ivaExento,
     };
 
-String _invoiceTypeLabel(InvoiceType type) => switch (type) {
-      InvoiceType.r1 => 'R1 — Rectificativa',
-      InvoiceType.r5 => 'R5 — Rectificativa simplificada',
-      InvoiceType.f1 => 'F1',
-      InvoiceType.f2 => 'F2',
+String _invoiceTypeLabel(BuildContext context, InvoiceType type) =>
+    switch (type) {
+      InvoiceType.r1 => context.l10n.invoiceTypeR1Label,
+      InvoiceType.r5 => context.l10n.invoiceTypeR5Label,
+      InvoiceType.f1 => context.l10n.invoiceTypeF1,
+      InvoiceType.f2 => context.l10n.invoiceTypeF2,
     };
 
-String _correctionMethodLabel(CorrectionMethod method) => switch (method) {
-      CorrectionMethod.sustitution => 'Por Sustitución',
-      CorrectionMethod.diferencias => 'Por Diferencias',
+String _correctionMethodLabel(
+  BuildContext context,
+  CorrectionMethod method,
+) =>
+    switch (method) {
+      CorrectionMethod.sustitution => context.l10n.rectificativaSustitution,
+      CorrectionMethod.diferencias => context.l10n.rectificativaDiferencias,
     };
