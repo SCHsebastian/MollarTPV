@@ -4,6 +4,8 @@ import 'package:feature_settings/src/presentation/bloc/business_settings_state.d
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Business configuration form page.
@@ -27,10 +29,18 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   late final TextEditingController _streetController;
   late final TextEditingController _postalCodeController;
   late final TextEditingController _cityController;
-  late final TextEditingController _provinceController;
   late final TextEditingController _installationNumberController;
 
+  late final FocusNode _nifFocus;
+  late final FocusNode _nombreRazonFocus;
+  late final FocusNode _nombreComercialFocus;
+  late final FocusNode _streetFocus;
+  late final FocusNode _postalCodeFocus;
+  late final FocusNode _cityFocus;
+  late final FocusNode _installationNumberFocus;
+
   String _seriesPrefix = 'A';
+  Province? _selectedProvince;
   bool _populated = false;
 
   @override
@@ -42,8 +52,15 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _streetController = TextEditingController();
     _postalCodeController = TextEditingController();
     _cityController = TextEditingController();
-    _provinceController = TextEditingController();
     _installationNumberController = TextEditingController();
+
+    _nifFocus = FocusNode();
+    _nombreRazonFocus = FocusNode();
+    _nombreComercialFocus = FocusNode();
+    _streetFocus = FocusNode();
+    _postalCodeFocus = FocusNode();
+    _cityFocus = FocusNode();
+    _installationNumberFocus = FocusNode();
   }
 
   @override
@@ -54,8 +71,16 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _streetController.dispose();
     _postalCodeController.dispose();
     _cityController.dispose();
-    _provinceController.dispose();
     _installationNumberController.dispose();
+
+    _nifFocus.dispose();
+    _nombreRazonFocus.dispose();
+    _nombreComercialFocus.dispose();
+    _streetFocus.dispose();
+    _postalCodeFocus.dispose();
+    _cityFocus.dispose();
+    _installationNumberFocus.dispose();
+
     super.dispose();
   }
 
@@ -66,10 +91,11 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _streetController.text = config.street;
     _postalCodeController.text = config.postalCode;
     _cityController.text = config.city;
-    _provinceController.text = config.province;
-    _installationNumberController.text =
-        config.installationNumber;
-    setState(() => _seriesPrefix = config.invoiceSeriesPrefix);
+    _installationNumberController.text = config.installationNumber;
+    setState(() {
+      _seriesPrefix = config.invoiceSeriesPrefix;
+      _selectedProvince = config.province;
+    });
   }
 
   void _onSave() {
@@ -86,7 +112,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
             street: _streetController.text.trim(),
             postalCode: _postalCodeController.text.trim(),
             city: _cityController.text.trim(),
-            province: _provinceController.text.trim(),
+            province: _selectedProvince!,
             invoiceSeriesPrefix: _seriesPrefix,
             installationNumber:
                 _installationNumberController.text.trim(),
@@ -96,6 +122,8 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return BlocConsumer<BusinessSettingsBloc, BusinessSettingsState>(
       listener: (context, state) {
         switch (state) {
@@ -107,7 +135,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
           case BusinessSettingsSaved():
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(context.l10n.settingsSaved),
+                content: Text(l10n.settingsSaved),
               ),
             );
           case BusinessSettingsError(:final message):
@@ -122,7 +150,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
         final isLoading = state is BusinessSettingsLoading;
 
         return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.settingsBusinessData)),
+          appBar: AppBar(title: Text(l10n.settingsBusinessData)),
           body: isLoading
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
@@ -130,117 +158,180 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                   child: Form(
                     key: _formKey,
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _SectionHeader(context.l10n.sectionFiscalId),
+                        MollarSectionHeader(l10n.sectionFiscalId),
                         const SizedBox(height: 12),
-                        TextFormField(
+                        MollarTextField(
+                          label: l10n.fieldNifCifNie,
                           controller: _nifController,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldNifCifNie,
-                            prefixIcon: const Icon(Icons.badge),
-                            hintText: context.l10n.fieldNifCifNieHint,
-                          ),
-                          textCapitalization:
-                              TextCapitalization.characters,
-                          validator: (v) => v == null || v.isEmpty
-                              ? context.l10n.validationRequired
-                              : null,
+                          focusNode: _nifFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _nombreRazonFocus.requestFocus(),
+                          prefixIcon: Icons.badge,
+                          hintText: l10n.fieldNifCifNieHint,
+                          textCapitalization: TextCapitalization.characters,
+                          inputFormatters: [UpperCaseFormatter()],
+                          validator: (v) =>
+                              validateRequired(
+                                v,
+                                errorMessage: l10n.validationRequired,
+                              ) ??
+                              validateSpanishTaxId(
+                                v,
+                                errorMessage: l10n.validationInvalidNif,
+                              ),
                         ),
                         const SizedBox(height: 16),
-                        TextFormField(
+                        MollarTextField(
+                          label: l10n.fieldRazonSocial,
                           controller: _nombreRazonController,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldRazonSocial,
-                            prefixIcon: const Icon(Icons.business),
-                          ),
-                          validator: (v) => v == null || v.isEmpty
-                              ? context.l10n.validationRequired
-                              : null,
+                          focusNode: _nombreRazonFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _nombreComercialFocus.requestFocus(),
+                          prefixIcon: Icons.business,
+                          validator: (v) =>
+                              validateRequired(
+                                v,
+                                errorMessage: l10n.validationRequired,
+                              ) ??
+                              validateMaxLength(
+                                v,
+                                max: 200,
+                                errorMessage: l10n.validationMaxLength('200'),
+                              ),
                         ),
                         const SizedBox(height: 16),
-                        TextFormField(
+                        MollarTextField(
+                          label: l10n.fieldNombreComercial,
                           controller: _nombreComercialController,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldNombreComercial,
-                            prefixIcon: const Icon(Icons.storefront),
+                          focusNode: _nombreComercialFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _streetFocus.requestFocus(),
+                          prefixIcon: Icons.storefront,
+                          validator: (v) => validateMaxLength(
+                            v,
+                            max: 200,
+                            errorMessage: l10n.validationMaxLength('200'),
                           ),
                         ),
                         const SizedBox(height: 32),
-                        _SectionHeader(context.l10n.sectionAddress),
+                        MollarSectionHeader(l10n.sectionAddress),
                         const SizedBox(height: 12),
-                        TextFormField(
+                        MollarTextField(
+                          label: l10n.fieldStreet,
                           controller: _streetController,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldStreet,
-                            prefixIcon: const Icon(Icons.location_on),
-                          ),
-                          validator: (v) => v == null || v.isEmpty
-                              ? context.l10n.validationRequired
-                              : null,
+                          focusNode: _streetFocus,
+                          textInputAction: TextInputAction.next,
+                          onFieldSubmitted: (_) =>
+                              _postalCodeFocus.requestFocus(),
+                          prefixIcon: Icons.location_on,
+                          validator: (v) =>
+                              validateRequired(
+                                v,
+                                errorMessage: l10n.validationRequired,
+                              ) ??
+                              validateMaxLength(
+                                v,
+                                max: 200,
+                                errorMessage: l10n.validationMaxLength('200'),
+                              ),
                         ),
                         const SizedBox(height: 16),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: TextFormField(
+                              child: MollarTextField(
+                                label: l10n.fieldPostalCode,
                                 controller: _postalCodeController,
-                                decoration: InputDecoration(
-                                  labelText: context.l10n.fieldPostalCode,
-                                ),
-                                keyboardType:
-                                    TextInputType.number,
+                                focusNode: _postalCodeFocus,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) =>
+                                    _cityFocus.requestFocus(),
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [PostalCodeFormatter()],
                                 validator: (v) =>
-                                    v == null || v.isEmpty
-                                        ? context.l10n.validationShortRequired
-                                        : null,
+                                    validateRequired(
+                                      v,
+                                      errorMessage:
+                                          l10n.validationShortRequired,
+                                    ) ??
+                                    validatePostalCode(
+                                      v,
+                                      errorMessage:
+                                          l10n.validationInvalidPostalCode,
+                                    ) ??
+                                    validatePostalCodeMatchesProvince(
+                                      v,
+                                      _selectedProvince,
+                                      errorMessage: l10n
+                                          .validationPostalCodeProvinceMismatch,
+                                    ),
                               ),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
                               flex: 2,
-                              child: TextFormField(
+                              child: MollarTextField(
+                                label: l10n.fieldCity,
                                 controller: _cityController,
-                                decoration: InputDecoration(
-                                  labelText: context.l10n.fieldCity,
-                                ),
+                                focusNode: _cityFocus,
+                                textInputAction: TextInputAction.next,
+                                onFieldSubmitted: (_) =>
+                                    _installationNumberFocus.requestFocus(),
                                 validator: (v) =>
-                                    v == null || v.isEmpty
-                                        ? context.l10n.validationShortRequired
-                                        : null,
+                                    validateRequired(
+                                      v,
+                                      errorMessage:
+                                          l10n.validationShortRequired,
+                                    ) ??
+                                    validateMaxLength(
+                                      v,
+                                      max: 100,
+                                      errorMessage:
+                                          l10n.validationMaxLength('100'),
+                                    ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 16),
-                        TextFormField(
-                          controller: _provinceController,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldProvince,
-                            prefixIcon: const Icon(Icons.map),
-                          ),
-                          validator: (v) => v == null || v.isEmpty
-                              ? context.l10n.validationRequired
+                        MollarDropdownField<Province>(
+                          label: l10n.fieldProvince,
+                          value: _selectedProvince,
+                          prefixIcon: Icons.map,
+                          items: Province.values
+                              .map(
+                                (p) => DropdownMenuItem(
+                                  value: p,
+                                  child: Text(p.name),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (p) =>
+                              setState(() => _selectedProvince = p),
+                          validator: (p) => p == null
+                              ? l10n.validationRequired
                               : null,
                         ),
                         const SizedBox(height: 32),
-                        _SectionHeader(context.l10n.sectionBilling),
+                        MollarSectionHeader(l10n.sectionBilling),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          initialValue: _seriesPrefix,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.fieldInvoiceSeries,
-                            prefixIcon:
-                                const Icon(Icons.format_list_numbered),
-                          ),
+                        MollarDropdownField<String>(
+                          label: l10n.fieldInvoiceSeries,
+                          value: _seriesPrefix,
+                          prefixIcon: Icons.format_list_numbered,
                           items: List.generate(26, (i) {
                             final letter = String.fromCharCode(
                               'A'.codeUnitAt(0) + i,
                             );
                             return DropdownMenuItem(
                               value: letter,
-                              child: Text(context.l10n.seriesLabel(letter)),
+                              child: Text(l10n.seriesLabel(letter)),
                             );
                           }),
                           onChanged: (v) {
@@ -250,24 +341,24 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                           },
                         ),
                         const SizedBox(height: 16),
-                        TextFormField(
-                          controller:
-                              _installationNumberController,
-                          decoration: InputDecoration(
-                            labelText:
-                                context.l10n.fieldInstallationNumber,
-                            prefixIcon: const Icon(Icons.devices),
-                            hintText: context.l10n.fieldInstallationNumberHint,
+                        MollarTextField(
+                          label: l10n.fieldInstallationNumber,
+                          controller: _installationNumberController,
+                          focusNode: _installationNumberFocus,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _onSave(),
+                          prefixIcon: Icons.devices,
+                          hintText: l10n.fieldInstallationNumberHint,
+                          validator: (v) => validateRequired(
+                            v,
+                            errorMessage: l10n.validationRequired,
                           ),
-                          validator: (v) => v == null || v.isEmpty
-                              ? context.l10n.validationRequired
-                              : null,
                         ),
                         const SizedBox(height: 32),
                         FilledButton.icon(
                           onPressed: isLoading ? null : _onSave,
                           icon: const Icon(Icons.save),
-                          label: Text(context.l10n.save),
+                          label: Text(l10n.save),
                         ),
                       ],
                     ),
@@ -275,22 +366,6 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                 ),
         );
       },
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
     );
   }
 }
