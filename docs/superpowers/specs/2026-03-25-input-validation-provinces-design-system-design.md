@@ -15,7 +15,7 @@
 Three coordinated changes:
 
 1. **Domain validators + formatters** in `mollar_core` — pure functions following existing `String? Function(String?)` convention, reusing `SpanishTaxId.parse()`.
-2. **`Province` value object** in `mollar_core` — follows `SpanishTaxId` pattern (`@immutable`, const list, code+name pairs).
+2. **`Province` value object** in `mollar_core` — `@immutable`, const list, code+name pairs. Uses a simpler pattern than `SpanishTaxId` (nullable returns instead of `Either`) because `Province` represents a finite lookup set, not parsed user input.
 3. **Design system atoms** — `MollarTextField`, `MollarDropdownField<T>`, `MollarSectionHeader` extracted from existing patterns.
 
 ## Requirements
@@ -26,6 +26,8 @@ Three coordinated changes:
 - Postal code ↔ province cross-validation (first 2 digits of CP = province code)
 - All existing forms updated to use new components + validators
 - Design system components follow existing `MollarCurrencyField` conventions (Theme-aware, `errorText` external, 12px border radius)
+- New `MollarTextField` uses intrinsic sizing (no forced `SizedBox(height:)`) per project rule "no forced sizes"
+- Existing `MollarCurrencyField`/`MollarNumberField` have `SizedBox(height: 48)` — noted as tech debt but out of scope for this spec
 
 ---
 
@@ -35,7 +37,7 @@ Three coordinated changes:
 
 **File:** `core/mollar_core/lib/src/value_objects/province.dart`
 
-Follows `SpanishTaxId` conventions: `@immutable`, private constructor, equality by code.
+Uses a simpler pattern than `SpanishTaxId`: `@immutable`, private constructor, equality by code, nullable returns (not `Either`) because it's a finite lookup set, not parsed user input.
 
 ```dart
 @immutable
@@ -49,7 +51,11 @@ class Province {
   final String name;
 
   /// All 52 Spanish provinces sorted alphabetically by name.
+  /// Sort follows Spanish locale conventions (accented vowels sort with
+  /// their base letter: Á=A, É=E, etc.).
+  /// A unit test asserts this order is correct.
   static const List<Province> values = [
+    Province._('15', 'A Coruña'),
     Province._('01', 'Álava'),
     Province._('02', 'Albacete'),
     Province._('03', 'Alicante'),
@@ -57,7 +63,6 @@ class Province {
     Province._('33', 'Asturias'),
     Province._('05', 'Ávila'),
     Province._('06', 'Badajoz'),
-    Province._('07', 'Illes Balears'),
     Province._('08', 'Barcelona'),
     Province._('48', 'Bizkaia'),
     Province._('09', 'Burgos'),
@@ -68,7 +73,6 @@ class Province {
     Province._('51', 'Ceuta'),
     Province._('13', 'Ciudad Real'),
     Province._('14', 'Córdoba'),
-    Province._('15', 'A Coruña'),
     Province._('16', 'Cuenca'),
     Province._('20', 'Gipuzkoa'),
     Province._('17', 'Girona'),
@@ -76,7 +80,10 @@ class Province {
     Province._('19', 'Guadalajara'),
     Province._('21', 'Huelva'),
     Province._('22', 'Huesca'),
+    Province._('07', 'Illes Balears'),
     Province._('23', 'Jaén'),
+    Province._('26', 'La Rioja'),
+    Province._('35', 'Las Palmas'),
     Province._('24', 'León'),
     Province._('25', 'Lleida'),
     Province._('27', 'Lugo'),
@@ -87,9 +94,7 @@ class Province {
     Province._('31', 'Navarra'),
     Province._('32', 'Ourense'),
     Province._('34', 'Palencia'),
-    Province._('35', 'Las Palmas'),
     Province._('36', 'Pontevedra'),
-    Province._('26', 'La Rioja'),
     Province._('37', 'Salamanca'),
     Province._('38', 'Santa Cruz de Tenerife'),
     Province._('40', 'Segovia'),
@@ -115,10 +120,10 @@ class Province {
   /// Lookup by name (case-insensitive). For DB migration from free-text.
   static Province? fromName(String name) {
     final lower = name.toLowerCase();
-    return values.cast<Province?>().firstWhere(
-          (p) => p!.name.toLowerCase() == lower,
-          orElse: () => null,
-        );
+    for (final p in values) {
+      if (p.name.toLowerCase() == lower) return p;
+    }
+    return null;
   }
 
   @override
@@ -270,6 +275,7 @@ class MollarTextField extends StatelessWidget {
     this.onFieldSubmitted,
     this.focusNode,
     this.autofocus = false,
+    this.maxLength,              // Hard character limit (shows counter)
     this.maxLines = 1,
     super.key,
   });
@@ -288,11 +294,16 @@ class MollarTextField extends StatelessWidget {
   final ValueChanged<String>? onFieldSubmitted;
   final FocusNode? focusNode;
   final bool autofocus;
+  final int? maxLength;              // Maps to TextFormField.maxLength
   final int maxLines;
 }
 ```
 
+**Sizing:** Uses intrinsic height (no `SizedBox` wrapper) per project rule "no forced sizes". This differs from `MollarCurrencyField` which has `SizedBox(height: 48)` — that's existing tech debt, not a pattern to follow.
+
 **Styling:** Same as `MollarCurrencyField` — reads `Theme.of(context).colorScheme` and `.textTheme`, uses error container for error state, 12px border radius, same border widths.
+
+**Note on `MollarCurrencyField`:** It uses `TextField` (not `TextFormField`), so it does not participate in `Form.validate()`. This is existing tech debt but out of scope for this spec — `MollarCurrencyField` is used only in the POS numpad flow which has its own validation via `PaymentBloc`. The new `CurrencyInputFormatter` from this spec is designed for `MollarTextField`-based currency inputs in forms (e.g., catalog PVP, rectificativa amount), not for `MollarCurrencyField`.
 
 ### 2.2 MollarDropdownField<T> — Atom
 
@@ -451,16 +462,38 @@ Note: `validationPositiveAmount` can reuse existing `catalogValidationPricePosit
 ## Testing Strategy
 
 ### Domain Tests (`mollar_core`)
-- `Province`: fromCode, fromName, values sorted, equality
-- `field_validators`: each validator function with valid/invalid inputs, null handling, edge cases
-- `input_formatters`: each formatter with allowed/rejected input sequences
-- `SpanishTaxId`: already fully tested — no changes needed
+
+**Province:**
+- `fromCode` with valid codes ("01", "28", "52") and invalid ("00", "53", "99")
+- `fromName` case-insensitive ("madrid", "MADRID", "Madrid") and unknown names
+- `values` list has exactly 52 entries
+- `values` list is sorted alphabetically by name (assert `values[i].name <= values[i+1].name` using Spanish locale collation)
+- Equality: same code = equal, different code = not equal
+
+**field_validators:**
+- `validateRequired`: null, empty, whitespace-only → error; non-empty → null
+- `validateMaxLength`: within limit → null; exceeds → error; null/empty → null (skip)
+- `validateSpanishTaxId`: valid NIF/CIF/NIE → null; bad checksum → error; empty → null (skip, use with validateRequired)
+- `validatePostalCode`:
+  - Valid: "28001", "08010", "01000", "52001"
+  - Invalid: "00000" (prefix 00), "53000" (prefix > 52), "99999", "1234" (4 digits), "1234A" (non-digit), null/empty → null (skip)
+- `validatePostalCodeMatchesProvince`: matching CP+province → null; mismatch → error; either null → null (skip)
+- `validatePositiveAmount`: "10.50" → null; "0" → error; "-5" → error; "abc" → error; null → null
+- `validateMaxDecimals`: "10.12" (max 2) → null; "10.123" → error; "10" → null; null → null
+
+**input_formatters:**
+- `PostalCodeFormatter`: accepts digits, rejects letters, max 5 chars
+- `CurrencyInputFormatter`: accepts "10.50", "10,50"; rejects "10.123" (>2 decimals); rejects second separator; `allowNegative: true` accepts leading "-"
+- `UpperCaseFormatter`: "abc" → "ABC"
 
 ### Widget Tests (per feature)
 - Verify validators fire on form submission with invalid data
 - Verify formatters prevent invalid keystrokes
 - Verify province dropdown shows all 52 provinces sorted
 - Verify CP ↔ province cross-validation triggers correctly
+
+### L10n Note
+The `validationMaxLength` and `validationMaxDecimals` keys use ICU `{max}` placeholder syntax. Verify the CSV-to-ARB pipeline supports this (ARB uses `{paramName}` natively, so this should work — but verify during implementation).
 
 ---
 
@@ -473,16 +506,69 @@ Note: `validationPositiveAmount` can reuse existing `catalogValidationPricePosit
 - `core/mollar_design_system/lib/src/atoms/mollar_text_field.dart`
 - `core/mollar_design_system/lib/src/atoms/mollar_dropdown_field.dart`
 - `core/mollar_design_system/lib/src/atoms/mollar_section_header.dart`
-- Tests for all new files
+- Tests for all new domain + design system files
 
-### Modified Files
-- `core/mollar_core/lib/mollar_core.dart` — new exports
-- `core/mollar_design_system/lib/mollar_design_system.dart` — new exports
-- `core/mollar_l10n/l10n/strings.csv` — new validation keys
+### Modified Files — Barrel Exports & L10n
+- `core/mollar_core/lib/mollar_core.dart` — new exports (province, validators, formatters)
+- `core/mollar_design_system/lib/mollar_design_system.dart` — new exports (3 atoms)
+- `core/mollar_l10n/l10n/strings.csv` — new validation keys (+ ARB regeneration)
+
+### Modified Files — Entity Type Change Cascade (`String` → `Province`)
+
+Changing `Client.province` from `String?` to `Province?` and `BusinessConfig.province` from `String` to `Province` cascades through:
+
+**Domain entities (+ regenerate freezed):**
+- `core/mollar_client_domain/lib/src/entities/client.dart`
+- `core/mollar_client_domain/lib/src/entities/client.freezed.dart`
+- `core/mollar_business_domain/lib/src/entities/business_config.dart`
+- `core/mollar_business_domain/lib/src/entities/business_config.freezed.dart`
+
+**Use cases (parameter type change):**
+- `features/feature_client/lib/src/domain/usecases/create_client_use_case.dart`
+- `features/feature_client/lib/src/domain/usecases/update_client_use_case.dart`
+
+**BloC events (parameter type change + regenerate freezed):**
+- `features/feature_client/lib/src/presentation/bloc/client_event.dart`
+- `features/feature_client/lib/src/presentation/bloc/client_event.freezed.dart`
+- `features/feature_client/lib/src/presentation/bloc/client_bloc.dart`
+- `features/feature_settings/lib/src/presentation/bloc/business_settings_event.dart`
+- `features/feature_settings/lib/src/presentation/bloc/business_settings_event.freezed.dart`
+- `features/feature_settings/lib/src/presentation/bloc/business_settings_bloc.dart`
+
+**Data layer (DAO mapping: `Province.code` ↔ `Province.fromCode()`):**
+- `features/feature_client/lib/src/data/tables/client_tables.dart`
+- `features/feature_client/lib/src/data/repositories/client_repository_impl.dart`
+- `features/feature_settings/lib/src/data/tables/business_config_tables.dart`
+- `features/feature_settings/lib/src/data/repositories/business_config_repository_impl.dart`
+
+**Dev seed (province field in JSON parsing):**
+- `app/lib/src/dev/seed_parser.dart`
+
+**Presentation (form updates — also get new DS components + validators):**
 - `features/feature_client/lib/src/presentation/widgets/client_form_dialog.dart`
 - `features/feature_settings/lib/src/presentation/pages/business_settings_page.dart`
+
+### Modified Files — Form Updates Only (no entity cascade)
 - `features/feature_catalog/lib/src/presentation/pages/catalog_page.dart`
 - `features/feature_invoice/lib/src/presentation/pages/rectificativa_page.dart`
-- Client + BusinessConfig entities (province type change)
-- Client + BusinessConfig DAOs (province code mapping)
-- Client + BusinessConfig Drift tables (no schema change, just mapping)
+
+### Modified Files — Tests (update province from String to Province)
+- `core/mollar_client_domain/test/entities/client_test.dart`
+- `core/mollar_business_domain/test/entities/business_config_test.dart`
+- `features/feature_client/test/domain/usecases/create_client_use_case_test.dart`
+- `features/feature_client/test/domain/usecases/update_client_use_case_test.dart`
+- `features/feature_client/test/presentation/bloc/client_bloc_test.dart`
+- `features/feature_client/test/data/tables/client_tables_test.dart`
+- `features/feature_settings/test/domain/usecases/save_business_config_use_case_test.dart`
+- `features/feature_settings/test/domain/usecases/get_business_config_use_case_test.dart`
+- `features/feature_settings/test/presentation/bloc/business_settings_bloc_test.dart`
+- `features/feature_settings/test/data/tables/business_config_tables_test.dart`
+- `app/test/src/dev/seed_parser_test.dart`
+- `app/test/src/dev/seed_service_test.dart`
+- `app/test/router/onboarding_guard_test.dart`
+- Invoice domain tests reference BusinessConfig but only need province as a string for hash — verify if type change affects them:
+  - `core/mollar_invoice_domain/test/usecases/issue_invoice_use_case_test.dart`
+  - `core/mollar_invoice_domain/test/usecases/issue_invoice_clock_guard_test.dart`
+  - `core/mollar_invoice_domain/test/usecases/void_invoice_use_case_test.dart`
+  - `core/mollar_invoice_domain/test/usecases/issue_rectificativa_use_case_test.dart`
+  - `features/feature_invoice/test/integration/sp5_integration_test.dart`
