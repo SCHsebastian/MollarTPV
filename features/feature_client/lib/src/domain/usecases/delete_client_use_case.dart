@@ -7,7 +7,7 @@ class DeleteClientUseCase extends UseCase<Unit, String> {
   final ClientRepository _repository;
 
   @override
-  Future<Either<Failure, Unit>> call(String params) {
+  Future<Either<Failure, Unit>> execute(String params) {
     return _repository.deleteClient(params);
   }
 }

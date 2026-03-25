@@ -61,7 +61,7 @@ void main() {
     when(() => mockRepo.getLastInvoiceTimestamp(any()))
         .thenAnswer((_) async => Right(futureTime));
 
-    final result = await useCase.call(IssueInvoiceParams(
+    final result = await useCase(IssueInvoiceParams(
       lineItems: sampleItems,
       invoiceType: InvoiceType.f2,
     ));
@@ -102,7 +102,7 @@ void main() {
           status: InvoiceStatus.issued,
         )));
 
-    final result = await useCase.call(IssueInvoiceParams(
+    final result = await useCase(IssueInvoiceParams(
       lineItems: sampleItems,
       invoiceType: InvoiceType.f2,
     ));

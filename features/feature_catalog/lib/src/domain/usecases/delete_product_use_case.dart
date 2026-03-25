@@ -11,7 +11,7 @@ class DeleteProductUseCase extends UseCase<Unit, String> {
   final ProductRepository _repository;
 
   @override
-  Future<Either<Failure, Unit>> call(String id) {
+  Future<Either<Failure, Unit>> execute(String id) {
     return _repository.deleteProduct(id);
   }
 }

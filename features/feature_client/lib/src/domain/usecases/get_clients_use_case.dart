@@ -7,7 +7,7 @@ class GetClientsUseCase extends UseCase<List<Client>, NoParams> {
   final ClientRepository _repository;
 
   @override
-  Future<Either<Failure, List<Client>>> call(NoParams params) {
+  Future<Either<Failure, List<Client>>> execute(NoParams params) {
     return _repository.getClients();
   }
 }

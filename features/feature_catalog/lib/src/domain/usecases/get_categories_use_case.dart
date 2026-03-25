@@ -10,7 +10,7 @@ class GetCategoriesUseCase extends UseCase<List<Category>, NoParams> {
   final CategoryRepository _repository;
 
   @override
-  Future<Either<Failure, List<Category>>> call(NoParams params) {
+  Future<Either<Failure, List<Category>>> execute(NoParams params) {
     return _repository.getCategories();
   }
 }

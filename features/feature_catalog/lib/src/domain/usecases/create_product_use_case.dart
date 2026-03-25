@@ -16,7 +16,7 @@ class CreateProductUseCase extends UseCase<Product, CreateProductParams> {
   final Uuid _uuid;
 
   @override
-  Future<Either<Failure, Product>> call(CreateProductParams params) {
+  Future<Either<Failure, Product>> execute(CreateProductParams params) {
     if (params.name.trim().isEmpty) {
       return Future.value(
         const Left(ValidationFailure('Product name cannot be empty')),

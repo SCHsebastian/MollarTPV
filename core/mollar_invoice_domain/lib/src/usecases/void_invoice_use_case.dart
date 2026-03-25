@@ -32,7 +32,7 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
   }
 
   @override
-  Future<Either<Failure, VoidResult>> call(String invoiceId) async {
+  Future<Either<Failure, VoidResult>> execute(String invoiceId) async {
     // 1. Fetch invoice
     final invoiceResult = await _invoiceRepository.getInvoiceById(invoiceId);
     return invoiceResult.fold(

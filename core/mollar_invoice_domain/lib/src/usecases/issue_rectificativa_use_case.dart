@@ -42,7 +42,7 @@ class IssueRectificativaUseCase
   }
 
   @override
-  Future<Either<Failure, RectificativaResult>> call(
+  Future<Either<Failure, RectificativaResult>> execute(
     IssueRectificativaParams params,
   ) async {
     // 1. Fetch original invoice

@@ -7,7 +7,7 @@ class SearchClientsUseCase extends UseCase<List<Client>, String> {
   final ClientRepository _repository;
 
   @override
-  Future<Either<Failure, List<Client>>> call(String params) {
+  Future<Either<Failure, List<Client>>> execute(String params) {
     return _repository.searchClients(params);
   }
 }

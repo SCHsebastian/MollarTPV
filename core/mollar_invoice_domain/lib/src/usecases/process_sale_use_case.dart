@@ -17,7 +17,7 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
   final TaxBreakdownCalculator _calculator;
 
   @override
-  Future<Either<Failure, SaleResult>> call(ProcessSaleParams params) async {
+  Future<Either<Failure, SaleResult>> execute(ProcessSaleParams params) async {
     // 1. Compute total to validate payments against.
     final taxResult = _calculator.calculate(params.lineItems);
     final total = taxResult.totalAmount;

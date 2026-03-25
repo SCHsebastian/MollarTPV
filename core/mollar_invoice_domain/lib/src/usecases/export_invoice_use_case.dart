@@ -9,7 +9,7 @@ class ExportInvoiceUseCase extends UseCase<String, String> {
   final InvoiceRepository _repository;
 
   @override
-  Future<Either<Failure, String>> call(String invoiceId) {
+  Future<Either<Failure, String>> execute(String invoiceId) {
     return _repository.exportInvoiceToPdf(invoiceId);
   }
 }

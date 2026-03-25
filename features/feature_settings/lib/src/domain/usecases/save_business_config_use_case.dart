@@ -9,7 +9,7 @@ class SaveBusinessConfigUseCase
   final BusinessConfigRepository _repository;
 
   @override
-  Future<Either<Failure, BusinessConfig>> call(BusinessConfig params) {
+  Future<Either<Failure, BusinessConfig>> execute(BusinessConfig params) {
     return _repository.saveConfig(params);
   }
 }

@@ -12,7 +12,7 @@ class UpdateProductUseCase extends UseCase<Product, Product> {
   final ProductRepository _repository;
 
   @override
-  Future<Either<Failure, Product>> call(Product product) {
+  Future<Either<Failure, Product>> execute(Product product) {
     if (product.name.trim().isEmpty) {
       return Future.value(
         const Left(ValidationFailure('Product name cannot be empty')),

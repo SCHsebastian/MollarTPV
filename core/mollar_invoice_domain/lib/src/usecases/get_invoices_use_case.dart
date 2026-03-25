@@ -10,7 +10,7 @@ class GetInvoicesUseCase extends UseCase<List<Invoice>, GetInvoicesParams> {
   final InvoiceRepository _repository;
 
   @override
-  Future<Either<Failure, List<Invoice>>> call(GetInvoicesParams params) {
+  Future<Either<Failure, List<Invoice>>> execute(GetInvoicesParams params) {
     return _repository.getInvoices(
       startDate: params.startDate,
       endDate: params.endDate,

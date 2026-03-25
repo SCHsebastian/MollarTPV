@@ -12,7 +12,7 @@ class DeleteCategoryUseCase extends UseCase<Unit, DeleteCategoryParams> {
   final CategoryRepository _repository;
 
   @override
-  Future<Either<Failure, Unit>> call(DeleteCategoryParams params) {
+  Future<Either<Failure, Unit>> execute(DeleteCategoryParams params) {
     return _repository.deleteCategory(
       params.id,
       deleteProducts: params.deleteProducts,

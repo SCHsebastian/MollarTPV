@@ -11,7 +11,7 @@ class UpdateCategoryUseCase extends UseCase<Category, Category> {
   final CategoryRepository _repository;
 
   @override
-  Future<Either<Failure, Category>> call(Category params) {
+  Future<Either<Failure, Category>> execute(Category params) {
     if (params.name.trim().isEmpty) {
       return Future.value(
         const Left(ValidationFailure('Category name cannot be empty')),

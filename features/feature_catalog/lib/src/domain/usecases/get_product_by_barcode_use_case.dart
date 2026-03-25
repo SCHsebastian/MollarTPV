@@ -12,7 +12,7 @@ class GetProductByBarcodeUseCase extends UseCase<Product?, String> {
   final ProductRepository _repository;
 
   @override
-  Future<Either<Failure, Product?>> call(String barcode) {
+  Future<Either<Failure, Product?>> execute(String barcode) {
     return _repository.getProductByBarcode(barcode);
   }
 }

@@ -13,7 +13,7 @@ class CreateCategoryUseCase extends UseCase<Category, CreateCategoryParams> {
   final Uuid _uuid;
 
   @override
-  Future<Either<Failure, Category>> call(CreateCategoryParams params) {
+  Future<Either<Failure, Category>> execute(CreateCategoryParams params) {
     if (params.name.trim().isEmpty) {
       return Future.value(
         const Left(ValidationFailure('Category name cannot be empty')),

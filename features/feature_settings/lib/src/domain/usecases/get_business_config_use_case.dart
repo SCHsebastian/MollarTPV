@@ -8,7 +8,7 @@ class GetBusinessConfigUseCase extends UseCase<BusinessConfig?, NoParams> {
   final BusinessConfigRepository _repository;
 
   @override
-  Future<Either<Failure, BusinessConfig?>> call(NoParams params) {
+  Future<Either<Failure, BusinessConfig?>> execute(NoParams params) {
     return _repository.getConfig();
   }
 }

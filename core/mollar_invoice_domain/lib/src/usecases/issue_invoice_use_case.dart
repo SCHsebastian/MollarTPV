@@ -43,7 +43,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
   }
 
   @override
-  Future<Either<Failure, Invoice>> call(IssueInvoiceParams params) async {
+  Future<Either<Failure, Invoice>> execute(IssueInvoiceParams params) async {
     // Compute tax breakdown first (needed for total validation).
     final taxResult = _calculator.calculate(params.lineItems);
 

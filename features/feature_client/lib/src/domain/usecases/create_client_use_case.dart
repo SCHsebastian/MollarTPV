@@ -10,7 +10,7 @@ class CreateClientUseCase extends UseCase<Client, CreateClientParams> {
   final Uuid _uuid;
 
   @override
-  Future<Either<Failure, Client>> call(
+  Future<Either<Failure, Client>> execute(
     CreateClientParams params,
   ) async {
     if (params.name.trim().isEmpty) {

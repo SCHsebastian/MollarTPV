@@ -7,7 +7,7 @@ class UpdateClientUseCase extends UseCase<Client, UpdateClientParams> {
   final ClientRepository _repository;
 
   @override
-  Future<Either<Failure, Client>> call(
+  Future<Either<Failure, Client>> execute(
     UpdateClientParams params,
   ) async {
     if (params.name.trim().isEmpty) {

@@ -10,7 +10,7 @@ class GetInvoiceUseCase extends UseCase<Invoice, String> {
   final InvoiceRepository _repository;
 
   @override
-  Future<Either<Failure, Invoice>> call(String invoiceId) {
+  Future<Either<Failure, Invoice>> execute(String invoiceId) {
     return _repository.getInvoiceById(invoiceId);
   }
 }

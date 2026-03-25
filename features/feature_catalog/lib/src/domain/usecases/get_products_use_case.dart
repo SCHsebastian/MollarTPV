@@ -11,7 +11,7 @@ class GetProductsUseCase extends UseCase<List<Product>, GetProductsParams> {
   final ProductRepository _repository;
 
   @override
-  Future<Either<Failure, List<Product>>> call(GetProductsParams params) {
+  Future<Either<Failure, List<Product>>> execute(GetProductsParams params) {
     return _repository.getProducts(categoryId: params.categoryId);
   }
 }
