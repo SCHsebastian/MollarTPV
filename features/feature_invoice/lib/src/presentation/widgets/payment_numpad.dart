@@ -100,35 +100,30 @@ class PaymentNumpad extends StatelessWidget {
         const SizedBox(height: 12),
 
         // ── Quick-amount buttons ────────────────────────────────────────────
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final amount in _quickAmounts) ...[
-                FilledButton.tonal(
-                  onPressed: onQuickAmount != null
-                      ? () => onQuickAmount!(amount)
-                      : null,
-                  child: Text(
-                    '${amount.toStringAsFixed(0)}\u20AC',
-                    style: const TextStyle(fontSize: 15),
-                  ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final amount in _quickAmounts)
+              FilledButton.tonal(
+                onPressed: onQuickAmount != null
+                    ? () => onQuickAmount!(amount)
+                    : null,
+                child: Text(
+                  '${amount.toStringAsFixed(0)}\u20AC',
+                  style: const TextStyle(fontSize: 15),
                 ),
-                const SizedBox(width: 8),
-              ],
-              FilledButton(
-                onPressed: onExact,
-                child: const Text('Exact'),
               ),
-              if (showRestButton) ...[
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: onRest,
-                  child: const Text('Rest'),
-                ),
-              ],
-            ],
-          ),
+            FilledButton(
+              onPressed: onExact,
+              child: const Text('Exact'),
+            ),
+            if (showRestButton)
+              FilledButton(
+                onPressed: onRest,
+                child: const Text('Rest'),
+              ),
+          ],
         ),
         const SizedBox(height: 12),
 
