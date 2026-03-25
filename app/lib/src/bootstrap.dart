@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_tpv/src/app.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
+import 'package:mollar_tpv/src/logger/logging_bloc_observer.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
@@ -18,6 +20,7 @@ Future<void> bootstrap(AppEnvironment environment) async {
   // Initialize logger — ConsoleLogger for debug builds, silent for release.
   if (kDebugMode) {
     AppLogger.init(ConsoleLogger());
+    Bloc.observer = LoggingBlocObserver();
   }
   AppLogger.instance.info(
     'Starting Mollar TPV (${environment.name})',
