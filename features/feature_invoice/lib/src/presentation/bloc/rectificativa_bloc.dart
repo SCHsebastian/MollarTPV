@@ -124,7 +124,11 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
       return;
     }
 
-    final rectType = original.invoiceType == InvoiceType.f2
+    // F2/R5 (simplified) → R5; F1/R1 (full) → R1
+    final isSimplified =
+        original.invoiceType == InvoiceType.f2 ||
+        original.invoiceType == InvoiceType.r5;
+    final rectType = isSimplified
         ? InvoiceType.r5
         : InvoiceType.r1;
     final seriesPrefix = 'R${original.seriesPrefix}';
@@ -158,6 +162,7 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
       correctionMethod: method,
       lineItems: lineItems,
       payments: event.payments,
+      clientId: original.clientId,
     ));
 
     result.fold(

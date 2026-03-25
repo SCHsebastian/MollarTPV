@@ -59,8 +59,10 @@ class IssueRectificativaUseCase
           ));
         }
 
-        // 3. Determine rectificativa type: F2 → R5, F1 → R1
-        final rectType = original.invoiceType == InvoiceType.f2
+        // 3. Determine rectificativa type: F2/R5 → R5, F1/R1 → R1
+        final isSimplified = original.invoiceType == InvoiceType.f2 ||
+            original.invoiceType == InvoiceType.r5;
+        final rectType = isSimplified
             ? InvoiceType.r5
             : InvoiceType.r1;
 
