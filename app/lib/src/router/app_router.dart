@@ -56,7 +56,27 @@ abstract final class AppRouter {
                   value: GetIt.instance<CartBloc>(),
                 ),
               ],
-              child: const PosPage(),
+              child: BlocListener<CartBloc, CartState>(
+                listenWhen: (prev, curr) =>
+                    curr.showPaymentSheet && !prev.showPaymentSheet,
+                listener: (context, state) async {
+                  final payments = await PaymentBottomSheet.show(
+                    context,
+                    state.total,
+                  );
+                  if (!context.mounted) return;
+                  if (payments != null && payments.isNotEmpty) {
+                    context
+                        .read<CartBloc>()
+                        .add(CartPaymentConfirmed(payments: payments));
+                  } else {
+                    context
+                        .read<CartBloc>()
+                        .add(const CartPaymentDismissed());
+                  }
+                },
+                child: const PosPage(),
+              ),
             ),
           ),
         ),
