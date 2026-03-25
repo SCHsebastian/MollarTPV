@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Client {
 
- String get id; SpanishTaxId get nif; String get name; String? get street; String? get postalCode; String? get city; String? get province;
+ String get id; SpanishTaxId get nif; String get name; String? get street; String? get postalCode; String? get city; Province? get province;
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,7 +45,7 @@ abstract mixin class $ClientCopyWith<$Res>  {
   factory $ClientCopyWith(Client value, $Res Function(Client) _then) = _$ClientCopyWithImpl;
 @useResult
 $Res call({
- String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, String? province
+ String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, Province? province
 });
 
 
@@ -71,7 +71,7 @@ as String,street: freezed == street ? _self.street : street // ignore: cast_null
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String?,
+as Province?,
   ));
 }
 
@@ -156,7 +156,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Client() when $default != null:
 return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
@@ -177,7 +177,7 @@ return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)  $default,) {final _that = this;
 switch (_that) {
 case _Client():
 return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
@@ -197,7 +197,7 @@ return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  String? province)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,) {final _that = this;
 switch (_that) {
 case _Client() when $default != null:
 return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
@@ -221,7 +221,7 @@ class _Client implements Client {
 @override final  String? street;
 @override final  String? postalCode;
 @override final  String? city;
-@override final  String? province;
+@override final  Province? province;
 
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
@@ -253,7 +253,7 @@ abstract mixin class _$ClientCopyWith<$Res> implements $ClientCopyWith<$Res> {
   factory _$ClientCopyWith(_Client value, $Res Function(_Client) _then) = __$ClientCopyWithImpl;
 @override @useResult
 $Res call({
- String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, String? province
+ String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, Province? province
 });
 
 
@@ -279,7 +279,7 @@ as String,street: freezed == street ? _self.street : street // ignore: cast_null
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
-as String?,
+as Province?,
   ));
 }
 

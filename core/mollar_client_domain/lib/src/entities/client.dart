@@ -12,6 +12,6 @@ abstract class Client with _$Client {
     String? street,
     String? postalCode,
     String? city,
-    String? province,
+    Province? province,
   }) = _Client;
 }

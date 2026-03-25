@@ -12,7 +12,7 @@ abstract class BusinessConfig with _$BusinessConfig {
     required String street,
     required String postalCode,
     required String city,
-    required String province,
+    required Province province,
     @Default('ES') String countryCode,
     required String invoiceSeriesPrefix,
     required String installationNumber,
