@@ -11,6 +11,8 @@ export 'src/atoms/mollar_button.dart';
 export 'src/atoms/mollar_currency_field.dart';
 export 'src/atoms/mollar_number_field.dart';
 export 'src/atoms/mollar_search_bar.dart';
+// Formatters
+export 'src/formatters/input_formatters.dart';
 // Molecules
 export 'src/molecules/mollar_order_line_item.dart';
 export 'src/molecules/mollar_product_card.dart';
