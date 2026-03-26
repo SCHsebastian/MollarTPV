@@ -356,5 +356,21 @@
   "posAdHocTitle": "Custom item",
   "posAdHocName": "Name",
   "posAdHocPrice": "Price (PVP)",
-  "posAdHocIvaType": "IVA type"
+  "posAdHocIvaType": "IVA type",
+  "catalogComplementsTitle": "Complements",
+  "catalogComplementsEmpty": "No complements",
+  "catalogComplementAdd": "Add complement",
+  "catalogComplementNew": "New complement",
+  "catalogComplementEdit": "Edit complement",
+  "catalogComplementName": "Name",
+  "catalogComplementTicketName": "Ticket name",
+  "catalogComplementPrice": "Price",
+  "catalogComplementDeleteConfirm": "Delete complement {name}?",
+  "@catalogComplementDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

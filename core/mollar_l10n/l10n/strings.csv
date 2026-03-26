@@ -224,3 +224,12 @@ posAdHocTitle,Producto libre,Custom item,Producte lliure
 posAdHocName,Nombre,Name,Nom
 posAdHocPrice,Precio (PVP),Price (PVP),Preu (PVP)
 posAdHocIvaType,Tipo de IVA,IVA type,Tipus d'IVA
+catalogComplementsTitle,Complementos,Complements,Complements
+catalogComplementsEmpty,Sin complementos,No complements,Sense complements
+catalogComplementAdd,Añadir complemento,Add complement,Afegir complement
+catalogComplementNew,Nuevo complemento,New complement,Nou complement
+catalogComplementEdit,Editar complemento,Edit complement,Editar complement
+catalogComplementName,Nombre,Name,Nom
+catalogComplementTicketName,Nombre en ticket,Ticket name,Nom al tiquet
+catalogComplementPrice,Precio,Price,Preu
+catalogComplementDeleteConfirm,Eliminar complemento {name}?,Delete complement {name}?,Eliminar complement {name}?
