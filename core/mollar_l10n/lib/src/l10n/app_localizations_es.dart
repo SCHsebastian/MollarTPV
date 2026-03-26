@@ -555,6 +555,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentCardAmount => 'Importe con tarjeta';
 
   @override
+  String get paymentCardInstruction => 'Presenta la tarjeta al datáfono';
+
+  @override
   String get rectificativaTitle => 'Rectificativa';
 
   @override
@@ -726,33 +729,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get posAdHocIvaType => 'Tipo de IVA';
-
-  @override
-  String get catalogComplementsTitle => 'Complementos';
-
-  @override
-  String get catalogComplementsEmpty => 'Sin complementos';
-
-  @override
-  String get catalogComplementAdd => 'Añadir complemento';
-
-  @override
-  String get catalogComplementEdit => 'Editar complemento';
-
-  @override
-  String get catalogComplementNew => 'Nuevo complemento';
-
-  @override
-  String get catalogComplementName => 'Nombre';
-
-  @override
-  String get catalogComplementTicketName => 'Nombre en ticket';
-
-  @override
-  String get catalogComplementPrice => 'Precio';
-
-  @override
-  String catalogComplementDeleteConfirm(String name) {
-    return '¿Eliminar el complemento «$name»?';
-  }
 }

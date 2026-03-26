@@ -275,6 +275,7 @@
   "paymentCashTendered": "Cash tendered",
   "paymentCashAmount": "Cash amount",
   "paymentCardAmount": "Card amount",
+  "paymentCardInstruction": "Present the card to the terminal",
   "rectificativaTitle": "Rectificativa",
   "rectificativaCorrectingInvoice": "Correcting invoice",
   "rectificativaChooseMethod": "Choose correction method",
@@ -355,21 +356,5 @@
   "posAdHocTitle": "Custom item",
   "posAdHocName": "Name",
   "posAdHocPrice": "Price (PVP)",
-  "posAdHocIvaType": "IVA type",
-  "catalogComplementsTitle": "Complements",
-  "catalogComplementsEmpty": "No complements",
-  "catalogComplementAdd": "Add complement",
-  "catalogComplementEdit": "Edit complement",
-  "catalogComplementNew": "New complement",
-  "catalogComplementName": "Name",
-  "catalogComplementTicketName": "Ticket name",
-  "catalogComplementPrice": "Price",
-  "catalogComplementDeleteConfirm": "Delete complement \"{name}\"?",
-  "@catalogComplementDeleteConfirm": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  }
+  "posAdHocIvaType": "IVA type"
 }

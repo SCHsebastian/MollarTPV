@@ -170,6 +170,7 @@ paymentRest,Resto,Rest,Resta
 paymentCashTendered,Efectivo entregado,Cash tendered,Efectiu lliurat
 paymentCashAmount,Importe en efectivo,Cash amount,Import en efectiu
 paymentCardAmount,Importe con tarjeta,Card amount,Import amb targeta
+paymentCardInstruction,Presenta la tarjeta al datáfono,Present the card to the terminal,Presenta la targeta al datàfon
 rectificativaTitle,Rectificativa,Rectificativa,Rectificativa
 rectificativaCorrectingInvoice,Corrigiendo factura,Correcting invoice,Corregint factura
 rectificativaChooseMethod,Elige método de corrección,Choose correction method,Tria mètode de correcció

@@ -1126,6 +1126,12 @@ abstract class AppLocalizations {
   /// **'Importe con tarjeta'**
   String get paymentCardAmount;
 
+  /// No description provided for @paymentCardInstruction.
+  ///
+  /// In es, this message translates to:
+  /// **'Presenta la tarjeta al datáfono'**
+  String get paymentCardInstruction;
+
   /// No description provided for @rectificativaTitle.
   ///
   /// In es, this message translates to:
@@ -1443,60 +1449,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tipo de IVA'**
   String get posAdHocIvaType;
-
-  /// No description provided for @catalogComplementsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Complementos'**
-  String get catalogComplementsTitle;
-
-  /// No description provided for @catalogComplementsEmpty.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin complementos'**
-  String get catalogComplementsEmpty;
-
-  /// No description provided for @catalogComplementAdd.
-  ///
-  /// In es, this message translates to:
-  /// **'Añadir complemento'**
-  String get catalogComplementAdd;
-
-  /// No description provided for @catalogComplementEdit.
-  ///
-  /// In es, this message translates to:
-  /// **'Editar complemento'**
-  String get catalogComplementEdit;
-
-  /// No description provided for @catalogComplementNew.
-  ///
-  /// In es, this message translates to:
-  /// **'Nuevo complemento'**
-  String get catalogComplementNew;
-
-  /// No description provided for @catalogComplementName.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre'**
-  String get catalogComplementName;
-
-  /// No description provided for @catalogComplementTicketName.
-  ///
-  /// In es, this message translates to:
-  /// **'Nombre en ticket'**
-  String get catalogComplementTicketName;
-
-  /// No description provided for @catalogComplementPrice.
-  ///
-  /// In es, this message translates to:
-  /// **'Precio'**
-  String get catalogComplementPrice;
-
-  /// No description provided for @catalogComplementDeleteConfirm.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Eliminar el complemento «{name}»?'**
-  String catalogComplementDeleteConfirm(String name);
 }
 
 class _AppLocalizationsDelegate
