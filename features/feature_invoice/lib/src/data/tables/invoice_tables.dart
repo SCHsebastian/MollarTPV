@@ -34,6 +34,7 @@ class InvoiceLineItems extends Table {
   RealColumn get unitPrice => real()();
   TextColumn get ivaType => text()();
   TextColumn get productId => text().nullable()();
+  IntColumn get parentLineIndex => integer().nullable()();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
   TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 }

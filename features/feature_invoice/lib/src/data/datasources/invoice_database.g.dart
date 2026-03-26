@@ -935,6 +935,17 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _parentLineIndexMeta = const VerificationMeta(
+    'parentLineIndex',
+  );
+  @override
+  late final GeneratedColumn<int> parentLineIndex = GeneratedColumn<int>(
+    'parent_line_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -968,6 +979,7 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     unitPrice,
     ivaType,
     productId,
+    parentLineIndex,
     updatedAt,
     deviceOrigin,
   ];
@@ -1035,6 +1047,15 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
         productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
       );
     }
+    if (data.containsKey('parent_line_index')) {
+      context.handle(
+        _parentLineIndexMeta,
+        parentLineIndex.isAcceptableOrUnknown(
+          data['parent_line_index']!,
+          _parentLineIndexMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1087,6 +1108,10 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
         DriftSqlType.string,
         data['${effectivePrefix}product_id'],
       ),
+      parentLineIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_line_index'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -1112,6 +1137,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
   final double unitPrice;
   final String ivaType;
   final String? productId;
+  final int? parentLineIndex;
   final DateTime updatedAt;
   final String deviceOrigin;
   const LineItemRecord({
@@ -1122,6 +1148,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     required this.unitPrice,
     required this.ivaType,
     this.productId,
+    this.parentLineIndex,
     required this.updatedAt,
     required this.deviceOrigin,
   });
@@ -1136,6 +1163,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     map['iva_type'] = Variable<String>(ivaType);
     if (!nullToAbsent || productId != null) {
       map['product_id'] = Variable<String>(productId);
+    }
+    if (!nullToAbsent || parentLineIndex != null) {
+      map['parent_line_index'] = Variable<int>(parentLineIndex);
     }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     map['device_origin'] = Variable<String>(deviceOrigin);
@@ -1153,6 +1183,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       productId: productId == null && nullToAbsent
           ? const Value.absent()
           : Value(productId),
+      parentLineIndex: parentLineIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentLineIndex),
       updatedAt: Value(updatedAt),
       deviceOrigin: Value(deviceOrigin),
     );
@@ -1171,6 +1204,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
       ivaType: serializer.fromJson<String>(json['ivaType']),
       productId: serializer.fromJson<String?>(json['productId']),
+      parentLineIndex: serializer.fromJson<int?>(json['parentLineIndex']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
@@ -1186,6 +1220,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       'unitPrice': serializer.toJson<double>(unitPrice),
       'ivaType': serializer.toJson<String>(ivaType),
       'productId': serializer.toJson<String?>(productId),
+      'parentLineIndex': serializer.toJson<int?>(parentLineIndex),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
@@ -1199,6 +1234,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     double? unitPrice,
     String? ivaType,
     Value<String?> productId = const Value.absent(),
+    Value<int?> parentLineIndex = const Value.absent(),
     DateTime? updatedAt,
     String? deviceOrigin,
   }) => LineItemRecord(
@@ -1209,6 +1245,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     unitPrice: unitPrice ?? this.unitPrice,
     ivaType: ivaType ?? this.ivaType,
     productId: productId.present ? productId.value : this.productId,
+    parentLineIndex: parentLineIndex.present
+        ? parentLineIndex.value
+        : this.parentLineIndex,
     updatedAt: updatedAt ?? this.updatedAt,
     deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
@@ -1223,6 +1262,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       ivaType: data.ivaType.present ? data.ivaType.value : this.ivaType,
       productId: data.productId.present ? data.productId.value : this.productId,
+      parentLineIndex: data.parentLineIndex.present
+          ? data.parentLineIndex.value
+          : this.parentLineIndex,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deviceOrigin: data.deviceOrigin.present
           ? data.deviceOrigin.value
@@ -1240,6 +1282,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           ..write('unitPrice: $unitPrice, ')
           ..write('ivaType: $ivaType, ')
           ..write('productId: $productId, ')
+          ..write('parentLineIndex: $parentLineIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
@@ -1255,6 +1298,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     unitPrice,
     ivaType,
     productId,
+    parentLineIndex,
     updatedAt,
     deviceOrigin,
   );
@@ -1269,6 +1313,7 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           other.unitPrice == this.unitPrice &&
           other.ivaType == this.ivaType &&
           other.productId == this.productId &&
+          other.parentLineIndex == this.parentLineIndex &&
           other.updatedAt == this.updatedAt &&
           other.deviceOrigin == this.deviceOrigin);
 }
@@ -1281,6 +1326,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
   final Value<double> unitPrice;
   final Value<String> ivaType;
   final Value<String?> productId;
+  final Value<int?> parentLineIndex;
   final Value<DateTime> updatedAt;
   final Value<String> deviceOrigin;
   const InvoiceLineItemsCompanion({
@@ -1291,6 +1337,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     this.unitPrice = const Value.absent(),
     this.ivaType = const Value.absent(),
     this.productId = const Value.absent(),
+    this.parentLineIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deviceOrigin = const Value.absent(),
   });
@@ -1302,6 +1349,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     required double unitPrice,
     required String ivaType,
     this.productId = const Value.absent(),
+    this.parentLineIndex = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deviceOrigin = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
@@ -1317,6 +1365,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     Expression<double>? unitPrice,
     Expression<String>? ivaType,
     Expression<String>? productId,
+    Expression<int>? parentLineIndex,
     Expression<DateTime>? updatedAt,
     Expression<String>? deviceOrigin,
   }) {
@@ -1328,6 +1377,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       if (unitPrice != null) 'unit_price': unitPrice,
       if (ivaType != null) 'iva_type': ivaType,
       if (productId != null) 'product_id': productId,
+      if (parentLineIndex != null) 'parent_line_index': parentLineIndex,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deviceOrigin != null) 'device_origin': deviceOrigin,
     });
@@ -1341,6 +1391,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     Value<double>? unitPrice,
     Value<String>? ivaType,
     Value<String?>? productId,
+    Value<int?>? parentLineIndex,
     Value<DateTime>? updatedAt,
     Value<String>? deviceOrigin,
   }) {
@@ -1352,6 +1403,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       unitPrice: unitPrice ?? this.unitPrice,
       ivaType: ivaType ?? this.ivaType,
       productId: productId ?? this.productId,
+      parentLineIndex: parentLineIndex ?? this.parentLineIndex,
       updatedAt: updatedAt ?? this.updatedAt,
       deviceOrigin: deviceOrigin ?? this.deviceOrigin,
     );
@@ -1381,6 +1433,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
     }
+    if (parentLineIndex.present) {
+      map['parent_line_index'] = Variable<int>(parentLineIndex.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -1400,6 +1455,7 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
           ..write('unitPrice: $unitPrice, ')
           ..write('ivaType: $ivaType, ')
           ..write('productId: $productId, ')
+          ..write('parentLineIndex: $parentLineIndex, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
