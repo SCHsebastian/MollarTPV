@@ -1066,6 +1066,12 @@ abstract class AppLocalizations {
   /// **'Confirmar pago con tarjeta'**
   String get paymentConfirmCard;
 
+  /// No description provided for @paymentCardInstruction.
+  ///
+  /// In es, this message translates to:
+  /// **'Presenta la tarjeta al datáfono'**
+  String get paymentCardInstruction;
+
   /// No description provided for @paymentRemaining.
   ///
   /// In es, this message translates to:

@@ -524,6 +524,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get paymentConfirmCard => 'Confirmar pagament amb targeta';
 
   @override
+  String get paymentCardInstruction => 'Presenta la targeta al datàfon';
+
+  @override
   String get paymentRemaining => 'Restant';
 
   @override

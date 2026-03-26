@@ -521,6 +521,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentConfirmCard => 'Confirm card payment';
 
   @override
+  String get paymentCardInstruction => 'Present the card to the terminal';
+
+  @override
   String get paymentRemaining => 'Remaining';
 
   @override

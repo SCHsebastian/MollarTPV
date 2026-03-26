@@ -255,6 +255,7 @@
   "paymentEnterAmount": "Introdueix import",
   "paymentCardPayment": "Pagament amb targeta",
   "paymentConfirmCard": "Confirmar pagament amb targeta",
+  "paymentCardInstruction": "Presenta la targeta al datàfon",
   "paymentRemaining": "Restant",
   "paymentSplit": "Dividir",
   "paymentConfirmSplit": "Confirmar pagament dividit",

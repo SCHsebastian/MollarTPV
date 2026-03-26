@@ -523,6 +523,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentConfirmCard => 'Confirmar pago con tarjeta';
 
   @override
+  String get paymentCardInstruction => 'Presenta la tarjeta al datáfono';
+
+  @override
   String get paymentRemaining => 'Restante';
 
   @override

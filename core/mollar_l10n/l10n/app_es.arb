@@ -255,6 +255,7 @@
   "paymentEnterAmount": "Introduce importe",
   "paymentCardPayment": "Pago con tarjeta",
   "paymentConfirmCard": "Confirmar pago con tarjeta",
+  "paymentCardInstruction": "Presenta la tarjeta al datáfono",
   "paymentRemaining": "Restante",
   "paymentSplit": "Dividir",
   "paymentConfirmSplit": "Confirmar pago dividido",
