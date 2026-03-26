@@ -60,7 +60,7 @@ class CartPanel extends StatelessWidget {
         // then dispatch CartPaymentConfirmed or CartPaymentDismissed.
       },
       builder: (context, state) {
-        return Container(
+        return ColoredBox(
           color: theme.colorScheme.surfaceContainerLow,
           child: Column(
             children: [
@@ -210,55 +210,46 @@ class _CartItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Dismissible(
-      key: ValueKey(productId),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 16),
-        color: theme.colorScheme.error,
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      onDismissed: (_) => onDismiss(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
-        child: Row(
-          children: [
-            // Product info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
-                  Text(
-                    '€${unitPrice.toStringAsFixed(2)} × $quantity'
-                    ' = €${lineTotal.toStringAsFixed(2)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '€${unitPrice.toStringAsFixed(2)} × $quantity'
+                  ' = €${lineTotal.toStringAsFixed(2)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            // Quantity stepper
-            QuantityStepper(
-              quantity: quantity,
-              onIncrement: onIncrement,
-              onDecrement: onDecrement,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          QuantityStepper(
+            quantity: quantity,
+            onIncrement: onIncrement,
+            onDecrement: onDecrement,
+          ),
+          IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: onDismiss,
+            iconSize: 18,
+            visualDensity: VisualDensity.compact,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }
@@ -334,7 +325,6 @@ class _CartSummary extends StatelessWidget {
           // Pay button
           SizedBox(
             width: double.infinity,
-            height: 52,
             child: FilledButton.icon(
               onPressed: state.isProcessing
                   ? null
