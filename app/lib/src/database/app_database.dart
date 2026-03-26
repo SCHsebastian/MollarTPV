@@ -28,6 +28,7 @@ class AppDatabase extends GeneratedDatabase {
   // --- Catalog tables ---
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ProductsTable products = $ProductsTable(this);
+  late final $ComplementsTable complements = $ComplementsTable(this);
 
   // --- Client tables ---
   late final $ClientsTable clients = $ClientsTable(this);
@@ -55,7 +56,7 @@ class AppDatabase extends GeneratedDatabase {
   late final $SyncStatesTable syncStates = $SyncStatesTable(this);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 7;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -65,6 +66,7 @@ class AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
         categories,
         products,
+        complements,
         clients,
         invoices,
         invoiceLineItems,
