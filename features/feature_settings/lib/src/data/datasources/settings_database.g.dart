@@ -157,6 +157,41 @@ class $BusinessConfigsTable extends BusinessConfigs
     requiredDuringInsert: false,
     defaultValue: const Constant('Mollar TPV'),
   );
+  static const VerificationMeta _networkIdMeta = const VerificationMeta(
+    'networkId',
+  );
+  @override
+  late final GeneratedColumn<String> networkId = GeneratedColumn<String>(
+    'network_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -173,6 +208,9 @@ class $BusinessConfigsTable extends BusinessConfigs
     softwareId,
     softwareVersion,
     softwareName,
+    networkId,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -310,6 +348,27 @@ class $BusinessConfigsTable extends BusinessConfigs
         ),
       );
     }
+    if (data.containsKey('network_id')) {
+      context.handle(
+        _networkIdMeta,
+        networkId.isAcceptableOrUnknown(data['network_id']!, _networkIdMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -375,6 +434,18 @@ class $BusinessConfigsTable extends BusinessConfigs
         DriftSqlType.string,
         data['${effectivePrefix}software_name'],
       )!,
+      networkId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}network_id'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -400,6 +471,9 @@ class BusinessConfigRecord extends DataClass
   final String softwareId;
   final String softwareVersion;
   final String softwareName;
+  final String? networkId;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const BusinessConfigRecord({
     required this.id,
     required this.nif,
@@ -415,6 +489,9 @@ class BusinessConfigRecord extends DataClass
     required this.softwareId,
     required this.softwareVersion,
     required this.softwareName,
+    this.networkId,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -435,6 +512,11 @@ class BusinessConfigRecord extends DataClass
     map['software_id'] = Variable<String>(softwareId);
     map['software_version'] = Variable<String>(softwareVersion);
     map['software_name'] = Variable<String>(softwareName);
+    if (!nullToAbsent || networkId != null) {
+      map['network_id'] = Variable<String>(networkId);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -456,6 +538,11 @@ class BusinessConfigRecord extends DataClass
       softwareId: Value(softwareId),
       softwareVersion: Value(softwareVersion),
       softwareName: Value(softwareName),
+      networkId: networkId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(networkId),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -483,6 +570,9 @@ class BusinessConfigRecord extends DataClass
       softwareId: serializer.fromJson<String>(json['softwareId']),
       softwareVersion: serializer.fromJson<String>(json['softwareVersion']),
       softwareName: serializer.fromJson<String>(json['softwareName']),
+      networkId: serializer.fromJson<String?>(json['networkId']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -503,6 +593,9 @@ class BusinessConfigRecord extends DataClass
       'softwareId': serializer.toJson<String>(softwareId),
       'softwareVersion': serializer.toJson<String>(softwareVersion),
       'softwareName': serializer.toJson<String>(softwareName),
+      'networkId': serializer.toJson<String?>(networkId),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -521,6 +614,9 @@ class BusinessConfigRecord extends DataClass
     String? softwareId,
     String? softwareVersion,
     String? softwareName,
+    Value<String?> networkId = const Value.absent(),
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => BusinessConfigRecord(
     id: id ?? this.id,
     nif: nif ?? this.nif,
@@ -538,6 +634,9 @@ class BusinessConfigRecord extends DataClass
     softwareId: softwareId ?? this.softwareId,
     softwareVersion: softwareVersion ?? this.softwareVersion,
     softwareName: softwareName ?? this.softwareName,
+    networkId: networkId.present ? networkId.value : this.networkId,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   BusinessConfigRecord copyWithCompanion(BusinessConfigsCompanion data) {
     return BusinessConfigRecord(
@@ -573,6 +672,11 @@ class BusinessConfigRecord extends DataClass
       softwareName: data.softwareName.present
           ? data.softwareName.value
           : this.softwareName,
+      networkId: data.networkId.present ? data.networkId.value : this.networkId,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -592,7 +696,10 @@ class BusinessConfigRecord extends DataClass
           ..write('installationNumber: $installationNumber, ')
           ..write('softwareId: $softwareId, ')
           ..write('softwareVersion: $softwareVersion, ')
-          ..write('softwareName: $softwareName')
+          ..write('softwareName: $softwareName, ')
+          ..write('networkId: $networkId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -613,6 +720,9 @@ class BusinessConfigRecord extends DataClass
     softwareId,
     softwareVersion,
     softwareName,
+    networkId,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -631,7 +741,10 @@ class BusinessConfigRecord extends DataClass
           other.installationNumber == this.installationNumber &&
           other.softwareId == this.softwareId &&
           other.softwareVersion == this.softwareVersion &&
-          other.softwareName == this.softwareName);
+          other.softwareName == this.softwareName &&
+          other.networkId == this.networkId &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
@@ -649,6 +762,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
   final Value<String> softwareId;
   final Value<String> softwareVersion;
   final Value<String> softwareName;
+  final Value<String?> networkId;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const BusinessConfigsCompanion({
     this.id = const Value.absent(),
@@ -665,6 +781,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
     this.softwareId = const Value.absent(),
     this.softwareVersion = const Value.absent(),
     this.softwareName = const Value.absent(),
+    this.networkId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BusinessConfigsCompanion.insert({
@@ -682,6 +801,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
     required String softwareId,
     required String softwareVersion,
     this.softwareName = const Value.absent(),
+    this.networkId = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        nif = Value(nif),
@@ -709,6 +831,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
     Expression<String>? softwareId,
     Expression<String>? softwareVersion,
     Expression<String>? softwareName,
+    Expression<String>? networkId,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -727,6 +852,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
       if (softwareId != null) 'software_id': softwareId,
       if (softwareVersion != null) 'software_version': softwareVersion,
       if (softwareName != null) 'software_name': softwareName,
+      if (networkId != null) 'network_id': networkId,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -746,6 +874,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
     Value<String>? softwareId,
     Value<String>? softwareVersion,
     Value<String>? softwareName,
+    Value<String?>? networkId,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return BusinessConfigsCompanion(
@@ -763,6 +894,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
       softwareId: softwareId ?? this.softwareId,
       softwareVersion: softwareVersion ?? this.softwareVersion,
       softwareName: softwareName ?? this.softwareName,
+      networkId: networkId ?? this.networkId,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -814,6 +948,15 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
     if (softwareName.present) {
       map['software_name'] = Variable<String>(softwareName.value);
     }
+    if (networkId.present) {
+      map['network_id'] = Variable<String>(networkId.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -837,6 +980,9 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
           ..write('softwareId: $softwareId, ')
           ..write('softwareVersion: $softwareVersion, ')
           ..write('softwareName: $softwareName, ')
+          ..write('networkId: $networkId, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -872,6 +1018,9 @@ typedef $$BusinessConfigsTableCreateCompanionBuilder =
       required String softwareId,
       required String softwareVersion,
       Value<String> softwareName,
+      Value<String?> networkId,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 typedef $$BusinessConfigsTableUpdateCompanionBuilder =
@@ -890,6 +1039,9 @@ typedef $$BusinessConfigsTableUpdateCompanionBuilder =
       Value<String> softwareId,
       Value<String> softwareVersion,
       Value<String> softwareName,
+      Value<String?> networkId,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 
@@ -969,6 +1121,21 @@ class $$BusinessConfigsTableFilterComposer
 
   ColumnFilters<String> get softwareName => $composableBuilder(
     column: $table.softwareName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get networkId => $composableBuilder(
+    column: $table.networkId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1051,6 +1218,21 @@ class $$BusinessConfigsTableOrderingComposer
     column: $table.softwareName,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get networkId => $composableBuilder(
+    column: $table.networkId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BusinessConfigsTableAnnotationComposer
@@ -1121,6 +1303,17 @@ class $$BusinessConfigsTableAnnotationComposer
     column: $table.softwareName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get networkId =>
+      $composableBuilder(column: $table.networkId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => column,
+  );
 }
 
 class $$BusinessConfigsTableTableManager
@@ -1174,6 +1367,9 @@ class $$BusinessConfigsTableTableManager
                 Value<String> softwareId = const Value.absent(),
                 Value<String> softwareVersion = const Value.absent(),
                 Value<String> softwareName = const Value.absent(),
+                Value<String?> networkId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessConfigsCompanion(
                 id: id,
@@ -1190,6 +1386,9 @@ class $$BusinessConfigsTableTableManager
                 softwareId: softwareId,
                 softwareVersion: softwareVersion,
                 softwareName: softwareName,
+                networkId: networkId,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1208,6 +1407,9 @@ class $$BusinessConfigsTableTableManager
                 required String softwareId,
                 required String softwareVersion,
                 Value<String> softwareName = const Value.absent(),
+                Value<String?> networkId = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BusinessConfigsCompanion.insert(
                 id: id,
@@ -1224,6 +1426,9 @@ class $$BusinessConfigsTableTableManager
                 softwareId: softwareId,
                 softwareVersion: softwareVersion,
                 softwareName: softwareName,
+                networkId: networkId,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

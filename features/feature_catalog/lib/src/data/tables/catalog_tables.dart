@@ -7,6 +7,8 @@ class Categories extends Table {
   TextColumn get name => text()();
   IntColumn get color => integer()();
   TextColumn get imagePath => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -23,6 +25,8 @@ class Products extends Table {
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
   TextColumn get imagePath => text().nullable()();
   TextColumn get barcode => text().nullable().unique()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {id};

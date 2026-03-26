@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
@@ -44,10 +47,22 @@ class _AppScaffoldState extends State<AppScaffold> {
     AppRouter.router.routeInformationProvider
         .addListener(_onLocationChanged);
 
-    // Run hash chain verification in background after first frame.
+    // Configure AEAT cert, verify hash chains, and start submission queue.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_verifyHashChains());
+      unawaited(_initAeatAndVerify());
     });
+  }
+
+  Future<void> _initAeatAndVerify() async {
+    // 1. Configure Dio with AEAT TLS client certificate.
+    final certService = sl<AeatCertificateService>();
+    await certService.configureDio(sl<MollarDio>().dio);
+
+    // 2. Start the submission queue (now with cert-configured Dio).
+    sl<SubmissionQueueManager>().start();
+
+    // 3. Verify hash chains.
+    await _verifyHashChains();
   }
 
   Future<void> _verifyHashChains() async {
@@ -94,9 +109,13 @@ class _AppScaffoldState extends State<AppScaffold> {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<NavigationState>.value(
       value: _navigationState,
-      child: _ScaffoldBody(
-        currentLocation: _currentLocation,
-        child: widget.child,
+      child: BlocProvider(
+        create: (_) => sl<SyncStatusBloc>()
+          ..add(const SyncStatusEvent.started()),
+        child: _ScaffoldBody(
+          currentLocation: _currentLocation,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -138,7 +157,17 @@ class _ScaffoldBody extends StatelessWidget {
                 AppRouter.router.go(item.route);
               },
             ),
-            Expanded(child: child),
+            Expanded(
+              child: Column(
+                children: [
+                  const Align(
+                    alignment: Alignment.centerRight,
+                    child: SyncStatusIndicator(),
+                  ),
+                  Expanded(child: child),
+                ],
+              ),
+            ),
           ],
         ),
       ),

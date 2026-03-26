@@ -6,6 +6,7 @@ import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_client/feature_client.dart';
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:mollar_tpv/src/database/sync_database.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -42,13 +43,19 @@ class AppDatabase extends GeneratedDatabase {
   late final $InvoiceHashesTable invoiceHashes = $InvoiceHashesTable(this);
   late final $InvoicePaymentsTable invoicePayments =
       $InvoicePaymentsTable(this);
+  late final $PendingSubmissionsTable pendingSubmissions =
+      $PendingSubmissionsTable(this);
 
   // --- Settings tables ---
   late final $BusinessConfigsTable businessConfigs =
       $BusinessConfigsTable(this);
 
+  // --- Sync tables ---
+  late final $DevicesTable devices = $DevicesTable(this);
+  late final $SyncStatesTable syncStates = $SyncStatesTable(this);
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -65,7 +72,10 @@ class AppDatabase extends GeneratedDatabase {
         invoiceCounters,
         invoiceHashes,
         invoicePayments,
+        pendingSubmissions,
         businessConfigs,
+        devices,
+        syncStates,
       ];
 
   @override

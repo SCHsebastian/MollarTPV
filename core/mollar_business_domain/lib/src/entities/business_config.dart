@@ -19,5 +19,6 @@ abstract class BusinessConfig with _$BusinessConfig {
     required String softwareId,
     required String softwareVersion,
     @Default('Mollar TPV') String softwareName,
+    String? networkId,
   }) = _BusinessConfig;
 }

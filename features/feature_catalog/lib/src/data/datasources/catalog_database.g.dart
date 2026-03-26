@@ -47,8 +47,39 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, color, imagePath];
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    imagePath,
+    updatedAt,
+    deviceOrigin,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -88,6 +119,21 @@ class $CategoriesTable extends Categories
         imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -113,6 +159,14 @@ class $CategoriesTable extends Categories
         DriftSqlType.string,
         data['${effectivePrefix}image_path'],
       ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -127,11 +181,15 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
   final String name;
   final int color;
   final String? imagePath;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const CategoryRecord({
     required this.id,
     required this.name,
     required this.color,
     this.imagePath,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -142,6 +200,8 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
     if (!nullToAbsent || imagePath != null) {
       map['image_path'] = Variable<String>(imagePath);
     }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -153,6 +213,8 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
       imagePath: imagePath == null && nullToAbsent
           ? const Value.absent()
           : Value(imagePath),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -166,6 +228,8 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
       name: serializer.fromJson<String>(json['name']),
       color: serializer.fromJson<int>(json['color']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -176,6 +240,8 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
       'name': serializer.toJson<String>(name),
       'color': serializer.toJson<int>(color),
       'imagePath': serializer.toJson<String?>(imagePath),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -184,11 +250,15 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
     String? name,
     int? color,
     Value<String?> imagePath = const Value.absent(),
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => CategoryRecord(
     id: id ?? this.id,
     name: name ?? this.name,
     color: color ?? this.color,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   CategoryRecord copyWithCompanion(CategoriesCompanion data) {
     return CategoryRecord(
@@ -196,6 +266,10 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
       name: data.name.present ? data.name.value : this.name,
       color: data.color.present ? data.color.value : this.color,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -205,13 +279,16 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('color: $color, ')
-          ..write('imagePath: $imagePath')
+          ..write('imagePath: $imagePath, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, color, imagePath);
+  int get hashCode =>
+      Object.hash(id, name, color, imagePath, updatedAt, deviceOrigin);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -219,7 +296,9 @@ class CategoryRecord extends DataClass implements Insertable<CategoryRecord> {
           other.id == this.id &&
           other.name == this.name &&
           other.color == this.color &&
-          other.imagePath == this.imagePath);
+          other.imagePath == this.imagePath &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
@@ -227,12 +306,16 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
   final Value<String> name;
   final Value<int> color;
   final Value<String?> imagePath;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.color = const Value.absent(),
     this.imagePath = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -240,6 +323,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
     required String name,
     required int color,
     this.imagePath = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -249,6 +334,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
     Expression<String>? name,
     Expression<int>? color,
     Expression<String>? imagePath,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -256,6 +343,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
       if (name != null) 'name': name,
       if (color != null) 'color': color,
       if (imagePath != null) 'image_path': imagePath,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -265,6 +354,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
     Value<String>? name,
     Value<int>? color,
     Value<String?>? imagePath,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -272,6 +363,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
       name: name ?? this.name,
       color: color ?? this.color,
       imagePath: imagePath ?? this.imagePath,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -291,6 +384,12 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
     if (imagePath.present) {
       map['image_path'] = Variable<String>(imagePath.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -304,6 +403,8 @@ class CategoriesCompanion extends UpdateCompanion<CategoryRecord> {
           ..write('name: $name, ')
           ..write('color: $color, ')
           ..write('imagePath: $imagePath, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -402,6 +503,30 @@ class $ProductsTable extends Products
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -412,6 +537,8 @@ class $ProductsTable extends Products
     categoryId,
     imagePath,
     barcode,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -480,6 +607,21 @@ class $ProductsTable extends Products
         barcode.isAcceptableOrUnknown(data['barcode']!, _barcodeMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -521,6 +663,14 @@ class $ProductsTable extends Products
         DriftSqlType.string,
         data['${effectivePrefix}barcode'],
       ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -539,6 +689,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
   final String? categoryId;
   final String? imagePath;
   final String? barcode;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const ProductRecord({
     required this.id,
     required this.name,
@@ -548,6 +700,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
     this.categoryId,
     this.imagePath,
     this.barcode,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -566,6 +720,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
     if (!nullToAbsent || barcode != null) {
       map['barcode'] = Variable<String>(barcode);
     }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -585,6 +741,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
       barcode: barcode == null && nullToAbsent
           ? const Value.absent()
           : Value(barcode),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -602,6 +760,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
       categoryId: serializer.fromJson<String?>(json['categoryId']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       barcode: serializer.fromJson<String?>(json['barcode']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -616,6 +776,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
       'categoryId': serializer.toJson<String?>(categoryId),
       'imagePath': serializer.toJson<String?>(imagePath),
       'barcode': serializer.toJson<String?>(barcode),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -628,6 +790,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
     Value<String?> categoryId = const Value.absent(),
     Value<String?> imagePath = const Value.absent(),
     Value<String?> barcode = const Value.absent(),
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => ProductRecord(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -637,6 +801,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     barcode: barcode.present ? barcode.value : this.barcode,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   ProductRecord copyWithCompanion(ProductsCompanion data) {
     return ProductRecord(
@@ -652,6 +818,10 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
           : this.categoryId,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       barcode: data.barcode.present ? data.barcode.value : this.barcode,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -665,7 +835,9 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
           ..write('ivaType: $ivaType, ')
           ..write('categoryId: $categoryId, ')
           ..write('imagePath: $imagePath, ')
-          ..write('barcode: $barcode')
+          ..write('barcode: $barcode, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -680,6 +852,8 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
     categoryId,
     imagePath,
     barcode,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -692,7 +866,9 @@ class ProductRecord extends DataClass implements Insertable<ProductRecord> {
           other.ivaType == this.ivaType &&
           other.categoryId == this.categoryId &&
           other.imagePath == this.imagePath &&
-          other.barcode == this.barcode);
+          other.barcode == this.barcode &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class ProductsCompanion extends UpdateCompanion<ProductRecord> {
@@ -704,6 +880,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
   final Value<String?> categoryId;
   final Value<String?> imagePath;
   final Value<String?> barcode;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const ProductsCompanion({
     this.id = const Value.absent(),
@@ -714,6 +892,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
     this.categoryId = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.barcode = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductsCompanion.insert({
@@ -725,6 +905,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
     this.categoryId = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.barcode = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -740,6 +922,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
     Expression<String>? categoryId,
     Expression<String>? imagePath,
     Expression<String>? barcode,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -751,6 +935,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
       if (categoryId != null) 'category_id': categoryId,
       if (imagePath != null) 'image_path': imagePath,
       if (barcode != null) 'barcode': barcode,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -764,6 +950,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
     Value<String?>? categoryId,
     Value<String?>? imagePath,
     Value<String?>? barcode,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return ProductsCompanion(
@@ -775,6 +963,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
       categoryId: categoryId ?? this.categoryId,
       imagePath: imagePath ?? this.imagePath,
       barcode: barcode ?? this.barcode,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -806,6 +996,12 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
     if (barcode.present) {
       map['barcode'] = Variable<String>(barcode.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -823,6 +1019,8 @@ class ProductsCompanion extends UpdateCompanion<ProductRecord> {
           ..write('categoryId: $categoryId, ')
           ..write('imagePath: $imagePath, ')
           ..write('barcode: $barcode, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -847,6 +1045,8 @@ typedef $$CategoriesTableCreateCompanionBuilder =
       required String name,
       required int color,
       Value<String?> imagePath,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 typedef $$CategoriesTableUpdateCompanionBuilder =
@@ -855,6 +1055,8 @@ typedef $$CategoriesTableUpdateCompanionBuilder =
       Value<String> name,
       Value<int> color,
       Value<String?> imagePath,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 
@@ -908,6 +1110,16 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<String> get imagePath => $composableBuilder(
     column: $table.imagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -965,6 +1177,16 @@ class $$CategoriesTableOrderingComposer
     column: $table.imagePath,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -987,6 +1209,14 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<String> get imagePath =>
       $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => column,
+  );
 
   Expression<T> productsRefs<T extends Object>(
     Expression<T> Function($$ProductsTableAnnotationComposer a) f,
@@ -1046,12 +1276,16 @@ class $$CategoriesTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<int> color = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
                 name: name,
                 color: color,
                 imagePath: imagePath,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1060,12 +1294,16 @@ class $$CategoriesTableTableManager
                 required String name,
                 required int color,
                 Value<String?> imagePath = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
                 name: name,
                 color: color,
                 imagePath: imagePath,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1134,6 +1372,8 @@ typedef $$ProductsTableCreateCompanionBuilder =
       Value<String?> categoryId,
       Value<String?> imagePath,
       Value<String?> barcode,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 typedef $$ProductsTableUpdateCompanionBuilder =
@@ -1146,6 +1386,8 @@ typedef $$ProductsTableUpdateCompanionBuilder =
       Value<String?> categoryId,
       Value<String?> imagePath,
       Value<String?> barcode,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 
@@ -1217,6 +1459,16 @@ class $$ProductsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CategoriesTableFilterComposer get categoryId {
     final $$CategoriesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -1285,6 +1537,16 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1340,6 +1602,14 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<String> get barcode =>
       $composableBuilder(column: $table.barcode, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => column,
+  );
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -1401,6 +1671,8 @@ class $$ProductsTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<String?> barcode = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
@@ -1411,6 +1683,8 @@ class $$ProductsTableTableManager
                 categoryId: categoryId,
                 imagePath: imagePath,
                 barcode: barcode,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -1423,6 +1697,8 @@ class $$ProductsTableTableManager
                 Value<String?> categoryId = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<String?> barcode = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
@@ -1433,6 +1709,8 @@ class $$ProductsTableTableManager
                 categoryId: categoryId,
                 imagePath: imagePath,
                 barcode: barcode,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -34,6 +34,7 @@ class HashInsertData {
     InvoiceCounters,
     InvoiceHashes,
     InvoicePayments,
+    PendingSubmissions,
   ],
 )
 class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
@@ -303,6 +304,97 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     return (select(invoices)
           ..where((t) => t.rectifiedInvoiceId.equals(invoiceId)))
         .getSingleOrNull();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pending submissions (AEAT queue) operations
+  // ---------------------------------------------------------------------------
+
+  /// Inserts a new pending submission into the queue.
+  Future<void> insertPendingSubmission(PendingSubmissionRecord record) {
+    return into(pendingSubmissions).insert(
+      PendingSubmissionsCompanion.insert(
+        id: record.id,
+        invoiceId: record.invoiceId,
+        xmlContent: record.xmlContent,
+        createdAt: record.createdAt,
+      ),
+    );
+  }
+
+  /// Returns the next pending submission in chronological order.
+  Future<PendingSubmissionRecord?> getNextPendingSubmission() {
+    return (select(pendingSubmissions)
+          ..where((t) => t.status.equals('pending'))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Returns all submissions with the given [statuses].
+  Future<List<PendingSubmissionRecord>> getSubmissionsByStatus(
+    List<String> statuses,
+  ) {
+    return (select(pendingSubmissions)
+          ..where((t) => t.status.isIn(statuses))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  /// Updates a submission's status and optionally its error/response fields.
+  Future<void> updateSubmissionStatus(
+    String id, {
+    required String status,
+    String? aeatCsv,
+    String? errorCode,
+  }) {
+    return (update(pendingSubmissions)..where((t) => t.id.equals(id))).write(
+      PendingSubmissionsCompanion(
+        status: Value(status),
+        lastAttemptAt: Value(DateTime.now()),
+        aeatCsv: Value(aeatCsv),
+        errorCode: Value(errorCode),
+      ),
+    );
+  }
+
+  /// Increments the attempt counter and updates status.
+  Future<void> incrementSubmissionAttempt(String id, {required String status}) {
+    return transaction(() async {
+      final current = await (select(pendingSubmissions)
+            ..where((t) => t.id.equals(id)))
+          .getSingle();
+      await (update(pendingSubmissions)..where((t) => t.id.equals(id))).write(
+        PendingSubmissionsCompanion(
+          status: Value(status),
+          attempts: Value(current.attempts + 1),
+          lastAttemptAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
+
+  /// Returns the count of pending submissions.
+  Future<int> getPendingSubmissionCount() async {
+    final count = countAll();
+    final query = selectOnly(pendingSubmissions)
+      ..where(pendingSubmissions.status.equals('pending'))
+      ..addColumns([count]);
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  /// Returns submission counts grouped by status.
+  Future<Map<String, int>> getSubmissionCountsByStatus() async {
+    final count = countAll();
+    final query = selectOnly(pendingSubmissions)
+      ..addColumns([pendingSubmissions.status, count])
+      ..groupBy([pendingSubmissions.status]);
+    final rows = await query.get();
+    return {
+      for (final row in rows)
+        row.read(pendingSubmissions.status)!: row.read(count) ?? 0,
+    };
   }
 
   /// Inserts an anulación hash record and updates invoice status atomically.

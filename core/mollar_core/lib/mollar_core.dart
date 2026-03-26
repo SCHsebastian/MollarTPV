@@ -1,3 +1,4 @@
+export 'src/config/aeat_environment.dart';
 export 'src/enums/correction_method.dart';
 export 'src/enums/invoice_type.dart';
 export 'src/enums/iva_type.dart';

@@ -1,19 +1,25 @@
+import 'dart:async';
+
 import 'package:fpdart/fpdart.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
 import 'package:mollar_invoice_domain/src/usecases/issue_invoice_use_case.dart';
+import 'package:mollar_invoice_domain/src/usecases/submit_invoice_use_case.dart';
 
 /// Atomic checkout: validates payments, computes change, issues invoice as paid.
 class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
   ProcessSaleUseCase({
     required IssueInvoiceUseCase issueInvoice,
+    required SubmitInvoiceUseCase submitInvoice,
     TaxBreakdownCalculator calculator = const TaxBreakdownCalculator(),
   })  : _issueInvoice = issueInvoice,
+        _submitInvoice = submitInvoice,
         _calculator = calculator;
 
   final IssueInvoiceUseCase _issueInvoice;
+  final SubmitInvoiceUseCase _submitInvoice;
   final TaxBreakdownCalculator _calculator;
 
   @override
@@ -59,6 +65,14 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
       clientId: params.clientId,
       payments: params.payments,
     ));
+
+    // 6. Queue for AEAT submission (fire-and-forget — don't block checkout).
+    result.fold(
+      (_) {},
+      (invoice) => unawaited(
+        _submitInvoice(SubmitInvoiceParams(invoiceId: invoice.id)),
+      ),
+    );
 
     return result.map(
       (invoice) => SaleResult(invoice: invoice, change: change),
