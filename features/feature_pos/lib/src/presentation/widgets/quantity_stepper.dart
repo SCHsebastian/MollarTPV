@@ -110,18 +110,20 @@ class _AcceleratingButtonState extends State<_AcceleratingButton> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: widget.onSingleTap,
       onLongPressStart: (_) => _startAcceleration(),
       onLongPressEnd: (_) => _stopAcceleration(),
       onLongPressCancel: _stopAcceleration,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: widget.baseColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+      child: Material(
+        color: widget.baseColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onSingleTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Icon(widget.icon, size: 20, color: widget.baseColor),
+          ),
         ),
-        child: Icon(widget.icon, size: 20, color: widget.baseColor),
       ),
     );
   }

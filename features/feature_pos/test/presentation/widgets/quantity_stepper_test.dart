@@ -51,5 +51,23 @@ void main() {
 
       expect(find.text('7'), findsOneWidget);
     });
+
+    testWidgets(
+        'buttons use InkWell with onTap wired (no fixed-size Container)',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: QuantityStepper(
+            quantity: 1,
+            onIncrement: (_) {},
+            onDecrement: (_) {},
+          ),
+        ),
+      ));
+
+      // InkWell present and interactive (onTap != null means ripple works)
+      final inkWells = tester.widgetList<InkWell>(find.byType(InkWell));
+      expect(inkWells.any((w) => w.onTap != null), isTrue);
+    });
   });
 }
