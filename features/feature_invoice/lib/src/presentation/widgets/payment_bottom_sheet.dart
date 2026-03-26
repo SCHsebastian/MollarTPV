@@ -579,6 +579,8 @@ class _NumpadSection extends StatelessWidget {
       onRest: isSplitMode
           ? () => bloc.add(const PaymentEvent.restAmountPressed())
           : null,
+      onQuickAmount: (amount) =>
+          bloc.add(PaymentEvent.quickAmountPressed(amount)),
     );
   }
 }
