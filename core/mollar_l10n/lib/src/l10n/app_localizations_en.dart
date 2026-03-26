@@ -712,4 +712,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posComplementsAdd => 'Add';
+
+  @override
+  String get posAdHocTitle => 'Custom item';
+
+  @override
+  String get posAdHocName => 'Name';
+
+  @override
+  String get posAdHocPrice => 'Price (PVP)';
+
+  @override
+  String get posAdHocIvaType => 'IVA type';
 }

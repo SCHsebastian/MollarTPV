@@ -1419,6 +1419,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir'**
   String get posComplementsAdd;
+
+  /// No description provided for @posAdHocTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto libre'**
+  String get posAdHocTitle;
+
+  /// No description provided for @posAdHocName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get posAdHocName;
+
+  /// No description provided for @posAdHocPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio (PVP)'**
+  String get posAdHocPrice;
+
+  /// No description provided for @posAdHocIvaType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de IVA'**
+  String get posAdHocIvaType;
 }
 
 class _AppLocalizationsDelegate

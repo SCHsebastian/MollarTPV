@@ -351,5 +351,9 @@
   "posComplementsBasePrice": "Precio base",
   "posComplementsExtrasTotal": "Total extras",
   "posComplementsNoExtras": "Sin extras",
-  "posComplementsAdd": "Añadir"
+  "posComplementsAdd": "Añadir",
+  "posAdHocTitle": "Producto libre",
+  "posAdHocName": "Nombre",
+  "posAdHocPrice": "Precio (PVP)",
+  "posAdHocIvaType": "Tipo de IVA"
 }

@@ -219,3 +219,7 @@ posComplementsBasePrice,Precio base,Base price,Preu base
 posComplementsExtrasTotal,Total extras,Extras total,Total extres
 posComplementsNoExtras,Sin extras,No extras,Sense extres
 posComplementsAdd,Añadir,Add,Afegir
+posAdHocTitle,Producto libre,Custom item,Producte lliure
+posAdHocName,Nombre,Name,Nom
+posAdHocPrice,Precio (PVP),Price (PVP),Preu (PVP)
+posAdHocIvaType,Tipo de IVA,IVA type,Tipus d'IVA

@@ -715,4 +715,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get posComplementsAdd => 'Afegir';
+
+  @override
+  String get posAdHocTitle => 'Producte lliure';
+
+  @override
+  String get posAdHocName => 'Nom';
+
+  @override
+  String get posAdHocPrice => 'Preu (PVP)';
+
+  @override
+  String get posAdHocIvaType => 'Tipus d\'IVA';
 }
