@@ -32,6 +32,8 @@ dependencies:
     path: ../core/mollar_client_domain
   mollar_core:
     path: ../core/mollar_core
+  mollar_device_domain:
+    path: ../core/mollar_device_domain
   mollar_design_system:
     path: ../core/mollar_design_system
   mollar_invoice_domain:
@@ -40,6 +42,8 @@ dependencies:
     path: ../core/mollar_l10n
   mollar_network:
     path: ../libraries/mollar_network
+  mollar_sync:
+    path: ../libraries/mollar_sync
   path: ^1.9.1
   path_provider: ^2.1.5
   printing: ^5.14.2

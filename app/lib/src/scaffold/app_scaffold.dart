@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
+import 'package:mollar_sync/mollar_sync.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_network/mollar_network.dart';
@@ -63,6 +64,9 @@ class _AppScaffoldState extends State<AppScaffold> {
 
     // 3. Verify hash chains.
     await _verifyHashChains();
+
+    // 4. Start sync engine.
+    unawaited(sl<SyncEngine>().start());
   }
 
   Future<void> _verifyHashChains() async {

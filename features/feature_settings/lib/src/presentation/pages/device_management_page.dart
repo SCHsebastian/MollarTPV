@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
+
+/// Owner-only screen listing registered devices with role management.
+class DeviceManagementPage extends StatelessWidget {
+  const DeviceManagementPage({
+    required this.devices,
+    required this.pairingCode,
+    required this.onRoleChanged,
+    required this.onRevoke,
+    required this.onRefreshPairingCode,
+    super.key,
+  });
+
+  final List<Device> devices;
+  final String? pairingCode;
+  final void Function(String deviceId, DeviceRole role) onRoleChanged;
+  final void Function(String deviceId) onRevoke;
+  final VoidCallback onRefreshPairingCode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Dispositivos')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (pairingCode != null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Text(
+                      'Codigo de emparejamiento',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      pairingCode!,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineLarge
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 8,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: onRefreshPairingCode,
+                      child: const Text('Generar nuevo codigo'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
+          ...devices.map(
+            (device) => Card(
+              child: ListTile(
+                leading: Icon(_platformIcon(device.platform)),
+                title: Text(device.deviceName),
+                subtitle: Text(
+                  '${device.deviceId} · ${device.role.name} · '
+                  'Visto: ${_formatLastSeen(device.lastSeenAt)}',
+                ),
+                trailing: device.role == DeviceRole.owner
+                    ? null
+                    : PopupMenuButton<String>(
+                        onSelected: (action) {
+                          if (action == 'revoke') {
+                            onRevoke(device.deviceId);
+                          } else {
+                            onRoleChanged(
+                              device.deviceId,
+                              DeviceRole.values.byName(action),
+                            );
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'manager',
+                            child: Text('Manager'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'terminal',
+                            child: Text('Terminal'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'revoke',
+                            child: Text(
+                              'Revocar',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  IconData _platformIcon(String platform) {
+    return switch (platform) {
+      'ios' => Icons.phone_iphone,
+      'android' => Icons.phone_android,
+      'macos' => Icons.laptop_mac,
+      'windows' => Icons.laptop_windows,
+      _ => Icons.devices,
+    };
+  }
+
+  String _formatLastSeen(DateTime lastSeen) {
+    final diff = DateTime.now().difference(lastSeen);
+    if (diff.inMinutes < 1) return 'ahora';
+    if (diff.inHours < 1) return 'hace ${diff.inMinutes}m';
+    if (diff.inDays < 1) return 'hace ${diff.inHours}h';
+    return 'hace ${diff.inDays}d';
+  }
+}

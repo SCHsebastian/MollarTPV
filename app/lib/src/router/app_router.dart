@@ -4,6 +4,7 @@ import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_pos/feature_pos.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:flutter/material.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart' show DeviceRole;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -175,6 +176,22 @@ abstract final class AppRouter {
                     },
                     child: const BusinessSettingsPage(),
                   ),
+                ),
+              ),
+            ),
+
+            // --- Settings: Device Management ---
+            GoRoute(
+              path: 'devices',
+              name: 'settings-devices',
+              pageBuilder: (context, state) => _noTransition(
+                state,
+                DeviceManagementPage(
+                  devices: const [],
+                  pairingCode: null,
+                  onRoleChanged: (_, __) {},
+                  onRevoke: (_) {},
+                  onRefreshPairingCode: () {},
                 ),
               ),
             ),
