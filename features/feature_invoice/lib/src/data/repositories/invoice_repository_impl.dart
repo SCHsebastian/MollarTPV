@@ -507,6 +507,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             unitPrice: item.unitPrice,
             ivaType: IvaType.values.byName(item.ivaType),
             productId: item.productId,
+            parentLineIndex: item.parentLineIndex,
           ),
         )
         .toList();
