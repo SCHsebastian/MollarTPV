@@ -30,10 +30,9 @@ class CategoryGrid extends StatelessWidget {
     return GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
+        maxCrossAxisExtent: 200,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: 0.85,
       ),
       itemCount: totalCount,
       itemBuilder: (context, index) {
