@@ -1,16 +1,22 @@
 import 'package:drift/drift.dart';
 import 'package:feature_catalog/src/data/datasources/category_dao.dart';
+import 'package:feature_catalog/src/data/datasources/complement_dao.dart';
 import 'package:feature_catalog/src/data/datasources/product_dao.dart';
 import 'package:feature_catalog/src/data/repositories/category_repository_impl.dart';
+import 'package:feature_catalog/src/data/repositories/complement_repository_impl.dart';
 import 'package:feature_catalog/src/data/repositories/product_repository_impl.dart';
 import 'package:feature_catalog/src/domain/usecases/create_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/create_complement_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/create_product_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/delete_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/delete_complement_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/delete_product_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/get_categories_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/get_complements_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/get_product_by_barcode_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/get_products_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/update_category_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/update_complement_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/update_product_use_case.dart';
 import 'package:feature_catalog/src/presentation/bloc/category_bloc.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_bloc.dart';
@@ -28,6 +34,7 @@ void registerCatalogFeature(GetIt sl) {
     // --- DAOs ---
     ..registerLazySingleton(() => CategoryDao(sl<GeneratedDatabase>()))
     ..registerLazySingleton(() => ProductDao(sl<GeneratedDatabase>()))
+    ..registerLazySingleton(() => ComplementDao(sl<GeneratedDatabase>()))
 
     // --- Repositories (registered against domain interfaces) ---
     ..registerLazySingleton<CategoryRepository>(
@@ -35,6 +42,9 @@ void registerCatalogFeature(GetIt sl) {
     )
     ..registerLazySingleton<ProductRepository>(
       () => ProductRepositoryImpl(productDao: sl()),
+    )
+    ..registerLazySingleton<ComplementRepository>(
+      () => ComplementRepositoryImpl(complementDao: sl()),
     )
 
     // --- Use Cases ---
@@ -47,6 +57,10 @@ void registerCatalogFeature(GetIt sl) {
     ..registerLazySingleton(() => UpdateProductUseCase(sl()))
     ..registerLazySingleton(() => DeleteProductUseCase(sl()))
     ..registerLazySingleton(() => GetProductByBarcodeUseCase(sl()))
+    ..registerLazySingleton(() => GetComplementsUseCase(sl()))
+    ..registerLazySingleton(() => CreateComplementUseCase(sl()))
+    ..registerLazySingleton(() => UpdateComplementUseCase(sl()))
+    ..registerLazySingleton(() => DeleteComplementUseCase(sl()))
 
     // --- BLoCs (factory: new instance per screen) ---
     ..registerFactory(
