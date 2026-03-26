@@ -66,6 +66,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         status: payments.isEmpty
             ? InvoiceStatus.issued.name
             : InvoiceStatus.paid.name,
+        updatedAt: now,
+        deviceOrigin: 'D01',
       );
 
       final lineItemRecords = lineItems
@@ -78,6 +80,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
               unitPrice: item.unitPrice,
               ivaType: item.ivaType.name,
               productId: item.productId,
+              updatedAt: now,
+              deviceOrigin: 'D01',
             ),
           )
           .toList();
@@ -91,6 +95,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
               tipoImpositivo: b.tipoImpositivo,
               baseImponible: b.baseImponible,
               cuotaIva: b.cuotaIva,
+              updatedAt: now,
+              deviceOrigin: 'D01',
             ),
           )
           .toList();
@@ -101,6 +107,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 invoiceId: invoiceId,
                 method: p.method.name,
                 amount: p.amount,
+                updatedAt: now,
+                deviceOrigin: 'D01',
               ))
           .toList();
 
@@ -299,6 +307,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             : InvoiceStatus.paid.name,
         rectifiedInvoiceId: originalInvoiceId,
         correctionMethod: correctionMethod.name,
+        updatedAt: now,
+        deviceOrigin: 'D01',
       );
 
       final lineItemRecords = lineItems
@@ -310,6 +320,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 unitPrice: item.unitPrice,
                 ivaType: item.ivaType.name,
                 productId: item.productId,
+                updatedAt: now,
+                deviceOrigin: 'D01',
               ))
           .toList();
 
@@ -321,6 +333,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 tipoImpositivo: b.tipoImpositivo,
                 baseImponible: b.baseImponible,
                 cuotaIva: b.cuotaIva,
+                updatedAt: now,
+                deviceOrigin: 'D01',
               ))
           .toList();
 
@@ -330,6 +344,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 invoiceId: invoiceId,
                 method: p.method.name,
                 amount: p.amount,
+                updatedAt: now,
+                deviceOrigin: 'D01',
               ))
           .toList();
 
