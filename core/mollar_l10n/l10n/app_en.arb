@@ -255,7 +255,6 @@
   "paymentEnterAmount": "Enter amount",
   "paymentCardPayment": "Card payment",
   "paymentConfirmCard": "Confirm card payment",
-  "paymentCardInstruction": "Present the card to the terminal",
   "paymentRemaining": "Remaining",
   "paymentSplit": "Split",
   "paymentConfirmSplit": "Confirm split payment",
@@ -348,5 +347,9 @@
       }
     }
   },
-  "validationPositiveAmount": "Must be greater than 0"
+  "validationPositiveAmount": "Must be greater than 0",
+  "posComplementsBasePrice": "Base price",
+  "posComplementsExtrasTotal": "Extras total",
+  "posComplementsNoExtras": "No extras",
+  "posComplementsAdd": "Add"
 }

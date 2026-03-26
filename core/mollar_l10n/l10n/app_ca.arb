@@ -255,7 +255,6 @@
   "paymentEnterAmount": "Introdueix import",
   "paymentCardPayment": "Pagament amb targeta",
   "paymentConfirmCard": "Confirmar pagament amb targeta",
-  "paymentCardInstruction": "Presenta la targeta al datàfon",
   "paymentRemaining": "Restant",
   "paymentSplit": "Dividir",
   "paymentConfirmSplit": "Confirmar pagament dividit",
@@ -348,5 +347,9 @@
       }
     }
   },
-  "validationPositiveAmount": "Ha de ser més gran que 0"
+  "validationPositiveAmount": "Ha de ser més gran que 0",
+  "posComplementsBasePrice": "Preu base",
+  "posComplementsExtrasTotal": "Total extres",
+  "posComplementsNoExtras": "Sense extres",
+  "posComplementsAdd": "Afegir"
 }

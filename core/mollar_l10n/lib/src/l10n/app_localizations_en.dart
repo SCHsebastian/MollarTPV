@@ -521,9 +521,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentConfirmCard => 'Confirm card payment';
 
   @override
-  String get paymentCardInstruction => 'Present the card to the terminal';
-
-  @override
   String get paymentRemaining => 'Remaining';
 
   @override
@@ -703,4 +700,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPositiveAmount => 'Must be greater than 0';
+
+  @override
+  String get posComplementsBasePrice => 'Base price';
+
+  @override
+  String get posComplementsExtrasTotal => 'Extras total';
+
+  @override
+  String get posComplementsNoExtras => 'No extras';
+
+  @override
+  String get posComplementsAdd => 'Add';
 }

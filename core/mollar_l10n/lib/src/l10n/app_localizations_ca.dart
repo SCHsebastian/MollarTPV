@@ -524,9 +524,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get paymentConfirmCard => 'Confirmar pagament amb targeta';
 
   @override
-  String get paymentCardInstruction => 'Presenta la targeta al datàfon';
-
-  @override
   String get paymentRemaining => 'Restant';
 
   @override
@@ -706,4 +703,16 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get validationPositiveAmount => 'Ha de ser més gran que 0';
+
+  @override
+  String get posComplementsBasePrice => 'Preu base';
+
+  @override
+  String get posComplementsExtrasTotal => 'Total extres';
+
+  @override
+  String get posComplementsNoExtras => 'Sense extres';
+
+  @override
+  String get posComplementsAdd => 'Afegir';
 }

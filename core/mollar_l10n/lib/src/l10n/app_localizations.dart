@@ -1066,12 +1066,6 @@ abstract class AppLocalizations {
   /// **'Confirmar pago con tarjeta'**
   String get paymentConfirmCard;
 
-  /// No description provided for @paymentCardInstruction.
-  ///
-  /// In es, this message translates to:
-  /// **'Presenta la tarjeta al datáfono'**
-  String get paymentCardInstruction;
-
   /// No description provided for @paymentRemaining.
   ///
   /// In es, this message translates to:
@@ -1401,6 +1395,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Debe ser mayor que 0'**
   String get validationPositiveAmount;
+
+  /// No description provided for @posComplementsBasePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio base'**
+  String get posComplementsBasePrice;
+
+  /// No description provided for @posComplementsExtrasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total extras'**
+  String get posComplementsExtrasTotal;
+
+  /// No description provided for @posComplementsNoExtras.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin extras'**
+  String get posComplementsNoExtras;
+
+  /// No description provided for @posComplementsAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get posComplementsAdd;
 }
 
 class _AppLocalizationsDelegate

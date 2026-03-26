@@ -215,3 +215,7 @@ validationPostalCodeProvinceMismatch,El CP no coincide con la provincia,Postal c
 validationMaxLength,Máximo {max} caracteres,Maximum {max} characters,Màxim {max} caràcters
 validationMaxDecimals,Máximo {max} decimales,Maximum {max} decimals,Màxim {max} decimals
 validationPositiveAmount,Debe ser mayor que 0,Must be greater than 0,Ha de ser més gran que 0
+posComplementsBasePrice,Precio base,Base price,Preu base
+posComplementsExtrasTotal,Total extras,Extras total,Total extres
+posComplementsNoExtras,Sin extras,No extras,Sense extres
+posComplementsAdd,Añadir,Add,Afegir

@@ -255,7 +255,6 @@
   "paymentEnterAmount": "Introduce importe",
   "paymentCardPayment": "Pago con tarjeta",
   "paymentConfirmCard": "Confirmar pago con tarjeta",
-  "paymentCardInstruction": "Presenta la tarjeta al datáfono",
   "paymentRemaining": "Restante",
   "paymentSplit": "Dividir",
   "paymentConfirmSplit": "Confirmar pago dividido",
@@ -348,5 +347,9 @@
       }
     }
   },
-  "validationPositiveAmount": "Debe ser mayor que 0"
+  "validationPositiveAmount": "Debe ser mayor que 0",
+  "posComplementsBasePrice": "Precio base",
+  "posComplementsExtrasTotal": "Total extras",
+  "posComplementsNoExtras": "Sin extras",
+  "posComplementsAdd": "Añadir"
 }
