@@ -727,4 +727,33 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get posAdHocIvaType => 'Tipus d\'IVA';
+
+  @override
+  String get catalogComplementsTitle => 'Complements';
+
+  @override
+  String get catalogComplementsEmpty => 'Sense complements';
+
+  @override
+  String get catalogComplementAdd => 'Afegir complement';
+
+  @override
+  String get catalogComplementEdit => 'Editar complement';
+
+  @override
+  String get catalogComplementNew => 'Nou complement';
+
+  @override
+  String get catalogComplementName => 'Nom';
+
+  @override
+  String get catalogComplementTicketName => 'Nom al tiquet';
+
+  @override
+  String get catalogComplementPrice => 'Preu';
+
+  @override
+  String catalogComplementDeleteConfirm(String name) {
+    return 'Eliminar el complement «$name»?';
+  }
 }

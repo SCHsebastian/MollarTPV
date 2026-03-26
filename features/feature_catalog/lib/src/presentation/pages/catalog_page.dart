@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:feature_catalog/src/domain/usecases/create_complement_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/delete_complement_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/get_complements_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/update_complement_use_case.dart';
 import 'package:feature_catalog/src/presentation/bloc/category_bloc.dart';
 import 'package:feature_catalog/src/presentation/bloc/category_event.dart';
 import 'package:feature_catalog/src/presentation/bloc/category_state.dart';
@@ -9,6 +13,7 @@ import 'package:feature_catalog/src/presentation/bloc/product_event.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
@@ -324,6 +329,11 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   late Color _selectedColor;
   String? _imagePath;
 
+  // Complements state (only used in edit mode)
+  List<Complement> _complements = [];
+  bool _complementsLoading = false;
+  bool _complementsExpanded = false;
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -334,6 +344,25 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
         ? Color(widget.existing!.color)
         : _kCategoryColors.first;
     _imagePath = widget.existing?.imagePath;
+
+    if (_isEditing) {
+      _loadComplements();
+    }
+  }
+
+  Future<void> _loadComplements() async {
+    setState(() => _complementsLoading = true);
+    final result = await GetIt.instance<GetComplementsUseCase>().execute(
+      GetComplementsParams(categoryId: widget.existing!.id),
+    );
+    if (!mounted) return;
+    setState(() {
+      _complementsLoading = false;
+      result.fold(
+        (_) => _complements = [],
+        (list) => _complements = list,
+      );
+    });
   }
 
   @override
@@ -381,121 +410,140 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
         width: 360,
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: _ImagePickerAvatar(
-                  imagePath: _imagePath,
-                  onImagePicked: (path) =>
-                      setState(() => _imagePath = path),
-                  backgroundColor: _selectedColor,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: _ImagePickerAvatar(
+                    imagePath: _imagePath,
+                    onImagePicked: (path) =>
+                        setState(() => _imagePath = path),
+                    backgroundColor: _selectedColor,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              MollarTextField(
-                controller: _nameCtrl,
-                autofocus: true,
-                label: context.l10n.catalogFieldCategoryName,
-                prefixIcon: Icons.label_outline,
-                validator: (String? v) =>
-                    validateRequired(
-                      v,
-                      errorMessage:
-                          context.l10n.catalogValidationNameRequired,
-                    ) ??
-                    validateMaxLength(
-                      v,
-                      max: 50,
-                      errorMessage: context.l10n.validationMaxLength('50'),
-                    ),
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                context.l10n.catalogColor,
-                style: theme.textTheme.labelLarge,
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _kCategoryColors.map((color) {
-                  final isSelected =
-                      color.toARGB32() == _selectedColor.toARGB32();
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedColor = color),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: isSelected
-                            ? Border.all(
-                                color: theme.colorScheme.onSurface,
-                                width: 3,
+                const SizedBox(height: 16),
+                MollarTextField(
+                  controller: _nameCtrl,
+                  autofocus: true,
+                  label: context.l10n.catalogFieldCategoryName,
+                  prefixIcon: Icons.label_outline,
+                  validator: (String? v) =>
+                      validateRequired(
+                        v,
+                        errorMessage:
+                            context.l10n.catalogValidationNameRequired,
+                      ) ??
+                      validateMaxLength(
+                        v,
+                        max: 50,
+                        errorMessage: context.l10n.validationMaxLength('50'),
+                      ),
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  context.l10n.catalogColor,
+                  style: theme.textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: _kCategoryColors.map((color) {
+                    final isSelected =
+                        color.toARGB32() == _selectedColor.toARGB32();
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedColor = color),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          border: isSelected
+                              ? Border.all(
+                                  color: theme.colorScheme.onSurface,
+                                  width: 3,
+                                )
+                              : null,
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: color.withValues(alpha: 0.6),
+                                    blurRadius: 6,
+                                    spreadRadius: 1,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check,
+                                size: 18,
+                                color: color.computeLuminance() > 0.4
+                                    ? Colors.black87
+                                    : Colors.white,
                               )
                             : null,
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: color.withValues(alpha: 0.6),
-                                  blurRadius: 6,
-                                  spreadRadius: 1,
-                                ),
-                              ]
-                            : null,
                       ),
-                      child: isSelected
-                          ? Icon(
-                              Icons.check,
-                              size: 18,
-                              color: color.computeLuminance() > 0.4
-                                  ? Colors.black87
-                                  : Colors.white,
-                            )
-                          : null,
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 16),
+                // Preview
+                Row(
+                  children: [
+                    Text(
+                      context.l10n.catalogPreview,
+                      style: theme.textTheme.labelLarge,
                     ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-              // Preview
-              Row(
-                children: [
-                  Text(
-                    context.l10n.catalogPreview,
-                    style: theme.textTheme.labelLarge,
-                  ),
-                  const SizedBox(width: 12),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _selectedColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      _nameCtrl.text.trim().isEmpty
-                          ? context.l10n.catalogCategoryPreview
-                          : _nameCtrl.text.trim(),
-                      style: TextStyle(
-                        color: _selectedColor.computeLuminance() > 0.4
-                            ? Colors.black87
-                            : Colors.white,
-                        fontWeight: FontWeight.w600,
+                    const SizedBox(width: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _selectedColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _nameCtrl.text.trim().isEmpty
+                            ? context.l10n.catalogCategoryPreview
+                            : _nameCtrl.text.trim(),
+                        style: TextStyle(
+                          color: _selectedColor.computeLuminance() > 0.4
+                              ? Colors.black87
+                              : Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
+                  ],
+                ),
+
+                // --- Complements section (edit mode only) ---
+                if (_isEditing) ...[
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  _ComplementsSection(
+                    complements: _complements,
+                    loading: _complementsLoading,
+                    expanded: _complementsExpanded,
+                    onToggleExpanded: () => setState(
+                      () => _complementsExpanded = !_complementsExpanded,
+                    ),
+                    onAdd: _showComplementForm,
+                    onEdit: (c) => _showComplementForm(existing: c),
+                    onDelete: _deleteComplement,
                   ),
                 ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -508,6 +556,385 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
           onPressed: _submit,
           child: Text(
             _isEditing ? context.l10n.save : context.l10n.create,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showComplementForm({Complement? existing}) async {
+    final result = await showDialog<_ComplementFormResult>(
+      context: context,
+      builder: (_) => _ComplementFormDialog(existing: existing),
+    );
+    if (result == null || !mounted) return;
+
+    if (existing != null) {
+      await GetIt.instance<UpdateComplementUseCase>().execute(
+        existing.copyWith(
+          name: result.name,
+          ticketName: result.ticketName,
+          price: result.price,
+        ),
+      );
+    } else {
+      await GetIt.instance<CreateComplementUseCase>().execute(
+        CreateComplementParams(
+          name: result.name,
+          ticketName: result.ticketName,
+          price: result.price,
+          categoryId: widget.existing!.id,
+          sortOrder: _complements.length,
+        ),
+      );
+    }
+    if (mounted) await _loadComplements();
+  }
+
+  Future<void> _deleteComplement(Complement complement) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          context.l10n.catalogComplementDeleteConfirm(complement.name),
+        ),
+        content: Text(context.l10n.actionCannotBeUndone),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(context.l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await GetIt.instance<DeleteComplementUseCase>().execute(complement.id);
+    if (mounted) await _loadComplements();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Complements Section (collapsible, inside category form dialog)
+// ---------------------------------------------------------------------------
+
+class _ComplementsSection extends StatelessWidget {
+  const _ComplementsSection({
+    required this.complements,
+    required this.loading,
+    required this.expanded,
+    required this.onToggleExpanded,
+    required this.onAdd,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final List<Complement> complements;
+  final bool loading;
+  final bool expanded;
+  final VoidCallback onToggleExpanded;
+  final VoidCallback onAdd;
+  final ValueChanged<Complement> onEdit;
+  final ValueChanged<Complement> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        InkWell(
+          onTap: onToggleExpanded,
+          borderRadius: BorderRadius.circular(8),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                Icon(
+                  expanded
+                      ? Icons.expand_less
+                      : Icons.expand_more,
+                  size: 20,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.catalogComplementsTitle,
+                  style: theme.textTheme.titleSmall,
+                ),
+                const SizedBox(width: 8),
+                if (loading)
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  Text(
+                    '(${complements.length})',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.outline,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (expanded) ...[
+          if (complements.isEmpty && !loading)
+            Padding(
+              padding: const EdgeInsets.only(left: 24, bottom: 8),
+              child: Text(
+                l10n.catalogComplementsEmpty,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+            )
+          else
+            ...complements.map(
+              (c) => _ComplementTile(
+                complement: c,
+                onEdit: () => onEdit(c),
+                onDelete: () => onDelete(c),
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(l10n.catalogComplementAdd),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ComplementTile extends StatelessWidget {
+  const _ComplementTile({
+    required this.complement,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final Complement complement;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final showTicketName =
+        complement.ticketName != complement.name;
+
+    return InkWell(
+      onTap: onEdit,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    complement.name,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (showTicketName)
+                    Text(
+                      complement.ticketName,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.outline,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Text(
+              '${complement.price.toStringAsFixed(2)} \u20AC',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+            IconButton(
+              icon: Icon(
+                Icons.delete_outline,
+                size: 18,
+                color: theme.colorScheme.error,
+              ),
+              onPressed: onDelete,
+              visualDensity: VisualDensity.compact,
+              tooltip: context.l10n.delete,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Complement Form Dialog (add / edit a single complement)
+// ---------------------------------------------------------------------------
+
+class _ComplementFormResult {
+  const _ComplementFormResult({
+    required this.name,
+    required this.ticketName,
+    required this.price,
+  });
+
+  final String name;
+  final String ticketName;
+  final double price;
+}
+
+class _ComplementFormDialog extends StatefulWidget {
+  const _ComplementFormDialog({this.existing});
+
+  final Complement? existing;
+
+  @override
+  State<_ComplementFormDialog> createState() => _ComplementFormDialogState();
+}
+
+class _ComplementFormDialogState extends State<_ComplementFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _ticketNameCtrl;
+  late final TextEditingController _priceCtrl;
+
+  bool get _isEditing => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.existing?.name ?? '');
+    _ticketNameCtrl = TextEditingController(
+      text: widget.existing != null &&
+              widget.existing!.ticketName != widget.existing!.name
+          ? widget.existing!.ticketName
+          : '',
+    );
+    _priceCtrl = TextEditingController(
+      text: widget.existing != null
+          ? widget.existing!.price.toStringAsFixed(2)
+          : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ticketNameCtrl.dispose();
+    _priceCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+
+    final price =
+        double.tryParse(_priceCtrl.text.replaceAll(',', '.')) ?? 0;
+    final ticketName = _ticketNameCtrl.text.trim();
+
+    Navigator.of(context).pop(
+      _ComplementFormResult(
+        name: _nameCtrl.text.trim(),
+        ticketName:
+            ticketName.isEmpty ? _nameCtrl.text.trim() : ticketName,
+        price: price,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return AlertDialog(
+      title: Text(
+        _isEditing
+            ? l10n.catalogComplementEdit
+            : l10n.catalogComplementNew,
+      ),
+      content: SizedBox(
+        width: 300,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MollarTextField(
+                controller: _nameCtrl,
+                autofocus: true,
+                label: l10n.catalogComplementName,
+                prefixIcon: Icons.label_outline,
+                validator: (String? v) => validateRequired(
+                  v,
+                  errorMessage: l10n.catalogValidationNameRequired,
+                ),
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 12),
+              MollarTextField(
+                controller: _ticketNameCtrl,
+                label: l10n.catalogComplementTicketName,
+                prefixIcon: Icons.receipt_outlined,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 12),
+              MollarTextField(
+                controller: _priceCtrl,
+                label: l10n.catalogComplementPrice,
+                prefixIcon: Icons.euro,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: const [CurrencyInputFormatter()],
+                validator: (String? v) =>
+                    validateRequired(
+                      v,
+                      errorMessage:
+                          l10n.catalogValidationPriceRequired,
+                    ) ??
+                    validatePositiveAmount(
+                      v,
+                      errorMessage:
+                          l10n.catalogValidationPricePositive,
+                    ),
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _submit(),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(
+            _isEditing ? l10n.save : l10n.create,
           ),
         ),
       ],

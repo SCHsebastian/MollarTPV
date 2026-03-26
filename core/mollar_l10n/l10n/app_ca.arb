@@ -355,5 +355,21 @@
   "posAdHocTitle": "Producte lliure",
   "posAdHocName": "Nom",
   "posAdHocPrice": "Preu (PVP)",
-  "posAdHocIvaType": "Tipus d'IVA"
+  "posAdHocIvaType": "Tipus d'IVA",
+  "catalogComplementsTitle": "Complements",
+  "catalogComplementsEmpty": "Sense complements",
+  "catalogComplementAdd": "Afegir complement",
+  "catalogComplementEdit": "Editar complement",
+  "catalogComplementNew": "Nou complement",
+  "catalogComplementName": "Nom",
+  "catalogComplementTicketName": "Nom al tiquet",
+  "catalogComplementPrice": "Preu",
+  "catalogComplementDeleteConfirm": "Eliminar el complement «{name}»?",
+  "@catalogComplementDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
