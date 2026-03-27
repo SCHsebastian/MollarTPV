@@ -43,7 +43,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     emit(const ClientLoading());
     final result = await _getClients(const NoParams());
     result.fold(
-      (f) => emit(ClientError(message: f.message)),
+      (f) => emit(ClientError(failure: f)),
       (clients) => emit(ClientSuccess(clients: clients)),
     );
   }
@@ -57,7 +57,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
         ? await _getClients(const NoParams())
         : await _searchClients(event.query);
     result.fold(
-      (f) => emit(ClientError(message: f.message)),
+      (f) => emit(ClientError(failure: f)),
       (clients) => emit(ClientSuccess(clients: clients)),
     );
   }
@@ -71,7 +71,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     final params = _buildCreateParams(event);
     if (params.isLeft()) {
       params.fold(
-        (f) => emit(ClientError(message: f.message)),
+        (f) => emit(ClientError(failure: f)),
         (_) {},
       );
       return;
@@ -81,11 +81,11 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
       params.getOrElse((_) => throw StateError('unreachable')),
     );
     await result.fold(
-      (f) async => emit(ClientError(message: f.message)),
+      (f) async => emit(ClientError(failure: f)),
       (_) async {
         final refreshed = await _getClients(const NoParams());
         refreshed.fold(
-          (f) => emit(ClientError(message: f.message)),
+          (f) => emit(ClientError(failure: f)),
           (clients) => emit(ClientSuccess(clients: clients)),
         );
       },
@@ -101,7 +101,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     final params = _buildUpdateParams(event);
     if (params.isLeft()) {
       params.fold(
-        (f) => emit(ClientError(message: f.message)),
+        (f) => emit(ClientError(failure: f)),
         (_) {},
       );
       return;
@@ -111,11 +111,11 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
       params.getOrElse((_) => throw StateError('unreachable')),
     );
     await result.fold(
-      (f) async => emit(ClientError(message: f.message)),
+      (f) async => emit(ClientError(failure: f)),
       (_) async {
         final refreshed = await _getClients(const NoParams());
         refreshed.fold(
-          (f) => emit(ClientError(message: f.message)),
+          (f) => emit(ClientError(failure: f)),
           (clients) => emit(ClientSuccess(clients: clients)),
         );
       },
@@ -129,11 +129,11 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     emit(const ClientLoading());
     final result = await _deleteClient(event.id);
     await result.fold(
-      (f) async => emit(ClientError(message: f.message)),
+      (f) async => emit(ClientError(failure: f)),
       (_) async {
         final refreshed = await _getClients(const NoParams());
         refreshed.fold(
-          (f) => emit(ClientError(message: f.message)),
+          (f) => emit(ClientError(failure: f)),
           (clients) => emit(ClientSuccess(clients: clients)),
         );
       },

@@ -112,7 +112,7 @@ void main() {
       act: (bloc) => bloc.add(const ClientEvent.loadRequested()),
       expect: () => [
         const ClientLoading(),
-        const ClientError(message: 'db error'),
+        ClientError(failure: const CacheFailure('db error')),
       ],
     );
   });
@@ -237,7 +237,7 @@ void main() {
       )),
       expect: () => [
         const ClientLoading(),
-        const ClientError(message: 'db error'),
+        ClientError(failure: const CacheFailure('db error')),
       ],
       verify: (_) {
         verifyNever(() => mockGet(any()));

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 part 'client_state.freezed.dart';
 
@@ -11,6 +12,6 @@ sealed class ClientState with _$ClientState {
     required List<Client> clients,
   }) = ClientSuccess;
   const factory ClientState.error({
-    required String message,
+    required Failure failure,
   }) = ClientError;
 }
