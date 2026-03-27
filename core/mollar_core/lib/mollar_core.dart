@@ -1,3 +1,5 @@
+export 'src/events/domain_event.dart';
+export 'src/events/event_bus.dart';
 export 'src/enums/correction_method.dart';
 export 'src/enums/invoice_type.dart';
 export 'src/enums/iva_type.dart';
