@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
 import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:feature_client/src/presentation/bloc/client_state.dart';
+import 'package:feature_client/src/presentation/utils/failure_l10n.dart';
 import 'package:feature_client/src/presentation/widgets/client_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -129,8 +130,8 @@ class _ClientListPageState extends State<ClientListPage> {
                   ClientInitial() || ClientLoading() => const Center(
                       child: CircularProgressIndicator(),
                     ),
-                  ClientError(:final message) => Center(
-                      child: Text(message),
+                  ClientError(:final failure) => Center(
+                      child: Text(failure.toLocalizedMessage(context.l10n)),
                     ),
                   ClientSuccess(:final clients) => clients.isEmpty
                       ? Center(
