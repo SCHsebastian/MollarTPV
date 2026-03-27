@@ -233,3 +233,13 @@ catalogComplementName,Nombre,Name,Nom
 catalogComplementTicketName,Nombre en ticket,Ticket name,Nom al tiquet
 catalogComplementPrice,Precio,Price,Preu
 catalogComplementDeleteConfirm,Eliminar complemento {name}?,Delete complement {name}?,Eliminar complement {name}?
+errorGeneric,Error inesperado,Unexpected error,Error inesperat
+errorClientNameEmpty,El nombre es obligatorio,Name is required,El nom és obligatori
+errorEmailEmpty,El correo es obligatorio,Email is required,El correu és obligatori
+errorEmailInvalidFormat,Formato de correo no válido,Invalid email format,Format de correu no vàlid
+errorPhoneEmpty,El teléfono es obligatorio,Phone is required,El telèfon és obligatori
+errorPhoneInvalidFormat,Teléfono español no válido,Invalid Spanish phone,Telèfon espanyol no vàlid
+errorTaxIdEmpty,El NIF/CIF/NIE es obligatorio,Tax ID is required,El NIF/CIF/NIE és obligatori
+errorTaxIdInvalidNif,NIF no válido,Invalid NIF,NIF no vàlid
+errorTaxIdInvalidNie,NIE no válido,Invalid NIE,NIE no vàlid
+errorTaxIdInvalidCif,CIF no válido,Invalid CIF,CIF no vàlid

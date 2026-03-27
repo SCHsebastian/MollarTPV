@@ -759,4 +759,34 @@ class AppLocalizationsCa extends AppLocalizations {
   String catalogComplementDeleteConfirm(String name) {
     return 'Eliminar complement $name?';
   }
+
+  @override
+  String get errorGeneric => 'Error inesperat';
+
+  @override
+  String get errorClientNameEmpty => 'El nom és obligatori';
+
+  @override
+  String get errorEmailEmpty => 'El correu és obligatori';
+
+  @override
+  String get errorEmailInvalidFormat => 'Format de correu no vàlid';
+
+  @override
+  String get errorPhoneEmpty => 'El telèfon és obligatori';
+
+  @override
+  String get errorPhoneInvalidFormat => 'Telèfon espanyol no vàlid';
+
+  @override
+  String get errorTaxIdEmpty => 'El NIF/CIF/NIE és obligatori';
+
+  @override
+  String get errorTaxIdInvalidNif => 'NIF no vàlid';
+
+  @override
+  String get errorTaxIdInvalidNie => 'NIE no vàlid';
+
+  @override
+  String get errorTaxIdInvalidCif => 'CIF no vàlid';
 }

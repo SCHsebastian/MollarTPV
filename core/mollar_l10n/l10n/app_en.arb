@@ -372,5 +372,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorGeneric": "Unexpected error",
+  "errorClientNameEmpty": "Name is required",
+  "errorEmailEmpty": "Email is required",
+  "errorEmailInvalidFormat": "Invalid email format",
+  "errorPhoneEmpty": "Phone is required",
+  "errorPhoneInvalidFormat": "Invalid Spanish phone",
+  "errorTaxIdEmpty": "Tax ID is required",
+  "errorTaxIdInvalidNif": "Invalid NIF",
+  "errorTaxIdInvalidNie": "Invalid NIE",
+  "errorTaxIdInvalidCif": "Invalid CIF"
 }

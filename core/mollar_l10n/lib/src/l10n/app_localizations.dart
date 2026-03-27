@@ -1503,6 +1503,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Eliminar complemento {name}?'**
   String catalogComplementDeleteConfirm(String name);
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'Error inesperado'**
+  String get errorGeneric;
+
+  /// No description provided for @errorClientNameEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre es obligatorio'**
+  String get errorClientNameEmpty;
+
+  /// No description provided for @errorEmailEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo es obligatorio'**
+  String get errorEmailEmpty;
+
+  /// No description provided for @errorEmailInvalidFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato de correo no válido'**
+  String get errorEmailInvalidFormat;
+
+  /// No description provided for @errorPhoneEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El teléfono es obligatorio'**
+  String get errorPhoneEmpty;
+
+  /// No description provided for @errorPhoneInvalidFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono español no válido'**
+  String get errorPhoneInvalidFormat;
+
+  /// No description provided for @errorTaxIdEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'El NIF/CIF/NIE es obligatorio'**
+  String get errorTaxIdEmpty;
+
+  /// No description provided for @errorTaxIdInvalidNif.
+  ///
+  /// In es, this message translates to:
+  /// **'NIF no válido'**
+  String get errorTaxIdInvalidNif;
+
+  /// No description provided for @errorTaxIdInvalidNie.
+  ///
+  /// In es, this message translates to:
+  /// **'NIE no válido'**
+  String get errorTaxIdInvalidNie;
+
+  /// No description provided for @errorTaxIdInvalidCif.
+  ///
+  /// In es, this message translates to:
+  /// **'CIF no válido'**
+  String get errorTaxIdInvalidCif;
 }
 
 class _AppLocalizationsDelegate

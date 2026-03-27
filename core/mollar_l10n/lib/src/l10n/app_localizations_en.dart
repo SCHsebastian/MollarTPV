@@ -756,4 +756,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String catalogComplementDeleteConfirm(String name) {
     return 'Delete complement $name?';
   }
+
+  @override
+  String get errorGeneric => 'Unexpected error';
+
+  @override
+  String get errorClientNameEmpty => 'Name is required';
+
+  @override
+  String get errorEmailEmpty => 'Email is required';
+
+  @override
+  String get errorEmailInvalidFormat => 'Invalid email format';
+
+  @override
+  String get errorPhoneEmpty => 'Phone is required';
+
+  @override
+  String get errorPhoneInvalidFormat => 'Invalid Spanish phone';
+
+  @override
+  String get errorTaxIdEmpty => 'Tax ID is required';
+
+  @override
+  String get errorTaxIdInvalidNif => 'Invalid NIF';
+
+  @override
+  String get errorTaxIdInvalidNie => 'Invalid NIE';
+
+  @override
+  String get errorTaxIdInvalidCif => 'Invalid CIF';
 }

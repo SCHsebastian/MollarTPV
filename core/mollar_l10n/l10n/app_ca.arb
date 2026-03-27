@@ -372,5 +372,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorGeneric": "Error inesperat",
+  "errorClientNameEmpty": "El nom és obligatori",
+  "errorEmailEmpty": "El correu és obligatori",
+  "errorEmailInvalidFormat": "Format de correu no vàlid",
+  "errorPhoneEmpty": "El telèfon és obligatori",
+  "errorPhoneInvalidFormat": "Telèfon espanyol no vàlid",
+  "errorTaxIdEmpty": "El NIF/CIF/NIE és obligatori",
+  "errorTaxIdInvalidNif": "NIF no vàlid",
+  "errorTaxIdInvalidNie": "NIE no vàlid",
+  "errorTaxIdInvalidCif": "CIF no vàlid"
 }

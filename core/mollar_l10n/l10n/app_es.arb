@@ -372,5 +372,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorGeneric": "Error inesperado",
+  "errorClientNameEmpty": "El nombre es obligatorio",
+  "errorEmailEmpty": "El correo es obligatorio",
+  "errorEmailInvalidFormat": "Formato de correo no válido",
+  "errorPhoneEmpty": "El teléfono es obligatorio",
+  "errorPhoneInvalidFormat": "Teléfono español no válido",
+  "errorTaxIdEmpty": "El NIF/CIF/NIE es obligatorio",
+  "errorTaxIdInvalidNif": "NIF no válido",
+  "errorTaxIdInvalidNie": "NIE no válido",
+  "errorTaxIdInvalidCif": "CIF no válido"
 }
