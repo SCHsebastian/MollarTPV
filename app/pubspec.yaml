@@ -32,6 +32,8 @@ dependencies:
     path: ../core/mollar_client_domain
   mollar_core:
     path: ../core/mollar_core
+  mollar_event_store:
+    path: ../core/mollar_event_store
   mollar_design_system:
     path: ../core/mollar_design_system
   mollar_invoice_domain:
