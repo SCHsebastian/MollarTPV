@@ -135,6 +135,19 @@ class _ScaffoldBody extends StatelessWidget {
   final String currentLocation;
   final Widget child;
 
+  static int _selectedIndex(List<SideRailItem> items, String location) {
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item.route == '/') {
+        if (location == '/') return i;
+      } else if (location == item.route ||
+          location.startsWith('${item.route}/')) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final navState = context.watch<NavigationState>();
@@ -146,35 +159,62 @@ class _ScaffoldBody extends StatelessWidget {
     }
 
     final items = navigationItems(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Row(
-          children: [
-            MollarSideRail(
-              items: items,
-              currentLocation: currentLocation,
-              isExpanded: navState.isExpanded,
-              onToggleExpanded: navState.toggleExpanded,
-              onNavigate: (routeName) {
-                final item = items
-                    .firstWhere((i) => i.routeName == routeName);
-                AppRouter.router.go(item.route);
-              },
-            ),
-            Expanded(
-              child: Column(
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 600) {
+          // ── Wide: left side rail ───────────────────────────────────────
+          return Scaffold(
+            body: SafeArea(
+              child: Row(
                 children: [
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: SyncStatusIndicator(),
+                  MollarSideRail(
+                    items: items,
+                    currentLocation: currentLocation,
+                    isExpanded: navState.isExpanded,
+                    onToggleExpanded: navState.toggleExpanded,
+                    onNavigate: (routeName) {
+                      final item =
+                          items.firstWhere((i) => i.routeName == routeName);
+                      AppRouter.router.go(item.route);
+                    },
                   ),
-                  Expanded(child: child),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: SyncStatusIndicator(),
+                        ),
+                        Expanded(child: child),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        }
+
+        // ── Narrow: bottom NavigationBar ─────────────────────────────────
+        final selectedIdx = _selectedIndex(items, currentLocation);
+        return Scaffold(
+          body: SafeArea(child: child),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selectedIdx,
+            onDestinationSelected: (i) =>
+                AppRouter.router.go(items[i].route),
+            destinations: items
+                .map(
+                  (item) => NavigationDestination(
+                    icon: Icon(item.icon),
+                    label: item.label,
+                  ),
+                )
+                .toList(),
+          ),
+        );
+      },
     );
   }
 }

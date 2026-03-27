@@ -15,11 +15,14 @@ class MockCategoryRepository extends Mock implements CategoryRepository {}
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
+class MockComplementRepository extends Mock implements ComplementRepository {}
+
 class MockClientRepository extends Mock implements ClientRepository {}
 
 class FakeBusinessConfig extends Fake implements BusinessConfig {}
 class FakeCategory extends Fake implements Category {}
 class FakeProduct extends Fake implements Product {}
+class FakeComplement extends Fake implements Complement {}
 class FakeClient extends Fake implements Client {}
 
 void main() {
@@ -27,6 +30,7 @@ void main() {
   late MockBusinessConfigRepository businessRepo;
   late MockCategoryRepository categoryRepo;
   late MockProductRepository productRepo;
+  late MockComplementRepository complementRepo;
   late MockClientRepository clientRepo;
 
   final testNif = SpanishTaxId.parse('12345678Z').getOrElse((_) => throw Error());
@@ -53,12 +57,21 @@ void main() {
     ivaType: IvaType.general,
     categoryId: 'cat-1',
   );
+  const testComplement = Complement(
+    id: 'comp-1',
+    name: 'Leche de avena',
+    ticketName: 'Avena',
+    price: 0.30,
+    categoryId: 'cat-1',
+    sortOrder: 0,
+  );
   final testClient = Client(id: 'cli-1', nif: testNif, name: 'Test Client');
 
   setUpAll(() {
     registerFallbackValue(FakeBusinessConfig());
     registerFallbackValue(FakeCategory());
     registerFallbackValue(FakeProduct());
+    registerFallbackValue(FakeComplement());
     registerFallbackValue(FakeClient());
   });
 
@@ -66,11 +79,13 @@ void main() {
     businessRepo = MockBusinessConfigRepository();
     categoryRepo = MockCategoryRepository();
     productRepo = MockProductRepository();
+    complementRepo = MockComplementRepository();
     clientRepo = MockClientRepository();
     service = SeedService(
       businessConfigRepository: businessRepo,
       categoryRepository: categoryRepo,
       productRepository: productRepo,
+      complementRepository: complementRepo,
       clientRepository: clientRepo,
     );
   });
@@ -82,6 +97,8 @@ void main() {
         .thenAnswer((_) async => Right(testCategory));
     when(() => productRepo.createProduct(any()))
         .thenAnswer((_) async => Right(testProduct));
+    when(() => complementRepo.createComplement(any()))
+        .thenAnswer((_) async => Right(testComplement));
     when(() => clientRepo.createClient(any()))
         .thenAnswer((_) async => Right(testClient));
 
@@ -90,6 +107,7 @@ void main() {
       businessConfig: testConfig,
       categories: [testCategory],
       products: [testProduct],
+      complements: [testComplement],
       clients: [testClient],
     );
 
@@ -101,6 +119,7 @@ void main() {
       () => businessRepo.saveConfig(testConfig),
       () => categoryRepo.createCategory(testCategory),
       () => productRepo.createProduct(testProduct),
+      () => complementRepo.createComplement(testComplement),
       () => clientRepo.createClient(testClient),
     ]);
   });
@@ -135,6 +154,7 @@ void main() {
     verify(() => businessRepo.saveConfig(testConfig)).called(1);
     verifyNever(() => categoryRepo.createCategory(any()));
     verifyNever(() => productRepo.createProduct(any()));
+    verifyNever(() => complementRepo.createComplement(any()));
     verifyNever(() => clientRepo.createClient(any()));
   });
 }

@@ -21,6 +21,7 @@ void main() {
     test('manager can write to catalog and clients', () {
       expect(guard.canWrite(DeviceRole.manager, 'products'), true);
       expect(guard.canWrite(DeviceRole.manager, 'categories'), true);
+      expect(guard.canWrite(DeviceRole.manager, 'complements'), true);
       expect(guard.canWrite(DeviceRole.manager, 'clients'), true);
     });
 
@@ -34,6 +35,7 @@ void main() {
     test('terminal cannot write to shared tables', () {
       expect(guard.canWrite(DeviceRole.terminal, 'products'), false);
       expect(guard.canWrite(DeviceRole.terminal, 'categories'), false);
+      expect(guard.canWrite(DeviceRole.terminal, 'complements'), false);
       expect(guard.canWrite(DeviceRole.terminal, 'clients'), false);
       expect(
         guard.canWrite(DeviceRole.terminal, 'business_configs'),

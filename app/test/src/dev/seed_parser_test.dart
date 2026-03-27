@@ -35,6 +35,16 @@ void main() {
             'categoryId': 'cat-1',
           },
         ],
+        'complements': [
+          {
+            'id': 'comp-1',
+            'name': 'Leche de avena',
+            'ticketName': 'Avena',
+            'price': 0.30,
+            'categoryId': 'cat-1',
+            'sortOrder': 0,
+          },
+        ],
         'clients': [
           {
             'id': 'cli-1',
@@ -54,6 +64,8 @@ void main() {
           expect(data.businessConfig.nombreRazon, 'Test S.L.');
           expect(data.categories.length, 1);
           expect(data.products.length, 1);
+          expect(data.complements.length, 1);
+          expect(data.complements.first.name, 'Leche de avena');
           expect(data.clients.length, 1);
         },
       );
@@ -84,6 +96,7 @@ void main() {
         (data) {
           expect(data.categories, isEmpty);
           expect(data.products, isEmpty);
+          expect(data.complements, isEmpty);
           expect(data.clients, isEmpty);
         },
       );

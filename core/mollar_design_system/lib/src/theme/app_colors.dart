@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Material 3 color scheme derived from the Stitch design tokens.
+/// Material 3 color scheme derived from the Stitch "Palm & Pomegranate"
+/// design system tokens (FIDELITY variant, primary seed #2D6A4F).
 ///
-/// Maps directly to the Tailwind config in the Stitch HTML prototype.
 /// Primary = forest green, Secondary = warm terracotta.
 abstract final class AppColors {
   // ── Core brand colors ──────────────────────────────────────────────
@@ -65,27 +65,27 @@ abstract final class AppColors {
 
   // ── Dark brand colors ─────────────────────────────────────────────
   static const darkPrimary = Color(0xFF95D4B3);
-  static const darkOnPrimary = Color(0xFF003822);
-  static const darkPrimaryContainer = Color(0xFF0F5238);
-  static const darkOnPrimaryContainer = Color(0xFFB1F0CE);
+  static const darkOnPrimary = Color(0xFF003824);
+  static const darkPrimaryContainer = Color(0xFF2D6A4F);
+  static const darkOnPrimaryContainer = Color(0xFFA8E7C5);
   static const darkPrimaryFixed = Color(0xFFB1F0CE);
   static const darkPrimaryFixedDim = Color(0xFF95D4B3);
   static const darkOnPrimaryFixed = Color(0xFF002114);
   static const darkOnPrimaryFixedVariant = Color(0xFF0E5138);
 
   static const darkSecondary = Color(0xFFFFB4A1);
-  static const darkOnSecondary = Color(0xFF5C1900);
-  static const darkSecondaryContainer = Color(0xFF7C2E19);
-  static const darkOnSecondaryContainer = Color(0xFFFFDBD2);
+  static const darkOnSecondary = Color(0xFF5D1805);
+  static const darkSecondaryContainer = Color(0xFF7F301B);
+  static const darkOnSecondaryContainer = Color(0xFFFFA087);
   static const darkSecondaryFixed = Color(0xFFFFDBD2);
   static const darkSecondaryFixedDim = Color(0xFFFFB4A1);
   static const darkOnSecondaryFixed = Color(0xFF3C0800);
   static const darkOnSecondaryFixedVariant = Color(0xFF7C2E19);
 
   static const darkTertiary = Color(0xFF9FD1B8);
-  static const darkOnTertiary = Color(0xFF003824);
-  static const darkTertiaryContainer = Color(0xFF1F4F3C);
-  static const darkOnTertiaryContainer = Color(0xFFBBEED4);
+  static const darkOnTertiary = Color(0xFF023826);
+  static const darkTertiaryContainer = Color(0xFF396853);
+  static const darkOnTertiaryContainer = Color(0xFFB2E5CB);
   static const darkTertiaryFixed = Color(0xFFBBEED4);
   static const darkTertiaryFixedDim = Color(0xFF9FD1B8);
   static const darkOnTertiaryFixed = Color(0xFF002115);
@@ -97,27 +97,27 @@ abstract final class AppColors {
   static const darkOnErrorContainer = Color(0xFFFFDAD6);
 
   static const darkSurface = Color(0xFF121416);
-  static const darkOnSurface = Color(0xFFE2E3E4);
+  static const darkOnSurface = Color(0xFFE2E2E5);
   static const darkSurfaceDim = Color(0xFF121416);
-  static const darkSurfaceBright = Color(0xFF383A3C);
-  static const darkSurfaceVariant = Color(0xFF404943);
+  static const darkSurfaceBright = Color(0xFF37393B);
+  static const darkSurfaceVariant = Color(0xFF333537);
   static const darkOnSurfaceVariant = Color(0xFFBFC9C1);
   static const darkSurfaceTint = Color(0xFF95D4B3);
-  static const darkSurfaceContainerLowest = Color(0xFF0D0F10);
+  static const darkSurfaceContainerLowest = Color(0xFF0C0E10);
   static const darkSurfaceContainerLow = Color(0xFF1A1C1E);
   static const darkSurfaceContainer = Color(0xFF1E2022);
-  static const darkSurfaceContainerHigh = Color(0xFF292B2D);
-  static const darkSurfaceContainerHighest = Color(0xFF343638);
+  static const darkSurfaceContainerHigh = Color(0xFF282A2C);
+  static const darkSurfaceContainerHighest = Color(0xFF333537);
 
-  static const darkInverseSurface = Color(0xFFE2E3E4);
-  static const darkOnInverseSurface = Color(0xFF2E3132);
-  static const darkInversePrimary = Color(0xFF0F5238);
+  static const darkInverseSurface = Color(0xFFE2E2E5);
+  static const darkOnInverseSurface = Color(0xFF2F3133);
+  static const darkInversePrimary = Color(0xFF2C694E);
 
-  static const darkOutline = Color(0xFF89938C);
+  static const darkOutline = Color(0xFF8A938C);
   static const darkOutlineVariant = Color(0xFF404943);
 
   static const darkBackground = Color(0xFF121416);
-  static const darkOnBackground = Color(0xFFE2E3E4);
+  static const darkOnBackground = Color(0xFFE2E2E5);
 
   // ── Light ColorScheme ──────────────────────────────────────────────
   static const lightScheme = ColorScheme(

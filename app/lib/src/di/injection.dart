@@ -103,6 +103,7 @@ Future<void> initDependencies({
           businessConfigRepository: sl<BusinessConfigRepository>(),
           categoryRepository: sl<CategoryRepository>(),
           productRepository: sl<ProductRepository>(),
+          complementRepository: sl<ComplementRepository>(),
           clientRepository: sl<ClientRepository>(),
         ),
       )

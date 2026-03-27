@@ -42,6 +42,7 @@ class SyncServer {
   static const syncableTables = [
     'categories',
     'products',
+    'complements',
     'clients',
     'business_configs',
     'invoices',

@@ -1,30 +1,31 @@
 import 'package:drift/drift.dart';
 import 'package:feature_client/src/data/datasources/client_database.dart';
-import 'package:feature_client/src/data/tables/client_tables.dart';
-
-part 'client_dao.g.dart';
 
 /// DAO for client persistence operations.
-@DriftAccessor(tables: [Clients])
-class ClientDao extends DatabaseAccessor<GeneratedDatabase>
-    with _$ClientDaoMixin {
-  ClientDao(super.attachedDatabase);
+class ClientDao {
+  ClientDao(this._db);
+
+  final GeneratedDatabase _db;
+
+  late final $ClientsTable clients = $ClientsTable(_db);
 
   Future<List<ClientRecord>> getClients() {
-    return select(clients).get();
+    return _db.select(clients).get();
   }
 
   Future<ClientRecord?> getClientById(String id) {
-    return (select(clients)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return (_db.select(clients)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
   }
 
   Future<ClientRecord?> getClientByNif(String nif) {
-    return (select(clients)..where((t) => t.nif.equals(nif))).getSingleOrNull();
+    return (_db.select(clients)..where((t) => t.nif.equals(nif)))
+        .getSingleOrNull();
   }
 
   Future<List<ClientRecord>> searchClients(String query) {
     final pattern = '%$query%';
-    return (select(clients)
+    return (_db.select(clients)
           ..where(
             (t) => t.name.like(pattern) | t.nif.like(pattern),
           ))
@@ -32,15 +33,15 @@ class ClientDao extends DatabaseAccessor<GeneratedDatabase>
   }
 
   Future<void> insertClient(ClientsCompanion client) {
-    return into(clients).insert(client);
+    return _db.into(clients).insert(client);
   }
 
   Future<void> updateClient(ClientsCompanion client) {
-    return (update(clients)..where((t) => t.id.equals(client.id.value)))
+    return (_db.update(clients)..where((t) => t.id.equals(client.id.value)))
         .write(client);
   }
 
   Future<void> deleteClientById(String id) {
-    return (delete(clients)..where((t) => t.id.equals(id))).go();
+    return (_db.delete(clients)..where((t) => t.id.equals(id))).go();
   }
 }

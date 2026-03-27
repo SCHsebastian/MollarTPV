@@ -11,7 +11,12 @@ class PermissionGuard {
     'invoice_hashes',
     'invoice_payments',
   };
-  static const _managerTables = {'products', 'categories', 'clients'};
+  static const _managerTables = {
+    'products',
+    'categories',
+    'complements',
+    'clients',
+  };
 
   bool canWrite(DeviceRole role, String tableName) {
     if (_invoiceTables.contains(tableName)) return true;
