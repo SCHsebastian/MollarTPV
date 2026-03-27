@@ -13,6 +13,26 @@ void main() {
       );
     });
 
+    test('rejects empty string with PhoneNumberValidationError.empty', () {
+      PhoneNumber.create('').fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          PhoneNumberValidationError.empty,
+        ),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('rejects invalid format with PhoneNumberValidationError.invalidFormat', () {
+      PhoneNumber.create('12345').fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          PhoneNumberValidationError.invalidFormat,
+        ),
+        (_) => fail('Expected Left'),
+      );
+    });
+
     test('rejects whitespace-only string', () {
       final result = PhoneNumber.create('   ');
       expect(result.isLeft(), isTrue);

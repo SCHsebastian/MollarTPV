@@ -4,6 +4,8 @@ import 'package:mollar_core/mollar_core.dart';
 
 part 'phone_number.freezed.dart';
 
+enum PhoneNumberValidationError { empty, invalidFormat }
+
 /// Teléfono — validated Spanish phone number, trimmed.
 @freezed
 abstract class PhoneNumber with _$PhoneNumber {
@@ -14,13 +16,11 @@ abstract class PhoneNumber with _$PhoneNumber {
   static Either<ValidationFailure, PhoneNumber> create(String raw) {
     final trimmed = raw.trim().replaceAll(' ', '');
     if (trimmed.isEmpty) {
-      return const Left(
-        ValidationFailure('El teléfono no puede estar vacío'),
-      );
+      return const Left(ValidationFailure(PhoneNumberValidationError.empty));
     }
     if (!_spanishPhoneRegex.hasMatch(trimmed)) {
       return const Left(
-        ValidationFailure('Formato de teléfono español no válido'),
+        ValidationFailure(PhoneNumberValidationError.invalidFormat),
       );
     }
     return Right(PhoneNumber._(trimmed));

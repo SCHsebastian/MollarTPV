@@ -4,6 +4,8 @@ import 'package:mollar_core/mollar_core.dart';
 
 part 'email.freezed.dart';
 
+enum EmailValidationError { empty, invalidFormat }
+
 /// Correo electrónico — validated, trimmed, lowercased.
 @freezed
 abstract class Email with _$Email {
@@ -14,14 +16,10 @@ abstract class Email with _$Email {
   static Either<ValidationFailure, Email> create(String raw) {
     final trimmed = raw.trim().toLowerCase();
     if (trimmed.isEmpty) {
-      return const Left(
-        ValidationFailure('El correo electrónico no puede estar vacío'),
-      );
+      return const Left(ValidationFailure(EmailValidationError.empty));
     }
     if (!_emailRegex.hasMatch(trimmed)) {
-      return const Left(
-        ValidationFailure('Formato de correo electrónico no válido'),
-      );
+      return const Left(ValidationFailure(EmailValidationError.invalidFormat));
     }
     return Right(Email._(trimmed));
   }

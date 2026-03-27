@@ -4,6 +4,8 @@ import 'package:mollar_core/mollar_core.dart';
 
 part 'client_name.freezed.dart';
 
+enum ClientNameValidationError { empty }
+
 /// Nombre del cliente — non-empty, trimmed.
 @freezed
 abstract class ClientName with _$ClientName {
@@ -14,9 +16,7 @@ abstract class ClientName with _$ClientName {
   static Either<ValidationFailure, ClientName> create(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
-      return const Left(
-        ValidationFailure('El nombre del cliente es obligatorio'),
-      );
+      return const Left(ValidationFailure(ClientNameValidationError.empty));
     }
     return Right(ClientName._(trimmed));
   }

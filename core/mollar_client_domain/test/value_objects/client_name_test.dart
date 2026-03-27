@@ -13,6 +13,16 @@ void main() {
       );
     });
 
+    test('rejects empty string with ClientNameValidationError.empty', () {
+      ClientName.create('').fold(
+        (f) {
+          expect(f, isA<ValidationFailure>());
+          expect((f as ValidationFailure).code, ClientNameValidationError.empty);
+        },
+        (_) => fail('Expected Left'),
+      );
+    });
+
     test('rejects whitespace-only string', () {
       final result = ClientName.create('   ');
       expect(result.isLeft(), isTrue);

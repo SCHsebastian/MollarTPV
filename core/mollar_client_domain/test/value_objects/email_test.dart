@@ -13,6 +13,23 @@ void main() {
       );
     });
 
+    test('rejects empty string with EmailValidationError.empty', () {
+      Email.create('').fold(
+        (f) => expect((f as ValidationFailure).code, EmailValidationError.empty),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('rejects invalid format with EmailValidationError.invalidFormat', () {
+      Email.create('juangmail.com').fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          EmailValidationError.invalidFormat,
+        ),
+        (_) => fail('Expected Left'),
+      );
+    });
+
     test('rejects whitespace-only string', () {
       final result = Email.create('   ');
       expect(result.isLeft(), isTrue);
