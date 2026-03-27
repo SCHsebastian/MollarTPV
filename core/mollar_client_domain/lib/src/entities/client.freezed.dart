@@ -246,8 +246,8 @@ return $default(_that.id,_that.nif,_that.name,_that.email,_that.phone,_that.stre
 /// @nodoc
 
 
-class _Client implements Client {
-  const _Client({required this.id, required this.nif, required this.name, this.email, this.phone, this.street, this.postalCode, this.city, this.province});
+class _Client extends Client {
+  const _Client({required this.id, required this.nif, required this.name, this.email, this.phone, this.street, this.postalCode, this.city, this.province}): super._();
   
 
 @override final  String id;

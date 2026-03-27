@@ -19,4 +19,22 @@ abstract class Client with _$Client {
     String? city,
     Province? province,
   }) = _Client;
+
+  const Client._();
+
+  // ── Domain Behavior ──
+
+  /// Whether this client has enough data to appear on a legal invoice.
+  /// NIF is a required field, so a Client is always invoiceable.
+  bool get canReceiveInvoice => true;
+
+  /// Whether the client has a complete postal address.
+  bool get hasCompleteAddress =>
+      street != null &&
+      postalCode != null &&
+      city != null &&
+      province != null;
+
+  /// Whether the client has at least one contact method (email or phone).
+  bool get hasContactInfo => email != null || phone != null;
 }
