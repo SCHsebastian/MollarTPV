@@ -4,9 +4,14 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
 class CreateClientUseCase extends UseCase<Client, CreateClientParams> {
-  CreateClientUseCase(this._repository, {Uuid? uuid})
-      : _uuid = uuid ?? const Uuid();
+  CreateClientUseCase(
+    this._repository, {
+    required EventBus eventBus,
+    Uuid? uuid,
+  })  : _eventBus = eventBus,
+        _uuid = uuid ?? const Uuid();
   final ClientRepository _repository;
+  final EventBus _eventBus;
   final Uuid _uuid;
 
   @override
@@ -24,7 +29,18 @@ class CreateClientUseCase extends UseCase<Client, CreateClientParams> {
       city: params.city?.trim(),
       province: params.province,
     );
-    return _repository.createClient(client);
+    final result = await _repository.createClient(client);
+    await result.fold(
+      (_) async {},
+      (created) async => _eventBus.publish(
+        ClientCreated(
+          clientId: created.id,
+          clientName: created.name.value,
+          clientNif: created.nif.value,
+        ),
+      ),
+    );
+    return result;
   }
 }
 

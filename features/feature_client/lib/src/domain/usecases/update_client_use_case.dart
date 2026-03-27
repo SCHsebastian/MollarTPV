@@ -3,8 +3,10 @@ import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
 class UpdateClientUseCase extends UseCase<Client, UpdateClientParams> {
-  UpdateClientUseCase(this._repository);
+  UpdateClientUseCase(this._repository, {required EventBus eventBus})
+      : _eventBus = eventBus;
   final ClientRepository _repository;
+  final EventBus _eventBus;
 
   @override
   Future<Either<Failure, Client>> execute(
@@ -21,7 +23,17 @@ class UpdateClientUseCase extends UseCase<Client, UpdateClientParams> {
       city: params.city?.trim(),
       province: params.province,
     );
-    return _repository.updateClient(client);
+    final result = await _repository.updateClient(client);
+    await result.fold(
+      (_) async {},
+      (updated) async => _eventBus.publish(
+        ClientUpdated(
+          clientId: updated.id,
+          clientName: updated.name.value,
+        ),
+      ),
+    );
+    return result;
   }
 }
 

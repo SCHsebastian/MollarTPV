@@ -7,8 +7,11 @@ import 'package:mollar_core/mollar_core.dart';
 
 class MockClientRepository extends Mock implements ClientRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late MockClientRepository mockRepository;
+  late MockEventBus mockEventBus;
   late UpdateClientUseCase useCase;
 
   final testNif =
@@ -17,7 +20,8 @@ void main() {
 
   setUp(() {
     mockRepository = MockClientRepository();
-    useCase = UpdateClientUseCase(mockRepository);
+    mockEventBus = MockEventBus();
+    useCase = UpdateClientUseCase(mockRepository, eventBus: mockEventBus);
 
     registerFallbackValue(
       Client(
@@ -26,6 +30,11 @@ void main() {
         name: testName,
       ),
     );
+    registerFallbackValue(
+      ClientUpdated(clientId: '', clientName: ''),
+    );
+
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
   });
 
   group('UpdateClientUseCase', () {
@@ -48,6 +57,34 @@ void main() {
 
       expect(result.isRight(), isTrue);
       verify(() => mockRepository.updateClient(any())).called(1);
+      verify(() => mockEventBus.publish(any())).called(1);
+    });
+
+    test('publishes ClientUpdated event on success', () async {
+      final testClient = Client(
+        id: '123',
+        nif: testNif,
+        name: testName,
+      );
+      when(() => mockRepository.updateClient(any()))
+          .thenAnswer((_) async => Right(testClient));
+
+      await useCase(
+        UpdateClientParams(id: '123', nif: testNif, name: testName),
+      );
+
+      verify(() => mockEventBus.publish(any())).called(1);
+    });
+
+    test('does not publish event on repository failure', () async {
+      when(() => mockRepository.updateClient(any()))
+          .thenAnswer((_) async => const Left(CacheFailure('DB error')));
+
+      await useCase(
+        UpdateClientParams(id: '123', nif: testNif, name: testName),
+      );
+
+      verifyNever(() => mockEventBus.publish(any()));
     });
 
     test('preserves the provided ID when updating', () async {

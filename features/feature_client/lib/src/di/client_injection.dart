@@ -9,6 +9,7 @@ import 'package:feature_client/src/domain/usecases/update_client_use_case.dart';
 import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 /// Registers all client feature dependencies in the service locator.
 ///
@@ -29,9 +30,15 @@ void registerClientFeature(GetIt sl) {
     // --- Use Cases ---
     ..registerLazySingleton(() => GetClientsUseCase(sl()))
     ..registerLazySingleton(() => SearchClientsUseCase(sl()))
-    ..registerLazySingleton(() => CreateClientUseCase(sl()))
-    ..registerLazySingleton(() => UpdateClientUseCase(sl()))
-    ..registerLazySingleton(() => DeleteClientUseCase(sl()))
+    ..registerLazySingleton(
+      () => CreateClientUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => UpdateClientUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => DeleteClientUseCase(sl(), eventBus: sl<EventBus>()),
+    )
 
     // --- BLoCs (factory: new instance per screen) ---
     ..registerFactory(
