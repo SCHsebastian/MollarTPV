@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 
 void main() {
