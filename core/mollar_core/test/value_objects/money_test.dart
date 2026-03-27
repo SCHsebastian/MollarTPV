@@ -19,7 +19,7 @@ void main() {
 
     test('returns Left for negative amount', () {
       Money.create(-1.0).fold(
-        (f) => expect(f.message, contains('negative')),
+        (f) => expect((f as ValidationFailure).code, MoneyValidationError.negative),
         (_) => fail('Expected Left'),
       );
     });

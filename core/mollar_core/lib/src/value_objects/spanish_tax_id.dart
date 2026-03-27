@@ -2,6 +2,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:meta/meta.dart';
 import 'package:mollar_core/src/failures/failure.dart';
 
+enum SpanishTaxIdValidationError { empty, invalidNif, invalidNie, invalidCif }
+
 /// A validated Spanish tax identifier (NIF, NIE, or CIF).
 ///
 /// Cannot be instantiated with an invalid value — use [SpanishTaxId.parse]
@@ -14,14 +16,10 @@ sealed class SpanishTaxId {
   final String value;
 
   static final _nifRegex = RegExp(r'^\d{8}[A-Z]$');
-
   static final _nieRegex = RegExp(r'^[XYZ]\d{7}[A-Z]$');
-
   static final _cifRegex =
       RegExp(r'^[ABCDEFGHJKLMNPQRSUVW]\d{7}[0-9A-J]$');
-
   static const _nifLetters = 'TRWAGMYFPDXBNJZSQVHLCKE';
-
   static const _cifLetters = 'JABCDEFGHI';
 
   /// Validates and creates the appropriate subtype.
@@ -29,7 +27,7 @@ sealed class SpanishTaxId {
     final normalized = input.trim().toUpperCase();
 
     if (normalized.isEmpty) {
-      return const Left(ValidationFailure('Tax ID cannot be empty'));
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.empty));
     }
 
     final firstChar = normalized[0];
@@ -47,12 +45,14 @@ sealed class SpanishTaxId {
       return _parseCif(normalized);
     }
 
-    return const Left(ValidationFailure('Invalid tax ID format'));
+    // Input starts with a character that is not a digit, X/Y/Z, or known CIF
+    // prefix — cannot be any valid Spanish tax ID type.
+    return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNif));
   }
 
   static Either<ValidationFailure, SpanishTaxId> _parseCif(String input) {
     if (!_cifRegex.hasMatch(input)) {
-      return const Left(ValidationFailure('Invalid CIF format'));
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidCif));
     }
 
     final body = input.substring(1, 8);
@@ -62,12 +62,10 @@ sealed class SpanishTaxId {
     for (var i = 0; i < 7; i++) {
       final digit = int.parse(body[i]);
       if ((i + 1).isOdd) {
-        // 1-indexed odd positions: i = 0, 2, 4, 6
         var doubled = digit * 2;
         if (doubled >= 10) doubled -= 9;
         sumOdd += doubled;
       } else {
-        // 1-indexed even positions: i = 1, 3, 5
         sumEven += digit;
       }
     }
@@ -78,27 +76,18 @@ sealed class SpanishTaxId {
     final controlChar = input[8];
 
     if ('KPQS'.contains(prefix)) {
-      // Must use letter control
       if (controlChar != _cifLetters[controlDigit]) {
-        return const Left(
-          ValidationFailure('Invalid CIF: incorrect control character'),
-        );
+        return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidCif));
       }
     } else if ('ABEH'.contains(prefix)) {
-      // Must use numeric control
       if (controlChar != controlDigit.toString()) {
-        return const Left(
-          ValidationFailure('Invalid CIF: incorrect control character'),
-        );
+        return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidCif));
       }
     } else {
-      // Accept either numeric or letter control
       final expectedLetter = _cifLetters[controlDigit];
       final expectedDigit = controlDigit.toString();
       if (controlChar != expectedLetter && controlChar != expectedDigit) {
-        return const Left(
-          ValidationFailure('Invalid CIF: incorrect control character'),
-        );
+        return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidCif));
       }
     }
 
@@ -107,10 +96,9 @@ sealed class SpanishTaxId {
 
   static Either<ValidationFailure, SpanishTaxId> _parseNie(String input) {
     if (!_nieRegex.hasMatch(input)) {
-      return const Left(ValidationFailure('Invalid NIE format'));
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNie));
     }
 
-    // Replace prefix letter with digit: X→0, Y→1, Z→2
     final String prefix;
     switch (input[0]) {
       case 'X':
@@ -120,7 +108,7 @@ sealed class SpanishTaxId {
       case 'Z':
         prefix = '2';
       default:
-        return const Left(ValidationFailure('Invalid NIE prefix'));
+        return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNie));
     }
     final numberStr = '$prefix${input.substring(1, 8)}';
     final number = int.parse(numberStr);
@@ -128,9 +116,7 @@ sealed class SpanishTaxId {
     final actualLetter = input[8];
 
     if (actualLetter != expectedLetter) {
-      return const Left(
-        ValidationFailure('Invalid NIE: incorrect control letter'),
-      );
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNie));
     }
 
     return Right(Nie._(input));
@@ -138,7 +124,7 @@ sealed class SpanishTaxId {
 
   static Either<ValidationFailure, SpanishTaxId> _parseNif(String input) {
     if (!_nifRegex.hasMatch(input)) {
-      return const Left(ValidationFailure('Invalid NIF format'));
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNif));
     }
 
     final number = int.parse(input.substring(0, 8));
@@ -146,9 +132,7 @@ sealed class SpanishTaxId {
     final actualLetter = input[8];
 
     if (actualLetter != expectedLetter) {
-      return const Left(
-        ValidationFailure('Invalid NIF: incorrect control letter'),
-      );
+      return const Left(ValidationFailure(SpanishTaxIdValidationError.invalidNif));
     }
 
     return Right(Nif._(input));

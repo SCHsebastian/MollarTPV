@@ -2,6 +2,13 @@ import 'package:fpdart/fpdart.dart';
 import 'package:meta/meta.dart';
 import 'package:mollar_core/src/failures/failure.dart';
 
+/// Validation errors for [Money].
+///
+/// [negative]: amount < 0.
+/// [invalidFormat]: non-numeric string input (used in Phase 2 when
+/// `Money.parse(String)` is added for text field input).
+enum MoneyValidationError { negative, invalidFormat }
+
 @immutable
 final class Money {
   const Money._(this.value);
@@ -12,7 +19,7 @@ final class Money {
 
   static Either<ValidationFailure, Money> create(double amount) {
     if (amount < 0) {
-      return const Left(ValidationFailure('Amount cannot be negative'));
+      return const Left(ValidationFailure(MoneyValidationError.negative));
     }
     return Right(Money._(amount));
   }
