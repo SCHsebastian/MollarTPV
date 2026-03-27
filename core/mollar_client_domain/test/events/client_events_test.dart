@@ -1,5 +1,5 @@
-import 'package:test/test.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('ClientCreated', () {
