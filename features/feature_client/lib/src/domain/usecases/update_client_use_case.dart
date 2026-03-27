@@ -10,27 +10,18 @@ class UpdateClientUseCase extends UseCase<Client, UpdateClientParams> {
   Future<Either<Failure, Client>> execute(
     UpdateClientParams params,
   ) async {
-    if (params.name.trim().isEmpty) {
-      return const Left(
-        ValidationFailure('El nombre del cliente es obligatorio'),
-      );
-    }
-    final nifResult = SpanishTaxId.parse(params.nif);
-    return nifResult.fold(
-      (failure) => Left(failure),
-      (nif) {
-        final client = Client(
-          id: params.id,
-          nif: nif,
-          name: params.name.trim(),
-          street: params.street?.trim(),
-          postalCode: params.postalCode?.trim(),
-          city: params.city?.trim(),
-          province: params.province,
-        );
-        return _repository.updateClient(client);
-      },
+    final client = Client(
+      id: params.id,
+      nif: params.nif,
+      name: params.name,
+      email: params.email,
+      phone: params.phone,
+      street: params.street?.trim(),
+      postalCode: params.postalCode?.trim(),
+      city: params.city?.trim(),
+      province: params.province,
     );
+    return _repository.updateClient(client);
   }
 }
 
@@ -39,14 +30,18 @@ class UpdateClientParams {
     required this.id,
     required this.nif,
     required this.name,
+    this.email,
+    this.phone,
     this.street,
     this.postalCode,
     this.city,
     this.province,
   });
   final String id;
-  final String nif;
-  final String name;
+  final SpanishTaxId nif;
+  final ClientName name;
+  final Email? email;
+  final PhoneNumber? phone;
   final String? street;
   final String? postalCode;
   final String? city;

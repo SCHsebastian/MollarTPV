@@ -69,7 +69,7 @@ class _ClientListPageState extends State<ClientListPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.clientDeleteConfirm(client.name)),
+        title: Text(context.l10n.clientDeleteConfirm(client.name.value)),
         content: Text(
           context.l10n.actionCannotBeUndone,
         ),
@@ -182,7 +182,7 @@ class _ClientListView extends StatelessWidget {
           leading: const CircleAvatar(
             child: Icon(Icons.person),
           ),
-          title: Text(client.name),
+          title: Text(client.name.value),
           subtitle: Text(client.nif.value),
           trailing: SizedBox(
             width: 96,

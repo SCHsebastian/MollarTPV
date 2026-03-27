@@ -52,7 +52,7 @@ class AppDatabase extends GeneratedDatabase {
   late final $DomainEventsTable domainEvents = $DomainEventsTable(this);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>

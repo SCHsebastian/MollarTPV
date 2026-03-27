@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Client {
 
- String get id; SpanishTaxId get nif; String get name; String? get street; String? get postalCode; String? get city; Province? get province;
+ String get id; SpanishTaxId get nif; ClientName get name; Email? get email; PhoneNumber? get phone; String? get street; String? get postalCode; String? get city; Province? get province;
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $ClientCopyWith<Client> get copyWith => _$ClientCopyWithImpl<Client>(this as Cli
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Client&&(identical(other.id, id) || other.id == id)&&(identical(other.nif, nif) || other.nif == nif)&&(identical(other.name, name) || other.name == name)&&(identical(other.street, street) || other.street == street)&&(identical(other.postalCode, postalCode) || other.postalCode == postalCode)&&(identical(other.city, city) || other.city == city)&&(identical(other.province, province) || other.province == province));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Client&&(identical(other.id, id) || other.id == id)&&(identical(other.nif, nif) || other.nif == nif)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.street, street) || other.street == street)&&(identical(other.postalCode, postalCode) || other.postalCode == postalCode)&&(identical(other.city, city) || other.city == city)&&(identical(other.province, province) || other.province == province));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,nif,name,street,postalCode,city,province);
+int get hashCode => Object.hash(runtimeType,id,nif,name,email,phone,street,postalCode,city,province);
 
 @override
 String toString() {
-  return 'Client(id: $id, nif: $nif, name: $name, street: $street, postalCode: $postalCode, city: $city, province: $province)';
+  return 'Client(id: $id, nif: $nif, name: $name, email: $email, phone: $phone, street: $street, postalCode: $postalCode, city: $city, province: $province)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $ClientCopyWith<$Res>  {
   factory $ClientCopyWith(Client value, $Res Function(Client) _then) = _$ClientCopyWithImpl;
 @useResult
 $Res call({
- String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, Province? province
+ String id, SpanishTaxId nif, ClientName name, Email? email, PhoneNumber? phone, String? street, String? postalCode, String? city, Province? province
 });
 
 
-
+$ClientNameCopyWith<$Res> get name;$EmailCopyWith<$Res>? get email;$PhoneNumberCopyWith<$Res>? get phone;
 
 }
 /// @nodoc
@@ -62,19 +62,54 @@ class _$ClientCopyWithImpl<$Res>
 
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nif = null,Object? name = null,Object? street = freezed,Object? postalCode = freezed,Object? city = freezed,Object? province = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? nif = null,Object? name = null,Object? email = freezed,Object? phone = freezed,Object? street = freezed,Object? postalCode = freezed,Object? city = freezed,Object? province = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nif: null == nif ? _self.nif : nif // ignore: cast_nullable_to_non_nullable
 as SpanishTaxId,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
+as ClientName,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as Email?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as PhoneNumber?,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
 as Province?,
   ));
 }
+/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ClientNameCopyWith<$Res> get name {
+  
+  return $ClientNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EmailCopyWith<$Res>? get email {
+    if (_self.email == null) {
+    return null;
+  }
 
+  return $EmailCopyWith<$Res>(_self.email!, (value) {
+    return _then(_self.copyWith(email: value));
+  });
+}/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PhoneNumberCopyWith<$Res>? get phone {
+    if (_self.phone == null) {
+    return null;
+  }
+
+  return $PhoneNumberCopyWith<$Res>(_self.phone!, (value) {
+    return _then(_self.copyWith(phone: value));
+  });
+}
 }
 
 
@@ -156,10 +191,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  ClientName name,  Email? email,  PhoneNumber? phone,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Client() when $default != null:
-return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
+return $default(_that.id,_that.nif,_that.name,_that.email,_that.phone,_that.street,_that.postalCode,_that.city,_that.province);case _:
   return orElse();
 
 }
@@ -177,10 +212,10 @@ return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  SpanishTaxId nif,  ClientName name,  Email? email,  PhoneNumber? phone,  String? street,  String? postalCode,  String? city,  Province? province)  $default,) {final _that = this;
 switch (_that) {
 case _Client():
-return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
+return $default(_that.id,_that.nif,_that.name,_that.email,_that.phone,_that.street,_that.postalCode,_that.city,_that.province);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +232,10 @@ return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SpanishTaxId nif,  String name,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  SpanishTaxId nif,  ClientName name,  Email? email,  PhoneNumber? phone,  String? street,  String? postalCode,  String? city,  Province? province)?  $default,) {final _that = this;
 switch (_that) {
 case _Client() when $default != null:
-return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_that.city,_that.province);case _:
+return $default(_that.id,_that.nif,_that.name,_that.email,_that.phone,_that.street,_that.postalCode,_that.city,_that.province);case _:
   return null;
 
 }
@@ -212,12 +247,14 @@ return $default(_that.id,_that.nif,_that.name,_that.street,_that.postalCode,_tha
 
 
 class _Client implements Client {
-  const _Client({required this.id, required this.nif, required this.name, this.street, this.postalCode, this.city, this.province});
+  const _Client({required this.id, required this.nif, required this.name, this.email, this.phone, this.street, this.postalCode, this.city, this.province});
   
 
 @override final  String id;
 @override final  SpanishTaxId nif;
-@override final  String name;
+@override final  ClientName name;
+@override final  Email? email;
+@override final  PhoneNumber? phone;
 @override final  String? street;
 @override final  String? postalCode;
 @override final  String? city;
@@ -233,16 +270,16 @@ _$ClientCopyWith<_Client> get copyWith => __$ClientCopyWithImpl<_Client>(this, _
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Client&&(identical(other.id, id) || other.id == id)&&(identical(other.nif, nif) || other.nif == nif)&&(identical(other.name, name) || other.name == name)&&(identical(other.street, street) || other.street == street)&&(identical(other.postalCode, postalCode) || other.postalCode == postalCode)&&(identical(other.city, city) || other.city == city)&&(identical(other.province, province) || other.province == province));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Client&&(identical(other.id, id) || other.id == id)&&(identical(other.nif, nif) || other.nif == nif)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.street, street) || other.street == street)&&(identical(other.postalCode, postalCode) || other.postalCode == postalCode)&&(identical(other.city, city) || other.city == city)&&(identical(other.province, province) || other.province == province));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,nif,name,street,postalCode,city,province);
+int get hashCode => Object.hash(runtimeType,id,nif,name,email,phone,street,postalCode,city,province);
 
 @override
 String toString() {
-  return 'Client(id: $id, nif: $nif, name: $name, street: $street, postalCode: $postalCode, city: $city, province: $province)';
+  return 'Client(id: $id, nif: $nif, name: $name, email: $email, phone: $phone, street: $street, postalCode: $postalCode, city: $city, province: $province)';
 }
 
 
@@ -253,11 +290,11 @@ abstract mixin class _$ClientCopyWith<$Res> implements $ClientCopyWith<$Res> {
   factory _$ClientCopyWith(_Client value, $Res Function(_Client) _then) = __$ClientCopyWithImpl;
 @override @useResult
 $Res call({
- String id, SpanishTaxId nif, String name, String? street, String? postalCode, String? city, Province? province
+ String id, SpanishTaxId nif, ClientName name, Email? email, PhoneNumber? phone, String? street, String? postalCode, String? city, Province? province
 });
 
 
-
+@override $ClientNameCopyWith<$Res> get name;@override $EmailCopyWith<$Res>? get email;@override $PhoneNumberCopyWith<$Res>? get phone;
 
 }
 /// @nodoc
@@ -270,12 +307,14 @@ class __$ClientCopyWithImpl<$Res>
 
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nif = null,Object? name = null,Object? street = freezed,Object? postalCode = freezed,Object? city = freezed,Object? province = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? nif = null,Object? name = null,Object? email = freezed,Object? phone = freezed,Object? street = freezed,Object? postalCode = freezed,Object? city = freezed,Object? province = freezed,}) {
   return _then(_Client(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,nif: null == nif ? _self.nif : nif // ignore: cast_nullable_to_non_nullable
 as SpanishTaxId,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
+as ClientName,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as Email?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as PhoneNumber?,street: freezed == street ? _self.street : street // ignore: cast_nullable_to_non_nullable
 as String?,postalCode: freezed == postalCode ? _self.postalCode : postalCode // ignore: cast_nullable_to_non_nullable
 as String?,city: freezed == city ? _self.city : city // ignore: cast_nullable_to_non_nullable
 as String?,province: freezed == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
@@ -283,7 +322,40 @@ as Province?,
   ));
 }
 
+/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ClientNameCopyWith<$Res> get name {
+  
+  return $ClientNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EmailCopyWith<$Res>? get email {
+    if (_self.email == null) {
+    return null;
+  }
 
+  return $EmailCopyWith<$Res>(_self.email!, (value) {
+    return _then(_self.copyWith(email: value));
+  });
+}/// Create a copy of Client
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PhoneNumberCopyWith<$Res>? get phone {
+    if (_self.phone == null) {
+    return null;
+  }
+
+  return $PhoneNumberCopyWith<$Res>(_self.phone!, (value) {
+    return _then(_self.copyWith(phone: value));
+  });
+}
 }
 
 // dart format on

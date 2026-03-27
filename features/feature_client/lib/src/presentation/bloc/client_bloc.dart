@@ -6,6 +6,8 @@ import 'package:feature_client/src/domain/usecases/update_client_use_case.dart';
 import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:feature_client/src/presentation/bloc/client_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
 class ClientBloc extends Bloc<ClientEvent, ClientState> {
@@ -65,15 +67,18 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     Emitter<ClientState> emit,
   ) async {
     emit(const ClientLoading());
+
+    final params = _buildCreateParams(event);
+    if (params.isLeft()) {
+      params.fold(
+        (f) => emit(ClientError(message: f.message)),
+        (_) {},
+      );
+      return;
+    }
+
     final result = await _createClient(
-      CreateClientParams(
-        nif: event.nif,
-        name: event.name,
-        street: event.street,
-        postalCode: event.postalCode,
-        city: event.city,
-        province: event.province,
-      ),
+      params.getOrElse((_) => throw StateError('unreachable')),
     );
     await result.fold(
       (f) async => emit(ClientError(message: f.message)),
@@ -92,16 +97,18 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     Emitter<ClientState> emit,
   ) async {
     emit(const ClientLoading());
+
+    final params = _buildUpdateParams(event);
+    if (params.isLeft()) {
+      params.fold(
+        (f) => emit(ClientError(message: f.message)),
+        (_) {},
+      );
+      return;
+    }
+
     final result = await _updateClient(
-      UpdateClientParams(
-        id: event.id,
-        nif: event.nif,
-        name: event.name,
-        street: event.street,
-        postalCode: event.postalCode,
-        city: event.city,
-        province: event.province,
-      ),
+      params.getOrElse((_) => throw StateError('unreachable')),
     );
     await result.fold(
       (f) async => emit(ClientError(message: f.message)),
@@ -131,5 +138,70 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
         );
       },
     );
+  }
+
+  Either<ValidationFailure, CreateClientParams> _buildCreateParams(
+    ClientCreateRequested event,
+  ) {
+    final nameResult = ClientName.create(event.name);
+    final nifResult = SpanishTaxId.parse(event.nif);
+    final emailResult = _parseOptional(event.email, Email.create);
+    final phoneResult = _parseOptional(event.phone, PhoneNumber.create);
+
+    return nameResult.flatMap(
+      (name) => nifResult.flatMap(
+        (nif) => emailResult.flatMap(
+          (email) => phoneResult.map(
+            (phone) => CreateClientParams(
+              nif: nif,
+              name: name,
+              email: email,
+              phone: phone,
+              street: event.street,
+              postalCode: event.postalCode,
+              city: event.city,
+              province: event.province,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Either<ValidationFailure, UpdateClientParams> _buildUpdateParams(
+    ClientUpdateRequested event,
+  ) {
+    final nameResult = ClientName.create(event.name);
+    final nifResult = SpanishTaxId.parse(event.nif);
+    final emailResult = _parseOptional(event.email, Email.create);
+    final phoneResult = _parseOptional(event.phone, PhoneNumber.create);
+
+    return nameResult.flatMap(
+      (name) => nifResult.flatMap(
+        (nif) => emailResult.flatMap(
+          (email) => phoneResult.map(
+            (phone) => UpdateClientParams(
+              id: event.id,
+              nif: nif,
+              name: name,
+              email: email,
+              phone: phone,
+              street: event.street,
+              postalCode: event.postalCode,
+              city: event.city,
+              province: event.province,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static Either<ValidationFailure, T?> _parseOptional<T>(
+    String? raw,
+    Either<ValidationFailure, T> Function(String) parser,
+  ) {
+    if (raw == null || raw.trim().isEmpty) return const Right(null);
+    return parser(raw);
   }
 }

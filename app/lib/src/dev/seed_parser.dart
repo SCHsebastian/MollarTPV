@@ -111,11 +111,26 @@ abstract final class SeedParser {
             cliNif = value;
         }
 
+        final cliName = cliMap['name'] as String?;
+        if (cliName == null || cliName.trim().isEmpty) {
+          return Left(
+            CacheFailure(
+              'Missing client name for NIF ${cliMap['nif']}',
+            ),
+          );
+        }
+
+        final cliEmail = cliMap['email'] as String?;
+        final cliPhone = cliMap['phone'] as String?;
+
         clients.add(
           Client(
             id: cliMap['id'] as String,
             nif: cliNif,
-            name: cliMap['name'] as String,
+            name: ClientName.fromTrusted(cliName),
+            email: cliEmail != null ? Email.fromTrusted(cliEmail) : null,
+            phone:
+                cliPhone != null ? PhoneNumber.fromTrusted(cliPhone) : null,
             street: cliMap['street'] as String?,
             postalCode: cliMap['postalCode'] as String?,
             city: cliMap['city'] as String?,

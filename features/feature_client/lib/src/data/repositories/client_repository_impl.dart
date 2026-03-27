@@ -62,7 +62,9 @@ class ClientRepositoryImpl implements ClientRepository {
         ClientsCompanion.insert(
           id: client.id,
           nif: _nifConverter.toSql(client.nif),
-          name: client.name,
+          name: client.name.value,
+          email: Value(client.email?.value),
+          phone: Value(client.phone?.value),
           street: Value(client.street),
           postalCode: Value(client.postalCode),
           city: Value(client.city),
@@ -82,7 +84,9 @@ class ClientRepositoryImpl implements ClientRepository {
         ClientsCompanion(
           id: Value(client.id),
           nif: Value(_nifConverter.toSql(client.nif)),
-          name: Value(client.name),
+          name: Value(client.name.value),
+          email: Value(client.email?.value),
+          phone: Value(client.phone?.value),
           street: Value(client.street),
           postalCode: Value(client.postalCode),
           city: Value(client.city),
@@ -109,7 +113,10 @@ class ClientRepositoryImpl implements ClientRepository {
     return Client(
       id: record.id,
       nif: _nifConverter.fromSql(record.nif),
-      name: record.name,
+      name: ClientName.fromTrusted(record.name),
+      email: record.email != null ? Email.fromTrusted(record.email!) : null,
+      phone:
+          record.phone != null ? PhoneNumber.fromTrusted(record.phone!) : null,
       street: record.street,
       postalCode: record.postalCode,
       city: record.city,

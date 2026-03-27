@@ -34,11 +34,12 @@ void main() {
   final testNif = SpanishTaxId.parse('12345678Z').getOrElse(
     (_) => throw StateError('Test NIF is invalid'),
   );
+  final testName = ClientName.fromTrusted('Test Client');
 
   final testClient = Client(
     id: 'test-id-1',
     nif: testNif,
-    name: 'Test Client',
+    name: testName,
     street: 'Calle Mayor 1',
     postalCode: '28001',
     city: 'Madrid',
@@ -56,10 +57,17 @@ void main() {
 
     registerFallbackValue(const NoParams());
     registerFallbackValue(
-      const CreateClientParams(nif: '', name: ''),
+      CreateClientParams(
+        nif: testNif,
+        name: testName,
+      ),
     );
     registerFallbackValue(
-      const UpdateClientParams(id: '', nif: '', name: ''),
+      UpdateClientParams(
+        id: '',
+        nif: testNif,
+        name: testName,
+      ),
     );
     registerFallbackValue('');
   });
@@ -183,12 +191,24 @@ void main() {
     );
 
     blocTest<ClientBloc, ClientState>(
-      'emits [loading, error] when create fails',
-      setUp: () {
-        when(() => mockCreate(any())).thenAnswer(
-          (_) async => const Left(ValidationFailure('NIF inválido')),
-        );
+      'emits [loading, error] when name validation fails',
+      build: buildBloc,
+      act: (bloc) => bloc.add(const ClientEvent.createRequested(
+        nif: '12345678Z',
+        name: '',
+      )),
+      expect: () => [
+        const ClientLoading(),
+        isA<ClientError>(),
+      ],
+      verify: (_) {
+        verifyNever(() => mockCreate(any()));
+        verifyNever(() => mockGet(any()));
       },
+    );
+
+    blocTest<ClientBloc, ClientState>(
+      'emits [loading, error] when NIF validation fails',
       build: buildBloc,
       act: (bloc) => bloc.add(const ClientEvent.createRequested(
         nif: 'INVALID',
@@ -196,7 +216,28 @@ void main() {
       )),
       expect: () => [
         const ClientLoading(),
-        const ClientError(message: 'NIF inválido'),
+        isA<ClientError>(),
+      ],
+      verify: (_) {
+        verifyNever(() => mockCreate(any()));
+      },
+    );
+
+    blocTest<ClientBloc, ClientState>(
+      'emits [loading, error] when create use case fails',
+      setUp: () {
+        when(() => mockCreate(any())).thenAnswer(
+          (_) async => const Left(CacheFailure('db error')),
+        );
+      },
+      build: buildBloc,
+      act: (bloc) => bloc.add(const ClientEvent.createRequested(
+        nif: '12345678Z',
+        name: 'Test Client',
+      )),
+      expect: () => [
+        const ClientLoading(),
+        const ClientError(message: 'db error'),
       ],
       verify: (_) {
         verifyNever(() => mockGet(any()));

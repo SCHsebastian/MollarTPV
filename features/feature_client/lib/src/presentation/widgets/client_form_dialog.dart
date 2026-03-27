@@ -25,12 +25,16 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nifCtrl;
   late final TextEditingController _nameCtrl;
+  late final TextEditingController _emailCtrl;
+  late final TextEditingController _phoneCtrl;
   late final TextEditingController _streetCtrl;
   late final TextEditingController _postalCodeCtrl;
   late final TextEditingController _cityCtrl;
 
   late final FocusNode _nifFocus;
   late final FocusNode _nameFocus;
+  late final FocusNode _emailFocus;
+  late final FocusNode _phoneFocus;
   late final FocusNode _streetFocus;
   late final FocusNode _postalCodeFocus;
   late final FocusNode _cityFocus;
@@ -43,7 +47,12 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
   void initState() {
     super.initState();
     _nifCtrl = TextEditingController(text: widget.client?.nif.value ?? '');
-    _nameCtrl = TextEditingController(text: widget.client?.name ?? '');
+    _nameCtrl =
+        TextEditingController(text: widget.client?.name.value ?? '');
+    _emailCtrl =
+        TextEditingController(text: widget.client?.email?.value ?? '');
+    _phoneCtrl =
+        TextEditingController(text: widget.client?.phone?.value ?? '');
     _streetCtrl = TextEditingController(text: widget.client?.street ?? '');
     _postalCodeCtrl =
         TextEditingController(text: widget.client?.postalCode ?? '');
@@ -52,6 +61,8 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
 
     _nifFocus = FocusNode();
     _nameFocus = FocusNode();
+    _emailFocus = FocusNode();
+    _phoneFocus = FocusNode();
     _streetFocus = FocusNode();
     _postalCodeFocus = FocusNode();
     _cityFocus = FocusNode();
@@ -61,12 +72,16 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
   void dispose() {
     _nifCtrl.dispose();
     _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _phoneCtrl.dispose();
     _streetCtrl.dispose();
     _postalCodeCtrl.dispose();
     _cityCtrl.dispose();
 
     _nifFocus.dispose();
     _nameFocus.dispose();
+    _emailFocus.dispose();
+    _phoneFocus.dispose();
     _streetFocus.dispose();
     _postalCodeFocus.dispose();
     _cityFocus.dispose();
@@ -79,6 +94,10 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
     final bloc = context.read<ClientBloc>();
     final nif = _nifCtrl.text.trim();
     final name = _nameCtrl.text.trim();
+    final email =
+        _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim();
+    final phone =
+        _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim();
     final street =
         _streetCtrl.text.trim().isEmpty ? null : _streetCtrl.text.trim();
     final postalCode = _postalCodeCtrl.text.trim().isEmpty
@@ -93,6 +112,8 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
           id: widget.client!.id,
           nif: nif,
           name: name,
+          email: email,
+          phone: phone,
           street: street,
           postalCode: postalCode,
           city: city,
@@ -104,6 +125,8 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
         ClientCreateRequested(
           nif: nif,
           name: name,
+          email: email,
+          phone: phone,
           street: street,
           postalCode: postalCode,
           city: city,
@@ -162,6 +185,26 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     v,
                     errorMessage: l10n.clientValidationNameRequired,
                   ),
+                  onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+                ),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: 'Correo electrónico',
+                  controller: _emailCtrl,
+                  focusNode: _emailFocus,
+                  prefixIcon: Icons.email_outlined,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  onFieldSubmitted: (_) => _phoneFocus.requestFocus(),
+                ),
+                const SizedBox(height: 16),
+                MollarTextField(
+                  label: 'Teléfono',
+                  controller: _phoneCtrl,
+                  focusNode: _phoneFocus,
+                  prefixIcon: Icons.phone_outlined,
+                  keyboardType: TextInputType.phone,
+                  textInputAction: TextInputAction.next,
                   onFieldSubmitted: (_) => _streetFocus.requestFocus(),
                 ),
                 const SizedBox(height: 16),

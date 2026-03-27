@@ -24,5 +24,5 @@ class ClientDatabase extends _$ClientDatabase {
   ClientDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 }

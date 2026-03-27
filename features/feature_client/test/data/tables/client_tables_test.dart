@@ -51,6 +51,36 @@ void main() {
       expect(record.city, 'Valencia');
     });
 
+    test('email and phone columns can be stored and retrieved', () async {
+      await db.into(db.clients).insert(
+        ClientsCompanion.insert(
+          id: 'client-1',
+          nif: '12345678Z',
+          name: 'Juan García',
+          email: const Value('juan@gmail.com'),
+          phone: const Value('612345678'),
+        ),
+      );
+
+      final record = await db.select(db.clients).getSingle();
+      expect(record.email, 'juan@gmail.com');
+      expect(record.phone, '612345678');
+    });
+
+    test('email and phone default to null', () async {
+      await db.into(db.clients).insert(
+        ClientsCompanion.insert(
+          id: 'client-1',
+          nif: '12345678Z',
+          name: 'Juan García',
+        ),
+      );
+
+      final record = await db.select(db.clients).getSingle();
+      expect(record.email, isNull);
+      expect(record.phone, isNull);
+    });
+
     test('can insert multiple clients', () async {
       await db.into(db.clients).insert(
         ClientsCompanion.insert(

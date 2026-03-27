@@ -9,6 +9,8 @@ class Clients extends Table {
   TextColumn get id => text()();
   TextColumn get nif => text()();
   TextColumn get name => text()();
+  TextColumn get email => text().nullable()();
+  TextColumn get phone => text().nullable()();
   TextColumn get street => text().nullable()();
   TextColumn get postalCode => text().nullable()();
   TextColumn get city => text().nullable()();

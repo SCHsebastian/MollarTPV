@@ -36,6 +36,24 @@ class $ClientsTable extends Clients
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _emailMeta = const VerificationMeta('email');
+  @override
+  late final GeneratedColumn<String> email = GeneratedColumn<String>(
+    'email',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _streetMeta = const VerificationMeta('street');
   @override
   late final GeneratedColumn<String> street = GeneratedColumn<String>(
@@ -81,6 +99,8 @@ class $ClientsTable extends Clients
     id,
     nif,
     name,
+    email,
+    phone,
     street,
     postalCode,
     city,
@@ -118,6 +138,18 @@ class $ClientsTable extends Clients
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('email')) {
+      context.handle(
+        _emailMeta,
+        email.isAcceptableOrUnknown(data['email']!, _emailMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
     }
     if (data.containsKey('street')) {
       context.handle(
@@ -164,6 +196,14 @@ class $ClientsTable extends Clients
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      email: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}email'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
       street: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}street'],
@@ -193,6 +233,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
   final String id;
   final String nif;
   final String name;
+  final String? email;
+  final String? phone;
   final String? street;
   final String? postalCode;
   final String? city;
@@ -201,6 +243,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     required this.id,
     required this.nif,
     required this.name,
+    this.email,
+    this.phone,
     this.street,
     this.postalCode,
     this.city,
@@ -212,6 +256,12 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     map['id'] = Variable<String>(id);
     map['nif'] = Variable<String>(nif);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || email != null) {
+      map['email'] = Variable<String>(email);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
     if (!nullToAbsent || street != null) {
       map['street'] = Variable<String>(street);
     }
@@ -232,6 +282,12 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       id: Value(id),
       nif: Value(nif),
       name: Value(name),
+      email: email == null && nullToAbsent
+          ? const Value.absent()
+          : Value(email),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
       street: street == null && nullToAbsent
           ? const Value.absent()
           : Value(street),
@@ -254,6 +310,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       id: serializer.fromJson<String>(json['id']),
       nif: serializer.fromJson<String>(json['nif']),
       name: serializer.fromJson<String>(json['name']),
+      email: serializer.fromJson<String?>(json['email']),
+      phone: serializer.fromJson<String?>(json['phone']),
       street: serializer.fromJson<String?>(json['street']),
       postalCode: serializer.fromJson<String?>(json['postalCode']),
       city: serializer.fromJson<String?>(json['city']),
@@ -267,6 +325,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       'id': serializer.toJson<String>(id),
       'nif': serializer.toJson<String>(nif),
       'name': serializer.toJson<String>(name),
+      'email': serializer.toJson<String?>(email),
+      'phone': serializer.toJson<String?>(phone),
       'street': serializer.toJson<String?>(street),
       'postalCode': serializer.toJson<String?>(postalCode),
       'city': serializer.toJson<String?>(city),
@@ -278,6 +338,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     String? id,
     String? nif,
     String? name,
+    Value<String?> email = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
     Value<String?> street = const Value.absent(),
     Value<String?> postalCode = const Value.absent(),
     Value<String?> city = const Value.absent(),
@@ -286,6 +348,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     id: id ?? this.id,
     nif: nif ?? this.nif,
     name: name ?? this.name,
+    email: email.present ? email.value : this.email,
+    phone: phone.present ? phone.value : this.phone,
     street: street.present ? street.value : this.street,
     postalCode: postalCode.present ? postalCode.value : this.postalCode,
     city: city.present ? city.value : this.city,
@@ -296,6 +360,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       id: data.id.present ? data.id.value : this.id,
       nif: data.nif.present ? data.nif.value : this.nif,
       name: data.name.present ? data.name.value : this.name,
+      email: data.email.present ? data.email.value : this.email,
+      phone: data.phone.present ? data.phone.value : this.phone,
       street: data.street.present ? data.street.value : this.street,
       postalCode: data.postalCode.present
           ? data.postalCode.value
@@ -311,6 +377,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
           ..write('id: $id, ')
           ..write('nif: $nif, ')
           ..write('name: $name, ')
+          ..write('email: $email, ')
+          ..write('phone: $phone, ')
           ..write('street: $street, ')
           ..write('postalCode: $postalCode, ')
           ..write('city: $city, ')
@@ -320,8 +388,17 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, nif, name, street, postalCode, city, province);
+  int get hashCode => Object.hash(
+    id,
+    nif,
+    name,
+    email,
+    phone,
+    street,
+    postalCode,
+    city,
+    province,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -329,6 +406,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
           other.id == this.id &&
           other.nif == this.nif &&
           other.name == this.name &&
+          other.email == this.email &&
+          other.phone == this.phone &&
           other.street == this.street &&
           other.postalCode == this.postalCode &&
           other.city == this.city &&
@@ -339,6 +418,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
   final Value<String> id;
   final Value<String> nif;
   final Value<String> name;
+  final Value<String?> email;
+  final Value<String?> phone;
   final Value<String?> street;
   final Value<String?> postalCode;
   final Value<String?> city;
@@ -348,6 +429,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     this.id = const Value.absent(),
     this.nif = const Value.absent(),
     this.name = const Value.absent(),
+    this.email = const Value.absent(),
+    this.phone = const Value.absent(),
     this.street = const Value.absent(),
     this.postalCode = const Value.absent(),
     this.city = const Value.absent(),
@@ -358,6 +441,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     required String id,
     required String nif,
     required String name,
+    this.email = const Value.absent(),
+    this.phone = const Value.absent(),
     this.street = const Value.absent(),
     this.postalCode = const Value.absent(),
     this.city = const Value.absent(),
@@ -370,6 +455,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     Expression<String>? id,
     Expression<String>? nif,
     Expression<String>? name,
+    Expression<String>? email,
+    Expression<String>? phone,
     Expression<String>? street,
     Expression<String>? postalCode,
     Expression<String>? city,
@@ -380,6 +467,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
       if (id != null) 'id': id,
       if (nif != null) 'nif': nif,
       if (name != null) 'name': name,
+      if (email != null) 'email': email,
+      if (phone != null) 'phone': phone,
       if (street != null) 'street': street,
       if (postalCode != null) 'postal_code': postalCode,
       if (city != null) 'city': city,
@@ -392,6 +481,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     Value<String>? id,
     Value<String>? nif,
     Value<String>? name,
+    Value<String?>? email,
+    Value<String?>? phone,
     Value<String?>? street,
     Value<String?>? postalCode,
     Value<String?>? city,
@@ -402,6 +493,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
       id: id ?? this.id,
       nif: nif ?? this.nif,
       name: name ?? this.name,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
       street: street ?? this.street,
       postalCode: postalCode ?? this.postalCode,
       city: city ?? this.city,
@@ -421,6 +514,12 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (email.present) {
+      map['email'] = Variable<String>(email.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
     }
     if (street.present) {
       map['street'] = Variable<String>(street.value);
@@ -446,6 +545,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
           ..write('id: $id, ')
           ..write('nif: $nif, ')
           ..write('name: $name, ')
+          ..write('email: $email, ')
+          ..write('phone: $phone, ')
           ..write('street: $street, ')
           ..write('postalCode: $postalCode, ')
           ..write('city: $city, ')
@@ -472,6 +573,8 @@ typedef $$ClientsTableCreateCompanionBuilder =
       required String id,
       required String nif,
       required String name,
+      Value<String?> email,
+      Value<String?> phone,
       Value<String?> street,
       Value<String?> postalCode,
       Value<String?> city,
@@ -483,6 +586,8 @@ typedef $$ClientsTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> nif,
       Value<String> name,
+      Value<String?> email,
+      Value<String?> phone,
       Value<String?> street,
       Value<String?> postalCode,
       Value<String?> city,
@@ -511,6 +616,16 @@ class $$ClientsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -559,6 +674,16 @@ class $$ClientsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get email => $composableBuilder(
+    column: $table.email,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get street => $composableBuilder(
     column: $table.street,
     builder: (column) => ColumnOrderings(column),
@@ -597,6 +722,12 @@ class $$ClientsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get email =>
+      $composableBuilder(column: $table.email, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
 
   GeneratedColumn<String> get street =>
       $composableBuilder(column: $table.street, builder: (column) => column);
@@ -647,6 +778,8 @@ class $$ClientsTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> nif = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> email = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
                 Value<String?> street = const Value.absent(),
                 Value<String?> postalCode = const Value.absent(),
                 Value<String?> city = const Value.absent(),
@@ -656,6 +789,8 @@ class $$ClientsTableTableManager
                 id: id,
                 nif: nif,
                 name: name,
+                email: email,
+                phone: phone,
                 street: street,
                 postalCode: postalCode,
                 city: city,
@@ -667,6 +802,8 @@ class $$ClientsTableTableManager
                 required String id,
                 required String nif,
                 required String name,
+                Value<String?> email = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
                 Value<String?> street = const Value.absent(),
                 Value<String?> postalCode = const Value.absent(),
                 Value<String?> city = const Value.absent(),
@@ -676,6 +813,8 @@ class $$ClientsTableTableManager
                 id: id,
                 nif: nif,
                 name: name,
+                email: email,
+                phone: phone,
                 street: street,
                 postalCode: postalCode,
                 city: city,

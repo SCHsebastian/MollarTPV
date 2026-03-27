@@ -132,7 +132,7 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
                               leading: const CircleAvatar(
                                 child: Icon(Icons.person),
                               ),
-                              title: Text(client.name),
+                              title: Text(client.name.value),
                               subtitle: Text(client.nif.value),
                               onTap: () => context.pop(client),
                             );

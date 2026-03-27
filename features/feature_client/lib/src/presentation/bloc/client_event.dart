@@ -14,6 +14,8 @@ sealed class ClientEvent with _$ClientEvent {
   const factory ClientEvent.createRequested({
     required String nif,
     required String name,
+    String? email,
+    String? phone,
     String? street,
     String? postalCode,
     String? city,
@@ -24,6 +26,8 @@ sealed class ClientEvent with _$ClientEvent {
     required String id,
     required String nif,
     required String name,
+    String? email,
+    String? phone,
     String? street,
     String? postalCode,
     String? city,

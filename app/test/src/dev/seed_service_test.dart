@@ -53,7 +53,11 @@ void main() {
     ivaType: IvaType.general,
     categoryId: 'cat-1',
   );
-  final testClient = Client(id: 'cli-1', nif: testNif, name: 'Test Client');
+  final testClient = Client(
+    id: 'cli-1',
+    nif: testNif,
+    name: ClientName.fromTrusted('Test Client'),
+  );
 
   setUpAll(() {
     registerFallbackValue(FakeBusinessConfig());

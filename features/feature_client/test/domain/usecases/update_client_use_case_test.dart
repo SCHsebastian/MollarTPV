@@ -11,118 +11,38 @@ void main() {
   late MockClientRepository mockRepository;
   late UpdateClientUseCase useCase;
 
+  final testNif =
+      SpanishTaxId.parse('12345678Z').getOrElse((_) => throw Error());
+  final testName = ClientName.fromTrusted('Updated Client');
+
   setUp(() {
     mockRepository = MockClientRepository();
     useCase = UpdateClientUseCase(mockRepository);
 
-    // Register fallback value for Client (used in captureAny)
     registerFallbackValue(
       Client(
         id: '',
-        nif: SpanishTaxId.parse('12345678Z')
-            .getOrElse((_) => throw Exception()),
-        name: '',
+        nif: testNif,
+        name: testName,
       ),
     );
   });
 
   group('UpdateClientUseCase', () {
-    test('returns ValidationFailure when name is empty', () async {
-      final result = await useCase(
-        const UpdateClientParams(
-          id: '123',
-          nif: '12345678Z',
-          name: '',
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
-    });
-
-    test('returns ValidationFailure when name is only whitespace', () async {
-      final result = await useCase(
-        const UpdateClientParams(
-          id: '123',
-          nif: '12345678Z',
-          name: '  ',
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
-    });
-
-    test('returns ValidationFailure when NIF is invalid', () async {
-      final result = await useCase(
-        const UpdateClientParams(
-          id: '123',
-          nif: 'INVALID',
-          name: 'Test Client',
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
-    });
-
-    test('returns ValidationFailure when NIF format is invalid', () async {
-      final result = await useCase(
-        const UpdateClientParams(
-          id: '123',
-          nif: 'BAD',
-          name: 'Test Client',
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-    });
-
-    test('trims name before passing to repository', () async {
+    test('delegates to repository with valid VO params', () async {
       final testClient = Client(
         id: '123',
-        nif: SpanishTaxId.parse('12345678Z')
-            .getOrElse((_) => throw Exception()),
-        name: 'Updated Client',
-      );
-      when(() => mockRepository.updateClient(any()))
-          .thenAnswer((_) async => Right(testClient));
-
-      await useCase(
-        const UpdateClientParams(
-          id: '123',
-          nif: '12345678Z',
-          name: '  Updated Client  ',
-        ),
-      );
-
-      final captured =
-          verify(() => mockRepository.updateClient(captureAny()))
-              .captured
-              .single as Client;
-      expect(captured.name, 'Updated Client');
-    });
-
-    test('delegates to repository with valid params', () async {
-      final testClient = Client(
-        id: '123',
-        nif: SpanishTaxId.parse('12345678Z')
-            .getOrElse((_) => throw Exception()),
-        name: 'Updated Client',
+        nif: testNif,
+        name: testName,
       );
       when(() => mockRepository.updateClient(any()))
           .thenAnswer((_) async => Right(testClient));
 
       final result = await useCase(
-        const UpdateClientParams(
+        UpdateClientParams(
           id: '123',
-          nif: '12345678Z',
-          name: 'Updated Client',
+          nif: testNif,
+          name: testName,
         ),
       );
 
@@ -133,18 +53,17 @@ void main() {
     test('preserves the provided ID when updating', () async {
       final testClient = Client(
         id: 'client-uuid-123',
-        nif: SpanishTaxId.parse('12345678Z')
-            .getOrElse((_) => throw Exception()),
-        name: 'Updated Client',
+        nif: testNif,
+        name: testName,
       );
       when(() => mockRepository.updateClient(any()))
           .thenAnswer((_) async => Right(testClient));
 
       await useCase(
-        const UpdateClientParams(
+        UpdateClientParams(
           id: 'client-uuid-123',
-          nif: '12345678Z',
-          name: 'Updated Client',
+          nif: testNif,
+          name: testName,
         ),
       );
 
@@ -155,14 +74,11 @@ void main() {
       expect(captured.id, 'client-uuid-123');
     });
 
-    test(
-        'includes optional fields (street, postalCode, province) '
-        'when provided', () async {
+    test('trims optional string fields', () async {
       final testClient = Client(
         id: '123',
-        nif: SpanishTaxId.parse('12345678Z')
-            .getOrElse((_) => throw Exception()),
-        name: 'Updated Client',
+        nif: testNif,
+        name: testName,
         street: 'Calle Nueva 456',
         postalCode: '07002',
         city: 'Palma',
@@ -174,8 +90,8 @@ void main() {
       await useCase(
         UpdateClientParams(
           id: '123',
-          nif: '12345678Z',
-          name: 'Updated Client',
+          nif: testNif,
+          name: testName,
           street: '  Calle Nueva 456  ',
           postalCode: '07002',
           city: 'Palma',
@@ -191,6 +107,37 @@ void main() {
       expect(captured.postalCode, '07002');
       expect(captured.city, 'Palma');
       expect(captured.province, Province.fromCode('07'));
+    });
+
+    test('includes email and phone when provided', () async {
+      final email = Email.fromTrusted('juan@gmail.com');
+      final phone = PhoneNumber.fromTrusted('612345678');
+      final testClient = Client(
+        id: '123',
+        nif: testNif,
+        name: testName,
+        email: email,
+        phone: phone,
+      );
+      when(() => mockRepository.updateClient(any()))
+          .thenAnswer((_) async => Right(testClient));
+
+      await useCase(
+        UpdateClientParams(
+          id: '123',
+          nif: testNif,
+          name: testName,
+          email: email,
+          phone: phone,
+        ),
+      );
+
+      final captured =
+          verify(() => mockRepository.updateClient(captureAny()))
+              .captured
+              .single as Client;
+      expect(captured.email, email);
+      expect(captured.phone, phone);
     });
   });
 }
