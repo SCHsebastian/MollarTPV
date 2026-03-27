@@ -170,6 +170,7 @@ paymentRest,Resto,Rest,Resta
 paymentCashTendered,Efectivo entregado,Cash tendered,Efectiu lliurat
 paymentCashAmount,Importe en efectivo,Cash amount,Import en efectiu
 paymentCardAmount,Importe con tarjeta,Card amount,Import amb targeta
+paymentCardInstruction,Presenta la tarjeta al datáfono,Present the card to the terminal,Presenta la targeta al datàfon
 rectificativaTitle,Rectificativa,Rectificativa,Rectificativa
 rectificativaCorrectingInvoice,Corrigiendo factura,Correcting invoice,Corregint factura
 rectificativaChooseMethod,Elige método de corrección,Choose correction method,Tria mètode de correcció
@@ -215,3 +216,20 @@ validationPostalCodeProvinceMismatch,El CP no coincide con la provincia,Postal c
 validationMaxLength,Máximo {max} caracteres,Maximum {max} characters,Màxim {max} caràcters
 validationMaxDecimals,Máximo {max} decimales,Maximum {max} decimals,Màxim {max} decimals
 validationPositiveAmount,Debe ser mayor que 0,Must be greater than 0,Ha de ser més gran que 0
+posComplementsBasePrice,Precio base,Base price,Preu base
+posComplementsExtrasTotal,Total extras,Extras total,Total extres
+posComplementsNoExtras,Sin extras,No extras,Sense extres
+posComplementsAdd,Añadir,Add,Afegir
+posAdHocTitle,Producto libre,Custom item,Producte lliure
+posAdHocName,Nombre,Name,Nom
+posAdHocPrice,Precio (PVP),Price (PVP),Preu (PVP)
+posAdHocIvaType,Tipo de IVA,IVA type,Tipus d'IVA
+catalogComplementsTitle,Complementos,Complements,Complements
+catalogComplementsEmpty,Sin complementos,No complements,Sense complements
+catalogComplementAdd,Añadir complemento,Add complement,Afegir complement
+catalogComplementNew,Nuevo complemento,New complement,Nou complement
+catalogComplementEdit,Editar complemento,Edit complement,Editar complement
+catalogComplementName,Nombre,Name,Nom
+catalogComplementTicketName,Nombre en ticket,Ticket name,Nom al tiquet
+catalogComplementPrice,Precio,Price,Preu
+catalogComplementDeleteConfirm,Eliminar complemento {name}?,Delete complement {name}?,Eliminar complement {name}?

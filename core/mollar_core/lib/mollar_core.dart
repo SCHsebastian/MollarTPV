@@ -1,3 +1,4 @@
+export 'src/config/aeat_environment.dart';
 export 'src/events/domain_event.dart';
 export 'src/events/event_bus.dart';
 export 'src/enums/correction_method.dart';

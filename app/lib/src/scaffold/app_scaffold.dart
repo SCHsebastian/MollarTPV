@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
+import 'package:mollar_sync/mollar_sync.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
+import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
@@ -44,10 +48,25 @@ class _AppScaffoldState extends State<AppScaffold> {
     AppRouter.router.routeInformationProvider
         .addListener(_onLocationChanged);
 
-    // Run hash chain verification in background after first frame.
+    // Configure AEAT cert, verify hash chains, and start submission queue.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(_verifyHashChains());
+      unawaited(_initAeatAndVerify());
     });
+  }
+
+  Future<void> _initAeatAndVerify() async {
+    // 1. Configure Dio with AEAT TLS client certificate.
+    final certService = sl<AeatCertificateService>();
+    await certService.configureDio(sl<MollarDio>().dio);
+
+    // 2. Start the submission queue (now with cert-configured Dio).
+    sl<SubmissionQueueManager>().start();
+
+    // 3. Verify hash chains.
+    await _verifyHashChains();
+
+    // 4. Start sync engine.
+    unawaited(sl<SyncEngine>().start());
   }
 
   Future<void> _verifyHashChains() async {
@@ -94,9 +113,13 @@ class _AppScaffoldState extends State<AppScaffold> {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<NavigationState>.value(
       value: _navigationState,
-      child: _ScaffoldBody(
-        currentLocation: _currentLocation,
-        child: widget.child,
+      child: BlocProvider(
+        create: (_) => sl<SyncStatusBloc>()
+          ..add(const SyncStatusEvent.started()),
+        child: _ScaffoldBody(
+          currentLocation: _currentLocation,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -112,6 +135,19 @@ class _ScaffoldBody extends StatelessWidget {
   final String currentLocation;
   final Widget child;
 
+  static int _selectedIndex(List<SideRailItem> items, String location) {
+    for (var i = 0; i < items.length; i++) {
+      final item = items[i];
+      if (item.route == '/') {
+        if (location == '/') return i;
+      } else if (location == item.route ||
+          location.startsWith('${item.route}/')) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final navState = context.watch<NavigationState>();
@@ -123,25 +159,62 @@ class _ScaffoldBody extends StatelessWidget {
     }
 
     final items = navigationItems(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Row(
-          children: [
-            MollarSideRail(
-              items: items,
-              currentLocation: currentLocation,
-              isExpanded: navState.isExpanded,
-              onToggleExpanded: navState.toggleExpanded,
-              onNavigate: (routeName) {
-                final item = items
-                    .firstWhere((i) => i.routeName == routeName);
-                AppRouter.router.go(item.route);
-              },
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 600) {
+          // ── Wide: left side rail ───────────────────────────────────────
+          return Scaffold(
+            body: SafeArea(
+              child: Row(
+                children: [
+                  MollarSideRail(
+                    items: items,
+                    currentLocation: currentLocation,
+                    isExpanded: navState.isExpanded,
+                    onToggleExpanded: navState.toggleExpanded,
+                    onNavigate: (routeName) {
+                      final item =
+                          items.firstWhere((i) => i.routeName == routeName);
+                      AppRouter.router.go(item.route);
+                    },
+                  ),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        const Align(
+                          alignment: Alignment.centerRight,
+                          child: SyncStatusIndicator(),
+                        ),
+                        Expanded(child: child),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-            Expanded(child: child),
-          ],
-        ),
-      ),
+          );
+        }
+
+        // ── Narrow: bottom NavigationBar ─────────────────────────────────
+        final selectedIdx = _selectedIndex(items, currentLocation);
+        return Scaffold(
+          body: SafeArea(child: child),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selectedIdx,
+            onDestinationSelected: (i) =>
+                AppRouter.router.go(items[i].route),
+            destinations: items
+                .map(
+                  (item) => NavigationDestination(
+                    icon: Icon(item.icon),
+                    label: item.label,
+                  ),
+                )
+                .toList(),
+          ),
+        );
+      },
     );
   }
 }

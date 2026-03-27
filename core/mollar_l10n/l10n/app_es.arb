@@ -275,6 +275,7 @@
   "paymentCashTendered": "Efectivo entregado",
   "paymentCashAmount": "Importe en efectivo",
   "paymentCardAmount": "Importe con tarjeta",
+  "paymentCardInstruction": "Presenta la tarjeta al datáfono",
   "rectificativaTitle": "Rectificativa",
   "rectificativaCorrectingInvoice": "Corrigiendo factura",
   "rectificativaChooseMethod": "Elige método de corrección",
@@ -347,5 +348,29 @@
       }
     }
   },
-  "validationPositiveAmount": "Debe ser mayor que 0"
+  "validationPositiveAmount": "Debe ser mayor que 0",
+  "posComplementsBasePrice": "Precio base",
+  "posComplementsExtrasTotal": "Total extras",
+  "posComplementsNoExtras": "Sin extras",
+  "posComplementsAdd": "Añadir",
+  "posAdHocTitle": "Producto libre",
+  "posAdHocName": "Nombre",
+  "posAdHocPrice": "Precio (PVP)",
+  "posAdHocIvaType": "Tipo de IVA",
+  "catalogComplementsTitle": "Complementos",
+  "catalogComplementsEmpty": "Sin complementos",
+  "catalogComplementAdd": "Añadir complemento",
+  "catalogComplementNew": "Nuevo complemento",
+  "catalogComplementEdit": "Editar complemento",
+  "catalogComplementName": "Nombre",
+  "catalogComplementTicketName": "Nombre en ticket",
+  "catalogComplementPrice": "Precio",
+  "catalogComplementDeleteConfirm": "Eliminar complemento {name}?",
+  "@catalogComplementDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

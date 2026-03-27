@@ -171,8 +171,10 @@ class _SingleColumnLayout extends StatelessWidget {
                 ),
               ),
             ),
+            _TotalHeader(total: state.total),
             leftPanel,
-            if (state.activeMethod == PaymentMethod.cash || isSplitMode) ...[
+            if (state.activeMethod == PaymentMethod.cash ||
+                isSplitMode) ...[
               const SizedBox(height: 16),
               _NumpadSection(state: state, isSplitMode: isSplitMode),
             ],
@@ -200,27 +202,36 @@ class _TwoColumnLayout extends StatelessWidget {
       borderRadius: const BorderRadius.all(Radius.circular(28)),
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: _showNumpad
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: SingleChildScrollView(child: leftPanel),
-                  ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    flex: 5,
-                    child: SingleChildScrollView(
-                      child: _NumpadSection(
-                        state: state,
-                        isSplitMode: isSplitMode,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TotalHeader(total: state.total),
+            if (_showNumpad)
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: SingleChildScrollView(child: leftPanel),
+                    ),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 5,
+                      child: SingleChildScrollView(
+                        child: _NumpadSection(
+                          state: state,
+                          isSplitMode: isSplitMode,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               )
-            : SingleChildScrollView(child: leftPanel),
+            else
+              Expanded(child: SingleChildScrollView(child: leftPanel)),
+          ],
+        ),
       ),
     );
   }
@@ -230,7 +241,136 @@ class _TwoColumnLayout extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Left panel: total, method tabs, mode content.
+// Header and pill widgets
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Full-width header showing the invoice total in displayLarge.
+/// Rendered at the top of both single-column and two-column layouts.
+class _TotalHeader extends StatelessWidget {
+  const _TotalHeader({required this.total});
+
+  final double total;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            context.l10n.paymentTotal,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(
+            '${total.toStringAsFixed(2)} \u20AC',
+            style: theme.textTheme.displayLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Prominent pill showing cash change, exact, or insufficient-amount state.
+class _ChangePill extends StatelessWidget {
+  const _ChangePill({
+    required this.canConfirm,
+    required this.change,
+  });
+
+  final bool canConfirm;
+  final double change;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    // Insufficient amount entered — prompt the cashier.
+    if (!canConfirm) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          color: cs.errorContainer,
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.arrow_upward, size: 16, color: cs.onErrorContainer),
+            const SizedBox(width: 6),
+            Text(
+              context.l10n.paymentEnterAmount,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: cs.onErrorContainer,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Exact amount — confirmation indicator.
+    if (change.abs() < 0.005) {
+      return Container(
+        padding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        decoration: BoxDecoration(
+          color: cs.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(100),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.check_circle_outline,
+                size: 16, color: cs.onSurface),
+            const SizedBox(width: 6),
+            Text(
+              context.l10n.paymentExact,
+              style: theme.textTheme.titleMedium,
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Change due — large green pill.
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      decoration: BoxDecoration(
+        color: cs.primary,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Column(
+        children: [
+          Text(
+            context.l10n.paymentChange,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: cs.onPrimary.withValues(alpha: 0.8),
+            ),
+          ),
+          Text(
+            '${change.toStringAsFixed(2)} \u20AC',
+            style: theme.textTheme.headlineLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: cs.onPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Left panel: method tabs, mode content.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _LeftPanel extends StatelessWidget {
@@ -248,22 +388,9 @@ class _LeftPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(context.l10n.paymentTotal, style: theme.textTheme.labelLarge),
-        Text(
-          '${state.total.toStringAsFixed(2)} \u20AC',
-          style: theme.textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 20),
-
         SegmentedButton<_PaymentTab>(
           segments: [
             ButtonSegment(
@@ -312,42 +439,14 @@ class _CashModeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final canConfirm = state.canConfirmCash;
     final change = state.cashChange;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (canConfirm) ...[
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  context.l10n.paymentChange,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
-                Text(
-                  '${change.toStringAsFixed(2)} \u20AC',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: colorScheme.onPrimaryContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
+        _ChangePill(canConfirm: canConfirm, change: change),
+        const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: canConfirm
               ? () => context
@@ -375,30 +474,37 @@ class _CardModeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  context.l10n.paymentCardPayment,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  '${state.total.toStringAsFixed(2)} \u20AC',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
+        Center(
+          child: Icon(
+            Icons.contactless,
+            size: 64,
+            color: cs.primary,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
+        Text(
+          '${state.total.toStringAsFixed(2)} \u20AC',
+          style: theme.textTheme.displayMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: cs.primary,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          context.l10n.paymentCardInstruction,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: cs.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: () => context
               .read<PaymentBloc>()
@@ -579,6 +685,8 @@ class _NumpadSection extends StatelessWidget {
       onRest: isSplitMode
           ? () => bloc.add(const PaymentEvent.restAmountPressed())
           : null,
+      onQuickAmount: (amount) =>
+          bloc.add(PaymentEvent.quickAmountPressed(amount)),
     );
   }
 }

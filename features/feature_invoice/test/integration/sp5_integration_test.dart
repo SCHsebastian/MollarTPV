@@ -22,6 +22,8 @@ class _MockBusinessConfigRepository extends Mock
 
 class _MockReceiptPdfBuilder extends Mock implements ReceiptPdfBuilder {}
 
+class _MockSubmitInvoiceUseCase extends Mock implements SubmitInvoiceUseCase {}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /// A single haircut line item (F2-safe at 25€).
@@ -67,6 +69,10 @@ T _unwrap<T>(Either<Failure, T> result, [String? label]) =>
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(const SubmitInvoiceParams(invoiceId: ''));
+  });
+
   late InvoiceDatabase db;
   late InvoiceDao dao;
   late InvoiceRepositoryImpl repository;
@@ -75,6 +81,7 @@ void main() {
 
   // Use cases
   late IssueInvoiceUseCase issueInvoiceUseCase;
+  late _MockSubmitInvoiceUseCase mockSubmitInvoice;
   late ProcessSaleUseCase processSaleUseCase;
   late VoidInvoiceUseCase voidInvoiceUseCase;
   late IssueRectificativaUseCase issueRectificativaUseCase;
@@ -105,8 +112,13 @@ void main() {
       businessConfigRepository: mockConfigRepo,
     );
 
+    mockSubmitInvoice = _MockSubmitInvoiceUseCase();
+    when(() => mockSubmitInvoice(any()))
+        .thenAnswer((_) async => const Right(null));
+
     processSaleUseCase = ProcessSaleUseCase(
       issueInvoice: issueInvoiceUseCase,
+      submitInvoice: mockSubmitInvoice,
     );
 
     voidInvoiceUseCase = VoidInvoiceUseCase(

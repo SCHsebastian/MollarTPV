@@ -1,10 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:feature_invoice/src/data/datasources/invoice_database.dart';
-import 'package:feature_invoice/src/data/tables/invoice_tables.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart'
     show InvoiceStatus;
-
-part 'invoice_dao.g.dart';
 
 /// Callback that computes a hash given the sequential number and
 /// the previous hash in the chain (null for the first invoice).
@@ -26,19 +23,23 @@ class HashInsertData {
 }
 
 /// Data Access Object for invoice persistence operations.
-@DriftAccessor(
-  tables: [
-    Invoices,
-    InvoiceLineItems,
-    InvoiceTaxBreakdowns,
-    InvoiceCounters,
-    InvoiceHashes,
-    InvoicePayments,
-  ],
-)
-class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
-    with _$InvoiceDaoMixin {
-  InvoiceDao(super.attachedDatabase);
+class InvoiceDao {
+  InvoiceDao(this._db);
+
+  final GeneratedDatabase _db;
+
+  late final $InvoicesTable invoices = $InvoicesTable(_db);
+  late final $InvoiceLineItemsTable invoiceLineItems =
+      $InvoiceLineItemsTable(_db);
+  late final $InvoiceTaxBreakdownsTable invoiceTaxBreakdowns =
+      $InvoiceTaxBreakdownsTable(_db);
+  late final $InvoiceCountersTable invoiceCounters =
+      $InvoiceCountersTable(_db);
+  late final $InvoiceHashesTable invoiceHashes = $InvoiceHashesTable(_db);
+  late final $InvoicePaymentsTable invoicePayments =
+      $InvoicePaymentsTable(_db);
+  late final $PendingSubmissionsTable pendingSubmissions =
+      $PendingSubmissionsTable(_db);
 
   /// Inserts an invoice, its line items, tax breakdowns, and increments
   /// the series counter — all in a single atomic transaction.
@@ -58,23 +59,23 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     HashComputer? computeHash,
     HashInsertData? hashData,
   }) {
-    return transaction(() async {
+    return _db.transaction(() async {
       // 1. Get next sequential number atomically.
-      final counter = await (select(invoiceCounters)
+      final counter = await (_db.select(invoiceCounters)
             ..where((t) => t.seriesPrefix.equals(invoice.seriesPrefix)))
           .getSingleOrNull();
 
       final nextNumber = (counter?.lastNumber ?? 0) + 1;
 
       if (counter == null) {
-        await into(invoiceCounters).insert(
+        await _db.into(invoiceCounters).insert(
           InvoiceCountersCompanion.insert(
             seriesPrefix: invoice.seriesPrefix,
             lastNumber: nextNumber,
           ),
         );
       } else {
-        await (update(invoiceCounters)
+        await (_db.update(invoiceCounters)
               ..where(
                 (t) => t.seriesPrefix.equals(invoice.seriesPrefix),
               ))
@@ -88,7 +89,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
       String? previousHash;
 
       if (computeHash != null && hashData != null) {
-        final lastHash = await (select(invoiceHashes)
+        final lastHash = await (_db.select(invoiceHashes)
               ..where(
                 (t) => t.seriesPrefix.equals(invoice.seriesPrefix),
               )
@@ -103,7 +104,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
       }
 
       // 3. Insert the invoice with the sequential number.
-      await into(invoices).insert(
+      await _db.into(invoices).insert(
         InvoicesCompanion.insert(
           id: invoice.id,
           seriesPrefix: invoice.seriesPrefix,
@@ -122,7 +123,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
       // 4. Insert line items.
       for (final item in items) {
-        await into(invoiceLineItems).insert(
+        await _db.into(invoiceLineItems).insert(
           InvoiceLineItemsCompanion.insert(
             invoiceId: invoice.id,
             description: item.description,
@@ -130,13 +131,14 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
             unitPrice: item.unitPrice,
             ivaType: item.ivaType,
             productId: Value(item.productId),
+            parentLineIndex: Value(item.parentLineIndex),
           ),
         );
       }
 
       // 5. Insert tax breakdowns.
       for (final breakdown in breakdowns) {
-        await into(invoiceTaxBreakdowns).insert(
+        await _db.into(invoiceTaxBreakdowns).insert(
           InvoiceTaxBreakdownsCompanion.insert(
             invoiceId: invoice.id,
             ivaType: breakdown.ivaType,
@@ -149,7 +151,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
       // 6. Insert payment records.
       for (final payment in payments) {
-        await into(invoicePayments).insert(
+        await _db.into(invoicePayments).insert(
           InvoicePaymentsCompanion.insert(
             invoiceId: invoice.id,
             method: payment.method,
@@ -160,7 +162,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
       // 7. Insert hash record (if computed).
       if (currentHash != null && hashData != null) {
-        await into(invoiceHashes).insert(
+        await _db.into(invoiceHashes).insert(
           InvoiceHashesCompanion.insert(
             invoiceId: invoice.id,
             seriesPrefix: invoice.seriesPrefix,
@@ -185,13 +187,13 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
   /// Retrieves an invoice record by [id].
   Future<InvoiceRecord?> getInvoiceById(String id) {
-    return (select(invoices)..where((t) => t.id.equals(id)))
+    return (_db.select(invoices)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
   /// Retrieves all line items for a given [invoiceId].
   Future<List<LineItemRecord>> getLineItemsByInvoiceId(String invoiceId) {
-    return (select(invoiceLineItems)
+    return (_db.select(invoiceLineItems)
           ..where((t) => t.invoiceId.equals(invoiceId)))
         .get();
   }
@@ -200,14 +202,14 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
   Future<List<TaxBreakdownRecord>> getTaxBreakdownsByInvoiceId(
     String invoiceId,
   ) {
-    return (select(invoiceTaxBreakdowns)
+    return (_db.select(invoiceTaxBreakdowns)
           ..where((t) => t.invoiceId.equals(invoiceId)))
         .get();
   }
 
   /// Updates the status of an invoice by [id].
   Future<void> updateInvoiceStatus(String id, String newStatus) {
-    return (update(invoices)..where((t) => t.id.equals(id)))
+    return (_db.update(invoices)..where((t) => t.id.equals(id)))
         .write(InvoicesCompanion(status: Value(newStatus)));
   }
 
@@ -217,7 +219,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     required DateTime? endDate,
     required List<InvoiceStatus>? statuses,
   }) async {
-    final query = select(invoices);
+    final query = _db.select(invoices);
 
     if (startDate != null && endDate != null) {
       query.where(
@@ -249,12 +251,12 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
   /// Inserts a new hash record into the chain.
   Future<void> insertHash(InvoiceHashesCompanion record) {
-    return into(invoiceHashes).insert(record);
+    return _db.into(invoiceHashes).insert(record);
   }
 
   /// Returns the last hash record for a given [prefix], or null if none.
   Future<InvoiceHashRecord?> getLastHashForSeries(String prefix) {
-    return (select(invoiceHashes)
+    return (_db.select(invoiceHashes)
           ..where((t) => t.seriesPrefix.equals(prefix))
           ..orderBy([(t) => OrderingTerm.desc(t.sequenceNumber)])
           ..limit(1))
@@ -263,7 +265,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
   /// Returns all hash records for a [prefix], ordered by sequence number.
   Future<List<InvoiceHashRecord>> getFullChain(String prefix) {
-    return (select(invoiceHashes)
+    return (_db.select(invoiceHashes)
           ..where((t) => t.seriesPrefix.equals(prefix))
           ..orderBy([(t) => OrderingTerm.asc(t.sequenceNumber)]))
         .get();
@@ -276,7 +278,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
   /// We return the one with the highest sequence number so callers always
   /// see the current state of the chain for that invoice.
   Future<InvoiceHashRecord?> getHashByInvoiceId(String invoiceId) {
-    return (select(invoiceHashes)
+    return (_db.select(invoiceHashes)
           ..where((t) => t.invoiceId.equals(invoiceId))
           ..orderBy([(t) => OrderingTerm.desc(t.sequenceNumber)])
           ..limit(1))
@@ -285,7 +287,7 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
   /// Returns all distinct series prefixes that have hash records.
   Future<List<String>> getAllHashSeriesPrefixes() async {
-    final query = selectOnly(invoiceHashes, distinct: true)
+    final query = _db.selectOnly(invoiceHashes, distinct: true)
       ..addColumns([invoiceHashes.seriesPrefix]);
     final rows = await query.get();
     return rows.map((row) => row.read(invoiceHashes.seriesPrefix)!).toList();
@@ -293,19 +295,115 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
 
   /// Retrieves all payment records for a given [invoiceId].
   Future<List<PaymentRecord>> getPaymentsByInvoiceId(String invoiceId) {
-    return (select(invoicePayments)
+    return (_db.select(invoicePayments)
           ..where((t) => t.invoiceId.equals(invoiceId)))
         .get();
   }
 
   /// Finds the rectificativa that corrects a given [invoiceId], if any.
   Future<InvoiceRecord?> getRectificativaForInvoice(String invoiceId) {
-    return (select(invoices)
+    return (_db.select(invoices)
           ..where((t) => t.rectifiedInvoiceId.equals(invoiceId)))
         .getSingleOrNull();
   }
 
-  /// Inserts an anulación hash record and updates invoice status atomically.
+  // ---------------------------------------------------------------------------
+  // Pending submissions (AEAT queue) operations
+  // ---------------------------------------------------------------------------
+
+  /// Inserts a new pending submission into the queue.
+  Future<void> insertPendingSubmission(PendingSubmissionRecord record) {
+    return _db.into(pendingSubmissions).insert(
+      PendingSubmissionsCompanion.insert(
+        id: record.id,
+        invoiceId: record.invoiceId,
+        xmlContent: record.xmlContent,
+        createdAt: record.createdAt,
+      ),
+    );
+  }
+
+  /// Returns the next pending submission in chronological order.
+  Future<PendingSubmissionRecord?> getNextPendingSubmission() {
+    return (_db.select(pendingSubmissions)
+          ..where((t) => t.status.equals('pending'))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// Returns all submissions with the given [statuses].
+  Future<List<PendingSubmissionRecord>> getSubmissionsByStatus(
+    List<String> statuses,
+  ) {
+    return (_db.select(pendingSubmissions)
+          ..where((t) => t.status.isIn(statuses))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  /// Updates a submission's status and optionally its error/response fields.
+  Future<void> updateSubmissionStatus(
+    String id, {
+    required String status,
+    String? aeatCsv,
+    String? errorCode,
+  }) {
+    return (_db.update(pendingSubmissions)..where((t) => t.id.equals(id)))
+        .write(
+      PendingSubmissionsCompanion(
+        status: Value(status),
+        lastAttemptAt: Value(DateTime.now()),
+        aeatCsv: Value(aeatCsv),
+        errorCode: Value(errorCode),
+      ),
+    );
+  }
+
+  /// Increments the attempt counter and updates status.
+  Future<void> incrementSubmissionAttempt(
+    String id, {
+    required String status,
+  }) {
+    return _db.transaction(() async {
+      final current = await (_db.select(pendingSubmissions)
+            ..where((t) => t.id.equals(id)))
+          .getSingle();
+      await (_db.update(pendingSubmissions)..where((t) => t.id.equals(id)))
+          .write(
+        PendingSubmissionsCompanion(
+          status: Value(status),
+          attempts: Value(current.attempts + 1),
+          lastAttemptAt: Value(DateTime.now()),
+        ),
+      );
+    });
+  }
+
+  /// Returns the count of pending submissions.
+  Future<int> getPendingSubmissionCount() async {
+    final count = countAll();
+    final query = _db.selectOnly(pendingSubmissions)
+      ..where(pendingSubmissions.status.equals('pending'))
+      ..addColumns([count]);
+    final row = await query.getSingle();
+    return row.read(count) ?? 0;
+  }
+
+  /// Returns submission counts grouped by status.
+  Future<Map<String, int>> getSubmissionCountsByStatus() async {
+    final count = countAll();
+    final query = _db.selectOnly(pendingSubmissions)
+      ..addColumns([pendingSubmissions.status, count])
+      ..groupBy([pendingSubmissions.status]);
+    final rows = await query.get();
+    return {
+      for (final row in rows)
+        row.read(pendingSubmissions.status)!: row.read(count) ?? 0,
+    };
+  }
+
+  /// Inserts an anulacion hash record and updates invoice status atomically.
   Future<({String currentHash, String? previousHash})> insertAnulacionRecord({
     required String invoiceId,
     required String seriesPrefix,
@@ -313,14 +411,14 @@ class InvoiceDao extends DatabaseAccessor<GeneratedDatabase>
     required String generatedAtIso,
     required String Function(String? previousHash) computeHash,
   }) {
-    return transaction(() async {
+    return _db.transaction(() async {
       final lastHash = await getLastHashForSeries(seriesPrefix);
       final nextSeq = (lastHash?.sequenceNumber ?? 0) + 1;
       final previousHash = lastHash?.currentHash;
 
       final currentHash = computeHash(previousHash);
 
-      await into(invoiceHashes).insert(
+      await _db.into(invoiceHashes).insert(
         InvoiceHashesCompanion.insert(
           invoiceId: invoiceId,
           seriesPrefix: seriesPrefix,

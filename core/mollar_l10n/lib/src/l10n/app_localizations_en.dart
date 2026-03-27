@@ -553,6 +553,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentCardAmount => 'Card amount';
 
   @override
+  String get paymentCardInstruction => 'Present the card to the terminal';
+
+  @override
   String get rectificativaTitle => 'Rectificativa';
 
   @override
@@ -700,4 +703,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get validationPositiveAmount => 'Must be greater than 0';
+
+  @override
+  String get posComplementsBasePrice => 'Base price';
+
+  @override
+  String get posComplementsExtrasTotal => 'Extras total';
+
+  @override
+  String get posComplementsNoExtras => 'No extras';
+
+  @override
+  String get posComplementsAdd => 'Add';
+
+  @override
+  String get posAdHocTitle => 'Custom item';
+
+  @override
+  String get posAdHocName => 'Name';
+
+  @override
+  String get posAdHocPrice => 'Price (PVP)';
+
+  @override
+  String get posAdHocIvaType => 'IVA type';
+
+  @override
+  String get catalogComplementsTitle => 'Complements';
+
+  @override
+  String get catalogComplementsEmpty => 'No complements';
+
+  @override
+  String get catalogComplementAdd => 'Add complement';
+
+  @override
+  String get catalogComplementNew => 'New complement';
+
+  @override
+  String get catalogComplementEdit => 'Edit complement';
+
+  @override
+  String get catalogComplementName => 'Name';
+
+  @override
+  String get catalogComplementTicketName => 'Ticket name';
+
+  @override
+  String get catalogComplementPrice => 'Price';
+
+  @override
+  String catalogComplementDeleteConfirm(String name) {
+    return 'Delete complement $name?';
+  }
 }

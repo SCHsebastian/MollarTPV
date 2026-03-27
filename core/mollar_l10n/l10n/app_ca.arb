@@ -275,6 +275,7 @@
   "paymentCashTendered": "Efectiu lliurat",
   "paymentCashAmount": "Import en efectiu",
   "paymentCardAmount": "Import amb targeta",
+  "paymentCardInstruction": "Presenta la targeta al datàfon",
   "rectificativaTitle": "Rectificativa",
   "rectificativaCorrectingInvoice": "Corregint factura",
   "rectificativaChooseMethod": "Tria mètode de correcció",
@@ -347,5 +348,29 @@
       }
     }
   },
-  "validationPositiveAmount": "Ha de ser més gran que 0"
+  "validationPositiveAmount": "Ha de ser més gran que 0",
+  "posComplementsBasePrice": "Preu base",
+  "posComplementsExtrasTotal": "Total extres",
+  "posComplementsNoExtras": "Sense extres",
+  "posComplementsAdd": "Afegir",
+  "posAdHocTitle": "Producte lliure",
+  "posAdHocName": "Nom",
+  "posAdHocPrice": "Preu (PVP)",
+  "posAdHocIvaType": "Tipus d'IVA",
+  "catalogComplementsTitle": "Complements",
+  "catalogComplementsEmpty": "Sense complements",
+  "catalogComplementAdd": "Afegir complement",
+  "catalogComplementNew": "Nou complement",
+  "catalogComplementEdit": "Editar complement",
+  "catalogComplementName": "Nom",
+  "catalogComplementTicketName": "Nom al tiquet",
+  "catalogComplementPrice": "Preu",
+  "catalogComplementDeleteConfirm": "Eliminar complement {name}?",
+  "@catalogComplementDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

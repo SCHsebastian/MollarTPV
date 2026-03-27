@@ -19,7 +19,7 @@ part 'catalog_database.g.dart';
 /// ```dart
 /// final db = CatalogDatabase(NativeDatabase.memory());
 /// ```
-@DriftDatabase(tables: [Categories, Products])
+@DriftDatabase(tables: [Categories, Products, Complements])
 class CatalogDatabase extends _$CatalogDatabase {
   CatalogDatabase(super.e);
 

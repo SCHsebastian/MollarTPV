@@ -36,10 +36,9 @@ class ProductGrid extends StatelessWidget {
     return GridView.builder(
       padding: const EdgeInsets.all(12),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 160,
+        maxCrossAxisExtent: 200,
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
-        childAspectRatio: 0.85,
       ),
       itemCount: products.length,
       itemBuilder: (context, index) {
@@ -84,48 +83,52 @@ class _PosProductCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          children: [
-            // Color strip at top (or image)
-            if (hasImage)
-              Expanded(
-                flex: 3,
-                child: Ink.image(
-                  image: FileImage(File(product.imagePath!)),
-                  fit: BoxFit.cover,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(width: 4, color: categoryColor),
+            ),
+          ),
+          child: Column(
+            children: [
+              if (hasImage)
+                Expanded(
+                  flex: 3,
+                  child: Ink.image(
+                    image: FileImage(File(product.imagePath!)),
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              )
-            else
-              Container(height: 6, color: categoryColor),
-            Expanded(
-              flex: hasImage ? 2 : 3,
-              child: Padding(
-                padding: EdgeInsets.all(hasImage ? 4 : 8),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      product.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+              Expanded(
+                flex: hasImage ? 2 : 3,
+                child: Padding(
+                  padding: EdgeInsets.all(hasImage ? 4 : 8),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        product.name,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '€${product.pvp.toStringAsFixed(2)}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
+                      const SizedBox(height: 2),
+                      Text(
+                        '€${product.pvp.toStringAsFixed(2)}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

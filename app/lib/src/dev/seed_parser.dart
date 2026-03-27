@@ -93,6 +93,23 @@ abstract final class SeedParser {
         );
       }
 
+      // --- Complements (optional) ---
+      final complements = <Complement>[];
+      final compList = map['complements'] as List<dynamic>? ?? [];
+      for (var i = 0; i < compList.length; i++) {
+        final compMap = compList[i] as Map<String, dynamic>;
+        complements.add(
+          Complement(
+            id: compMap['id'] as String,
+            name: compMap['name'] as String,
+            ticketName: compMap['ticketName'] as String,
+            price: (compMap['price'] as num).toDouble(),
+            categoryId: compMap['categoryId'] as String,
+            sortOrder: compMap['sortOrder'] as int? ?? i,
+          ),
+        );
+      }
+
       // --- Clients (optional) ---
       final clients = <Client>[];
       final clientList = map['clients'] as List<dynamic>? ?? [];
@@ -148,6 +165,7 @@ abstract final class SeedParser {
           businessConfig: businessConfig,
           categories: categories,
           products: products,
+          complements: complements,
           clients: clients,
         ),
       );

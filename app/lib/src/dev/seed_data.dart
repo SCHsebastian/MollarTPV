@@ -8,6 +8,7 @@ class SeedData {
     required this.businessConfig,
     this.categories = const [],
     this.products = const [],
+    this.complements = const [],
     this.clients = const [],
   });
 
@@ -15,5 +16,6 @@ class SeedData {
   final BusinessConfig businessConfig;
   final List<Category> categories;
   final List<Product> products;
+  final List<Complement> complements;
   final List<Client> clients;
 }

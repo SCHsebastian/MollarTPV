@@ -1126,6 +1126,12 @@ abstract class AppLocalizations {
   /// **'Importe con tarjeta'**
   String get paymentCardAmount;
 
+  /// No description provided for @paymentCardInstruction.
+  ///
+  /// In es, this message translates to:
+  /// **'Presenta la tarjeta al datáfono'**
+  String get paymentCardInstruction;
+
   /// No description provided for @rectificativaTitle.
   ///
   /// In es, this message translates to:
@@ -1395,6 +1401,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Debe ser mayor que 0'**
   String get validationPositiveAmount;
+
+  /// No description provided for @posComplementsBasePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio base'**
+  String get posComplementsBasePrice;
+
+  /// No description provided for @posComplementsExtrasTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total extras'**
+  String get posComplementsExtrasTotal;
+
+  /// No description provided for @posComplementsNoExtras.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin extras'**
+  String get posComplementsNoExtras;
+
+  /// No description provided for @posComplementsAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir'**
+  String get posComplementsAdd;
+
+  /// No description provided for @posAdHocTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto libre'**
+  String get posAdHocTitle;
+
+  /// No description provided for @posAdHocName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get posAdHocName;
+
+  /// No description provided for @posAdHocPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio (PVP)'**
+  String get posAdHocPrice;
+
+  /// No description provided for @posAdHocIvaType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de IVA'**
+  String get posAdHocIvaType;
+
+  /// No description provided for @catalogComplementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Complementos'**
+  String get catalogComplementsTitle;
+
+  /// No description provided for @catalogComplementsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin complementos'**
+  String get catalogComplementsEmpty;
+
+  /// No description provided for @catalogComplementAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir complemento'**
+  String get catalogComplementAdd;
+
+  /// No description provided for @catalogComplementNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo complemento'**
+  String get catalogComplementNew;
+
+  /// No description provided for @catalogComplementEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar complemento'**
+  String get catalogComplementEdit;
+
+  /// No description provided for @catalogComplementName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get catalogComplementName;
+
+  /// No description provided for @catalogComplementTicketName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre en ticket'**
+  String get catalogComplementTicketName;
+
+  /// No description provided for @catalogComplementPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio'**
+  String get catalogComplementPrice;
+
+  /// No description provided for @catalogComplementDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar complemento {name}?'**
+  String catalogComplementDeleteConfirm(String name);
 }
 
 class _AppLocalizationsDelegate

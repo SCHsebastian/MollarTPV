@@ -9,7 +9,9 @@ import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
 import 'package:mollar_tpv/src/dev/seed_service.dart';
@@ -71,6 +73,28 @@ Future<void> initDependencies({
       ),
     );
 
+  // --- Sync ---
+  sl
+    ..registerLazySingleton<DeviceRegistry>(() => DeviceRegistry())
+    ..registerLazySingleton<HubElector>(() => HubElector())
+    ..registerLazySingleton<SyncEngine>(
+      () => SyncEngine(
+        deviceId: 'D01',
+        serverFactory: () => SyncServer(
+          tableReader: (_) async => [],
+          tableWriter: (_, __) async {},
+          roleLookup: (_) async => DeviceRole.owner,
+        ),
+        clientFactory: (host, port) => SyncClient(
+          hubHost: host,
+          hubPort: port,
+          deviceId: 'D01',
+        ),
+        readAllTables: () async => {},
+        writeTable: (_, __) async {},
+      ),
+    );
+
   // --- Dev: Seed Service (dev mode only) ---
   if (config.environment == AppEnvironment.dev) {
     sl
@@ -79,6 +103,7 @@ Future<void> initDependencies({
           businessConfigRepository: sl<BusinessConfigRepository>(),
           categoryRepository: sl<CategoryRepository>(),
           productRepository: sl<ProductRepository>(),
+          complementRepository: sl<ComplementRepository>(),
           clientRepository: sl<ClientRepository>(),
         ),
       )

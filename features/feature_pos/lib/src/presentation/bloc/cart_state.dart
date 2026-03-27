@@ -8,7 +8,7 @@ part 'cart_state.freezed.dart';
 abstract class CartState with _$CartState {
   const factory CartState({
     /// All pending orders keyed by order number.
-    @Default({1: []}) Map<int, List<CartItem>> orders,
+    @Default({1: <CartItem>[]}) Map<int, List<CartItem>> orders,
 
     /// Currently active order number.
     @Default(1) int activeOrderId,
@@ -69,7 +69,7 @@ abstract class CartState with _$CartState {
     final map = <IvaType, double>{};
     for (final item in items) {
       map.update(
-        item.product.ivaType,
+        item.ivaType,
         (existing) => existing + item.taxAmount,
         ifAbsent: () => item.taxAmount,
       );

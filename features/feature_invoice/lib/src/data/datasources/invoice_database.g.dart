@@ -137,6 +137,30 @@ class $InvoicesTable extends Invoices
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -151,6 +175,8 @@ class $InvoicesTable extends Invoices
     rectifiedInvoiceId,
     correctionMethod,
     status,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -272,6 +298,21 @@ class $InvoicesTable extends Invoices
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -329,6 +370,14 @@ class $InvoicesTable extends Invoices
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -351,6 +400,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
   final String? rectifiedInvoiceId;
   final String? correctionMethod;
   final String status;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const InvoiceRecord({
     required this.id,
     required this.seriesPrefix,
@@ -364,6 +415,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     this.rectifiedInvoiceId,
     this.correctionMethod,
     required this.status,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -386,6 +439,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
       map['correction_method'] = Variable<String>(correctionMethod);
     }
     map['status'] = Variable<String>(status);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -409,6 +464,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
           ? const Value.absent()
           : Value(correctionMethod),
       status: Value(status),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -432,6 +489,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
       ),
       correctionMethod: serializer.fromJson<String?>(json['correctionMethod']),
       status: serializer.fromJson<String>(json['status']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -450,6 +509,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
       'rectifiedInvoiceId': serializer.toJson<String?>(rectifiedInvoiceId),
       'correctionMethod': serializer.toJson<String?>(correctionMethod),
       'status': serializer.toJson<String>(status),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -466,6 +527,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     Value<String?> rectifiedInvoiceId = const Value.absent(),
     Value<String?> correctionMethod = const Value.absent(),
     String? status,
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => InvoiceRecord(
     id: id ?? this.id,
     seriesPrefix: seriesPrefix ?? this.seriesPrefix,
@@ -483,6 +546,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
         ? correctionMethod.value
         : this.correctionMethod,
     status: status ?? this.status,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   InvoiceRecord copyWithCompanion(InvoicesCompanion data) {
     return InvoiceRecord(
@@ -512,6 +577,10 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
           ? data.correctionMethod.value
           : this.correctionMethod,
       status: data.status.present ? data.status.value : this.status,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -529,7 +598,9 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
           ..write('generatedAt: $generatedAt, ')
           ..write('rectifiedInvoiceId: $rectifiedInvoiceId, ')
           ..write('correctionMethod: $correctionMethod, ')
-          ..write('status: $status')
+          ..write('status: $status, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -548,6 +619,8 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
     rectifiedInvoiceId,
     correctionMethod,
     status,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -564,7 +637,9 @@ class InvoiceRecord extends DataClass implements Insertable<InvoiceRecord> {
           other.generatedAt == this.generatedAt &&
           other.rectifiedInvoiceId == this.rectifiedInvoiceId &&
           other.correctionMethod == this.correctionMethod &&
-          other.status == this.status);
+          other.status == this.status &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
@@ -580,6 +655,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
   final Value<String?> rectifiedInvoiceId;
   final Value<String?> correctionMethod;
   final Value<String> status;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const InvoicesCompanion({
     this.id = const Value.absent(),
@@ -594,6 +671,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     this.rectifiedInvoiceId = const Value.absent(),
     this.correctionMethod = const Value.absent(),
     this.status = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvoicesCompanion.insert({
@@ -609,6 +688,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     this.rectifiedInvoiceId = const Value.absent(),
     this.correctionMethod = const Value.absent(),
     required String status,
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        seriesPrefix = Value(seriesPrefix),
@@ -632,6 +713,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     Expression<String>? rectifiedInvoiceId,
     Expression<String>? correctionMethod,
     Expression<String>? status,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -648,6 +731,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
         'rectified_invoice_id': rectifiedInvoiceId,
       if (correctionMethod != null) 'correction_method': correctionMethod,
       if (status != null) 'status': status,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -665,6 +750,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     Value<String?>? rectifiedInvoiceId,
     Value<String?>? correctionMethod,
     Value<String>? status,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return InvoicesCompanion(
@@ -680,6 +767,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
       rectifiedInvoiceId: rectifiedInvoiceId ?? this.rectifiedInvoiceId,
       correctionMethod: correctionMethod ?? this.correctionMethod,
       status: status ?? this.status,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -723,6 +812,12 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -744,6 +839,8 @@ class InvoicesCompanion extends UpdateCompanion<InvoiceRecord> {
           ..write('rectifiedInvoiceId: $rectifiedInvoiceId, ')
           ..write('correctionMethod: $correctionMethod, ')
           ..write('status: $status, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -838,6 +935,41 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _parentLineIndexMeta = const VerificationMeta(
+    'parentLineIndex',
+  );
+  @override
+  late final GeneratedColumn<int> parentLineIndex = GeneratedColumn<int>(
+    'parent_line_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -847,6 +979,9 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
     unitPrice,
     ivaType,
     productId,
+    parentLineIndex,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -912,6 +1047,30 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
         productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
       );
     }
+    if (data.containsKey('parent_line_index')) {
+      context.handle(
+        _parentLineIndexMeta,
+        parentLineIndex.isAcceptableOrUnknown(
+          data['parent_line_index']!,
+          _parentLineIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -949,6 +1108,18 @@ class $InvoiceLineItemsTable extends InvoiceLineItems
         DriftSqlType.string,
         data['${effectivePrefix}product_id'],
       ),
+      parentLineIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}parent_line_index'],
+      ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -966,6 +1137,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
   final double unitPrice;
   final String ivaType;
   final String? productId;
+  final int? parentLineIndex;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const LineItemRecord({
     required this.id,
     required this.invoiceId,
@@ -974,6 +1148,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     required this.unitPrice,
     required this.ivaType,
     this.productId,
+    this.parentLineIndex,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -987,6 +1164,11 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     if (!nullToAbsent || productId != null) {
       map['product_id'] = Variable<String>(productId);
     }
+    if (!nullToAbsent || parentLineIndex != null) {
+      map['parent_line_index'] = Variable<int>(parentLineIndex);
+    }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -1001,6 +1183,11 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       productId: productId == null && nullToAbsent
           ? const Value.absent()
           : Value(productId),
+      parentLineIndex: parentLineIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parentLineIndex),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -1017,6 +1204,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       unitPrice: serializer.fromJson<double>(json['unitPrice']),
       ivaType: serializer.fromJson<String>(json['ivaType']),
       productId: serializer.fromJson<String?>(json['productId']),
+      parentLineIndex: serializer.fromJson<int?>(json['parentLineIndex']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -1030,6 +1220,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       'unitPrice': serializer.toJson<double>(unitPrice),
       'ivaType': serializer.toJson<String>(ivaType),
       'productId': serializer.toJson<String?>(productId),
+      'parentLineIndex': serializer.toJson<int?>(parentLineIndex),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -1041,6 +1234,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     double? unitPrice,
     String? ivaType,
     Value<String?> productId = const Value.absent(),
+    Value<int?> parentLineIndex = const Value.absent(),
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => LineItemRecord(
     id: id ?? this.id,
     invoiceId: invoiceId ?? this.invoiceId,
@@ -1049,6 +1245,11 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     unitPrice: unitPrice ?? this.unitPrice,
     ivaType: ivaType ?? this.ivaType,
     productId: productId.present ? productId.value : this.productId,
+    parentLineIndex: parentLineIndex.present
+        ? parentLineIndex.value
+        : this.parentLineIndex,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   LineItemRecord copyWithCompanion(InvoiceLineItemsCompanion data) {
     return LineItemRecord(
@@ -1061,6 +1262,13 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       ivaType: data.ivaType.present ? data.ivaType.value : this.ivaType,
       productId: data.productId.present ? data.productId.value : this.productId,
+      parentLineIndex: data.parentLineIndex.present
+          ? data.parentLineIndex.value
+          : this.parentLineIndex,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -1073,7 +1281,10 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('ivaType: $ivaType, ')
-          ..write('productId: $productId')
+          ..write('productId: $productId, ')
+          ..write('parentLineIndex: $parentLineIndex, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -1087,6 +1298,9 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
     unitPrice,
     ivaType,
     productId,
+    parentLineIndex,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -1098,7 +1312,10 @@ class LineItemRecord extends DataClass implements Insertable<LineItemRecord> {
           other.quantity == this.quantity &&
           other.unitPrice == this.unitPrice &&
           other.ivaType == this.ivaType &&
-          other.productId == this.productId);
+          other.productId == this.productId &&
+          other.parentLineIndex == this.parentLineIndex &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
@@ -1109,6 +1326,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
   final Value<double> unitPrice;
   final Value<String> ivaType;
   final Value<String?> productId;
+  final Value<int?> parentLineIndex;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   const InvoiceLineItemsCompanion({
     this.id = const Value.absent(),
     this.invoiceId = const Value.absent(),
@@ -1117,6 +1337,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     this.unitPrice = const Value.absent(),
     this.ivaType = const Value.absent(),
     this.productId = const Value.absent(),
+    this.parentLineIndex = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   });
   InvoiceLineItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -1126,6 +1349,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     required double unitPrice,
     required String ivaType,
     this.productId = const Value.absent(),
+    this.parentLineIndex = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
        description = Value(description),
        quantity = Value(quantity),
@@ -1139,6 +1365,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     Expression<double>? unitPrice,
     Expression<String>? ivaType,
     Expression<String>? productId,
+    Expression<int>? parentLineIndex,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1148,6 +1377,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       if (unitPrice != null) 'unit_price': unitPrice,
       if (ivaType != null) 'iva_type': ivaType,
       if (productId != null) 'product_id': productId,
+      if (parentLineIndex != null) 'parent_line_index': parentLineIndex,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
     });
   }
 
@@ -1159,6 +1391,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     Value<double>? unitPrice,
     Value<String>? ivaType,
     Value<String?>? productId,
+    Value<int?>? parentLineIndex,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
   }) {
     return InvoiceLineItemsCompanion(
       id: id ?? this.id,
@@ -1168,6 +1403,9 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
       unitPrice: unitPrice ?? this.unitPrice,
       ivaType: ivaType ?? this.ivaType,
       productId: productId ?? this.productId,
+      parentLineIndex: parentLineIndex ?? this.parentLineIndex,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
     );
   }
 
@@ -1195,6 +1433,15 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
     if (productId.present) {
       map['product_id'] = Variable<String>(productId.value);
     }
+    if (parentLineIndex.present) {
+      map['parent_line_index'] = Variable<int>(parentLineIndex.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     return map;
   }
 
@@ -1207,7 +1454,10 @@ class InvoiceLineItemsCompanion extends UpdateCompanion<LineItemRecord> {
           ..write('quantity: $quantity, ')
           ..write('unitPrice: $unitPrice, ')
           ..write('ivaType: $ivaType, ')
-          ..write('productId: $productId')
+          ..write('productId: $productId, ')
+          ..write('parentLineIndex: $parentLineIndex, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -1290,6 +1540,30 @@ class $InvoiceTaxBreakdownsTable extends InvoiceTaxBreakdowns
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1298,6 +1572,8 @@ class $InvoiceTaxBreakdownsTable extends InvoiceTaxBreakdowns
     tipoImpositivo,
     baseImponible,
     cuotaIva,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1360,6 +1636,21 @@ class $InvoiceTaxBreakdownsTable extends InvoiceTaxBreakdowns
     } else if (isInserting) {
       context.missing(_cuotaIvaMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1393,6 +1684,14 @@ class $InvoiceTaxBreakdownsTable extends InvoiceTaxBreakdowns
         DriftSqlType.double,
         data['${effectivePrefix}cuota_iva'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -1410,6 +1709,8 @@ class TaxBreakdownRecord extends DataClass
   final double tipoImpositivo;
   final double baseImponible;
   final double cuotaIva;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const TaxBreakdownRecord({
     required this.id,
     required this.invoiceId,
@@ -1417,6 +1718,8 @@ class TaxBreakdownRecord extends DataClass
     required this.tipoImpositivo,
     required this.baseImponible,
     required this.cuotaIva,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1427,6 +1730,8 @@ class TaxBreakdownRecord extends DataClass
     map['tipo_impositivo'] = Variable<double>(tipoImpositivo);
     map['base_imponible'] = Variable<double>(baseImponible);
     map['cuota_iva'] = Variable<double>(cuotaIva);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -1438,6 +1743,8 @@ class TaxBreakdownRecord extends DataClass
       tipoImpositivo: Value(tipoImpositivo),
       baseImponible: Value(baseImponible),
       cuotaIva: Value(cuotaIva),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -1453,6 +1760,8 @@ class TaxBreakdownRecord extends DataClass
       tipoImpositivo: serializer.fromJson<double>(json['tipoImpositivo']),
       baseImponible: serializer.fromJson<double>(json['baseImponible']),
       cuotaIva: serializer.fromJson<double>(json['cuotaIva']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -1465,6 +1774,8 @@ class TaxBreakdownRecord extends DataClass
       'tipoImpositivo': serializer.toJson<double>(tipoImpositivo),
       'baseImponible': serializer.toJson<double>(baseImponible),
       'cuotaIva': serializer.toJson<double>(cuotaIva),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -1475,6 +1786,8 @@ class TaxBreakdownRecord extends DataClass
     double? tipoImpositivo,
     double? baseImponible,
     double? cuotaIva,
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => TaxBreakdownRecord(
     id: id ?? this.id,
     invoiceId: invoiceId ?? this.invoiceId,
@@ -1482,6 +1795,8 @@ class TaxBreakdownRecord extends DataClass
     tipoImpositivo: tipoImpositivo ?? this.tipoImpositivo,
     baseImponible: baseImponible ?? this.baseImponible,
     cuotaIva: cuotaIva ?? this.cuotaIva,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   TaxBreakdownRecord copyWithCompanion(InvoiceTaxBreakdownsCompanion data) {
     return TaxBreakdownRecord(
@@ -1495,6 +1810,10 @@ class TaxBreakdownRecord extends DataClass
           ? data.baseImponible.value
           : this.baseImponible,
       cuotaIva: data.cuotaIva.present ? data.cuotaIva.value : this.cuotaIva,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -1506,7 +1825,9 @@ class TaxBreakdownRecord extends DataClass
           ..write('ivaType: $ivaType, ')
           ..write('tipoImpositivo: $tipoImpositivo, ')
           ..write('baseImponible: $baseImponible, ')
-          ..write('cuotaIva: $cuotaIva')
+          ..write('cuotaIva: $cuotaIva, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -1519,6 +1840,8 @@ class TaxBreakdownRecord extends DataClass
     tipoImpositivo,
     baseImponible,
     cuotaIva,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -1529,7 +1852,9 @@ class TaxBreakdownRecord extends DataClass
           other.ivaType == this.ivaType &&
           other.tipoImpositivo == this.tipoImpositivo &&
           other.baseImponible == this.baseImponible &&
-          other.cuotaIva == this.cuotaIva);
+          other.cuotaIva == this.cuotaIva &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoiceTaxBreakdownsCompanion
@@ -1540,6 +1865,8 @@ class InvoiceTaxBreakdownsCompanion
   final Value<double> tipoImpositivo;
   final Value<double> baseImponible;
   final Value<double> cuotaIva;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   const InvoiceTaxBreakdownsCompanion({
     this.id = const Value.absent(),
     this.invoiceId = const Value.absent(),
@@ -1547,6 +1874,8 @@ class InvoiceTaxBreakdownsCompanion
     this.tipoImpositivo = const Value.absent(),
     this.baseImponible = const Value.absent(),
     this.cuotaIva = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   });
   InvoiceTaxBreakdownsCompanion.insert({
     this.id = const Value.absent(),
@@ -1555,6 +1884,8 @@ class InvoiceTaxBreakdownsCompanion
     required double tipoImpositivo,
     required double baseImponible,
     required double cuotaIva,
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
        ivaType = Value(ivaType),
        tipoImpositivo = Value(tipoImpositivo),
@@ -1567,6 +1898,8 @@ class InvoiceTaxBreakdownsCompanion
     Expression<double>? tipoImpositivo,
     Expression<double>? baseImponible,
     Expression<double>? cuotaIva,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1575,6 +1908,8 @@ class InvoiceTaxBreakdownsCompanion
       if (tipoImpositivo != null) 'tipo_impositivo': tipoImpositivo,
       if (baseImponible != null) 'base_imponible': baseImponible,
       if (cuotaIva != null) 'cuota_iva': cuotaIva,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
     });
   }
 
@@ -1585,6 +1920,8 @@ class InvoiceTaxBreakdownsCompanion
     Value<double>? tipoImpositivo,
     Value<double>? baseImponible,
     Value<double>? cuotaIva,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
   }) {
     return InvoiceTaxBreakdownsCompanion(
       id: id ?? this.id,
@@ -1593,6 +1930,8 @@ class InvoiceTaxBreakdownsCompanion
       tipoImpositivo: tipoImpositivo ?? this.tipoImpositivo,
       baseImponible: baseImponible ?? this.baseImponible,
       cuotaIva: cuotaIva ?? this.cuotaIva,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
     );
   }
 
@@ -1617,6 +1956,12 @@ class InvoiceTaxBreakdownsCompanion
     if (cuotaIva.present) {
       map['cuota_iva'] = Variable<double>(cuotaIva.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     return map;
   }
 
@@ -1628,7 +1973,9 @@ class InvoiceTaxBreakdownsCompanion
           ..write('ivaType: $ivaType, ')
           ..write('tipoImpositivo: $tipoImpositivo, ')
           ..write('baseImponible: $baseImponible, ')
-          ..write('cuotaIva: $cuotaIva')
+          ..write('cuotaIva: $cuotaIva, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -1662,8 +2009,37 @@ class $InvoiceCountersTable extends InvoiceCounters
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [seriesPrefix, lastNumber];
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    seriesPrefix,
+    lastNumber,
+    updatedAt,
+    deviceOrigin,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1695,6 +2071,21 @@ class $InvoiceCountersTable extends InvoiceCounters
     } else if (isInserting) {
       context.missing(_lastNumberMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1712,6 +2103,14 @@ class $InvoiceCountersTable extends InvoiceCounters
         DriftSqlType.int,
         data['${effectivePrefix}last_number'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -1725,15 +2124,21 @@ class InvoiceCounterRecord extends DataClass
     implements Insertable<InvoiceCounterRecord> {
   final String seriesPrefix;
   final int lastNumber;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const InvoiceCounterRecord({
     required this.seriesPrefix,
     required this.lastNumber,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['series_prefix'] = Variable<String>(seriesPrefix);
     map['last_number'] = Variable<int>(lastNumber);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -1741,6 +2146,8 @@ class InvoiceCounterRecord extends DataClass
     return InvoiceCountersCompanion(
       seriesPrefix: Value(seriesPrefix),
       lastNumber: Value(lastNumber),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -1752,6 +2159,8 @@ class InvoiceCounterRecord extends DataClass
     return InvoiceCounterRecord(
       seriesPrefix: serializer.fromJson<String>(json['seriesPrefix']),
       lastNumber: serializer.fromJson<int>(json['lastNumber']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -1760,14 +2169,22 @@ class InvoiceCounterRecord extends DataClass
     return <String, dynamic>{
       'seriesPrefix': serializer.toJson<String>(seriesPrefix),
       'lastNumber': serializer.toJson<int>(lastNumber),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
-  InvoiceCounterRecord copyWith({String? seriesPrefix, int? lastNumber}) =>
-      InvoiceCounterRecord(
-        seriesPrefix: seriesPrefix ?? this.seriesPrefix,
-        lastNumber: lastNumber ?? this.lastNumber,
-      );
+  InvoiceCounterRecord copyWith({
+    String? seriesPrefix,
+    int? lastNumber,
+    DateTime? updatedAt,
+    String? deviceOrigin,
+  }) => InvoiceCounterRecord(
+    seriesPrefix: seriesPrefix ?? this.seriesPrefix,
+    lastNumber: lastNumber ?? this.lastNumber,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
+  );
   InvoiceCounterRecord copyWithCompanion(InvoiceCountersCompanion data) {
     return InvoiceCounterRecord(
       seriesPrefix: data.seriesPrefix.present
@@ -1776,6 +2193,10 @@ class InvoiceCounterRecord extends DataClass
       lastNumber: data.lastNumber.present
           ? data.lastNumber.value
           : this.lastNumber,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -1783,44 +2204,59 @@ class InvoiceCounterRecord extends DataClass
   String toString() {
     return (StringBuffer('InvoiceCounterRecord(')
           ..write('seriesPrefix: $seriesPrefix, ')
-          ..write('lastNumber: $lastNumber')
+          ..write('lastNumber: $lastNumber, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(seriesPrefix, lastNumber);
+  int get hashCode =>
+      Object.hash(seriesPrefix, lastNumber, updatedAt, deviceOrigin);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is InvoiceCounterRecord &&
           other.seriesPrefix == this.seriesPrefix &&
-          other.lastNumber == this.lastNumber);
+          other.lastNumber == this.lastNumber &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
   final Value<String> seriesPrefix;
   final Value<int> lastNumber;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const InvoiceCountersCompanion({
     this.seriesPrefix = const Value.absent(),
     this.lastNumber = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvoiceCountersCompanion.insert({
     required String seriesPrefix,
     required int lastNumber,
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : seriesPrefix = Value(seriesPrefix),
        lastNumber = Value(lastNumber);
   static Insertable<InvoiceCounterRecord> custom({
     Expression<String>? seriesPrefix,
     Expression<int>? lastNumber,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (seriesPrefix != null) 'series_prefix': seriesPrefix,
       if (lastNumber != null) 'last_number': lastNumber,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1828,11 +2264,15 @@ class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
   InvoiceCountersCompanion copyWith({
     Value<String>? seriesPrefix,
     Value<int>? lastNumber,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return InvoiceCountersCompanion(
       seriesPrefix: seriesPrefix ?? this.seriesPrefix,
       lastNumber: lastNumber ?? this.lastNumber,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1846,6 +2286,12 @@ class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
     if (lastNumber.present) {
       map['last_number'] = Variable<int>(lastNumber.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1857,6 +2303,8 @@ class InvoiceCountersCompanion extends UpdateCompanion<InvoiceCounterRecord> {
     return (StringBuffer('InvoiceCountersCompanion(')
           ..write('seriesPrefix: $seriesPrefix, ')
           ..write('lastNumber: $lastNumber, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1970,6 +2418,30 @@ class $InvoiceHashesTable extends InvoiceHashes
     requiredDuringInsert: false,
     defaultValue: const Constant('alta'),
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     invoiceId,
@@ -1981,6 +2453,8 @@ class $InvoiceHashesTable extends InvoiceHashes
     currentHash,
     computedAt,
     recordType,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2077,6 +2551,21 @@ class $InvoiceHashesTable extends InvoiceHashes
         recordType.isAcceptableOrUnknown(data['record_type']!, _recordTypeMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2122,6 +2611,14 @@ class $InvoiceHashesTable extends InvoiceHashes
         DriftSqlType.string,
         data['${effectivePrefix}record_type'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -2142,6 +2639,8 @@ class InvoiceHashRecord extends DataClass
   final String currentHash;
   final DateTime computedAt;
   final String recordType;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const InvoiceHashRecord({
     required this.invoiceId,
     required this.seriesPrefix,
@@ -2152,6 +2651,8 @@ class InvoiceHashRecord extends DataClass
     required this.currentHash,
     required this.computedAt,
     required this.recordType,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2167,6 +2668,8 @@ class InvoiceHashRecord extends DataClass
     map['current_hash'] = Variable<String>(currentHash);
     map['computed_at'] = Variable<DateTime>(computedAt);
     map['record_type'] = Variable<String>(recordType);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -2183,6 +2686,8 @@ class InvoiceHashRecord extends DataClass
       currentHash: Value(currentHash),
       computedAt: Value(computedAt),
       recordType: Value(recordType),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -2201,6 +2706,8 @@ class InvoiceHashRecord extends DataClass
       currentHash: serializer.fromJson<String>(json['currentHash']),
       computedAt: serializer.fromJson<DateTime>(json['computedAt']),
       recordType: serializer.fromJson<String>(json['recordType']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -2216,6 +2723,8 @@ class InvoiceHashRecord extends DataClass
       'currentHash': serializer.toJson<String>(currentHash),
       'computedAt': serializer.toJson<DateTime>(computedAt),
       'recordType': serializer.toJson<String>(recordType),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -2229,6 +2738,8 @@ class InvoiceHashRecord extends DataClass
     String? currentHash,
     DateTime? computedAt,
     String? recordType,
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => InvoiceHashRecord(
     invoiceId: invoiceId ?? this.invoiceId,
     seriesPrefix: seriesPrefix ?? this.seriesPrefix,
@@ -2239,6 +2750,8 @@ class InvoiceHashRecord extends DataClass
     currentHash: currentHash ?? this.currentHash,
     computedAt: computedAt ?? this.computedAt,
     recordType: recordType ?? this.recordType,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   InvoiceHashRecord copyWithCompanion(InvoiceHashesCompanion data) {
     return InvoiceHashRecord(
@@ -2265,6 +2778,10 @@ class InvoiceHashRecord extends DataClass
       recordType: data.recordType.present
           ? data.recordType.value
           : this.recordType,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -2279,7 +2796,9 @@ class InvoiceHashRecord extends DataClass
           ..write('previousHash: $previousHash, ')
           ..write('currentHash: $currentHash, ')
           ..write('computedAt: $computedAt, ')
-          ..write('recordType: $recordType')
+          ..write('recordType: $recordType, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -2295,6 +2814,8 @@ class InvoiceHashRecord extends DataClass
     currentHash,
     computedAt,
     recordType,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -2308,7 +2829,9 @@ class InvoiceHashRecord extends DataClass
           other.previousHash == this.previousHash &&
           other.currentHash == this.currentHash &&
           other.computedAt == this.computedAt &&
-          other.recordType == this.recordType);
+          other.recordType == this.recordType &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
@@ -2321,6 +2844,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
   final Value<String> currentHash;
   final Value<DateTime> computedAt;
   final Value<String> recordType;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const InvoiceHashesCompanion({
     this.invoiceId = const Value.absent(),
@@ -2332,6 +2857,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
     this.currentHash = const Value.absent(),
     this.computedAt = const Value.absent(),
     this.recordType = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   InvoiceHashesCompanion.insert({
@@ -2344,6 +2871,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
     required String currentHash,
     required DateTime computedAt,
     this.recordType = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
        seriesPrefix = Value(seriesPrefix),
@@ -2362,6 +2891,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
     Expression<String>? currentHash,
     Expression<DateTime>? computedAt,
     Expression<String>? recordType,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2374,6 +2905,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
       if (currentHash != null) 'current_hash': currentHash,
       if (computedAt != null) 'computed_at': computedAt,
       if (recordType != null) 'record_type': recordType,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2388,6 +2921,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
     Value<String>? currentHash,
     Value<DateTime>? computedAt,
     Value<String>? recordType,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return InvoiceHashesCompanion(
@@ -2400,6 +2935,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
       currentHash: currentHash ?? this.currentHash,
       computedAt: computedAt ?? this.computedAt,
       recordType: recordType ?? this.recordType,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2434,6 +2971,12 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
     if (recordType.present) {
       map['record_type'] = Variable<String>(recordType.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2452,6 +2995,8 @@ class InvoiceHashesCompanion extends UpdateCompanion<InvoiceHashRecord> {
           ..write('currentHash: $currentHash, ')
           ..write('computedAt: $computedAt, ')
           ..write('recordType: $recordType, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2509,8 +3054,39 @@ class $InvoicePaymentsTable extends InvoicePayments
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, invoiceId, method, amount];
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    invoiceId,
+    method,
+    amount,
+    updatedAt,
+    deviceOrigin,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2550,6 +3126,21 @@ class $InvoicePaymentsTable extends InvoicePayments
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2575,6 +3166,14 @@ class $InvoicePaymentsTable extends InvoicePayments
         DriftSqlType.double,
         data['${effectivePrefix}amount'],
       )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -2589,11 +3188,15 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
   final String invoiceId;
   final String method;
   final double amount;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const PaymentRecord({
     required this.id,
     required this.invoiceId,
     required this.method,
     required this.amount,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2602,6 +3205,8 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
     map['invoice_id'] = Variable<String>(invoiceId);
     map['method'] = Variable<String>(method);
     map['amount'] = Variable<double>(amount);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -2611,6 +3216,8 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
       invoiceId: Value(invoiceId),
       method: Value(method),
       amount: Value(amount),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -2624,6 +3231,8 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
       invoiceId: serializer.fromJson<String>(json['invoiceId']),
       method: serializer.fromJson<String>(json['method']),
       amount: serializer.fromJson<double>(json['amount']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -2634,6 +3243,8 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
       'invoiceId': serializer.toJson<String>(invoiceId),
       'method': serializer.toJson<String>(method),
       'amount': serializer.toJson<double>(amount),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -2642,11 +3253,15 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
     String? invoiceId,
     String? method,
     double? amount,
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => PaymentRecord(
     id: id ?? this.id,
     invoiceId: invoiceId ?? this.invoiceId,
     method: method ?? this.method,
     amount: amount ?? this.amount,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   PaymentRecord copyWithCompanion(InvoicePaymentsCompanion data) {
     return PaymentRecord(
@@ -2654,6 +3269,10 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
       invoiceId: data.invoiceId.present ? data.invoiceId.value : this.invoiceId,
       method: data.method.present ? data.method.value : this.method,
       amount: data.amount.present ? data.amount.value : this.amount,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -2663,13 +3282,16 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
           ..write('id: $id, ')
           ..write('invoiceId: $invoiceId, ')
           ..write('method: $method, ')
-          ..write('amount: $amount')
+          ..write('amount: $amount, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, invoiceId, method, amount);
+  int get hashCode =>
+      Object.hash(id, invoiceId, method, amount, updatedAt, deviceOrigin);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2677,7 +3299,9 @@ class PaymentRecord extends DataClass implements Insertable<PaymentRecord> {
           other.id == this.id &&
           other.invoiceId == this.invoiceId &&
           other.method == this.method &&
-          other.amount == this.amount);
+          other.amount == this.amount &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
@@ -2685,17 +3309,23 @@ class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
   final Value<String> invoiceId;
   final Value<String> method;
   final Value<double> amount;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   const InvoicePaymentsCompanion({
     this.id = const Value.absent(),
     this.invoiceId = const Value.absent(),
     this.method = const Value.absent(),
     this.amount = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   });
   InvoicePaymentsCompanion.insert({
     this.id = const Value.absent(),
     required String invoiceId,
     required String method,
     required double amount,
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
   }) : invoiceId = Value(invoiceId),
        method = Value(method),
        amount = Value(amount);
@@ -2704,12 +3334,16 @@ class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
     Expression<String>? invoiceId,
     Expression<String>? method,
     Expression<double>? amount,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (invoiceId != null) 'invoice_id': invoiceId,
       if (method != null) 'method': method,
       if (amount != null) 'amount': amount,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
     });
   }
 
@@ -2718,12 +3352,16 @@ class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
     Value<String>? invoiceId,
     Value<String>? method,
     Value<double>? amount,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
   }) {
     return InvoicePaymentsCompanion(
       id: id ?? this.id,
       invoiceId: invoiceId ?? this.invoiceId,
       method: method ?? this.method,
       amount: amount ?? this.amount,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
     );
   }
 
@@ -2742,6 +3380,12 @@ class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
     if (amount.present) {
       map['amount'] = Variable<double>(amount.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     return map;
   }
 
@@ -2751,7 +3395,584 @@ class InvoicePaymentsCompanion extends UpdateCompanion<PaymentRecord> {
           ..write('id: $id, ')
           ..write('invoiceId: $invoiceId, ')
           ..write('method: $method, ')
-          ..write('amount: $amount')
+          ..write('amount: $amount, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PendingSubmissionsTable extends PendingSubmissions
+    with TableInfo<$PendingSubmissionsTable, PendingSubmissionRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingSubmissionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _invoiceIdMeta = const VerificationMeta(
+    'invoiceId',
+  );
+  @override
+  late final GeneratedColumn<String> invoiceId = GeneratedColumn<String>(
+    'invoice_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES invoices (id)',
+    ),
+  );
+  static const VerificationMeta _xmlContentMeta = const VerificationMeta(
+    'xmlContent',
+  );
+  @override
+  late final GeneratedColumn<String> xmlContent = GeneratedColumn<String>(
+    'xml_content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pending'),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastAttemptAtMeta = const VerificationMeta(
+    'lastAttemptAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastAttemptAt =
+      GeneratedColumn<DateTime>(
+        'last_attempt_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _aeatCsvMeta = const VerificationMeta(
+    'aeatCsv',
+  );
+  @override
+  late final GeneratedColumn<String> aeatCsv = GeneratedColumn<String>(
+    'aeat_csv',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _errorCodeMeta = const VerificationMeta(
+    'errorCode',
+  );
+  @override
+  late final GeneratedColumn<String> errorCode = GeneratedColumn<String>(
+    'error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    invoiceId,
+    xmlContent,
+    status,
+    attempts,
+    lastAttemptAt,
+    aeatCsv,
+    errorCode,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_submissions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingSubmissionRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('invoice_id')) {
+      context.handle(
+        _invoiceIdMeta,
+        invoiceId.isAcceptableOrUnknown(data['invoice_id']!, _invoiceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_invoiceIdMeta);
+    }
+    if (data.containsKey('xml_content')) {
+      context.handle(
+        _xmlContentMeta,
+        xmlContent.isAcceptableOrUnknown(data['xml_content']!, _xmlContentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_xmlContentMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    if (data.containsKey('last_attempt_at')) {
+      context.handle(
+        _lastAttemptAtMeta,
+        lastAttemptAt.isAcceptableOrUnknown(
+          data['last_attempt_at']!,
+          _lastAttemptAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('aeat_csv')) {
+      context.handle(
+        _aeatCsvMeta,
+        aeatCsv.isAcceptableOrUnknown(data['aeat_csv']!, _aeatCsvMeta),
+      );
+    }
+    if (data.containsKey('error_code')) {
+      context.handle(
+        _errorCodeMeta,
+        errorCode.isAcceptableOrUnknown(data['error_code']!, _errorCodeMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingSubmissionRecord map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingSubmissionRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      invoiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}invoice_id'],
+      )!,
+      xmlContent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}xml_content'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+      lastAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_attempt_at'],
+      ),
+      aeatCsv: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aeat_csv'],
+      ),
+      errorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_code'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingSubmissionsTable createAlias(String alias) {
+    return $PendingSubmissionsTable(attachedDatabase, alias);
+  }
+}
+
+class PendingSubmissionRecord extends DataClass
+    implements Insertable<PendingSubmissionRecord> {
+  final String id;
+  final String invoiceId;
+  final String xmlContent;
+  final String status;
+  final int attempts;
+  final DateTime? lastAttemptAt;
+  final String? aeatCsv;
+  final String? errorCode;
+  final DateTime createdAt;
+  const PendingSubmissionRecord({
+    required this.id,
+    required this.invoiceId,
+    required this.xmlContent,
+    required this.status,
+    required this.attempts,
+    this.lastAttemptAt,
+    this.aeatCsv,
+    this.errorCode,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['invoice_id'] = Variable<String>(invoiceId);
+    map['xml_content'] = Variable<String>(xmlContent);
+    map['status'] = Variable<String>(status);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || lastAttemptAt != null) {
+      map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt);
+    }
+    if (!nullToAbsent || aeatCsv != null) {
+      map['aeat_csv'] = Variable<String>(aeatCsv);
+    }
+    if (!nullToAbsent || errorCode != null) {
+      map['error_code'] = Variable<String>(errorCode);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PendingSubmissionsCompanion toCompanion(bool nullToAbsent) {
+    return PendingSubmissionsCompanion(
+      id: Value(id),
+      invoiceId: Value(invoiceId),
+      xmlContent: Value(xmlContent),
+      status: Value(status),
+      attempts: Value(attempts),
+      lastAttemptAt: lastAttemptAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastAttemptAt),
+      aeatCsv: aeatCsv == null && nullToAbsent
+          ? const Value.absent()
+          : Value(aeatCsv),
+      errorCode: errorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorCode),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PendingSubmissionRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingSubmissionRecord(
+      id: serializer.fromJson<String>(json['id']),
+      invoiceId: serializer.fromJson<String>(json['invoiceId']),
+      xmlContent: serializer.fromJson<String>(json['xmlContent']),
+      status: serializer.fromJson<String>(json['status']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      lastAttemptAt: serializer.fromJson<DateTime?>(json['lastAttemptAt']),
+      aeatCsv: serializer.fromJson<String?>(json['aeatCsv']),
+      errorCode: serializer.fromJson<String?>(json['errorCode']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'invoiceId': serializer.toJson<String>(invoiceId),
+      'xmlContent': serializer.toJson<String>(xmlContent),
+      'status': serializer.toJson<String>(status),
+      'attempts': serializer.toJson<int>(attempts),
+      'lastAttemptAt': serializer.toJson<DateTime?>(lastAttemptAt),
+      'aeatCsv': serializer.toJson<String?>(aeatCsv),
+      'errorCode': serializer.toJson<String?>(errorCode),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PendingSubmissionRecord copyWith({
+    String? id,
+    String? invoiceId,
+    String? xmlContent,
+    String? status,
+    int? attempts,
+    Value<DateTime?> lastAttemptAt = const Value.absent(),
+    Value<String?> aeatCsv = const Value.absent(),
+    Value<String?> errorCode = const Value.absent(),
+    DateTime? createdAt,
+  }) => PendingSubmissionRecord(
+    id: id ?? this.id,
+    invoiceId: invoiceId ?? this.invoiceId,
+    xmlContent: xmlContent ?? this.xmlContent,
+    status: status ?? this.status,
+    attempts: attempts ?? this.attempts,
+    lastAttemptAt: lastAttemptAt.present
+        ? lastAttemptAt.value
+        : this.lastAttemptAt,
+    aeatCsv: aeatCsv.present ? aeatCsv.value : this.aeatCsv,
+    errorCode: errorCode.present ? errorCode.value : this.errorCode,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PendingSubmissionRecord copyWithCompanion(PendingSubmissionsCompanion data) {
+    return PendingSubmissionRecord(
+      id: data.id.present ? data.id.value : this.id,
+      invoiceId: data.invoiceId.present ? data.invoiceId.value : this.invoiceId,
+      xmlContent: data.xmlContent.present
+          ? data.xmlContent.value
+          : this.xmlContent,
+      status: data.status.present ? data.status.value : this.status,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      lastAttemptAt: data.lastAttemptAt.present
+          ? data.lastAttemptAt.value
+          : this.lastAttemptAt,
+      aeatCsv: data.aeatCsv.present ? data.aeatCsv.value : this.aeatCsv,
+      errorCode: data.errorCode.present ? data.errorCode.value : this.errorCode,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingSubmissionRecord(')
+          ..write('id: $id, ')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('xmlContent: $xmlContent, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastAttemptAt: $lastAttemptAt, ')
+          ..write('aeatCsv: $aeatCsv, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    invoiceId,
+    xmlContent,
+    status,
+    attempts,
+    lastAttemptAt,
+    aeatCsv,
+    errorCode,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingSubmissionRecord &&
+          other.id == this.id &&
+          other.invoiceId == this.invoiceId &&
+          other.xmlContent == this.xmlContent &&
+          other.status == this.status &&
+          other.attempts == this.attempts &&
+          other.lastAttemptAt == this.lastAttemptAt &&
+          other.aeatCsv == this.aeatCsv &&
+          other.errorCode == this.errorCode &&
+          other.createdAt == this.createdAt);
+}
+
+class PendingSubmissionsCompanion
+    extends UpdateCompanion<PendingSubmissionRecord> {
+  final Value<String> id;
+  final Value<String> invoiceId;
+  final Value<String> xmlContent;
+  final Value<String> status;
+  final Value<int> attempts;
+  final Value<DateTime?> lastAttemptAt;
+  final Value<String?> aeatCsv;
+  final Value<String?> errorCode;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PendingSubmissionsCompanion({
+    this.id = const Value.absent(),
+    this.invoiceId = const Value.absent(),
+    this.xmlContent = const Value.absent(),
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.lastAttemptAt = const Value.absent(),
+    this.aeatCsv = const Value.absent(),
+    this.errorCode = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingSubmissionsCompanion.insert({
+    required String id,
+    required String invoiceId,
+    required String xmlContent,
+    this.status = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.lastAttemptAt = const Value.absent(),
+    this.aeatCsv = const Value.absent(),
+    this.errorCode = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       invoiceId = Value(invoiceId),
+       xmlContent = Value(xmlContent),
+       createdAt = Value(createdAt);
+  static Insertable<PendingSubmissionRecord> custom({
+    Expression<String>? id,
+    Expression<String>? invoiceId,
+    Expression<String>? xmlContent,
+    Expression<String>? status,
+    Expression<int>? attempts,
+    Expression<DateTime>? lastAttemptAt,
+    Expression<String>? aeatCsv,
+    Expression<String>? errorCode,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (invoiceId != null) 'invoice_id': invoiceId,
+      if (xmlContent != null) 'xml_content': xmlContent,
+      if (status != null) 'status': status,
+      if (attempts != null) 'attempts': attempts,
+      if (lastAttemptAt != null) 'last_attempt_at': lastAttemptAt,
+      if (aeatCsv != null) 'aeat_csv': aeatCsv,
+      if (errorCode != null) 'error_code': errorCode,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingSubmissionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? invoiceId,
+    Value<String>? xmlContent,
+    Value<String>? status,
+    Value<int>? attempts,
+    Value<DateTime?>? lastAttemptAt,
+    Value<String?>? aeatCsv,
+    Value<String?>? errorCode,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PendingSubmissionsCompanion(
+      id: id ?? this.id,
+      invoiceId: invoiceId ?? this.invoiceId,
+      xmlContent: xmlContent ?? this.xmlContent,
+      status: status ?? this.status,
+      attempts: attempts ?? this.attempts,
+      lastAttemptAt: lastAttemptAt ?? this.lastAttemptAt,
+      aeatCsv: aeatCsv ?? this.aeatCsv,
+      errorCode: errorCode ?? this.errorCode,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (invoiceId.present) {
+      map['invoice_id'] = Variable<String>(invoiceId.value);
+    }
+    if (xmlContent.present) {
+      map['xml_content'] = Variable<String>(xmlContent.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (lastAttemptAt.present) {
+      map['last_attempt_at'] = Variable<DateTime>(lastAttemptAt.value);
+    }
+    if (aeatCsv.present) {
+      map['aeat_csv'] = Variable<String>(aeatCsv.value);
+    }
+    if (errorCode.present) {
+      map['error_code'] = Variable<String>(errorCode.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingSubmissionsCompanion(')
+          ..write('id: $id, ')
+          ..write('invoiceId: $invoiceId, ')
+          ..write('xmlContent: $xmlContent, ')
+          ..write('status: $status, ')
+          ..write('attempts: $attempts, ')
+          ..write('lastAttemptAt: $lastAttemptAt, ')
+          ..write('aeatCsv: $aeatCsv, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -2772,6 +3993,8 @@ abstract class _$InvoiceDatabase extends GeneratedDatabase {
   late final $InvoicePaymentsTable invoicePayments = $InvoicePaymentsTable(
     this,
   );
+  late final $PendingSubmissionsTable pendingSubmissions =
+      $PendingSubmissionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2783,5 +4006,6 @@ abstract class _$InvoiceDatabase extends GeneratedDatabase {
     invoiceCounters,
     invoiceHashes,
     invoicePayments,
+    pendingSubmissions,
   ];
 }

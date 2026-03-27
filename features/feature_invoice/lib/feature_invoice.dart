@@ -1,5 +1,10 @@
 export 'src/data/datasources/invoice_database.dart';
+export 'src/data/services/aeat_certificate_service.dart';
+export 'src/data/services/submission_queue_manager.dart';
 export 'src/data/tables/invoice_tables.dart';
 export 'src/di/invoice_injection.dart';
+export 'src/presentation/bloc/sync_status_bloc.dart';
+export 'src/presentation/bloc/sync_status_event.dart';
 export 'src/presentation/widgets/payment_bottom_sheet.dart';
+export 'src/presentation/widgets/sync_status_indicator.dart';
 export 'src/routes/invoice_routes.dart';

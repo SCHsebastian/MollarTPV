@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:feature_pos/src/domain/entities/cart_item.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_bloc.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_event.dart';
 import 'package:feature_pos/src/presentation/bloc/cart_state.dart';
@@ -60,7 +61,7 @@ class CartPanel extends StatelessWidget {
         // then dispatch CartPaymentConfirmed or CartPaymentDismissed.
       },
       builder: (context, state) {
-        return Container(
+        return ColoredBox(
           color: theme.colorScheme.surfaceContainerLow,
           child: Column(
             children: [
@@ -141,33 +142,9 @@ class CartPanel extends StatelessWidget {
                             const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = state.items[index];
-                          return _CartItemRow(
-                            productId: item.product.id,
-                            name: item.product.name,
-                            unitPrice: item.product.pvp,
-                            quantity: item.quantity,
-                            lineTotal: item.lineTotal,
-                            onIncrement: (step) =>
-                                context.read<CartBloc>().add(
-                                      CartQuantitySet(
-                                        productId: item.product.id,
-                                        quantity: item.quantity + step,
-                                      ),
-                                    ),
-                            onDecrement: (step) =>
-                                context.read<CartBloc>().add(
-                                      CartQuantitySet(
-                                        productId: item.product.id,
-                                        quantity: (item.quantity - step)
-                                            .clamp(0, 9999),
-                                      ),
-                                    ),
-                            onDismiss: () =>
-                                context.read<CartBloc>().add(
-                                      CartProductRemoved(
-                                        productId: item.product.id,
-                                      ),
-                                    ),
+                          return _CartItemGroup(
+                            item: item,
+                            cartIndex: index,
                           );
                         },
                       ),
@@ -185,82 +162,132 @@ class CartPanel extends StatelessWidget {
   }
 }
 
-class _CartItemRow extends StatelessWidget {
-  const _CartItemRow({
-    required this.productId,
-    required this.name,
-    required this.unitPrice,
-    required this.quantity,
-    required this.lineTotal,
-    required this.onIncrement,
-    required this.onDecrement,
-    required this.onDismiss,
-  });
+class _CartItemGroup extends StatelessWidget {
+  const _CartItemGroup({required this.item, required this.cartIndex});
 
-  final String productId;
-  final String name;
-  final double unitPrice;
-  final int quantity;
-  final double lineTotal;
-  final ValueChanged<int> onIncrement;
-  final ValueChanged<int> onDecrement;
-  final VoidCallback onDismiss;
+  final CartItem item;
+  final int cartIndex;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Dismissible(
-      key: ValueKey(productId),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 16),
-        color: theme.colorScheme.error,
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      onDismissed: (_) => onDismiss(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 8,
-        ),
-        child: Row(
-          children: [
-            // Product info
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Parent row
+          Row(
+            children: [
+              if (item.isAdHoc)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.star,
+                    size: 14,
+                    color: theme.colorScheme.tertiary,
                   ),
-                  Text(
-                    '€${unitPrice.toStringAsFixed(2)} × $quantity'
-                    ' = €${lineTotal.toStringAsFixed(2)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.displayName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      _priceLabel(item),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              QuantityStepper(
+                quantity: item.quantity,
+                onIncrement: (step) => context.read<CartBloc>().add(
+                      CartItemAtIndexIncremented(
+                        cartIndex: cartIndex,
+                        step: step,
+                      ),
+                    ),
+                onDecrement: (step) => context.read<CartBloc>().add(
+                      CartItemAtIndexDecremented(
+                        cartIndex: cartIndex,
+                        step: step,
+                      ),
+                    ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => context.read<CartBloc>().add(
+                      CartItemAtIndexRemoved(cartIndex: cartIndex),
+                    ),
+                iconSize: 18,
+                visualDensity: VisualDensity.compact,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+          // Complement sub-lines
+          for (final complement in item.complements)
+            Padding(
+              padding: const EdgeInsets.only(left: 24, top: 2),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.subdirectory_arrow_right,
+                    size: 14,
+                    color: theme.colorScheme.outline,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      '${complement.name}  '
+                      '+€${complement.price.toStringAsFixed(2)} '
+                      '×${item.quantity}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () => context.read<CartBloc>().add(
+                          CartComplementRemoved(
+                            cartIndex: cartIndex,
+                            complementId: complement.id,
+                          ),
+                        ),
+                    child: Icon(
+                      Icons.close,
+                      size: 14,
+                      color: theme.colorScheme.outline,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            // Quantity stepper
-            QuantityStepper(
-              quantity: quantity,
-              onIncrement: onIncrement,
-              onDecrement: onDecrement,
-            ),
-          ],
-        ),
+        ],
       ),
     );
+  }
+
+  String _priceLabel(CartItem item) {
+    if (item.complements.isEmpty) {
+      return '€${item.unitPrice.toStringAsFixed(2)} × ${item.quantity}'
+          ' = €${item.lineTotal.toStringAsFixed(2)}';
+    }
+    final upc = item.unitPriceWithComplements.toStringAsFixed(2);
+    return '€$upc × ${item.quantity}'
+        ' = €${item.lineTotal.toStringAsFixed(2)}';
   }
 }
 
@@ -334,7 +361,6 @@ class _CartSummary extends StatelessWidget {
           // Pay button
           SizedBox(
             width: double.infinity,
-            height: 52,
             child: FilledButton.icon(
               onPressed: state.isProcessing
                   ? null

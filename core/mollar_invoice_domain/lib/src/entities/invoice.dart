@@ -22,6 +22,9 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
     required double unitPrice,
     required IvaType ivaType,
     String? productId,
+    /// Index of the parent line item. Null for normal items.
+    /// Non-null for complement sub-lines (points to parent's index in the list).
+    int? parentLineIndex,
   }) = _InvoiceLineItem;
 
   const InvoiceLineItem._();

@@ -21,6 +21,9 @@ class BusinessConfigs extends Table {
   TextColumn get softwareVersion => text()();
   TextColumn get softwareName =>
       text().withDefault(const Constant('Mollar TPV'))();
+  TextColumn get networkId => text().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {id};

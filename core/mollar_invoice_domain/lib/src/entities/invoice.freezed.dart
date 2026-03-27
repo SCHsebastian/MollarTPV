@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$InvoiceLineItem {
 
- String get description; int get quantity; double get unitPrice; IvaType get ivaType; String? get productId;
+ String get description; int get quantity; double get unitPrice; IvaType get ivaType; String? get productId;/// Index of the parent line item. Null for normal items.
+/// Non-null for complement sub-lines (points to parent's index in the list).
+ int? get parentLineIndex;
 /// Create a copy of InvoiceLineItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +27,16 @@ $InvoiceLineItemCopyWith<InvoiceLineItem> get copyWith => _$InvoiceLineItemCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceLineItem&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.ivaType, ivaType) || other.ivaType == ivaType)&&(identical(other.productId, productId) || other.productId == productId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InvoiceLineItem&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.ivaType, ivaType) || other.ivaType == ivaType)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.parentLineIndex, parentLineIndex) || other.parentLineIndex == parentLineIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,description,quantity,unitPrice,ivaType,productId);
+int get hashCode => Object.hash(runtimeType,description,quantity,unitPrice,ivaType,productId,parentLineIndex);
 
 @override
 String toString() {
-  return 'InvoiceLineItem(description: $description, quantity: $quantity, unitPrice: $unitPrice, ivaType: $ivaType, productId: $productId)';
+  return 'InvoiceLineItem(description: $description, quantity: $quantity, unitPrice: $unitPrice, ivaType: $ivaType, productId: $productId, parentLineIndex: $parentLineIndex)';
 }
 
 
@@ -45,7 +47,7 @@ abstract mixin class $InvoiceLineItemCopyWith<$Res>  {
   factory $InvoiceLineItemCopyWith(InvoiceLineItem value, $Res Function(InvoiceLineItem) _then) = _$InvoiceLineItemCopyWithImpl;
 @useResult
 $Res call({
- String description, int quantity, double unitPrice, IvaType ivaType, String? productId
+ String description, int quantity, double unitPrice, IvaType ivaType, String? productId, int? parentLineIndex
 });
 
 
@@ -62,14 +64,15 @@ class _$InvoiceLineItemCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceLineItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? description = null,Object? quantity = null,Object? unitPrice = null,Object? ivaType = null,Object? productId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? description = null,Object? quantity = null,Object? unitPrice = null,Object? ivaType = null,Object? productId = freezed,Object? parentLineIndex = freezed,}) {
   return _then(_self.copyWith(
 description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,parentLineIndex: freezed == parentLineIndex ? _self.parentLineIndex : parentLineIndex // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -154,10 +157,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId,  int? parentLineIndex)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InvoiceLineItem() when $default != null:
-return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId);case _:
+return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId,_that.parentLineIndex);case _:
   return orElse();
 
 }
@@ -175,10 +178,10 @@ return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId,  int? parentLineIndex)  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceLineItem():
-return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId);case _:
+return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId,_that.parentLineIndex);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +198,10 @@ return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String description,  int quantity,  double unitPrice,  IvaType ivaType,  String? productId,  int? parentLineIndex)?  $default,) {final _that = this;
 switch (_that) {
 case _InvoiceLineItem() when $default != null:
-return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId);case _:
+return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_that.productId,_that.parentLineIndex);case _:
   return null;
 
 }
@@ -210,7 +213,7 @@ return $default(_that.description,_that.quantity,_that.unitPrice,_that.ivaType,_
 
 
 class _InvoiceLineItem extends InvoiceLineItem {
-  const _InvoiceLineItem({required this.description, required this.quantity, required this.unitPrice, required this.ivaType, this.productId}): super._();
+  const _InvoiceLineItem({required this.description, required this.quantity, required this.unitPrice, required this.ivaType, this.productId, this.parentLineIndex}): super._();
   
 
 @override final  String description;
@@ -218,6 +221,9 @@ class _InvoiceLineItem extends InvoiceLineItem {
 @override final  double unitPrice;
 @override final  IvaType ivaType;
 @override final  String? productId;
+/// Index of the parent line item. Null for normal items.
+/// Non-null for complement sub-lines (points to parent's index in the list).
+@override final  int? parentLineIndex;
 
 /// Create a copy of InvoiceLineItem
 /// with the given fields replaced by the non-null parameter values.
@@ -229,16 +235,16 @@ _$InvoiceLineItemCopyWith<_InvoiceLineItem> get copyWith => __$InvoiceLineItemCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvoiceLineItem&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.ivaType, ivaType) || other.ivaType == ivaType)&&(identical(other.productId, productId) || other.productId == productId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InvoiceLineItem&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.ivaType, ivaType) || other.ivaType == ivaType)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.parentLineIndex, parentLineIndex) || other.parentLineIndex == parentLineIndex));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,description,quantity,unitPrice,ivaType,productId);
+int get hashCode => Object.hash(runtimeType,description,quantity,unitPrice,ivaType,productId,parentLineIndex);
 
 @override
 String toString() {
-  return 'InvoiceLineItem(description: $description, quantity: $quantity, unitPrice: $unitPrice, ivaType: $ivaType, productId: $productId)';
+  return 'InvoiceLineItem(description: $description, quantity: $quantity, unitPrice: $unitPrice, ivaType: $ivaType, productId: $productId, parentLineIndex: $parentLineIndex)';
 }
 
 
@@ -249,7 +255,7 @@ abstract mixin class _$InvoiceLineItemCopyWith<$Res> implements $InvoiceLineItem
   factory _$InvoiceLineItemCopyWith(_InvoiceLineItem value, $Res Function(_InvoiceLineItem) _then) = __$InvoiceLineItemCopyWithImpl;
 @override @useResult
 $Res call({
- String description, int quantity, double unitPrice, IvaType ivaType, String? productId
+ String description, int quantity, double unitPrice, IvaType ivaType, String? productId, int? parentLineIndex
 });
 
 
@@ -266,14 +272,15 @@ class __$InvoiceLineItemCopyWithImpl<$Res>
 
 /// Create a copy of InvoiceLineItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? description = null,Object? quantity = null,Object? unitPrice = null,Object? ivaType = null,Object? productId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? description = null,Object? quantity = null,Object? unitPrice = null,Object? ivaType = null,Object? productId = freezed,Object? parentLineIndex = freezed,}) {
   return _then(_InvoiceLineItem(
 description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,parentLineIndex: freezed == parentLineIndex ? _self.parentLineIndex : parentLineIndex // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

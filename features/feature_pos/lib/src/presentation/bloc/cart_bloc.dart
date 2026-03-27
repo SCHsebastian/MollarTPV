@@ -23,6 +23,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<CartClientSelectionCancelled>(_onClientSelectionCancelled);
     on<CartPaymentConfirmed>(_onPaymentConfirmed);
     on<CartPaymentDismissed>(_onPaymentDismissed);
+    on<CartProductWithComplementsAdded>(_onProductWithComplements);
+    on<CartAdHocItemAdded>(_onAdHocItemAdded);
+    on<CartComplementRemoved>(_onComplementRemoved);
+    on<CartPriceOverridden>(_onPriceOverridden);
+    on<CartItemAtIndexRemoved>(_onItemAtIndexRemoved);
+    on<CartItemAtIndexIncremented>(_onItemAtIndexIncremented);
+    on<CartItemAtIndexDecremented>(_onItemAtIndexDecremented);
   }
 
   final ProcessSaleUseCase _processSale;
@@ -38,7 +45,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) {
     final items = List<CartItem>.of(state.items);
     final index = items.indexWhere(
-      (i) => i.product.id == event.product.id,
+      (i) =>
+          i.deduplicationKey != null &&
+          i.deduplicationKey == event.product.id,
     );
     if (index >= 0) {
       items[index] = items[index].copyWith(
@@ -54,13 +63,111 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ));
   }
 
+  void _onProductWithComplements(
+    CartProductWithComplementsAdded event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items)
+      ..add(CartItem(
+        product: event.product,
+        quantity: 1,
+        complements: event.complements,
+      ));
+    emit(state.copyWith(
+      orders: _updatedOrders(items),
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
+  }
+
+  void _onAdHocItemAdded(
+    CartAdHocItemAdded event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items)
+      ..add(CartItem(
+        adHocName: event.name,
+        adHocPrice: event.price,
+        adHocIvaType: event.ivaType,
+        quantity: 1,
+      ));
+    emit(state.copyWith(
+      orders: _updatedOrders(items),
+      checkoutError: null,
+      checkoutInvoiceId: null,
+    ));
+  }
+
+  void _onComplementRemoved(
+    CartComplementRemoved event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    if (event.cartIndex < 0 || event.cartIndex >= items.length) return;
+    final item = items[event.cartIndex];
+    final updatedComplements =
+        item.complements.where((c) => c.id != event.complementId).toList();
+    items[event.cartIndex] = item.copyWith(complements: updatedComplements);
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onPriceOverridden(
+    CartPriceOverridden event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    if (event.cartIndex < 0 || event.cartIndex >= items.length) return;
+    items[event.cartIndex] =
+        items[event.cartIndex].copyWith(priceOverride: event.newPrice);
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onItemAtIndexRemoved(
+    CartItemAtIndexRemoved event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    if (event.cartIndex < 0 || event.cartIndex >= items.length) return;
+    items.removeAt(event.cartIndex);
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onItemAtIndexIncremented(
+    CartItemAtIndexIncremented event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    if (event.cartIndex < 0 || event.cartIndex >= items.length) return;
+    items[event.cartIndex] = items[event.cartIndex].copyWith(
+      quantity: items[event.cartIndex].quantity + event.step,
+    );
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
+  void _onItemAtIndexDecremented(
+    CartItemAtIndexDecremented event,
+    Emitter<CartState> emit,
+  ) {
+    final items = List<CartItem>.of(state.items);
+    if (event.cartIndex < 0 || event.cartIndex >= items.length) return;
+    final diff = items[event.cartIndex].quantity - event.step;
+    final newQty = diff < 0 ? 0 : (diff > 9999 ? 9999 : diff);
+    if (newQty <= 0) {
+      items.removeAt(event.cartIndex);
+    } else {
+      items[event.cartIndex] =
+          items[event.cartIndex].copyWith(quantity: newQty);
+    }
+    emit(state.copyWith(orders: _updatedOrders(items)));
+  }
+
   void _onProductDecremented(
     CartProductDecremented event,
     Emitter<CartState> emit,
   ) {
     final items = List<CartItem>.of(state.items);
     final index = items.indexWhere(
-      (i) => i.product.id == event.productId,
+      (i) => i.deduplicationKey == event.productId,
     );
     if (index < 0) return;
     final current = items[index];
@@ -80,7 +187,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) {
     final items = List<CartItem>.of(state.items);
     final index = items.indexWhere(
-      (i) => i.product.id == event.productId,
+      (i) => i.deduplicationKey == event.productId,
     );
     if (index < 0) return;
     if (event.quantity <= 0) {
@@ -98,7 +205,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) {
     final items = state.items
-        .where((i) => i.product.id != event.productId)
+        .where((i) => i.deduplicationKey != event.productId)
         .toList();
     emit(state.copyWith(orders: _updatedOrders(items)));
   }
@@ -179,17 +286,26 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       checkoutError: null,
     ));
 
-    final lineItems = state.items
-        .map(
-          (item) => InvoiceLineItem(
-            description: item.product.name,
-            quantity: item.quantity,
-            unitPrice: item.product.pvp,
-            ivaType: item.product.ivaType,
-            productId: item.product.id,
-          ),
-        )
-        .toList();
+    final lineItems = <InvoiceLineItem>[];
+    for (final item in state.items) {
+      final parentIndex = lineItems.length;
+      lineItems.add(InvoiceLineItem(
+        description: item.displayName,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        ivaType: item.ivaType,
+        productId: item.product?.id,
+      ));
+      for (final complement in item.complements) {
+        lineItems.add(InvoiceLineItem(
+          description: complement.name,
+          quantity: item.quantity,
+          unitPrice: complement.price,
+          ivaType: item.ivaType,
+          parentLineIndex: parentIndex,
+        ));
+      }
+    }
 
     final invoiceType =
         state.pendingClientId != null ? InvoiceType.f1 : InvoiceType.f2;

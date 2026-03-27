@@ -11,15 +11,18 @@ class SeedService {
     required BusinessConfigRepository businessConfigRepository,
     required CategoryRepository categoryRepository,
     required ProductRepository productRepository,
+    required ComplementRepository complementRepository,
     required ClientRepository clientRepository,
   })  : _businessConfigRepo = businessConfigRepository,
         _categoryRepo = categoryRepository,
         _productRepo = productRepository,
+        _complementRepo = complementRepository,
         _clientRepo = clientRepository;
 
   final BusinessConfigRepository _businessConfigRepo;
   final CategoryRepository _categoryRepo;
   final ProductRepository _productRepo;
+  final ComplementRepository _complementRepo;
   final ClientRepository _clientRepo;
 
   /// Seeds the database with [data].
@@ -60,7 +63,18 @@ class SeedService {
       }
     }
 
-    // 4. Clients
+    // 4. Complements
+    for (final complement in data.complements) {
+      final result = await _complementRepo.createComplement(complement);
+      switch (result) {
+        case Left(value: final failure):
+          return Left(failure);
+        case Right():
+          break;
+      }
+    }
+
+    // 5. Clients
     for (final client in data.clients) {
       final result = await _clientRepo.createClient(client);
       switch (result) {

@@ -224,7 +224,7 @@ return $default(_that.orders,_that.activeOrderId,_that.nextOrderId,_that.isProce
 
 
 class _CartState extends CartState {
-  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : []}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId, this.navigateToClientPicker = false, this.f1Required = false, this.showPaymentSheet = false, this.checkoutChange = 0.0, this.pendingClientId}): _orders = orders,super._();
+  const _CartState({final  Map<int, List<CartItem>> orders = const {1 : <CartItem>[]}, this.activeOrderId = 1, this.nextOrderId = 2, this.isProcessing = false, this.checkoutError, this.checkoutInvoiceId, this.navigateToClientPicker = false, this.f1Required = false, this.showPaymentSheet = false, this.checkoutChange = 0.0, this.pendingClientId}): _orders = orders,super._();
   
 
 /// All pending orders keyed by order number.

@@ -6,9 +6,9 @@ import 'package:mollar_l10n/mollar_l10n.dart';
 ///
 /// Displays:
 /// - A labelled amount display at the top.
-/// - A row of quick-amount shortcut buttons (20€, 50€, 100€, Exact, and
-///   optionally "Rest").
 /// - A standard 3×4 numpad grid (1-9, ., 0, ⌫).
+/// - Quick-action buttons below: Exact, Rest (optional), 20€/50€/100€
+///   presets (shown when [onQuickAmount] is provided).
 ///
 /// All callbacks are optional — if null the corresponding button is disabled.
 class PaymentNumpad extends StatelessWidget {
@@ -21,6 +21,7 @@ class PaymentNumpad extends StatelessWidget {
     this.onClear,
     this.onExact,
     this.onRest,
+    this.onQuickAmount,
     this.showRestButton = false,
   });
 
@@ -44,6 +45,10 @@ class PaymentNumpad extends StatelessWidget {
 
   /// Called when the user taps "Rest" (auto-fills remaining in split mode).
   final VoidCallback? onRest;
+
+  /// Called when user taps a preset button (20€, 50€, 100€).
+  /// Wires to [PaymentEvent.quickAmountPressed] in the bloc.
+  final ValueChanged<double>? onQuickAmount;
 
   /// Whether to show the "Rest" quick button.
   final bool showRestButton;
@@ -94,24 +99,6 @@ class PaymentNumpad extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // ── Quick-amount buttons ────────────────────────────────────────────
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilledButton(
-              onPressed: onExact,
-              child: Text(context.l10n.paymentExact),
-            ),
-            if (showRestButton)
-              FilledButton(
-                onPressed: onRest,
-                child: Text(context.l10n.paymentRest),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-
         // ── 3×4 numpad grid ─────────────────────────────────────────────────
         GridView.count(
           shrinkWrap: true,
@@ -119,7 +106,7 @@ class PaymentNumpad extends StatelessWidget {
           crossAxisCount: 3,
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
-          childAspectRatio: 1.8,
+          childAspectRatio: 1.4,
           children: _numpadKeys.map((key) => _NumpadKey(
             label: key,
             onTap: key == '⌫'
@@ -128,6 +115,39 @@ class PaymentNumpad extends StatelessWidget {
             onLongPress: key == '⌫' ? onClear : null,
             isAction: key == '⌫',
           )).toList(),
+        ),
+        const SizedBox(height: 8),
+
+        // ── Quick-action buttons ─────────────────────────────────────────────
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (onExact != null)
+              OutlinedButton(
+                onPressed: onExact,
+                child: Text(context.l10n.paymentExact),
+              ),
+            if (showRestButton && onRest != null)
+              OutlinedButton(
+                onPressed: onRest,
+                child: Text(context.l10n.paymentRest),
+              ),
+            if (onQuickAmount != null) ...[
+              OutlinedButton(
+                onPressed: () => onQuickAmount!(20),
+                child: const Text('20 \u20AC'),
+              ),
+              OutlinedButton(
+                onPressed: () => onQuickAmount!(50),
+                child: const Text('50 \u20AC'),
+              ),
+              OutlinedButton(
+                onPressed: () => onQuickAmount!(100),
+                child: const Text('100 \u20AC'),
+              ),
+            ],
+          ],
         ),
       ],
     );

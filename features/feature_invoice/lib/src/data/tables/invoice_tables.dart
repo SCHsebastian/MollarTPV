@@ -17,6 +17,8 @@ class Invoices extends Table {
   TextColumn get correctionMethod => text().nullable()();
   // "issued", "paid", "annulled", "corrected"
   TextColumn get status => text()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -32,6 +34,9 @@ class InvoiceLineItems extends Table {
   RealColumn get unitPrice => real()();
   TextColumn get ivaType => text()();
   TextColumn get productId => text().nullable()();
+  IntColumn get parentLineIndex => integer().nullable()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 }
 
 /// Drift table for persisting tax breakdowns per IVA rate per invoice.
@@ -43,6 +48,8 @@ class InvoiceTaxBreakdowns extends Table {
   RealColumn get tipoImpositivo => real()();
   RealColumn get baseImponible => real()();
   RealColumn get cuotaIva => real()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 }
 
 /// Drift table for atomic invoice counter per series prefix.
@@ -50,6 +57,8 @@ class InvoiceTaxBreakdowns extends Table {
 class InvoiceCounters extends Table {
   TextColumn get seriesPrefix => text()();
   IntColumn get lastNumber => integer()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {seriesPrefix};
@@ -72,6 +81,8 @@ class InvoiceHashes extends Table {
   // "alta" or "anulacion"
   TextColumn get recordType =>
       text().withDefault(const Constant('alta'))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
 
   @override
   Set<Column> get primaryKey => {seriesPrefix, sequenceNumber};
@@ -84,4 +95,28 @@ class InvoicePayments extends Table {
   TextColumn get invoiceId => text().references(Invoices, #id)();
   TextColumn get method => text()(); // "cash" or "card"
   RealColumn get amount => real()();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+  TextColumn get deviceOrigin => text().withDefault(const Constant('D01'))();
+}
+
+/// Drift table for queuing AEAT XML submissions.
+///
+/// Each issued invoice generates an XML payload that must be submitted
+/// to AEAT. This table tracks the submission lifecycle:
+/// pending → sent → acknowledged (success) or rejected/failed (error).
+@DataClassName('PendingSubmissionRecord')
+class PendingSubmissions extends Table {
+  TextColumn get id => text()();
+  TextColumn get invoiceId => text().references(Invoices, #id)();
+  TextColumn get xmlContent => text()();
+  // "pending", "sent", "failed", "acknowledged", "rejected"
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastAttemptAt => dateTime().nullable()();
+  TextColumn get aeatCsv => text().nullable()();
+  TextColumn get errorCode => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

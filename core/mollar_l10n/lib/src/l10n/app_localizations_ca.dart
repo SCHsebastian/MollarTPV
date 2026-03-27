@@ -556,6 +556,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get paymentCardAmount => 'Import amb targeta';
 
   @override
+  String get paymentCardInstruction => 'Presenta la targeta al datàfon';
+
+  @override
   String get rectificativaTitle => 'Rectificativa';
 
   @override
@@ -703,4 +706,57 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get validationPositiveAmount => 'Ha de ser més gran que 0';
+
+  @override
+  String get posComplementsBasePrice => 'Preu base';
+
+  @override
+  String get posComplementsExtrasTotal => 'Total extres';
+
+  @override
+  String get posComplementsNoExtras => 'Sense extres';
+
+  @override
+  String get posComplementsAdd => 'Afegir';
+
+  @override
+  String get posAdHocTitle => 'Producte lliure';
+
+  @override
+  String get posAdHocName => 'Nom';
+
+  @override
+  String get posAdHocPrice => 'Preu (PVP)';
+
+  @override
+  String get posAdHocIvaType => 'Tipus d\'IVA';
+
+  @override
+  String get catalogComplementsTitle => 'Complements';
+
+  @override
+  String get catalogComplementsEmpty => 'Sense complements';
+
+  @override
+  String get catalogComplementAdd => 'Afegir complement';
+
+  @override
+  String get catalogComplementNew => 'Nou complement';
+
+  @override
+  String get catalogComplementEdit => 'Editar complement';
+
+  @override
+  String get catalogComplementName => 'Nom';
+
+  @override
+  String get catalogComplementTicketName => 'Nom al tiquet';
+
+  @override
+  String get catalogComplementPrice => 'Preu';
+
+  @override
+  String catalogComplementDeleteConfirm(String name) {
+    return 'Eliminar complement $name?';
+  }
 }

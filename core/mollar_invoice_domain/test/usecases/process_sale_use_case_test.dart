@@ -6,20 +6,30 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 class MockIssueInvoiceUseCase extends Mock implements IssueInvoiceUseCase {}
 
+class MockSubmitInvoiceUseCase extends Mock implements SubmitInvoiceUseCase {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const IssueInvoiceParams(
       lineItems: [],
       invoiceType: InvoiceType.f2,
     ));
+    registerFallbackValue(const SubmitInvoiceParams(invoiceId: ''));
   });
 
   late ProcessSaleUseCase useCase;
   late MockIssueInvoiceUseCase mockIssueInvoice;
+  late MockSubmitInvoiceUseCase mockSubmitInvoice;
 
   setUp(() {
     mockIssueInvoice = MockIssueInvoiceUseCase();
-    useCase = ProcessSaleUseCase(issueInvoice: mockIssueInvoice);
+    mockSubmitInvoice = MockSubmitInvoiceUseCase();
+    when(() => mockSubmitInvoice(any()))
+        .thenAnswer((_) async => const Right(null));
+    useCase = ProcessSaleUseCase(
+      issueInvoice: mockIssueInvoice,
+      submitInvoice: mockSubmitInvoice,
+    );
   });
 
   final sampleLineItems = [

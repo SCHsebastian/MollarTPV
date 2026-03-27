@@ -1,34 +1,36 @@
 import 'package:drift/drift.dart';
 import 'package:feature_catalog/src/data/datasources/catalog_database.dart';
-import 'package:feature_catalog/src/data/tables/catalog_tables.dart';
-
-part 'category_dao.g.dart';
 
 /// DAO for category persistence operations.
 ///
 /// Typed against [GeneratedDatabase] so the app-layer [AppDatabase] can be
-/// injected without features importing the app package. Table getters are
-/// accessed via a runtime cast to [CatalogDatabase] inside the mixin.
-@DriftAccessor(tables: [Categories, Products])
-class CategoryDao extends DatabaseAccessor<GeneratedDatabase>
-    with _$CategoryDaoMixin {
-  CategoryDao(super.attachedDatabase);
+/// injected without features importing the app package. Table instances are
+/// constructed directly, avoiding Drift's codegen mixin (which cannot resolve
+/// table getters on the abstract [GeneratedDatabase] type).
+class CategoryDao {
+  CategoryDao(this._db);
+
+  final GeneratedDatabase _db;
+
+  late final $CategoriesTable categories = $CategoriesTable(_db);
+  late final $ProductsTable products = $ProductsTable(_db);
 
   Future<List<CategoryRecord>> getAllCategories() {
-    return select(categories).get();
+    return _db.select(categories).get();
   }
 
   Future<CategoryRecord?> getCategoryById(String id) {
-    return (select(categories)..where((t) => t.id.equals(id)))
+    return (_db.select(categories)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
   }
 
   Future<void> insertCategory(CategoriesCompanion category) {
-    return into(categories).insert(category);
+    return _db.into(categories).insert(category);
   }
 
   Future<void> updateCategory(CategoriesCompanion category) {
-    return (update(categories)..where((t) => t.id.equals(category.id.value)))
+    return (_db.update(categories)
+          ..where((t) => t.id.equals(category.id.value)))
         .write(category);
   }
 
@@ -38,14 +40,15 @@ class CategoryDao extends DatabaseAccessor<GeneratedDatabase>
     String id, {
     required bool deleteProducts,
   }) {
-    return transaction(() async {
+    return _db.transaction(() async {
       if (deleteProducts) {
-        await (delete(products)..where((t) => t.categoryId.equals(id))).go();
+        await (_db.delete(products)..where((t) => t.categoryId.equals(id)))
+            .go();
       } else {
-        await (update(products)..where((t) => t.categoryId.equals(id)))
+        await (_db.update(products)..where((t) => t.categoryId.equals(id)))
             .write(const ProductsCompanion(categoryId: Value(null)));
       }
-      await (delete(categories)..where((t) => t.id.equals(id))).go();
+      await (_db.delete(categories)..where((t) => t.id.equals(id))).go();
     });
   }
 }
