@@ -4,6 +4,12 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 
+enum VoidInvoiceValidationError {
+  onlyPaidCanBeVoided,
+  businessConfigRequired,
+  clockAppearsBehind,
+}
+
 /// Voids (annuls) an invoice after applying domain validations:
 /// - Invoice must be in [InvoiceStatus.paid] state.
 /// - Business configuration must be present (NIF required for hash).
@@ -40,10 +46,9 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
       (invoice) async {
         // 2. Validate status
         if (invoice.status != InvoiceStatus.paid) {
-          return Left(ValidationFailure(
-            'Only paid invoices can be voided. '
-            'Current status: ${invoice.status.name}.',
-          ));
+          return Left(
+            ValidationFailure(VoidInvoiceValidationError.onlyPaidCanBeVoided),
+          );
         }
 
         // 3. Get business config
@@ -52,9 +57,11 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
           Left.new,
           (config) async {
             if (config == null) {
-              return const Left(ValidationFailure(
-                'Business configuration required.',
-              ));
+              return const Left(
+                ValidationFailure(
+                  VoidInvoiceValidationError.businessConfigRequired,
+                ),
+              );
             }
 
             // 4. Clock guard
@@ -65,9 +72,11 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
               Left.new,
               (lastTs) async {
                 if (lastTs != null && DateTime.now().isBefore(lastTs)) {
-                  return const Left(ValidationFailure(
-                    'System clock appears behind. Verify device clock.',
-                  ));
+                  return const Left(
+                    ValidationFailure(
+                      VoidInvoiceValidationError.clockAppearsBehind,
+                    ),
+                  );
                 }
 
                 // 5. Delegate to repository

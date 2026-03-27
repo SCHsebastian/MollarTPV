@@ -329,8 +329,8 @@ void main() {
         (f) {
           expect(f, isA<ValidationFailure>());
           expect(
-            (f as ValidationFailure).message,
-            contains('R5 rectificativa por sustitución exceeds €3,000'),
+            (f as ValidationFailure).code,
+            IssueRectificativaValidationError.r5ExceedsLimit,
           );
         },
         (_) => fail('Expected failure'),
@@ -404,8 +404,8 @@ void main() {
         (f) {
           expect(f, isA<ValidationFailure>());
           expect(
-            (f as ValidationFailure).message,
-            contains('R1 rectificativa requires a client'),
+            (f as ValidationFailure).code,
+            IssueRectificativaValidationError.r1RequiresClient,
           );
         },
         (_) => fail('Expected failure'),
@@ -457,8 +457,8 @@ void main() {
         (f) {
           expect(f, isA<ValidationFailure>());
           expect(
-            (f as ValidationFailure).message,
-            contains('Sustitución rectificativa must have a positive total'),
+            (f as ValidationFailure).code,
+            IssueRectificativaValidationError.substitutionMustHavePositiveTotal,
           );
         },
         (_) => fail('Expected failure'),

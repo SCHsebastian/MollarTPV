@@ -6,6 +6,13 @@ import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
 
+enum IssueInvoiceValidationError {
+  f2ExceedsLimit,
+  f1RequiresClient,
+  businessConfigRequired,
+  clockAppearsBehind,
+}
+
 /// Issues (creates) a new Verifactu-compliant invoice.
 ///
 /// Validates domain rules:
@@ -50,16 +57,16 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
     // Domain rule: F2 cannot exceed 3,000€.
     if (params.invoiceType == InvoiceType.f2 &&
         taxResult.totalAmount > _f2MaxAmount) {
-      return const Left(ValidationFailure(
-        'F2 invoices cannot exceed €3,000. Use F1 (factura completa) instead.',
-      ));
+      return const Left(
+        ValidationFailure(IssueInvoiceValidationError.f2ExceedsLimit),
+      );
     }
 
     // Domain rule: F1 requires client.
     if (params.invoiceType == InvoiceType.f1 && params.clientId == null) {
-      return const Left(ValidationFailure(
-        'F1 invoices require a client. Please select or create a client.',
-      ));
+      return const Left(
+        ValidationFailure(IssueInvoiceValidationError.f1RequiresClient),
+      );
     }
 
     // Read business config for series prefix.
@@ -68,9 +75,11 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
       Left.new,
       (config) async {
         if (config == null) {
-          return const Left(ValidationFailure(
-            'Business configuration required. Complete setup in Settings.',
-          ));
+          return const Left(
+            ValidationFailure(
+              IssueInvoiceValidationError.businessConfigRequired,
+            ),
+          );
         }
 
         // Clock manipulation guard: reject if now < last invoice time.
@@ -84,11 +93,11 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
           (lastTimestamp) async {
             if (lastTimestamp != null &&
                 DateTime.now().isBefore(lastTimestamp)) {
-              return const Left(ValidationFailure(
-                'System clock appears to be behind the last invoice '
-                'timestamp. Please verify your device clock is correct '
-                'before issuing invoices.',
-              ));
+              return const Left(
+                ValidationFailure(
+                  IssueInvoiceValidationError.clockAppearsBehind,
+                ),
+              );
             }
 
             return _invoiceRepository.issueInvoice(

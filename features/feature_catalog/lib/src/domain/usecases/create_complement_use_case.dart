@@ -3,6 +3,10 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
+enum ComplementNameValidationError { empty }
+
+enum ComplementPriceValidationError { notPositive }
+
 /// Creates a new complement after applying business rules:
 /// - Name must not be blank.
 /// - Price must be greater than zero.
@@ -20,12 +24,12 @@ class CreateComplementUseCase
   Future<Either<Failure, Complement>> execute(CreateComplementParams params) {
     if (params.name.trim().isEmpty) {
       return Future.value(
-        const Left(ValidationFailure('Complement name cannot be empty')),
+        const Left(ValidationFailure(ComplementNameValidationError.empty)),
       );
     }
     if (params.price <= 0) {
       return Future.value(
-        const Left(ValidationFailure('Price must be greater than zero')),
+        const Left(ValidationFailure(ComplementPriceValidationError.notPositive)),
       );
     }
 

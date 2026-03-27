@@ -9,6 +9,8 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:uuid/uuid.dart';
 
+enum SubmissionValidationError { businessConfigRequired }
+
 class SubmissionRepositoryImpl implements SubmissionRepository {
   SubmissionRepositoryImpl({
     required InvoiceDao invoiceDao,
@@ -57,7 +59,9 @@ class SubmissionRepositoryImpl implements SubmissionRepository {
         (c) => c,
       );
       if (config == null) {
-        return const Left(ValidationFailure('Business config required'));
+        return const Left(
+          ValidationFailure(SubmissionValidationError.businessConfigRequired),
+        );
       }
 
       // 5. Fetch client if F1/R1

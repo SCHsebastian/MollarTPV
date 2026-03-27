@@ -2,6 +2,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
+enum ProductNameValidationError { empty }
+
+enum ProductPriceValidationError { notPositive }
+
 /// Updates an existing product after applying the same business rules as
 /// creation: name must not be blank, PVP must be positive.
 ///
@@ -15,12 +19,12 @@ class UpdateProductUseCase extends UseCase<Product, Product> {
   Future<Either<Failure, Product>> execute(Product product) {
     if (product.name.trim().isEmpty) {
       return Future.value(
-        const Left(ValidationFailure('Product name cannot be empty')),
+        const Left(ValidationFailure(ProductNameValidationError.empty)),
       );
     }
     if (product.pvp <= 0) {
       return Future.value(
-        const Left(ValidationFailure('Price must be greater than zero')),
+        const Left(ValidationFailure(ProductPriceValidationError.notPositive)),
       );
     }
 

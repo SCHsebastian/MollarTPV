@@ -3,6 +3,10 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
+enum ProductNameValidationError { empty }
+
+enum ProductPriceValidationError { notPositive }
+
 /// Creates a new product after applying business rules:
 /// - Name must not be blank.
 /// - PVP must be greater than zero.
@@ -19,12 +23,12 @@ class CreateProductUseCase extends UseCase<Product, CreateProductParams> {
   Future<Either<Failure, Product>> execute(CreateProductParams params) {
     if (params.name.trim().isEmpty) {
       return Future.value(
-        const Left(ValidationFailure('Product name cannot be empty')),
+        const Left(ValidationFailure(ProductNameValidationError.empty)),
       );
     }
     if (params.pvp <= 0) {
       return Future.value(
-        const Left(ValidationFailure('Price must be greater than zero')),
+        const Left(ValidationFailure(ProductPriceValidationError.notPositive)),
       );
     }
 

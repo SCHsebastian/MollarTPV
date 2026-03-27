@@ -482,10 +482,10 @@ void main() {
             rectResult.getLeft().getOrElse(() => throw Exception());
         expect(failure, isA<ValidationFailure>());
 
-        // The message must mention R5 and the €3,000 limit.
-        final msg = (failure as ValidationFailure).message;
-        expect(msg, contains('R5'));
-        expect(msg, contains('3,000'));
+        expect(
+          (failure as ValidationFailure).code,
+          IssueRectificativaValidationError.r5ExceedsLimit,
+        );
       },
     );
 

@@ -8,6 +8,8 @@ import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart
 import 'package:mollar_invoice_domain/src/usecases/issue_invoice_use_case.dart';
 import 'package:mollar_invoice_domain/src/usecases/submit_invoice_use_case.dart';
 
+enum ProcessSaleValidationError { insufficientPayment, cardExceedsTotal }
+
 /// Atomic checkout: validates payments, computes change, issues invoice as paid.
 class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
   ProcessSaleUseCase({
@@ -34,10 +36,9 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
       (sum, p) => sum + p.amount,
     );
     if (paymentSum < total) {
-      return Left(ValidationFailure(
-        'Insufficient payment: ${paymentSum.toStringAsFixed(2)}€ '
-        'does not cover ${total.toStringAsFixed(2)}€.',
-      ));
+      return Left(
+        ValidationFailure(ProcessSaleValidationError.insufficientPayment),
+      );
     }
 
     // 3. Validate card cannot produce change.
@@ -49,10 +50,9 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
         .fold<double>(0.0, (sum, p) => sum + p.amount);
 
     if (cardTotal > total) {
-      return Left(ValidationFailure(
-        'Card payment (${cardTotal.toStringAsFixed(2)}€) cannot exceed '
-        'total (${total.toStringAsFixed(2)}€). Card does not produce change.',
-      ));
+      return Left(
+        ValidationFailure(ProcessSaleValidationError.cardExceedsTotal),
+      );
     }
 
     // 4. Compute change (only from cash overpayment).
