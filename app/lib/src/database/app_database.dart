@@ -6,6 +6,7 @@ import 'package:feature_catalog/feature_catalog.dart';
 import 'package:feature_client/feature_client.dart';
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_settings/feature_settings.dart';
+import 'package:mollar_event_store/mollar_event_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -47,8 +48,11 @@ class AppDatabase extends GeneratedDatabase {
   late final $BusinessConfigsTable businessConfigs =
       $BusinessConfigsTable(this);
 
+  // --- Domain Events ---
+  late final $DomainEventsTable domainEvents = $DomainEventsTable(this);
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -66,6 +70,7 @@ class AppDatabase extends GeneratedDatabase {
         invoiceHashes,
         invoicePayments,
         businessConfigs,
+        domainEvents,
       ];
 
   @override

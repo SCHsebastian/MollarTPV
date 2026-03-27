@@ -1,0 +1,22 @@
+name: mollar_event_store
+description: Drift-backed persistent domain event store for Mollar TPV
+publish_to: 'none'
+version: 0.0.1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  drift: ^2.16.0
+  mollar_core:
+    path: ../mollar_core
+
+dev_dependencies:
+  build_runner: any
+  drift_dev: any
+  flutter_test:
+    sdk: flutter
+  sqlite3_flutter_libs: ^0.5.20
+  very_good_analysis: any
+
+resolution: workspace

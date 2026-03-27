@@ -1,3 +1,5 @@
+export 'src/events/domain_event.dart';
+export 'src/events/event_bus.dart';
 export 'src/enums/correction_method.dart';
 export 'src/enums/invoice_type.dart';
 export 'src/enums/iva_type.dart';
@@ -8,4 +10,5 @@ export 'src/logger/console_logger.dart';
 export 'src/usecases/use_case.dart';
 export 'src/validators/field_validators.dart';
 export 'src/value_objects/province.dart';
+export 'src/value_objects/money.dart';
 export 'src/value_objects/spanish_tax_id.dart';
