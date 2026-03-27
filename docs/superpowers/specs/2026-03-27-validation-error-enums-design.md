@@ -1,7 +1,7 @@
 # Validation Error Enums — Design Spec
 
 **Date:** 2026-03-27
-**Branch:** `refactor/client-ubiquitous-lang` (final Client context branch)
+**Scope:** Phases 1–5 (all DDD refactor contexts)
 **Status:** Approved, ready for implementation
 
 ---
@@ -10,7 +10,7 @@
 
 `ValidationFailure` currently holds a raw `String message`. This means:
 
-1. Domain objects hardcode locale strings (e.g. Spanish in client VOs, English in `SpanishTaxId`) — wrong layer.
+1. Domain objects hardcode locale strings — wrong layer.
 2. The UI has no machine-readable error code to map to a localized string.
 3. Adding a new locale requires editing every value object.
 
@@ -18,15 +18,13 @@
 
 ## Goal
 
-Every `ValidationFailure` carries an `Enum code` that identifies the exact error. The UI widget maps the enum to a localized string via `context.l10n`. Domain objects are locale-agnostic.
+Every `ValidationFailure` carries an `Enum code` identifying the exact error. UI widgets map the enum to a localized string via `context.l10n`. Domain objects are locale-agnostic.
 
 ---
 
-## Design
+## Core Change (applies to ALL phases)
 
-### 1. `ValidationFailure` (in `mollar_core`)
-
-Replace `String message` parameter with `Enum code`. Satisfy the base class `Failure(message)` by passing `code.name` — preserves debug/log output.
+### `ValidationFailure` — `mollar_core`
 
 ```dart
 // core/mollar_core/lib/src/failures/failure.dart
@@ -38,15 +36,15 @@ final class ValidationFailure extends Failure {
 
 `ServerFailure` and `CacheFailure` are **not changed** — they continue using `String message`.
 
-`fromTrusted()` in every VO throws `StateError(f.message)` which resolves to `StateError(f.code.name)` — no change needed at call sites.
+`fromTrusted()` in every VO: `throw StateError(f.message)` resolves to `throw StateError(f.code.name)` — no change needed at call sites.
 
 ---
 
-### 2. Per-VO error enums
+## Per-Phase Enum Inventory
 
-One enum per value object, defined at the top of the VO's own file. Enum vocabulary lives next to the logic that produces it.
+### Phase 1 — Client Context
 
-**`core/mollar_client_domain`:**
+**Package:** `mollar_client_domain`
 
 ```dart
 // client_name.dart
@@ -59,65 +57,113 @@ enum EmailValidationError { empty, invalidFormat }
 enum PhoneNumberValidationError { empty, invalidFormat }
 ```
 
-**`core/mollar_core`:**
+**Package:** `mollar_core`
 
 ```dart
 // spanish_tax_id.dart
 enum SpanishTaxIdValidationError { empty, invalidNif, invalidNie, invalidCif }
 ```
 
-Updated `create()` pattern (Email as example):
+---
+
+### Phase 2 — Catalog Context
+
+**Package:** `mollar_catalog_domain`
 
 ```dart
-static Either<ValidationFailure, Email> create(String raw) {
-  final trimmed = raw.trim().toLowerCase();
-  if (trimmed.isEmpty)
-    return const Left(ValidationFailure(EmailValidationError.empty));
-  if (!_emailRegex.hasMatch(trimmed))
-    return const Left(ValidationFailure(EmailValidationError.invalidFormat));
-  return Right(Email._(trimmed));
-}
+// product_name.dart
+enum ProductNameValidationError { empty }
 ```
 
-**Out of scope:** `Money` and `Province` — no UI forms yet. Add enums when forms are built (YAGNI).
+**Package:** `mollar_core` (Money is a shared core VO used by Catalog, Invoice, POS)
+
+```dart
+// money.dart
+enum MoneyValidationError { negative, invalidFormat }
+```
+
+`invalidFormat` covers non-numeric string input when constructing `Money` from a text field.
+`negative` covers amounts < 0.
+
+`Category.name` stays `String` (KISS decision from Phase 2 plan) — no VO, no enum.
 
 ---
 
-### 3. State change (`feature_client`)
+### Phase 3 — Invoice Context
 
-`ClientError` carries the whole `Failure` instead of a pre-formatted string:
-
-```dart
-// client_state.dart (freezed)
-const factory ClientState.error({required Failure failure}) = ClientError;
-```
-
-`ClientBloc` passes the failure through:
+**Package:** `mollar_core` (`InvoiceSeries` lives in `mollar_core` — shared by Invoice + Settings)
 
 ```dart
-// before
-(f) => emit(ClientError(message: f.message))
-
-// after
-(f) => emit(ClientError(failure: f))
+// invoice_series.dart
+enum InvoiceSeriesValidationError { empty, notAlphanumeric }
 ```
 
-No business logic changes. The compiler flags every consumer of the old `message` field.
+`notAlphanumeric` covers series prefixes with spaces or special characters.
+
+No additional VOs introduced in Phase 3 beyond `InvoiceSeries` — all monetary migrations use `Money` (Phase 2 enum covers it).
 
 ---
 
-### 4. UI mapping — `FailureL10n` extension
+### Phase 4 — Settings Context
 
-A single extension method in `feature_client`'s presentation layer maps any `Failure` to a localized string.
+No new VOs. `BusinessConfig` uses:
+- `SpanishTaxId` → `SpanishTaxIdValidationError` (Phase 1)
+- `InvoiceSeries` → `InvoiceSeriesValidationError` (Phase 3)
 
-**File:** `features/feature_client/lib/src/presentation/utils/failure_l10n.dart`
+No new enums needed.
+
+---
+
+### Phase 5 — App Event Bus
+
+No value objects, no validation errors. Pure infrastructure — not in scope.
+
+---
+
+## Complete Enum Inventory
+
+| Enum | Values | Package | Phase |
+|---|---|---|---|
+| `SpanishTaxIdValidationError` | `empty, invalidNif, invalidNie, invalidCif` | `mollar_core` | 1 |
+| `MoneyValidationError` | `negative, invalidFormat` | `mollar_core` | 2 |
+| `InvoiceSeriesValidationError` | `empty, notAlphanumeric` | `mollar_core` | 3 |
+| `ClientNameValidationError` | `empty` | `mollar_client_domain` | 1 |
+| `EmailValidationError` | `empty, invalidFormat` | `mollar_client_domain` | 1 |
+| `PhoneNumberValidationError` | `empty, invalidFormat` | `mollar_client_domain` | 1 |
+| `ProductNameValidationError` | `empty` | `mollar_catalog_domain` | 2 |
+
+---
+
+## State Changes Per Feature
+
+Each feature's `XxxError` state transitions from `message: String` to `failure: Failure`:
+
+```dart
+// pattern — applied in feature_client (Phase 1), feature_catalog (Phase 2),
+// feature_invoice (Phase 3), feature_settings (Phase 4)
+const factory XxxState.error({required Failure failure}) = XxxError;
+```
+
+BLoC emits:
+```dart
+(f) => emit(XxxError(failure: f))  // replaces (f) => emit(XxxError(message: f.message))
+```
+
+---
+
+## UI Mapping — `FailureL10n` Extension
+
+Each feature's presentation layer defines its own extension that handles all error codes it can encounter. This keeps features decoupled — `feature_catalog` does not need to import `mollar_client_domain`.
+
+**File location per feature:** `lib/src/presentation/utils/failure_l10n.dart`
+
+### `feature_client` (Phase 1)
 
 ```dart
 extension FailureL10n on Failure {
   String toLocalizedMessage(AppLocalizations l10n) {
     if (this is! ValidationFailure) return l10n.errorGeneric;
     final code = (this as ValidationFailure).code;
-
     if (code is ClientNameValidationError) return switch (code) {
       ClientNameValidationError.empty => l10n.errorClientNameEmpty,
     };
@@ -135,22 +181,61 @@ extension FailureL10n on Failure {
       SpanishTaxIdValidationError.invalidNie => l10n.errorTaxIdInvalidNie,
       SpanishTaxIdValidationError.invalidCif => l10n.errorTaxIdInvalidCif,
     };
-
-    return code.name; // safe fallback for unregistered enums
+    return code.name;
   }
 }
 ```
 
-Widget usage:
+### `feature_catalog` (Phase 2)
+
+Handles `ProductNameValidationError` + `MoneyValidationError`. SpanishTaxId and other client-specific errors are not in scope for Catalog forms.
 
 ```dart
-if (state is ClientError)
+if (code is ProductNameValidationError) return switch (code) {
+  ProductNameValidationError.empty => l10n.errorProductNameEmpty,
+};
+if (code is MoneyValidationError) return switch (code) {
+  MoneyValidationError.negative     => l10n.errorMoneyNegative,
+  MoneyValidationError.invalidFormat => l10n.errorMoneyInvalidFormat,
+};
+```
+
+### `feature_invoice` (Phase 3)
+
+Handles `InvoiceSeriesValidationError` + `MoneyValidationError`.
+
+```dart
+if (code is InvoiceSeriesValidationError) return switch (code) {
+  InvoiceSeriesValidationError.empty           => l10n.errorInvoiceSeriesEmpty,
+  InvoiceSeriesValidationError.notAlphanumeric => l10n.errorInvoiceSeriesInvalid,
+};
+if (code is MoneyValidationError) return switch (code) {
+  MoneyValidationError.negative      => l10n.errorMoneyNegative,
+  MoneyValidationError.invalidFormat => l10n.errorMoneyInvalidFormat,
+};
+```
+
+### `feature_settings` (Phase 4)
+
+Handles `SpanishTaxIdValidationError` + `InvoiceSeriesValidationError`.
+
+```dart
+if (code is SpanishTaxIdValidationError) return switch (code) { ... };
+if (code is InvoiceSeriesValidationError) return switch (code) { ... };
+```
+
+### Widget usage (same pattern everywhere)
+
+```dart
+if (state is XxxError)
   Text(state.failure.toLocalizedMessage(context.l10n))
 ```
 
 ---
 
-### 5. New l10n keys (`mollar_l10n/l10n/strings.csv`)
+## l10n Keys (`mollar_l10n/strings.csv`)
+
+All keys added once — used by whichever feature needs them.
 
 | key | es | en | ca |
 |---|---|---|---|
@@ -164,35 +249,39 @@ if (state is ClientError)
 | `errorTaxIdInvalidNif` | NIF no válido | Invalid NIF | NIF no vàlid |
 | `errorTaxIdInvalidNie` | NIE no válido | Invalid NIE | NIE no vàlid |
 | `errorTaxIdInvalidCif` | CIF no válido | Invalid CIF | CIF no vàlid |
+| `errorProductNameEmpty` | El nombre del producto es obligatorio | Product name is required | El nom del producte és obligatori |
+| `errorMoneyNegative` | El importe no puede ser negativo | Amount cannot be negative | L'import no pot ser negatiu |
+| `errorMoneyInvalidFormat` | Formato de importe no válido | Invalid amount format | Format d'import no vàlid |
+| `errorInvoiceSeriesEmpty` | La serie de factura es obligatoria | Invoice series is required | La sèrie de factura és obligatòria |
+| `errorInvoiceSeriesInvalid` | La serie debe ser alfanumérica en mayúsculas | Series must be uppercase alphanumeric | La sèrie ha de ser alfanumèrica en majúscules |
 
 ---
 
-## Affected Files
+## Implementation Order
 
-| File | Change |
-|---|---|
-| `core/mollar_core/lib/src/failures/failure.dart` | `ValidationFailure`: `String` → `Enum code` |
-| `core/mollar_core/lib/src/value_objects/spanish_tax_id.dart` | Add `SpanishTaxIdValidationError` enum, update `parse()` |
-| `core/mollar_client_domain/lib/src/value_objects/client_name.dart` | Add `ClientNameValidationError`, update `create()` |
-| `core/mollar_client_domain/lib/src/value_objects/email.dart` | Add `EmailValidationError`, update `create()` |
-| `core/mollar_client_domain/lib/src/value_objects/phone_number.dart` | Add `PhoneNumberValidationError`, update `create()` |
-| `features/feature_client/lib/src/presentation/utils/failure_l10n.dart` | Create `FailureL10n` extension |
-| `features/feature_client/lib/src/presentation/bloc/client_state.dart` | `ClientError`: `message: String` → `failure: Failure` |
-| `features/feature_client/lib/src/presentation/bloc/client_bloc.dart` | Emit `failure` not `message` |
-| `features/feature_client/lib/src/presentation/widgets/client_form_dialog.dart` | Use `.toLocalizedMessage()` |
-| `core/mollar_l10n/l10n/strings.csv` | Add 10 new error keys (ES/EN/CA) |
-| All VO tests + BLoC/use case tests | Update `ValidationFailure(...)` calls to use enums |
+This is a **breaking change** — the compiler catches every `ValidationFailure('string')` call site. Apply in phase order:
 
-## Not in Scope
+1. **Phase 1** — `ValidationFailure` core change + `SpanishTaxIdValidationError` + all 3 client VOs + `feature_client` state/bloc/extension + l10n keys (Phase 1 rows)
+2. **Phase 2** — `MoneyValidationError` + `ProductNameValidationError` + `feature_catalog` state/bloc/extension + l10n keys (Phase 2 rows)
+3. **Phase 3** — `InvoiceSeriesValidationError` + `feature_invoice` extension + l10n keys (Phase 3 rows)
+4. **Phase 4** — `feature_settings` extension (reuses Phase 1 + Phase 3 enums, no new keys)
+5. **Phase 5** — Not applicable (no validation)
 
-- `Money`, `Province` VOs — add enums when UI forms are built
-- Other feature BLoC states (`feature_catalog`, `feature_invoice`) — each feature applies this pattern when its forms are built
-- `SpanishTaxId` test for specific NIF/NIE/CIF letter validation errors — existing tests cover format; enum granularity is additive
+Each phase's enum work is included in that phase's `refactor/{context}-value-objects` branch.
 
 ---
 
 ## Testing
 
-- **VO tests:** Assert `failure.code == EmailValidationError.invalidFormat` instead of string content checks
-- **BLoC tests:** Assert `ClientError` state holds the correct `Failure` type; use `isA<ValidationFailure>()` + `.code` checks
-- **`FailureL10n` extension:** Pure unit test — mock `AppLocalizations`, assert correct key called per enum value
+- **VO tests:** Assert `failure.code == EmailValidationError.invalidFormat` (not string content)
+- **BLoC tests:** Assert `XxxError` holds the correct `Failure` with expected `.code`
+- **`FailureL10n` extension:** Unit test with mock `AppLocalizations` — assert correct key per enum value
+- **Exhaustive switch:** Dart's `switch` on sealed enums is exhaustive — compiler enforces every case is handled
+
+---
+
+## Not in Scope
+
+- `Province` VO — `Province.fromCode()` throws for unknown codes (internal use only, no user input form)
+- `Category.name` — stays `String` (Phase 2 KISS decision)
+- Phase 5 / App Event Bus — no validation errors
