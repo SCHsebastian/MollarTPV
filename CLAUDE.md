@@ -75,7 +75,64 @@ features/* ✗→ features/* (NEVER — except feature_pos → feature_catalog, 
 
 **Clean Architecture + DDD.** Each feature has: `data/` (DAOs, tables, repositories), `domain/` (use cases), `presentation/` (BLoC, pages), `di/`, `routes/`.
 
-**State Management:** `flutter_bloc` with `freezed` for immutable events/states. BLoCs call use cases and `fold()` the `Either<Failure, T>` result. BLoCs are registered as **factories** in DI (new instance per screen); repositories and DAOs as **lazy singletons**.
+**State Management:** `flutter_bloc` + `formz`. Two distinct patterns — enforced for ALL new screens and refactors:
+
+**Screen BLoCs** (lists, detail views, read-heavy screens):
+- BLoC with `freezed` events. State is a **single `Equatable` data class** — NOT a sealed class:
+  ```dart
+  enum Status { initial, loading, success, failure }
+
+  class ClientListState extends Equatable {
+    const ClientListState({
+      this.status = Status.initial,
+      this.clients = const [],
+      this.error,
+    });
+    final Status status;
+    final List<Client> clients;
+    final Failure? error;
+    bool get isLoading => status == Status.loading;
+    @override List<Object?> get props => [status, clients, error];
+  }
+  ```
+- BLoC calls use cases, `fold()`s `Either<Failure, T>`, emits via `state.copyWith(...)`.
+- Single data class allows stale-data-while-loading without extra state shapes.
+- Registered as **factories** in DI (new instance per screen).
+
+**Form Cubits** (dialogs, create/edit forms):
+- `Cubit` — no events needed for form field changes. State is a **single `Equatable` data class** with `formz` inputs:
+  ```dart
+  class ClientFormState extends Equatable {
+    const ClientFormState({
+      this.name = const NameInput.pure(),
+      this.email = const EmailInput.pure(),
+      this.status = FormzSubmissionStatus.initial,
+      this.submissionError,
+    });
+    final NameInput name;
+    final EmailInput email;
+    final FormzSubmissionStatus status;
+    final Failure? submissionError;
+    bool get isValid => Formz.validate([name, email]);
+    ClientFormState copyWith({...}) => ...;
+    @override List<Object?> get props => [name, email, status, submissionError];
+  }
+  ```
+- Each `FormzInput` wraps its domain VO `create()` — zero validation logic in the input itself:
+  ```dart
+  class NameInput extends FormzInput<String, ClientNameValidationError> {
+    const NameInput.pure() : super.pure('');
+    const NameInput.dirty(super.value) : super.dirty();
+    @override
+    ClientNameValidationError? validator(String value) =>
+        ClientName.create(value).fold((f) => f.code as ClientNameValidationError, (_) => null);
+  }
+  ```
+- Form Cubits inject use cases **directly** — not through a parent BLoC. The form has its own lifecycle.
+- On success: `BlocListener` in the parent widget detects `FormzSubmissionStatus.success` → pops dialog → parent BLoC reloads.
+- Registered as **factories** in DI.
+
+**Migration rule**: Existing sealed-class BLoCs are migrated to the single data class pattern during **dedicated cleanup passes**, not during feature work.
 
 **DI:** `get_it` service locator. Each feature exposes a `registerXxxFeature(GetIt sl)` function called from `app/lib/src/di/injection.dart`. Registration order matters — settings must register before invoice (provides BusinessConfigRepository).
 
@@ -122,7 +179,6 @@ Multiple entry points: `app/lib/main.dart`, `main_dev.dart`, `main_pre.dart`, `m
 - Branch strategy: one branch per bounded context per DDD pattern
 
 # Rules of Engagement
-1. **KISS Principle:** Warn me if I am over-engineering. Do not create unnecessary abstractions if a simpler solution exists within the Clean Architecture boundaries.
-2. **Explain the Flutter Way:** Since I come from Android (Kotlin/Compose), always map concepts to what I know (e.g., "This Bloc is like your ViewModel", "Drift is like Room"), but explain the idiomatic Dart/Flutter way to do it.
-3. **Think Before Coding:** Before writing a large chunk of code, outline your proposed approach in bullet points and ask for my approval.
-4. **Security First:** Pay special attention to the invoice hashing logic. It must be mathematically flawless to avoid legal issues with the tax agency.
+1. **Explain the Flutter Way:** Since I come from Android (Kotlin/Compose), always map concepts to what I know (e.g., "This Bloc is like your ViewModel", "Drift is like Room"), but explain the idiomatic Dart/Flutter way to do it.
+2. **Think Before Coding:** Before writing a large chunk of code, outline your proposed approach in bullet points and ask for my approval.
+3. **Security First:** Pay special attention to the invoice hashing logic. It must be mathematically flawless to avoid legal issues with the tax agency.

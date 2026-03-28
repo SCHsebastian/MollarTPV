@@ -1,17 +1,35 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
-part 'client_state.freezed.dart';
+enum ClientStatus { initial, loading, success, failure }
 
-@freezed
-sealed class ClientState with _$ClientState {
-  const factory ClientState.initial() = ClientInitial;
-  const factory ClientState.loading() = ClientLoading;
-  const factory ClientState.success({
-    required List<Client> clients,
-  }) = ClientSuccess;
-  const factory ClientState.error({
-    required Failure failure,
-  }) = ClientError;
+class ClientState extends Equatable {
+  const ClientState({
+    this.status = ClientStatus.initial,
+    this.clients = const [],
+    this.failure,
+  });
+
+  final ClientStatus status;
+  final List<Client> clients;
+  final Failure? failure;
+
+  bool get isLoading => status == ClientStatus.loading;
+  bool get hasFailure => status == ClientStatus.failure && failure != null;
+
+  ClientState copyWith({
+    ClientStatus? status,
+    List<Client>? clients,
+    Failure? Function()? failure,
+  }) {
+    return ClientState(
+      status: status ?? this.status,
+      clients: clients ?? this.clients,
+      failure: failure != null ? failure() : this.failure,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, clients, failure];
 }

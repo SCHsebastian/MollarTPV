@@ -94,6 +94,30 @@ class $ClientsTable extends Clients
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _deviceOriginMeta = const VerificationMeta(
+    'deviceOrigin',
+  );
+  @override
+  late final GeneratedColumn<String> deviceOrigin = GeneratedColumn<String>(
+    'device_origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('D01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -105,6 +129,8 @@ class $ClientsTable extends Clients
     postalCode,
     city,
     province,
+    updatedAt,
+    deviceOrigin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -175,6 +201,21 @@ class $ClientsTable extends Clients
         province.isAcceptableOrUnknown(data['province']!, _provinceMeta),
       );
     }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('device_origin')) {
+      context.handle(
+        _deviceOriginMeta,
+        deviceOrigin.isAcceptableOrUnknown(
+          data['device_origin']!,
+          _deviceOriginMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -220,6 +261,14 @@ class $ClientsTable extends Clients
         DriftSqlType.string,
         data['${effectivePrefix}province'],
       ),
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deviceOrigin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_origin'],
+      )!,
     );
   }
 
@@ -239,6 +288,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
   final String? postalCode;
   final String? city;
   final String? province;
+  final DateTime updatedAt;
+  final String deviceOrigin;
   const ClientRecord({
     required this.id,
     required this.nif,
@@ -249,6 +300,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     this.postalCode,
     this.city,
     this.province,
+    required this.updatedAt,
+    required this.deviceOrigin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -274,6 +327,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     if (!nullToAbsent || province != null) {
       map['province'] = Variable<String>(province);
     }
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['device_origin'] = Variable<String>(deviceOrigin);
     return map;
   }
 
@@ -298,6 +353,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       province: province == null && nullToAbsent
           ? const Value.absent()
           : Value(province),
+      updatedAt: Value(updatedAt),
+      deviceOrigin: Value(deviceOrigin),
     );
   }
 
@@ -316,6 +373,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       postalCode: serializer.fromJson<String?>(json['postalCode']),
       city: serializer.fromJson<String?>(json['city']),
       province: serializer.fromJson<String?>(json['province']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deviceOrigin: serializer.fromJson<String>(json['deviceOrigin']),
     );
   }
   @override
@@ -331,6 +390,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
       'postalCode': serializer.toJson<String?>(postalCode),
       'city': serializer.toJson<String?>(city),
       'province': serializer.toJson<String?>(province),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deviceOrigin': serializer.toJson<String>(deviceOrigin),
     };
   }
 
@@ -344,6 +405,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     Value<String?> postalCode = const Value.absent(),
     Value<String?> city = const Value.absent(),
     Value<String?> province = const Value.absent(),
+    DateTime? updatedAt,
+    String? deviceOrigin,
   }) => ClientRecord(
     id: id ?? this.id,
     nif: nif ?? this.nif,
@@ -354,6 +417,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     postalCode: postalCode.present ? postalCode.value : this.postalCode,
     city: city.present ? city.value : this.city,
     province: province.present ? province.value : this.province,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deviceOrigin: deviceOrigin ?? this.deviceOrigin,
   );
   ClientRecord copyWithCompanion(ClientsCompanion data) {
     return ClientRecord(
@@ -368,6 +433,10 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
           : this.postalCode,
       city: data.city.present ? data.city.value : this.city,
       province: data.province.present ? data.province.value : this.province,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deviceOrigin: data.deviceOrigin.present
+          ? data.deviceOrigin.value
+          : this.deviceOrigin,
     );
   }
 
@@ -382,7 +451,9 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
           ..write('street: $street, ')
           ..write('postalCode: $postalCode, ')
           ..write('city: $city, ')
-          ..write('province: $province')
+          ..write('province: $province, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin')
           ..write(')'))
         .toString();
   }
@@ -398,6 +469,8 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
     postalCode,
     city,
     province,
+    updatedAt,
+    deviceOrigin,
   );
   @override
   bool operator ==(Object other) =>
@@ -411,7 +484,9 @@ class ClientRecord extends DataClass implements Insertable<ClientRecord> {
           other.street == this.street &&
           other.postalCode == this.postalCode &&
           other.city == this.city &&
-          other.province == this.province);
+          other.province == this.province &&
+          other.updatedAt == this.updatedAt &&
+          other.deviceOrigin == this.deviceOrigin);
 }
 
 class ClientsCompanion extends UpdateCompanion<ClientRecord> {
@@ -424,6 +499,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
   final Value<String?> postalCode;
   final Value<String?> city;
   final Value<String?> province;
+  final Value<DateTime> updatedAt;
+  final Value<String> deviceOrigin;
   final Value<int> rowid;
   const ClientsCompanion({
     this.id = const Value.absent(),
@@ -435,6 +512,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     this.postalCode = const Value.absent(),
     this.city = const Value.absent(),
     this.province = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ClientsCompanion.insert({
@@ -447,6 +526,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     this.postalCode = const Value.absent(),
     this.city = const Value.absent(),
     this.province = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deviceOrigin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        nif = Value(nif),
@@ -461,6 +542,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     Expression<String>? postalCode,
     Expression<String>? city,
     Expression<String>? province,
+    Expression<DateTime>? updatedAt,
+    Expression<String>? deviceOrigin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -473,6 +556,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
       if (postalCode != null) 'postal_code': postalCode,
       if (city != null) 'city': city,
       if (province != null) 'province': province,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deviceOrigin != null) 'device_origin': deviceOrigin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -487,6 +572,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     Value<String?>? postalCode,
     Value<String?>? city,
     Value<String?>? province,
+    Value<DateTime>? updatedAt,
+    Value<String>? deviceOrigin,
     Value<int>? rowid,
   }) {
     return ClientsCompanion(
@@ -499,6 +586,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
       postalCode: postalCode ?? this.postalCode,
       city: city ?? this.city,
       province: province ?? this.province,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deviceOrigin: deviceOrigin ?? this.deviceOrigin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -533,6 +622,12 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
     if (province.present) {
       map['province'] = Variable<String>(province.value);
     }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deviceOrigin.present) {
+      map['device_origin'] = Variable<String>(deviceOrigin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -551,6 +646,8 @@ class ClientsCompanion extends UpdateCompanion<ClientRecord> {
           ..write('postalCode: $postalCode, ')
           ..write('city: $city, ')
           ..write('province: $province, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deviceOrigin: $deviceOrigin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -579,6 +676,8 @@ typedef $$ClientsTableCreateCompanionBuilder =
       Value<String?> postalCode,
       Value<String?> city,
       Value<String?> province,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 typedef $$ClientsTableUpdateCompanionBuilder =
@@ -592,6 +691,8 @@ typedef $$ClientsTableUpdateCompanionBuilder =
       Value<String?> postalCode,
       Value<String?> city,
       Value<String?> province,
+      Value<DateTime> updatedAt,
+      Value<String> deviceOrigin,
       Value<int> rowid,
     });
 
@@ -646,6 +747,16 @@ class $$ClientsTableFilterComposer
 
   ColumnFilters<String> get province => $composableBuilder(
     column: $table.province,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -703,6 +814,16 @@ class $$ClientsTableOrderingComposer
     column: $table.province,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ClientsTableAnnotationComposer
@@ -742,6 +863,14 @@ class $$ClientsTableAnnotationComposer
 
   GeneratedColumn<String> get province =>
       $composableBuilder(column: $table.province, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceOrigin => $composableBuilder(
+    column: $table.deviceOrigin,
+    builder: (column) => column,
+  );
 }
 
 class $$ClientsTableTableManager
@@ -784,6 +913,8 @@ class $$ClientsTableTableManager
                 Value<String?> postalCode = const Value.absent(),
                 Value<String?> city = const Value.absent(),
                 Value<String?> province = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ClientsCompanion(
                 id: id,
@@ -795,6 +926,8 @@ class $$ClientsTableTableManager
                 postalCode: postalCode,
                 city: city,
                 province: province,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -808,6 +941,8 @@ class $$ClientsTableTableManager
                 Value<String?> postalCode = const Value.absent(),
                 Value<String?> city = const Value.absent(),
                 Value<String?> province = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<String> deviceOrigin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ClientsCompanion.insert(
                 id: id,
@@ -819,6 +954,8 @@ class $$ClientsTableTableManager
                 postalCode: postalCode,
                 city: city,
                 province: province,
+                updatedAt: updatedAt,
+                deviceOrigin: deviceOrigin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

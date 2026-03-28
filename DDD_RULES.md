@@ -15,6 +15,7 @@ This file enforces Domain-Driven Design patterns for the Mollar TPV monorepo.
 7. [Domain Services](#7-domain-services)
 8. [Refactor Branch Strategy](#8-refactor-branch-strategy)
 9. [Compliance Checklist](#9-compliance-checklist)
+10. [Presentation Layer Rules](#10-presentation-layer-rules)
 
 ---
 
@@ -35,9 +36,9 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 | Domain Term | Code Name | Definition |
 |---|---|---|
 | Cliente | `Client` | A person or business that receives invoices |
-| Correo electrónico | `Email` | Validated email address — **TO CREATE** |
-| Teléfono | `PhoneNumber` | Validated phone number — **TO CREATE** |
-| Nombre del cliente | `ClientName` | Non-empty trimmed client name — **TO CREATE** |
+| Correo electrónico | `Email` | Validated email address — ✅ DONE |
+| Teléfono | `PhoneNumber` | Validated phone number — ✅ DONE |
+| Nombre del cliente | `ClientName` | Non-empty trimmed client name — ✅ DONE |
 
 ### Catalog Context (mollar_catalog_domain)
 | Domain Term | Code Name | Definition |
@@ -576,3 +577,126 @@ If you see any of these, the DDD rules are being violated:
 | Child entity has its own repository | Aggregate boundary violation | Access through root's repository |
 | Feature imports another feature's entity | Bounded context violation | Use ID reference or shared core type |
 | Event class in a BLoC file | Domain event confused with UI event | Move to `*_domain` package `/events/` |
+| Sealed class used for screen or form UI state | Presentation rule violation | Replace with single `Equatable` data class + `Status` enum |
+| Form `FormzInput` contains regex or business logic | Logic leak into UI | Delegate to domain VO `create()` — input only wraps it |
+| Form Cubit dispatches to parent BLoC to submit | Tight coupling | Form Cubit injects use cases directly |
+
+---
+
+## 10. Presentation Layer Rules
+
+These rules govern the `presentation/` layer of every feature. They are as strictly enforced as the domain rules above.
+
+### Rule 1: Single `Equatable` data class for all UI state
+
+**ALL** BLoC/Cubit states — screens AND forms — use one data class, never a sealed class.
+
+```dart
+// ✅ CORRECT
+enum Status { initial, loading, success, failure }
+
+class ClientListState extends Equatable {
+  const ClientListState({
+    this.status = Status.initial,
+    this.clients = const [],
+    this.error,
+  });
+  final Status status;
+  final List<Client> clients;
+  final Failure? error;
+
+  bool get isLoading => status == Status.loading;
+  bool get hasError => status == Status.failure && error != null;
+
+  ClientListState copyWith({Status? status, List<Client>? clients, Failure? error}) =>
+      ClientListState(
+        status: status ?? this.status,
+        clients: clients ?? this.clients,
+        error: error ?? this.error,
+      );
+
+  @override
+  List<Object?> get props => [status, clients, error];
+}
+
+// ❌ WRONG — sealed class for UI state
+sealed class ClientState {}
+class ClientLoading extends ClientState {}
+class ClientLoaded extends ClientState { final List<Client> clients; ... }
+```
+
+**Why**: The single data class allows stale-data-while-reloading (show old list while new data loads), avoids rebuilding when unrelated fields change, and is far less boilerplate.
+
+### Rule 2: `formz` for all form state
+
+Every form uses `formz`. Each field is a `FormzInput` that delegates to its domain VO:
+
+```dart
+// Location: features/feature_xxx/lib/src/presentation/form/inputs/
+class NameInput extends FormzInput<String, ClientNameValidationError> {
+  const NameInput.pure() : super.pure('');
+  const NameInput.dirty(super.value) : super.dirty();
+
+  @override
+  ClientNameValidationError? validator(String value) =>
+      ClientName.create(value).fold(
+        (f) => f.code as ClientNameValidationError,
+        (_) => null,
+      );
+}
+```
+
+**Rules**:
+- `FormzInput` contains **zero** validation logic — it only calls the VO `create()` and casts the error code.
+- Optional fields (email, phone): return `null` when `value.trim().isEmpty` — the input is only `dirty`-validated when non-empty.
+- Use `FormzSubmissionStatus` for the submission lifecycle (replaces manual `isLoading` booleans).
+- Use `Formz.validate([...])` for the `isValid` getter.
+
+### Rule 3: Form Cubits own their lifecycle
+
+Forms use `Cubit` (not `Bloc`). Field changes don't need events — they are method calls:
+
+```dart
+class ClientFormCubit extends Cubit<ClientFormState> {
+  ClientFormCubit(this._createUseCase, this._updateUseCase)
+      : super(const ClientFormState());
+
+  final CreateClientUseCase _createUseCase;
+  final UpdateClientUseCase _updateUseCase;
+
+  void onNameChanged(String value) =>
+      emit(state.copyWith(name: NameInput.dirty(value)));
+
+  Future<void> submit() async {
+    if (!state.isValid) {
+      emit(state.copyWith(/* mark all dirty */));
+      return;
+    }
+    emit(state.copyWith(status: FormzSubmissionStatus.inProgress));
+    final result = await _createUseCase(/* params from state */);
+    result.fold(
+      (f) => emit(state.copyWith(status: FormzSubmissionStatus.failure, submissionError: f)),
+      (_) => emit(state.copyWith(status: FormzSubmissionStatus.success)),
+    );
+  }
+}
+```
+
+**Rules**:
+- Form Cubits inject use cases **directly** — never dispatch to a parent BLoC.
+- On `FormzSubmissionStatus.success`: a `BlocListener` in the parent widget pops the dialog and triggers the parent BLoC to reload.
+- Registered as **factories** in DI (new instance per dialog open).
+
+### Rule 4: No logic in the UI layer
+
+The BLoC/Cubit's only job is to call use cases and map results to state. The widget's only job is to render state and call Cubit methods.
+
+```dart
+// ✅ CORRECT — Cubit maps failure to state, widget reads it
+onPressed: () => context.read<ClientFormCubit>().submit()
+
+// ❌ WRONG — widget contains logic
+onPressed: () {
+  if (_nameCtrl.text.isEmpty) { /* ... */ }
+}
+```

@@ -11,8 +11,14 @@ abstract class Client with _$Client {
   const factory Client({
     required String id,
     required SpanishTaxId nif,
+
+    /// Nombre del cliente.
     required ClientName name,
+
+    /// Correo electrónico del cliente.
     Email? email,
+
+    /// Teléfono del cliente.
     PhoneNumber? phone,
     String? street,
     String? postalCode,

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
 import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:feature_client/src/presentation/bloc/client_state.dart';
+import 'package:feature_client/src/presentation/form/client_form_cubit.dart';
 import 'package:feature_client/src/presentation/utils/failure_l10n.dart';
 import 'package:feature_client/src/presentation/widgets/client_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
@@ -30,6 +32,7 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController();
+    context.read<ClientBloc>().add(const ClientsLoadRequested());
   }
 
   @override
@@ -46,16 +49,17 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
     });
   }
 
-  void _showCreateClientDialog() {
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (_) => BlocProvider.value(
-          value: context.read<ClientBloc>(),
-          child: const ClientFormDialog(),
-        ),
+  Future<void> _showCreateClientDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => BlocProvider(
+        create: (_) => GetIt.instance<ClientFormCubit>(),
+        child: const ClientFormDialog(),
       ),
     );
+    if (mounted) {
+      context.read<ClientBloc>().add(const ClientsLoadRequested());
+    }
   }
 
   @override
@@ -96,50 +100,51 @@ class _ClientPickerPageState extends State<ClientPickerPage> {
           Expanded(
             child: BlocBuilder<ClientBloc, ClientState>(
               builder: (context, state) {
-                return switch (state) {
-                  ClientInitial() ||
-                  ClientLoading() =>
-                    const Center(
-                      child: CircularProgressIndicator(),
+                if (state.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.hasFailure) {
+                  return Center(
+                    child: Text(
+                      state.failure!.toLocalizedMessage(context.l10n),
                     ),
-                  ClientError(:final failure) => Center(
-                      child: Text(failure.toLocalizedMessage(context.l10n)),
-                    ),
-                  ClientSuccess(:final clients) => clients.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                context.l10n.clientsEmptyShort,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: 16),
-                              FilledButton.icon(
-                                onPressed: _showCreateClientDialog,
-                                icon: const Icon(Icons.add),
-                                label: Text(context.l10n.clientNew),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-                          itemCount: clients.length,
-                          separatorBuilder: (_, _) => const Divider(),
-                          itemBuilder: (context, index) {
-                            final client = clients[index];
-                            return ListTile(
-                              leading: const CircleAvatar(
-                                child: Icon(Icons.person),
-                              ),
-                              title: Text(client.name.value),
-                              subtitle: Text(client.nif.value),
-                              onTap: () => context.pop(client),
-                            );
-                          },
+                  );
+                }
+                if (state.clients.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.l10n.clientsEmptyShort,
+                          textAlign: TextAlign.center,
                         ),
-                };
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: _showCreateClientDialog,
+                          icon: const Icon(Icons.add),
+                          label: Text(context.l10n.clientNew),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+                  itemCount: state.clients.length,
+                  separatorBuilder: (_, _) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final client = state.clients[index];
+                    return ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.person),
+                      ),
+                      title: Text(client.name.value),
+                      subtitle: Text(client.nif.value),
+                      onTap: () => context.pop(client),
+                    );
+                  },
+                );
               },
             ),
           ),

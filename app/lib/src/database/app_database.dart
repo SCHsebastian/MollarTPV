@@ -48,11 +48,15 @@ class AppDatabase extends GeneratedDatabase {
   late final $BusinessConfigsTable businessConfigs =
       $BusinessConfigsTable(this);
 
+  // --- Invoice: Submission queue ---
+  late final $PendingSubmissionsTable pendingSubmissions =
+      $PendingSubmissionsTable(this);
+
   // --- Domain Events ---
   late final $DomainEventsTable domainEvents = $DomainEventsTable(this);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -70,6 +74,7 @@ class AppDatabase extends GeneratedDatabase {
         invoiceHashes,
         invoicePayments,
         businessConfigs,
+        pendingSubmissions,
         domainEvents,
       ];
 

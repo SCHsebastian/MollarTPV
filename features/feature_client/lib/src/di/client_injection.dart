@@ -7,22 +7,23 @@ import 'package:feature_client/src/domain/usecases/get_clients_use_case.dart';
 import 'package:feature_client/src/domain/usecases/search_clients_use_case.dart';
 import 'package:feature_client/src/domain/usecases/update_client_use_case.dart';
 import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
+import 'package:feature_client/src/presentation/form/client_form_cubit.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
 /// Registers all client feature dependencies in the service locator.
 ///
-/// Registration order: DAOs -> Repositories -> Use Cases -> BLoCs.
+/// Registration order: DAOs → Repositories → Use Cases → BLoCs → Cubits.
 ///
-/// The caller must ensure a [GeneratedDatabase] instance is already registered
-/// in [sl] before calling this function (handled by the app-level DI setup).
+/// The caller must ensure a [GeneratedDatabase] and [EventBus] are already
+/// registered in [sl] before calling this function.
 void registerClientFeature(GetIt sl) {
   sl
     // --- DAOs ---
     ..registerLazySingleton(() => ClientDao(sl<GeneratedDatabase>()))
 
-    // --- Repositories (registered against core interface) ---
+    // --- Repositories ---
     ..registerLazySingleton<ClientRepository>(
       () => ClientRepositoryImpl(clientDao: sl()),
     )
@@ -40,14 +41,20 @@ void registerClientFeature(GetIt sl) {
       () => DeleteClientUseCase(sl(), eventBus: sl<EventBus>()),
     )
 
-    // --- BLoCs (factory: new instance per screen) ---
+    // --- Screen BLoC (factory: new instance per screen) ---
     ..registerFactory(
       () => ClientBloc(
         getClientsUseCase: sl(),
         searchClientsUseCase: sl(),
+        deleteClientUseCase: sl(),
+      ),
+    )
+
+    // --- Form Cubit (factory: new instance per dialog) ---
+    ..registerFactory(
+      () => ClientFormCubit(
         createClientUseCase: sl(),
         updateClientUseCase: sl(),
-        deleteClientUseCase: sl(),
       ),
     );
 }

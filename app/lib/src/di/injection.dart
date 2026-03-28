@@ -5,6 +5,7 @@ import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_pos/feature_pos.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
@@ -14,6 +15,7 @@ import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
+import 'package:mollar_tpv/src/events/stream_event_bus.dart';
 import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
@@ -41,6 +43,9 @@ Future<void> initDependencies({
   sl
     ..registerLazySingleton<GeneratedDatabase>(() => db)
     ..registerLazySingleton(() => db);
+
+  // --- Core: Event Bus ---
+  sl.registerLazySingleton<EventBus>(() => StreamEventBus());
 
   // --- Feature: Settings ---
   // Must be registered before Invoice: provides BusinessConfigRepository.

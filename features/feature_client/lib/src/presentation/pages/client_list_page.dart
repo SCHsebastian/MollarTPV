@@ -3,17 +3,16 @@ import 'dart:async';
 import 'package:feature_client/src/presentation/bloc/client_bloc.dart';
 import 'package:feature_client/src/presentation/bloc/client_event.dart';
 import 'package:feature_client/src/presentation/bloc/client_state.dart';
+import 'package:feature_client/src/presentation/form/client_form_cubit.dart';
 import 'package:feature_client/src/presentation/utils/failure_l10n.dart';
 import 'package:feature_client/src/presentation/widgets/client_form_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Main client list page with search and CRUD operations.
-///
-/// This page displays a searchable list of clients and allows
-/// staff to create, edit, and delete clients.
 class ClientListPage extends StatefulWidget {
   const ClientListPage({super.key});
 
@@ -46,34 +45,34 @@ class _ClientListPageState extends State<ClientListPage> {
     });
   }
 
-  void _showClientDialog(Client? client) {
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (_) => BlocProvider.value(
-          value: context.read<ClientBloc>(),
-          child: ClientFormDialog(client: client),
-        ),
+  Future<void> _showClientDialog(Client? client) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => BlocProvider(
+        create: (_) {
+          final cubit = GetIt.instance<ClientFormCubit>();
+          if (client != null) cubit.initialize(client);
+          return cubit;
+        },
+        child: const ClientFormDialog(),
       ),
     );
+    // Reload after dialog closes regardless of outcome (cancel or save).
+    if (mounted) {
+      context.read<ClientBloc>().add(const ClientsLoadRequested());
+    }
   }
 
-  Future<void> _confirmDeleteClientWrapper(
+  Future<void> _confirmDeleteClient(
     BuildContext context,
     Client client,
   ) async {
-    await _confirmDeleteClient(client);
-  }
-
-  Future<void> _confirmDeleteClient(Client client) async {
-    if (!mounted) return;
+    final bloc = context.read<ClientBloc>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(context.l10n.clientDeleteConfirm(client.name.value)),
-        content: Text(
-          context.l10n.actionCannotBeUndone,
-        ),
+        content: Text(context.l10n.actionCannotBeUndone),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -87,8 +86,8 @@ class _ClientListPageState extends State<ClientListPage> {
       ),
     );
 
-    if (confirmed == true && mounted) {
-      context.read<ClientBloc>().add(ClientDeleteRequested(id: client.id));
+    if ((confirmed ?? false) && mounted) {
+      bloc.add(ClientDeleteRequested(id: client.id));
     }
   }
 
@@ -126,26 +125,29 @@ class _ClientListPageState extends State<ClientListPage> {
           Expanded(
             child: BlocBuilder<ClientBloc, ClientState>(
               builder: (context, state) {
-                return switch (state) {
-                  ClientInitial() || ClientLoading() => const Center(
-                      child: CircularProgressIndicator(),
+                if (state.isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.hasFailure) {
+                  return Center(
+                    child: Text(
+                      state.failure!.toLocalizedMessage(context.l10n),
                     ),
-                  ClientError(:final failure) => Center(
-                      child: Text(failure.toLocalizedMessage(context.l10n)),
+                  );
+                }
+                if (state.clients.isEmpty) {
+                  return Center(
+                    child: Text(
+                      context.l10n.clientsEmpty,
+                      textAlign: TextAlign.center,
                     ),
-                  ClientSuccess(:final clients) => clients.isEmpty
-                      ? Center(
-                          child: Text(
-                            context.l10n.clientsEmpty,
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      : _ClientListView(
-                          clients: clients,
-                          onEdit: _showClientDialog,
-                          onDelete: _confirmDeleteClientWrapper,
-                        ),
-                };
+                  );
+                }
+                return _ClientListView(
+                  clients: state.clients,
+                  onEdit: _showClientDialog,
+                  onDelete: _confirmDeleteClient,
+                );
               },
             ),
           ),
@@ -168,7 +170,7 @@ class _ClientListView extends StatelessWidget {
   });
 
   final List<Client> clients;
-  final void Function(Client?) onEdit;
+  final Future<void> Function(Client?) onEdit;
   final Future<void> Function(BuildContext, Client) onDelete;
 
   @override
