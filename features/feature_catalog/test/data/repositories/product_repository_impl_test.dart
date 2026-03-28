@@ -3,7 +3,6 @@ import 'package:feature_catalog/src/data/datasources/catalog_database.dart';
 import 'package:feature_catalog/src/data/datasources/product_dao.dart';
 import 'package:feature_catalog/src/data/repositories/product_repository_impl.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
@@ -23,11 +22,11 @@ void main() {
   });
 
   group('ProductRepositoryImpl', () {
-    const product = Product(
+    final product = Product(
       id: 'prod-1',
-      name: 'Corte caballero',
+      name: ProductName.fromTrusted('Corte caballero'),
       ticketName: 'Corte cab.',
-      pvp: 15,
+      pvp: Money.fromTrusted(15),
       ivaType: IvaType.general,
     );
 
@@ -39,7 +38,7 @@ void main() {
             fail('Expected Right, got Left: ${failure.message}'),
         (Product p) {
           expect(p.id, 'prod-1');
-          expect(p.name, 'Corte caballero');
+          expect(p.name.value, 'Corte caballero');
           expect(p.ivaType, IvaType.general);
         },
       );
@@ -48,7 +47,11 @@ void main() {
     test('getProducts returns all products', () async {
       await repository.createProduct(product);
       await repository.createProduct(
-        product.copyWith(id: 'prod-2', name: 'Tinte', ticketName: 'Tinte'),
+        product.copyWith(
+          id: 'prod-2',
+          name: ProductName.fromTrusted('Tinte'),
+          ticketName: 'Tinte',
+        ),
       );
 
       final result = await repository.getProducts();
@@ -68,7 +71,7 @@ void main() {
       await repository.createProduct(
         product.copyWith(
           id: 'prod-2',
-          name: 'Tinte',
+          name: ProductName.fromTrusted('Tinte'),
           ticketName: 'Tinte',
           categoryId: 'cat-2',
         ),
@@ -95,7 +98,7 @@ void main() {
             fail('Expected Right, got Left: ${failure.message}'),
         (Product p) {
           expect(p.id, 'prod-1');
-          expect(p.pvp, 15);
+          expect(p.pvp.value, 15);
           expect(p.ivaType, IvaType.general);
         },
       );
@@ -137,7 +140,10 @@ void main() {
       await repository.createProduct(product);
 
       await repository.updateProduct(
-        product.copyWith(name: 'Corte señora', pvp: 25),
+        product.copyWith(
+          name: ProductName.fromTrusted('Corte señora'),
+          pvp: Money.fromTrusted(25),
+        ),
       );
 
       final result = await repository.getProductById('prod-1');
@@ -145,8 +151,8 @@ void main() {
       result.fold(
         (Failure failure) => fail('Expected Right'),
         (Product p) {
-          expect(p.name, 'Corte señora');
-          expect(p.pvp, 25);
+          expect(p.name.value, 'Corte señora');
+          expect(p.pvp.value, 25);
         },
       );
     });

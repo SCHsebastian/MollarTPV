@@ -1147,12 +1147,12 @@ class _ProductTile extends StatelessWidget {
           onLongPress: () => _showEditDialog(context),
           leading: _buildProductAvatar(category),
           title: Text(
-            product.name,
+            product.name.value,
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
           subtitle: Text(
-            product.ticketName != product.name
+            product.ticketName != product.name.value
                 ? context.l10n.catalogTicketLabel(product.ticketName)
                 : (category?.name ?? context.l10n.catalogNoCategory),
             style: theme.textTheme.bodySmall,
@@ -1163,7 +1163,7 @@ class _ProductTile extends StatelessWidget {
               _IvaBadge(ivaType: product.ivaType),
               const SizedBox(width: 12),
               Text(
-                '€${product.pvp.toStringAsFixed(2)}',
+                '€${product.pvp.toFixedString()}',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.primary,
@@ -1188,7 +1188,7 @@ class _ProductTile extends StatelessWidget {
       return CircleAvatar(
         backgroundColor: Color(category.color),
         child: Text(
-          product.name.substring(0, 1).toUpperCase(),
+          product.name.value.substring(0, 1).toUpperCase(),
           style: TextStyle(
             color: Color(category.color).computeLuminance() > 0.4
                 ? Colors.black87
@@ -1206,7 +1206,7 @@ class _ProductTile extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          context.l10n.catalogDeleteProductConfirm(product.name),
+          context.l10n.catalogDeleteProductConfirm(product.name.value),
         ),
         content: Text(context.l10n.actionCannotBeUndone),
         actions: [
@@ -1330,14 +1330,14 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
   void initState() {
     super.initState();
     final prod = widget.existing;
-    _nameCtrl = TextEditingController(text: prod?.name ?? '');
+    _nameCtrl = TextEditingController(text: prod?.name.value ?? '');
     _ticketNameCtrl = TextEditingController(
-      text: (prod != null && prod.ticketName != prod.name)
+      text: (prod != null && prod.ticketName != prod.name.value)
           ? prod.ticketName
           : '',
     );
     _pvpCtrl = TextEditingController(
-      text: prod != null ? prod.pvp.toStringAsFixed(2) : '',
+      text: prod != null ? prod.pvp.toFixedString() : '',
     );
     _barcodeCtrl = TextEditingController(text: prod?.barcode ?? '');
     _nameFocus = FocusNode();
@@ -1375,10 +1375,10 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
       bloc.add(
         ProductUpdateRequested(
           product: widget.existing!.copyWith(
-            name: _nameCtrl.text.trim(),
+            name: ProductName.fromTrusted(_nameCtrl.text.trim()),
             ticketName:
                 ticketName.isEmpty ? _nameCtrl.text.trim() : ticketName,
-            pvp: pvp,
+            pvp: Money.fromTrusted(pvp),
             ivaType: _selectedIvaType,
             categoryId: _selectedCategoryId,
             imagePath: _imagePath,

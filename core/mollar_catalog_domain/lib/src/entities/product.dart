@@ -1,6 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_core/mollar_core.dart';
 
+import 'package:mollar_catalog_domain/src/value_objects/product_name.dart';
+
 part 'product.freezed.dart';
 
 /// Domain entity representing a sellable product in the catalog.
@@ -11,9 +13,9 @@ part 'product.freezed.dart';
 abstract class Product with _$Product {
   const factory Product({
     required String id,
-    required String name,
+    required ProductName name,
     required String ticketName,
-    required double pvp,
+    required Money pvp,
     required IvaType ivaType,
     String? categoryId,
     String? imagePath,
