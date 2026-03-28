@@ -14,4 +14,6 @@ abstract class Category with _$Category {
     required int color,
     String? imagePath,
   }) = _Category;
+
+  const Category._();
 }

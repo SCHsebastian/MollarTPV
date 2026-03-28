@@ -21,4 +21,17 @@ abstract class Product with _$Product {
     String? imagePath,
     String? barcode,
   }) = _Product;
+
+  const Product._();
+
+  /// Returns [ticketName] if non-empty, otherwise falls back to
+  /// [name.value]. Used on receipts where a shorter label is preferred.
+  String get effectiveTicketName =>
+      ticketName.trim().isNotEmpty ? ticketName : name.value;
+
+  /// Whether this product belongs to a category.
+  bool get hasCategory => categoryId != null;
+
+  /// Whether this product has a barcode assigned.
+  bool get hasBarcode => barcode != null && barcode!.isNotEmpty;
 }
