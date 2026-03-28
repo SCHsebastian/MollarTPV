@@ -72,7 +72,7 @@ class SubmissionRepositoryImpl implements SubmissionRepository {
             await _clientRepository.getClientById(invoiceRecord.clientId!);
         clientResult.fold((_) {}, (client) {
           clientNif = client.nif.value;
-          clientName = client.name;
+          clientName = client.name.value;
         });
       }
 
