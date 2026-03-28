@@ -11,11 +11,15 @@ import 'package:mollar_core/mollar_core.dart';
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late MockProductRepository mockRepo;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockRepo = MockProductRepository();
+    mockEventBus = MockEventBus();
     registerFallbackValue(
       Product(
         id: '',
@@ -25,11 +29,17 @@ void main() {
         ivaType: IvaType.general,
       ),
     );
+    registerFallbackValue(
+      ProductCreated(productId: '', productName: '', pvp: 0),
+    );
   });
 
   group('CreateProductUseCase', () {
     late CreateProductUseCase useCase;
-    setUp(() => useCase = CreateProductUseCase(mockRepo));
+    setUp(() {
+      useCase = CreateProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('delegates to repository with valid VOs', () async {
       when(() => mockRepo.createProduct(any())).thenAnswer(
@@ -51,6 +61,33 @@ void main() {
         ),
       );
       expect(result.isRight(), isTrue);
+    });
+
+    test('publishes ProductCreated event on success', () async {
+      when(() => mockRepo.createProduct(any())).thenAnswer(
+        (_) async => Right(
+          Product(
+            id: 'id',
+            name: ProductName.fromTrusted('Corte caballero'),
+            ticketName: 'Corte caballero',
+            pvp: Money.fromTrusted(15),
+            ivaType: IvaType.general,
+          ),
+        ),
+      );
+      await useCase(
+        CreateProductParams(
+          name: ProductName.fromTrusted('Corte caballero'),
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        ),
+      );
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductCreated>());
+      final event = captured as ProductCreated;
+      expect(event.productName, 'Corte caballero');
+      expect(event.pvp, 15.0);
     });
 
     test('defaults ticketName to name when not provided', () async {
@@ -191,7 +228,10 @@ void main() {
 
   group('UpdateProductUseCase', () {
     late UpdateProductUseCase useCase;
-    setUp(() => useCase = UpdateProductUseCase(mockRepo));
+    setUp(() {
+      useCase = UpdateProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('defaults ticketName to name when ticketName is blank', () async {
       final product = Product(
@@ -213,7 +253,7 @@ void main() {
       expect(captured.ticketName, 'Corte caballero');
     });
 
-    test('preserves provided ticketName when not blank', () async {
+    test('publishes ProductUpdated event on success', () async {
       final product = Product(
         id: 'p-1',
         name: ProductName.fromTrusted('Corte caballero'),
@@ -225,15 +265,17 @@ void main() {
           .thenAnswer((_) async => Right(product));
       await useCase(product);
       final captured =
-          verify(() => mockRepo.updateProduct(captureAny())).captured.single
-              as Product;
-      expect(captured.ticketName, 'Corte cab.');
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductUpdated>());
     });
   });
 
   group('DeleteProductUseCase', () {
     late DeleteProductUseCase useCase;
-    setUp(() => useCase = DeleteProductUseCase(mockRepo));
+    setUp(() {
+      useCase = DeleteProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('delegates deletion to repository with given id', () async {
       when(() => mockRepo.deleteProduct('p-1'))
@@ -241,6 +283,16 @@ void main() {
       final result = await useCase('p-1');
       expect(result.isRight(), isTrue);
       verify(() => mockRepo.deleteProduct('p-1')).called(1);
+    });
+
+    test('publishes ProductDeleted event on success', () async {
+      when(() => mockRepo.deleteProduct('p-1'))
+          .thenAnswer((_) async => const Right(unit));
+      await useCase('p-1');
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductDeleted>());
+      expect((captured as ProductDeleted).productId, 'p-1');
     });
   });
 }

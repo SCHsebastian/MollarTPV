@@ -5,20 +5,29 @@ import 'package:mollar_core/mollar_core.dart';
 enum CategoryNameValidationError { empty }
 
 /// Updates an existing category after validating the name is not blank.
-///
-/// Takes the full updated [Category] entity as params, keeping the API
-/// symmetric with the create use case.
 class UpdateCategoryUseCase extends UseCase<Category, Category> {
-  UpdateCategoryUseCase(this._repository);
+  UpdateCategoryUseCase(this._repository, {required EventBus eventBus})
+      : _eventBus = eventBus;
   final CategoryRepository _repository;
+  final EventBus _eventBus;
 
   @override
-  Future<Either<Failure, Category>> execute(Category params) {
+  Future<Either<Failure, Category>> execute(Category params) async {
     if (params.name.trim().isEmpty) {
-      return Future.value(
-        const Left(ValidationFailure(CategoryNameValidationError.empty)),
+      return const Left(
+        ValidationFailure(CategoryNameValidationError.empty),
       );
     }
-    return _repository.updateCategory(params);
+    final result = await _repository.updateCategory(params);
+    await result.fold(
+      (_) async {},
+      (updated) async => _eventBus.publish(
+        CategoryUpdated(
+          categoryId: updated.id,
+          categoryName: updated.name,
+        ),
+      ),
+    );
+    return result;
   }
 }

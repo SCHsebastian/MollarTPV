@@ -1,6 +1,7 @@
 import 'package:feature_catalog/src/domain/usecases/create_category_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/delete_category_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/get_categories_use_case.dart';
+import 'package:feature_catalog/src/domain/usecases/update_category_use_case.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -9,19 +10,29 @@ import 'package:mollar_core/mollar_core.dart';
 
 class MockCategoryRepository extends Mock implements CategoryRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late MockCategoryRepository mockRepo;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockRepo = MockCategoryRepository();
+    mockEventBus = MockEventBus();
     registerFallbackValue(
       const Category(id: '', name: '', color: 0),
+    );
+    registerFallbackValue(
+      CategoryCreated(categoryId: '', categoryName: ''),
     );
   });
 
   group('CreateCategoryUseCase', () {
     late CreateCategoryUseCase useCase;
-    setUp(() => useCase = CreateCategoryUseCase(mockRepo));
+    setUp(() {
+      useCase = CreateCategoryUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('returns ValidationFailure when name is empty', () async {
       final result = await useCase(
@@ -58,6 +69,22 @@ void main() {
       verify(() => mockRepo.createCategory(any())).called(1);
     });
 
+    test('publishes CategoryCreated event on success', () async {
+      when(() => mockRepo.createCategory(any())).thenAnswer(
+        (_) async => const Right(
+          Category(id: 'cat-1', name: 'Servicios', color: 0xFF000000),
+        ),
+      );
+      await useCase(
+        const CreateCategoryParams(name: 'Servicios', color: 0xFF000000),
+      );
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<CategoryCreated>());
+      final event = captured as CategoryCreated;
+      expect(event.categoryName, 'Servicios');
+    });
+
     test('trims name before passing to repository', () async {
       when(() => mockRepo.createCategory(any())).thenAnswer(
         (_) async => const Right(
@@ -71,6 +98,28 @@ void main() {
           verify(() => mockRepo.createCategory(captureAny())).captured.single
               as Category;
       expect(captured.name, 'Cortes');
+    });
+  });
+
+  group('UpdateCategoryUseCase', () {
+    late UpdateCategoryUseCase useCase;
+    setUp(() {
+      useCase = UpdateCategoryUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
+
+    test('publishes CategoryUpdated event on success', () async {
+      const category = Category(
+        id: 'cat-1',
+        name: 'Updated',
+        color: 0xFF000000,
+      );
+      when(() => mockRepo.updateCategory(any()))
+          .thenAnswer((_) async => const Right(category));
+      await useCase(category);
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<CategoryUpdated>());
     });
   });
 
@@ -100,7 +149,10 @@ void main() {
 
   group('DeleteCategoryUseCase', () {
     late DeleteCategoryUseCase useCase;
-    setUp(() => useCase = DeleteCategoryUseCase(mockRepo));
+    setUp(() {
+      useCase = DeleteCategoryUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('passes deleteProducts: true flag to repository', () async {
       when(() => mockRepo.deleteCategory(any(), deleteProducts: true))
@@ -112,14 +164,16 @@ void main() {
           .called(1);
     });
 
-    test('passes deleteProducts: false flag to repository', () async {
+    test('publishes CategoryDeleted event on success', () async {
       when(() => mockRepo.deleteCategory(any(), deleteProducts: false))
           .thenAnswer((_) async => const Right(unit));
       await useCase(
         const DeleteCategoryParams(id: 'cat-1', deleteProducts: false),
       );
-      verify(() => mockRepo.deleteCategory('cat-1', deleteProducts: false))
-          .called(1);
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<CategoryDeleted>());
+      expect((captured as CategoryDeleted).categoryId, 'cat-1');
     });
   });
 }

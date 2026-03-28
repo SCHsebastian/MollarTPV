@@ -9,16 +9,23 @@ enum CategoryNameValidationError { empty }
 ///
 /// A [Uuid] can be injected for testing to produce deterministic IDs.
 class CreateCategoryUseCase extends UseCase<Category, CreateCategoryParams> {
-  CreateCategoryUseCase(this._repository, {Uuid? uuid})
-      : _uuid = uuid ?? const Uuid();
+  CreateCategoryUseCase(
+    this._repository, {
+    required EventBus eventBus,
+    Uuid? uuid,
+  })  : _eventBus = eventBus,
+        _uuid = uuid ?? const Uuid();
   final CategoryRepository _repository;
+  final EventBus _eventBus;
   final Uuid _uuid;
 
   @override
-  Future<Either<Failure, Category>> execute(CreateCategoryParams params) {
+  Future<Either<Failure, Category>> execute(
+    CreateCategoryParams params,
+  ) async {
     if (params.name.trim().isEmpty) {
-      return Future.value(
-        const Left(ValidationFailure(CategoryNameValidationError.empty)),
+      return const Left(
+        ValidationFailure(CategoryNameValidationError.empty),
       );
     }
 
@@ -29,7 +36,17 @@ class CreateCategoryUseCase extends UseCase<Category, CreateCategoryParams> {
       imagePath: params.imagePath,
     );
 
-    return _repository.createCategory(category);
+    final result = await _repository.createCategory(category);
+    await result.fold(
+      (_) async {},
+      (created) async => _eventBus.publish(
+        CategoryCreated(
+          categoryId: created.id,
+          categoryName: created.name,
+        ),
+      ),
+    );
+    return result;
   }
 }
 
