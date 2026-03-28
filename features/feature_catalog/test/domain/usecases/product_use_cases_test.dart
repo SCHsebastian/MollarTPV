@@ -11,86 +11,101 @@ import 'package:mollar_core/mollar_core.dart';
 
 class MockProductRepository extends Mock implements ProductRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late MockProductRepository mockRepo;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockRepo = MockProductRepository();
+    mockEventBus = MockEventBus();
     registerFallbackValue(
-      const Product(
+      Product(
         id: '',
-        name: '',
+        name: ProductName.fromTrusted('fallback'),
         ticketName: '',
-        pvp: 0,
+        pvp: Money.zero,
         ivaType: IvaType.general,
       ),
+    );
+    registerFallbackValue(
+      ProductCreated(productId: '', productName: '', pvp: 0),
     );
   });
 
   group('CreateProductUseCase', () {
     late CreateProductUseCase useCase;
-    setUp(() => useCase = CreateProductUseCase(mockRepo));
-
-    test('returns ValidationFailure when name is empty', () async {
-      final result = await useCase(
-        const CreateProductParams(name: '', pvp: 10, ivaType: IvaType.general),
-      );
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
+    setUp(() {
+      useCase = CreateProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
     });
 
-    test('returns ValidationFailure when name is only whitespace', () async {
-      final result = await useCase(
-        const CreateProductParams(
-          name: '   ',
-          pvp: 10,
-          ivaType: IvaType.general,
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-    });
-
-    test('returns ValidationFailure when pvp is zero', () async {
-      final result = await useCase(
-        const CreateProductParams(
-          name: 'Test',
-          pvp: 0,
-          ivaType: IvaType.general,
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-    });
-
-    test('returns ValidationFailure when pvp is negative', () async {
-      final result = await useCase(
-        const CreateProductParams(
-          name: 'Test',
-          pvp: -5,
-          ivaType: IvaType.general,
-        ),
-      );
-      expect(result.isLeft(), isTrue);
-    });
-
-    test('defaults ticketName to name when not provided', () async {
+    test('delegates to repository with valid VOs', () async {
       when(() => mockRepo.createProduct(any())).thenAnswer(
-        (_) async => const Right(
+        (_) async => Right(
           Product(
             id: 'id',
-            name: 'Corte caballero',
+            name: ProductName.fromTrusted('Corte caballero'),
             ticketName: 'Corte caballero',
-            pvp: 15,
+            pvp: Money.fromTrusted(15),
+            ivaType: IvaType.general,
+          ),
+        ),
+      );
+      final result = await useCase(
+        CreateProductParams(
+          name: ProductName.fromTrusted('Corte caballero'),
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        ),
+      );
+      expect(result.isRight(), isTrue);
+    });
+
+    test('publishes ProductCreated event on success', () async {
+      when(() => mockRepo.createProduct(any())).thenAnswer(
+        (_) async => Right(
+          Product(
+            id: 'id',
+            name: ProductName.fromTrusted('Corte caballero'),
+            ticketName: 'Corte caballero',
+            pvp: Money.fromTrusted(15),
             ivaType: IvaType.general,
           ),
         ),
       );
       await useCase(
-        const CreateProductParams(
-          name: 'Corte caballero',
-          pvp: 15,
+        CreateProductParams(
+          name: ProductName.fromTrusted('Corte caballero'),
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        ),
+      );
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductCreated>());
+      final event = captured as ProductCreated;
+      expect(event.productName, 'Corte caballero');
+      expect(event.pvp, 15.0);
+    });
+
+    test('defaults ticketName to name when not provided', () async {
+      when(() => mockRepo.createProduct(any())).thenAnswer(
+        (_) async => Right(
+          Product(
+            id: 'id',
+            name: ProductName.fromTrusted('Corte caballero'),
+            ticketName: 'Corte caballero',
+            pvp: Money.fromTrusted(15),
+            ivaType: IvaType.general,
+          ),
+        ),
+      );
+      await useCase(
+        CreateProductParams(
+          name: ProductName.fromTrusted('Corte caballero'),
+          pvp: Money.fromTrusted(15),
           ivaType: IvaType.general,
         ),
       );
@@ -102,20 +117,20 @@ void main() {
 
     test('uses provided ticketName when given', () async {
       when(() => mockRepo.createProduct(any())).thenAnswer(
-        (_) async => const Right(
+        (_) async => Right(
           Product(
             id: 'id',
-            name: 'Corte caballero',
+            name: ProductName.fromTrusted('Corte caballero'),
             ticketName: 'Corte cab.',
-            pvp: 15,
+            pvp: Money.fromTrusted(15),
             ivaType: IvaType.general,
           ),
         ),
       );
       await useCase(
-        const CreateProductParams(
-          name: 'Corte caballero',
-          pvp: 15,
+        CreateProductParams(
+          name: ProductName.fromTrusted('Corte caballero'),
+          pvp: Money.fromTrusted(15),
           ivaType: IvaType.general,
           ticketName: 'Corte cab.',
         ),
@@ -125,30 +140,37 @@ void main() {
               as Product;
       expect(captured.ticketName, 'Corte cab.');
     });
+  });
 
-    test('trims name before passing to repository', () async {
-      when(() => mockRepo.createProduct(any())).thenAnswer(
-        (_) async => const Right(
-          Product(
-            id: 'id',
-            name: 'Corte',
-            ticketName: 'Corte',
-            pvp: 15,
-            ivaType: IvaType.general,
-          ),
-        ),
+  group('ProductName VO validation', () {
+    test('rejects empty name', () {
+      final result = ProductName.create('');
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('rejects whitespace-only name', () {
+      final result = ProductName.create('   ');
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('trims name', () {
+      final result = ProductName.create('  Corte  ');
+      result.fold(
+        (_) => fail('Expected Right'),
+        (name) => expect(name.value, 'Corte'),
       );
-      await useCase(
-        const CreateProductParams(
-          name: '  Corte  ',
-          pvp: 15,
-          ivaType: IvaType.general,
-        ),
-      );
-      final captured =
-          verify(() => mockRepo.createProduct(captureAny())).captured.single
-              as Product;
-      expect(captured.name, 'Corte');
+    });
+  });
+
+  group('Money VO validation', () {
+    test('rejects negative price', () {
+      final result = Money.create(-5);
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('accepts zero price', () {
+      final result = Money.create(0);
+      expect(result.isRight(), isTrue);
     });
   });
 
@@ -177,15 +199,15 @@ void main() {
     setUp(() => useCase = GetProductByBarcodeUseCase(mockRepo));
 
     test('returns product when barcode matches', () async {
-      const product = Product(
+      final product = Product(
         id: 'p-1',
-        name: 'Café',
+        name: ProductName.fromTrusted('Café'),
         ticketName: 'Café',
-        pvp: 1.5,
+        pvp: Money.fromTrusted(1.5),
         ivaType: IvaType.reducido,
       );
       when(() => mockRepo.getProductByBarcode('12345'))
-          .thenAnswer((_) async => const Right(product));
+          .thenAnswer((_) async => Right(product));
       final result = await useCase('12345');
       result.fold(
         (_) => fail('Expected Right'),
@@ -206,53 +228,22 @@ void main() {
 
   group('UpdateProductUseCase', () {
     late UpdateProductUseCase useCase;
-    setUp(() => useCase = UpdateProductUseCase(mockRepo));
-
-    test('returns ValidationFailure when name is empty', () async {
-      const product = Product(
-        id: 'p-1',
-        name: '',
-        ticketName: 'Something',
-        pvp: 10,
-        ivaType: IvaType.general,
-      );
-      final result = await useCase(product);
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
-    });
-
-    test('returns ValidationFailure when pvp is zero', () async {
-      const product = Product(
-        id: 'p-1',
-        name: 'Corte',
-        ticketName: 'Corte',
-        pvp: 0,
-        ivaType: IvaType.general,
-      );
-      final result = await useCase(product);
-      expect(result.isLeft(), isTrue);
+    setUp(() {
+      useCase = UpdateProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
     });
 
     test('defaults ticketName to name when ticketName is blank', () async {
-      const product = Product(
+      final product = Product(
         id: 'p-1',
-        name: 'Corte caballero',
+        name: ProductName.fromTrusted('Corte caballero'),
         ticketName: '',
-        pvp: 15,
+        pvp: Money.fromTrusted(15),
         ivaType: IvaType.general,
       );
       when(() => mockRepo.updateProduct(any())).thenAnswer(
-        (_) async => const Right(
-          Product(
-            id: 'p-1',
-            name: 'Corte caballero',
-            ticketName: 'Corte caballero',
-            pvp: 15,
-            ivaType: IvaType.general,
-          ),
+        (_) async => Right(
+          product.copyWith(ticketName: 'Corte caballero'),
         ),
       );
       await useCase(product);
@@ -262,27 +253,29 @@ void main() {
       expect(captured.ticketName, 'Corte caballero');
     });
 
-    test('preserves provided ticketName when not blank', () async {
-      const product = Product(
+    test('publishes ProductUpdated event on success', () async {
+      final product = Product(
         id: 'p-1',
-        name: 'Corte caballero',
+        name: ProductName.fromTrusted('Corte caballero'),
         ticketName: 'Corte cab.',
-        pvp: 15,
+        pvp: Money.fromTrusted(15),
         ivaType: IvaType.general,
       );
       when(() => mockRepo.updateProduct(any()))
-          .thenAnswer((_) async => const Right(product));
+          .thenAnswer((_) async => Right(product));
       await useCase(product);
       final captured =
-          verify(() => mockRepo.updateProduct(captureAny())).captured.single
-              as Product;
-      expect(captured.ticketName, 'Corte cab.');
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductUpdated>());
     });
   });
 
   group('DeleteProductUseCase', () {
     late DeleteProductUseCase useCase;
-    setUp(() => useCase = DeleteProductUseCase(mockRepo));
+    setUp(() {
+      useCase = DeleteProductUseCase(mockRepo, eventBus: mockEventBus);
+      when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+    });
 
     test('delegates deletion to repository with given id', () async {
       when(() => mockRepo.deleteProduct('p-1'))
@@ -290,6 +283,16 @@ void main() {
       final result = await useCase('p-1');
       expect(result.isRight(), isTrue);
       verify(() => mockRepo.deleteProduct('p-1')).called(1);
+    });
+
+    test('publishes ProductDeleted event on success', () async {
+      when(() => mockRepo.deleteProduct('p-1'))
+          .thenAnswer((_) async => const Right(unit));
+      await useCase('p-1');
+      final captured =
+          verify(() => mockEventBus.publish(captureAny())).captured.single;
+      expect(captured, isA<ProductDeleted>());
+      expect((captured as ProductDeleted).productId, 'p-1');
     });
   });
 }

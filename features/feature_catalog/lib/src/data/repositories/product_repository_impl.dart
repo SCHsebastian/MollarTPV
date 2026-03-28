@@ -54,9 +54,9 @@ class ProductRepositoryImpl implements ProductRepository {
       await _productDao.insertProduct(
         ProductsCompanion.insert(
           id: product.id,
-          name: product.name,
+          name: product.name.value,
           ticketName: product.ticketName,
-          pvp: product.pvp,
+          pvp: product.pvp.value,
           ivaType: product.ivaType.name,
           categoryId: Value(product.categoryId),
           imagePath: Value(product.imagePath),
@@ -75,9 +75,9 @@ class ProductRepositoryImpl implements ProductRepository {
       await _productDao.updateProduct(
         ProductsCompanion(
           id: Value(product.id),
-          name: Value(product.name),
+          name: Value(product.name.value),
           ticketName: Value(product.ticketName),
-          pvp: Value(product.pvp),
+          pvp: Value(product.pvp.value),
           ivaType: Value(product.ivaType.name),
           categoryId: Value(product.categoryId),
           imagePath: Value(product.imagePath),
@@ -103,9 +103,9 @@ class ProductRepositoryImpl implements ProductRepository {
   Product _toDomain(ProductRecord record) {
     return Product(
       id: record.id,
-      name: record.name,
+      name: ProductName.fromTrusted(record.name),
       ticketName: record.ticketName,
-      pvp: record.pvp,
+      pvp: Money.fromTrusted(record.pvp),
       ivaType: IvaType.values.byName(record.ivaType),
       categoryId: record.categoryId,
       imagePath: record.imagePath,

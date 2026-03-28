@@ -57,13 +57,13 @@ class _ComplementSelectionSheetState extends State<ComplementSelectionSheet> {
           children: [
             // Header: product name and base price
             Text(
-              widget.product.name,
+              widget.product.name.value,
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             Text(
               '${context.l10n.posComplementsBasePrice}: '
-              '€${widget.product.pvp.toStringAsFixed(2)}',
+              '€${widget.product.pvp.toFixedString()}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

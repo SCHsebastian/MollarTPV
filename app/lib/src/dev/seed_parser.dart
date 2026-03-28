@@ -84,9 +84,9 @@ abstract final class SeedParser {
         products.add(
           Product(
             id: prodMap['id'] as String,
-            name: prodMap['name'] as String,
+            name: ProductName.fromTrusted(prodMap['name'] as String),
             ticketName: prodMap['ticketName'] as String,
-            pvp: (prodMap['pvp'] as num).toDouble(),
+            pvp: Money.fromTrusted((prodMap['pvp'] as num).toDouble()),
             ivaType: ivaType.first,
             categoryId: prodMap['categoryId'] as String?,
           ),

@@ -26,11 +26,11 @@ void main() {
   late MockUpdateProduct mockUpdate;
   late MockDeleteProduct mockDelete;
 
-  const testProduct = Product(
+  final testProduct = Product(
     id: '1',
-    name: 'Corte',
+    name: ProductName.fromTrusted('Corte'),
     ticketName: 'Corte',
-    pvp: 15,
+    pvp: Money.fromTrusted(15),
     ivaType: IvaType.general,
   );
 
@@ -42,7 +42,11 @@ void main() {
 
     registerFallbackValue(const GetProductsParams());
     registerFallbackValue(
-      const CreateProductParams(name: '', pvp: 0, ivaType: IvaType.general),
+      CreateProductParams(
+        name: ProductName.fromTrusted('fallback'),
+        pvp: Money.zero,
+        ivaType: IvaType.general,
+      ),
     );
     registerFallbackValue(testProduct);
     registerFallbackValue('');
@@ -60,13 +64,13 @@ void main() {
       'emits [loading, success] when getProducts succeeds',
       setUp: () {
         when(() => mockGet(any()))
-            .thenAnswer((_) async => const Right([testProduct]));
+            .thenAnswer((_) async => Right([testProduct]));
       },
       build: buildBloc,
       act: (bloc) => bloc.add(const ProductsLoadRequested()),
       expect: () => [
         const ProductLoading(),
-        const ProductSuccess(products: [testProduct]),
+        ProductSuccess(products: [testProduct]),
       ],
     );
 

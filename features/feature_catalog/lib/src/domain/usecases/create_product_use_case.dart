@@ -3,42 +3,33 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
-enum ProductNameValidationError { empty }
-
-enum ProductPriceValidationError { notPositive }
-
-/// Creates a new product after applying business rules:
-/// - Name must not be blank.
-/// - PVP must be greater than zero.
-/// - ticketName defaults to name when omitted or blank (used on receipts).
+/// Creates a new product.
+///
+/// Validation is handled by [ProductName] and [Money] value objects —
+/// the caller must construct them before dispatching.
+/// [ticketName] defaults to [ProductName.value] when omitted or blank.
 ///
 /// A [Uuid] can be injected for testing to produce deterministic IDs.
 class CreateProductUseCase extends UseCase<Product, CreateProductParams> {
-  CreateProductUseCase(this._repository, {Uuid? uuid})
-      : _uuid = uuid ?? const Uuid();
+  CreateProductUseCase(
+    this._repository, {
+    required EventBus eventBus,
+    Uuid? uuid,
+  })  : _eventBus = eventBus,
+        _uuid = uuid ?? const Uuid();
   final ProductRepository _repository;
+  final EventBus _eventBus;
   final Uuid _uuid;
 
   @override
-  Future<Either<Failure, Product>> execute(CreateProductParams params) {
-    if (params.name.trim().isEmpty) {
-      return Future.value(
-        const Left(ValidationFailure(ProductNameValidationError.empty)),
-      );
-    }
-    if (params.pvp <= 0) {
-      return Future.value(
-        const Left(ValidationFailure(ProductPriceValidationError.notPositive)),
-      );
-    }
-
+  Future<Either<Failure, Product>> execute(CreateProductParams params) async {
     final ticketName = (params.ticketName?.trim().isNotEmpty ?? false)
         ? params.ticketName!.trim()
-        : params.name.trim();
+        : params.name.value;
 
     final product = Product(
       id: _uuid.v4(),
-      name: params.name.trim(),
+      name: params.name,
       ticketName: ticketName,
       pvp: params.pvp,
       ivaType: params.ivaType,
@@ -47,7 +38,18 @@ class CreateProductUseCase extends UseCase<Product, CreateProductParams> {
       barcode: params.barcode,
     );
 
-    return _repository.createProduct(product);
+    final result = await _repository.createProduct(product);
+    await result.fold(
+      (_) async {},
+      (created) async => _eventBus.publish(
+        ProductCreated(
+          productId: created.id,
+          productName: created.name.value,
+          pvp: created.pvp.value,
+        ),
+      ),
+    );
+    return result;
   }
 }
 
@@ -63,8 +65,8 @@ class CreateProductParams {
     this.barcode,
   });
 
-  final String name;
-  final double pvp;
+  final ProductName name;
+  final Money pvp;
   final IvaType ivaType;
   final String? ticketName;
   final String? categoryId;

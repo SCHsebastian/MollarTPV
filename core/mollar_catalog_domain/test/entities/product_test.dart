@@ -5,18 +5,18 @@ import 'package:mollar_core/mollar_core.dart';
 void main() {
   group('Product', () {
     test('creates with required fields', () {
-      const product = Product(
+      final product = Product(
         id: 'prod-1',
-        name: 'Corte caballero',
+        name: ProductName.fromTrusted('Corte caballero'),
         ticketName: 'Corte cab.',
-        pvp: 15.0,
+        pvp: Money.fromTrusted(15.0),
         ivaType: IvaType.general,
       );
 
       expect(product.id, 'prod-1');
-      expect(product.name, 'Corte caballero');
+      expect(product.name.value, 'Corte caballero');
       expect(product.ticketName, 'Corte cab.');
-      expect(product.pvp, 15.0);
+      expect(product.pvp.value, 15.0);
       expect(product.ivaType, IvaType.general);
       expect(product.categoryId, isNull);
       expect(product.imagePath, isNull);
@@ -24,11 +24,11 @@ void main() {
     });
 
     test('creates with all optional fields', () {
-      const product = Product(
+      final product = Product(
         id: 'prod-2',
-        name: 'Champú premium',
+        name: ProductName.fromTrusted('Champú premium'),
         ticketName: 'Champú prem.',
-        pvp: 12.50,
+        pvp: Money.fromTrusted(12.50),
         ivaType: IvaType.reducido,
         categoryId: 'cat-1',
         imagePath: 'catalog/products/prod-2.jpg',
@@ -39,12 +39,117 @@ void main() {
       expect(product.barcode, '8412345678901');
     });
 
+    group('effectiveTicketName', () {
+      test('returns ticketName when non-empty', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('Corte caballero'),
+          ticketName: 'Corte cab.',
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        );
+        expect(product.effectiveTicketName, 'Corte cab.');
+      });
+
+      test('returns name.value when ticketName is empty', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('Corte caballero'),
+          ticketName: '',
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        );
+        expect(product.effectiveTicketName, 'Corte caballero');
+      });
+
+      test('returns name.value when ticketName is whitespace', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('Corte caballero'),
+          ticketName: '   ',
+          pvp: Money.fromTrusted(15),
+          ivaType: IvaType.general,
+        );
+        expect(product.effectiveTicketName, 'Corte caballero');
+      });
+    });
+
+    group('hasCategory', () {
+      test('returns true when categoryId is set', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('A'),
+          ticketName: 'A',
+          pvp: Money.fromTrusted(10),
+          ivaType: IvaType.general,
+          categoryId: 'cat-1',
+        );
+        expect(product.hasCategory, isTrue);
+      });
+
+      test('returns false when categoryId is null', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('A'),
+          ticketName: 'A',
+          pvp: Money.fromTrusted(10),
+          ivaType: IvaType.general,
+        );
+        expect(product.hasCategory, isFalse);
+      });
+    });
+
+    group('hasBarcode', () {
+      test('returns true when barcode is non-empty', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('A'),
+          ticketName: 'A',
+          pvp: Money.fromTrusted(10),
+          ivaType: IvaType.general,
+          barcode: '12345',
+        );
+        expect(product.hasBarcode, isTrue);
+      });
+
+      test('returns false when barcode is null', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('A'),
+          ticketName: 'A',
+          pvp: Money.fromTrusted(10),
+          ivaType: IvaType.general,
+        );
+        expect(product.hasBarcode, isFalse);
+      });
+
+      test('returns false when barcode is empty string', () {
+        final product = Product(
+          id: '1',
+          name: ProductName.fromTrusted('A'),
+          ticketName: 'A',
+          pvp: Money.fromTrusted(10),
+          ivaType: IvaType.general,
+          barcode: '',
+        );
+        expect(product.hasBarcode, isFalse);
+      });
+    });
+
     test('supports equality (freezed)', () {
-      const a = Product(
-        id: '1', name: 'A', ticketName: 'A', pvp: 10, ivaType: IvaType.general,
+      final a = Product(
+        id: '1',
+        name: ProductName.fromTrusted('A'),
+        ticketName: 'A',
+        pvp: Money.fromTrusted(10),
+        ivaType: IvaType.general,
       );
-      const b = Product(
-        id: '1', name: 'A', ticketName: 'A', pvp: 10, ivaType: IvaType.general,
+      final b = Product(
+        id: '1',
+        name: ProductName.fromTrusted('A'),
+        ticketName: 'A',
+        pvp: Money.fromTrusted(10),
+        ivaType: IvaType.general,
       );
       expect(a, equals(b));
     });

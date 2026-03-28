@@ -5,6 +5,8 @@ import 'package:feature_catalog/src/domain/usecases/update_product_use_case.dart
 import 'package:feature_catalog/src/presentation/bloc/product_event.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ProductBloc({
@@ -51,10 +53,29 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     Emitter<ProductState> emit,
   ) async {
     emit(const ProductLoading());
+
+    final nameResult = ProductName.create(event.name);
+    if (nameResult.isLeft()) {
+      nameResult.fold(
+        (f) => emit(ProductError(message: f.message)),
+        (_) {},
+      );
+      return;
+    }
+
+    final pvpResult = Money.create(event.pvp);
+    if (pvpResult.isLeft()) {
+      pvpResult.fold(
+        (f) => emit(ProductError(message: f.message)),
+        (_) {},
+      );
+      return;
+    }
+
     final result = await _createProduct(
       CreateProductParams(
-        name: event.name,
-        pvp: event.pvp,
+        name: nameResult.getOrElse((_) => throw StateError('validated above')),
+        pvp: pvpResult.getOrElse((_) => throw StateError('validated above')),
         ivaType: event.ivaType,
         ticketName: event.ticketName,
         categoryId: event.categoryId,

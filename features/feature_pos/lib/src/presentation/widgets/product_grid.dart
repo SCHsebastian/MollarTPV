@@ -107,7 +107,7 @@ class _PosProductCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        product.name,
+                        product.name.value,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
@@ -117,7 +117,7 @@ class _PosProductCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '€${product.pvp.toStringAsFixed(2)}',
+                        '€${product.pvp.toFixedString()}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.primary,
                           fontWeight: FontWeight.w700,

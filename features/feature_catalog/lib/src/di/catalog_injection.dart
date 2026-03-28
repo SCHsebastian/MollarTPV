@@ -22,6 +22,7 @@ import 'package:feature_catalog/src/presentation/bloc/category_bloc.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 /// Registers all catalog feature dependencies in the service locator.
 ///
@@ -49,13 +50,25 @@ void registerCatalogFeature(GetIt sl) {
 
     // --- Use Cases ---
     ..registerLazySingleton(() => GetCategoriesUseCase(sl()))
-    ..registerLazySingleton(() => CreateCategoryUseCase(sl()))
-    ..registerLazySingleton(() => UpdateCategoryUseCase(sl()))
-    ..registerLazySingleton(() => DeleteCategoryUseCase(sl()))
+    ..registerLazySingleton(
+      () => CreateCategoryUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => UpdateCategoryUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => DeleteCategoryUseCase(sl(), eventBus: sl<EventBus>()),
+    )
     ..registerLazySingleton(() => GetProductsUseCase(sl()))
-    ..registerLazySingleton(() => CreateProductUseCase(sl()))
-    ..registerLazySingleton(() => UpdateProductUseCase(sl()))
-    ..registerLazySingleton(() => DeleteProductUseCase(sl()))
+    ..registerLazySingleton(
+      () => CreateProductUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => UpdateProductUseCase(sl(), eventBus: sl<EventBus>()),
+    )
+    ..registerLazySingleton(
+      () => DeleteProductUseCase(sl(), eventBus: sl<EventBus>()),
+    )
     ..registerLazySingleton(() => GetProductByBarcodeUseCase(sl()))
     ..registerLazySingleton(() => GetComplementsUseCase(sl()))
     ..registerLazySingleton(() => CreateComplementUseCase(sl()))

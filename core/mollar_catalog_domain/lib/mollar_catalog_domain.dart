@@ -1,6 +1,13 @@
 export 'src/entities/category.dart';
 export 'src/entities/complement.dart';
 export 'src/entities/product.dart';
+export 'src/events/category_created.dart';
+export 'src/events/category_deleted.dart';
+export 'src/events/category_updated.dart';
+export 'src/events/product_created.dart';
+export 'src/events/product_deleted.dart';
+export 'src/events/product_updated.dart';
 export 'src/repositories/category_repository.dart';
 export 'src/repositories/complement_repository.dart';
 export 'src/repositories/product_repository.dart';
+export 'src/value_objects/product_name.dart';

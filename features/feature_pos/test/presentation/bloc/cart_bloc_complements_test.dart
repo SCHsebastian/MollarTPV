@@ -19,11 +19,11 @@ void main() {
   late MockProcessSaleUseCase mockProcessSale;
   late CartBloc bloc;
 
-  const product = Product(
+  final product = Product(
     id: 'p1',
-    name: 'Cafe con leche',
+    name: ProductName.fromTrusted('Cafe con leche'),
     ticketName: 'Cafe',
-    pvp: 2,
+    pvp: Money.fromTrusted(2),
     ivaType: IvaType.reducido,
     categoryId: 'cat1',
   );
@@ -57,13 +57,13 @@ void main() {
     blocTest<CartBloc, CartState>(
       'adds product with complements as new group with qty=1',
       build: () => bloc,
-      act: (b) => b.add(const CartProductWithComplementsAdded(
+      act: (b) => b.add(CartProductWithComplementsAdded(
         product: product,
         complements: [complement1, complement2],
       )),
       expect: () => [
         _stateWith([
-          const CartItem(
+          CartItem(
             product: product,
             quantity: 1,
             complements: [complement1, complement2],
@@ -76,16 +76,16 @@ void main() {
       'always creates new group even if same product already in cart',
       build: () => bloc,
       seed: () => _stateWith([
-        const CartItem(product: product, quantity: 2),
+        CartItem(product: product, quantity: 2),
       ]),
-      act: (b) => b.add(const CartProductWithComplementsAdded(
+      act: (b) => b.add(CartProductWithComplementsAdded(
         product: product,
         complements: [complement1],
       )),
       expect: () => [
         _stateWith([
-          const CartItem(product: product, quantity: 2),
-          const CartItem(
+          CartItem(product: product, quantity: 2),
+          CartItem(
             product: product,
             quantity: 1,
             complements: [complement1],
@@ -134,7 +134,7 @@ void main() {
       'removes a specific complement from a cart item by index',
       build: () => bloc,
       seed: () => _stateWith([
-        const CartItem(
+        CartItem(
           product: product,
           quantity: 1,
           complements: [complement1, complement2],
@@ -146,7 +146,7 @@ void main() {
       )),
       expect: () => [
         _stateWith([
-          const CartItem(
+          CartItem(
             product: product,
             quantity: 1,
             complements: [complement2],
@@ -161,7 +161,7 @@ void main() {
       'increments whole group qty, complements stay',
       build: () => bloc,
       seed: () => _stateWith([
-        const CartItem(
+        CartItem(
           product: product,
           quantity: 1,
           complements: [complement1, complement2],
@@ -173,7 +173,7 @@ void main() {
       )),
       expect: () => [
         _stateWith([
-          const CartItem(
+          CartItem(
             product: product,
             quantity: 2,
             complements: [complement1, complement2],
@@ -188,7 +188,7 @@ void main() {
       'removes item when qty reaches 0',
       build: () => bloc,
       seed: () => _stateWith([
-        const CartItem(
+        CartItem(
           product: product,
           quantity: 1,
           complements: [complement1],
@@ -207,7 +207,7 @@ void main() {
   group('CartItem computed properties', () {
     test('lineTotal includes complements: (2.00 + 0.30 + 0.40) * 2 = 5.40',
         () {
-      const item = CartItem(
+      final item = CartItem(
         product: product,
         quantity: 2,
         complements: [complement1, complement2],
@@ -228,7 +228,7 @@ void main() {
     });
 
     test('priceOverride replaces product pvp', () {
-      const item = CartItem(
+      final item = CartItem(
         product: product,
         quantity: 1,
         priceOverride: 5,
@@ -238,7 +238,7 @@ void main() {
     });
 
     test('deduplicationKey is null when complements present', () {
-      const item = CartItem(
+      final item = CartItem(
         product: product,
         quantity: 1,
         complements: [complement1],
@@ -247,7 +247,7 @@ void main() {
     });
 
     test('deduplicationKey is productId when no complements', () {
-      const item = CartItem(
+      final item = CartItem(
         product: product,
         quantity: 1,
       );

@@ -47,9 +47,9 @@ void main() {
   final testCategory = Category(id: 'cat-1', name: 'Test', color: 0xFF000000);
   final testProduct = Product(
     id: 'prod-1',
-    name: 'Test Product',
+    name: ProductName.fromTrusted('Test Product'),
     ticketName: 'Test',
-    pvp: 10.0,
+    pvp: Money.fromTrusted(10.0),
     ivaType: IvaType.general,
     categoryId: 'cat-1',
   );

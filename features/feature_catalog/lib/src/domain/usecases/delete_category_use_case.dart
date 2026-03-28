@@ -8,15 +8,24 @@ import 'package:mollar_core/mollar_core.dart';
 /// that belong to this category are also deleted (cascade) or orphaned
 /// (categoryId set to null).
 class DeleteCategoryUseCase extends UseCase<Unit, DeleteCategoryParams> {
-  DeleteCategoryUseCase(this._repository);
+  DeleteCategoryUseCase(this._repository, {required EventBus eventBus})
+      : _eventBus = eventBus;
   final CategoryRepository _repository;
+  final EventBus _eventBus;
 
   @override
-  Future<Either<Failure, Unit>> execute(DeleteCategoryParams params) {
-    return _repository.deleteCategory(
+  Future<Either<Failure, Unit>> execute(DeleteCategoryParams params) async {
+    final result = await _repository.deleteCategory(
       params.id,
       deleteProducts: params.deleteProducts,
     );
+    await result.fold(
+      (_) async {},
+      (_) async => _eventBus.publish(
+        CategoryDeleted(categoryId: params.id),
+      ),
+    );
+    return result;
   }
 }
 

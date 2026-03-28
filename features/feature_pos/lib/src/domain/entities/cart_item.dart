@@ -37,10 +37,11 @@ abstract class CartItem with _$CartItem {
   const CartItem._();
 
   /// Display name — product name or ad-hoc name.
-  String get displayName => product?.name ?? adHocName ?? '';
+  String get displayName => product?.name.value ?? adHocName ?? '';
 
   /// Effective unit price of the base item (before complements).
-  double get unitPrice => priceOverride ?? product?.pvp ?? adHocPrice ?? 0;
+  double get unitPrice =>
+      priceOverride ?? product?.pvp.value ?? adHocPrice ?? 0;
 
   /// IVA type — from product or ad-hoc.
   IvaType get ivaType => product?.ivaType ?? adHocIvaType ?? IvaType.general;
