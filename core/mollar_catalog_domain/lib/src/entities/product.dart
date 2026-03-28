@@ -13,9 +13,15 @@ part 'product.freezed.dart';
 abstract class Product with _$Product {
   const factory Product({
     required String id,
+
+    /// Nombre del producto.
     required ProductName name,
     required String ticketName,
+
+    /// Precio de Venta al Público (PVP), impuestos incluidos.
     required Money pvp,
+
+    /// Tipo de IVA aplicable.
     required IvaType ivaType,
     String? categoryId,
     String? imagePath,

@@ -46,7 +46,7 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 | Producto | `Product` | A sellable item with price and tax rate |
 | Categoría | `Category` | A grouping of products |
 | Precio | `Price` | Tax-inclusive price (PVP) — use `Money` value object |
-| Nombre del producto | `ProductName` | Non-empty product name — **TO CREATE** |
+| Nombre del producto | `ProductName` | Non-empty product name — ✅ DONE |
 
 ### Invoice Context (mollar_invoice_domain)
 | Domain Term | Code Name | Definition |
