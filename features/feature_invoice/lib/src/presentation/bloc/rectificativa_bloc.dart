@@ -124,13 +124,7 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
       return;
     }
 
-    // F2/R5 (simplified) → R5; F1/R1 (full) → R1
-    final isSimplified =
-        original.invoiceType == InvoiceType.f2 ||
-        original.invoiceType == InvoiceType.r5;
-    final rectType = isSimplified
-        ? InvoiceType.r5
-        : InvoiceType.r1;
+    final rectType = original.rectificativaType;
     final seriesPrefix = 'R${original.seriesPrefix.value}';
 
     const calculator = TaxBreakdownCalculator();

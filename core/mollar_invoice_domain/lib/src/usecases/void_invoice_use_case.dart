@@ -45,7 +45,7 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
       Left.new,
       (invoice) async {
         // 2. Validate status
-        if (invoice.status != InvoiceStatus.paid) {
+        if (!invoice.canBeVoided) {
           return Left(
             ValidationFailure(VoidInvoiceValidationError.onlyPaidCanBeVoided),
           );

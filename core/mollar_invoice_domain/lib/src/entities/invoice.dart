@@ -69,6 +69,48 @@ abstract class Invoice with _$Invoice {
 
   const Invoice._();
 
+  // ── Aggregate Behavior ──────────────────────────────────────────────
+
+  /// Computed total from line items — validation getter.
+  /// Does NOT replace stored [totalAmount] (needed for deterministic hash).
+  Money get computedTotal => lineItems.fold(
+        Money.zero,
+        (sum, item) => sum + item.totalPrice,
+      );
+
+  /// Sum of all payment amounts applied to this invoice.
+  Money get totalPaid => payments.fold(
+        Money.zero,
+        (sum, p) => sum + p.amount,
+      );
+
+  /// Whether all payments cover the total amount.
+  bool get isFullyPaid => totalPaid >= totalAmount;
+
+  /// How much is still owed.
+  Money get remainingBalance => totalAmount - totalPaid;
+
+  /// Whether this is a corrective invoice (R1 or R5).
+  bool get isRectificativa =>
+      invoiceType == InvoiceType.r1 || invoiceType == InvoiceType.r5;
+
+  /// Whether this is a simplified invoice (F2 or R5).
+  bool get isSimplified =>
+      invoiceType == InvoiceType.f2 || invoiceType == InvoiceType.r5;
+
+  /// Whether this invoice can be voided (anulación).
+  bool get canBeVoided => status == InvoiceStatus.paid;
+
+  /// Whether this invoice can be corrected (rectificativa).
+  bool get canBeRectified => status == InvoiceStatus.paid;
+
+  /// The rectificativa type that would be issued to correct this invoice.
+  /// F2/R5 (simplified) → R5; F1/R1 (full) → R1.
+  InvoiceType get rectificativaType =>
+      isSimplified ? InvoiceType.r5 : InvoiceType.r1;
+
+  // ── Display ─────────────────────────────────────────────────────────
+
   /// Display number: e.g., "AF2-000001".
   String get displayNumber {
     final type = switch (invoiceType) {

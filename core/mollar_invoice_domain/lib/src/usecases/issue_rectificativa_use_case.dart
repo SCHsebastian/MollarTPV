@@ -61,7 +61,7 @@ class IssueRectificativaUseCase
       Left.new,
       (original) async {
         // 2. Validate status = paid
-        if (original.status != InvoiceStatus.paid) {
+        if (!original.canBeRectified) {
           return Left(
             ValidationFailure(
               IssueRectificativaValidationError.onlyPaidCanBeRectified,
@@ -69,12 +69,8 @@ class IssueRectificativaUseCase
           );
         }
 
-        // 3. Determine rectificativa type: F2/R5 → R5, F1/R1 → R1
-        final isSimplified = original.invoiceType == InvoiceType.f2 ||
-            original.invoiceType == InvoiceType.r5;
-        final rectType = isSimplified
-            ? InvoiceType.r5
-            : InvoiceType.r1;
+        // 3. Determine rectificativa type from original invoice
+        final rectType = original.rectificativaType;
 
         // 4. Derive series prefix: "R" + original prefix
         final seriesPrefix = InvoiceSeries.fromTrusted(
