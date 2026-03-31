@@ -218,8 +218,8 @@ return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_
 /// @nodoc
 
 
-class _BusinessConfig implements BusinessConfig {
-  const _BusinessConfig({required this.nif, required this.nombreRazon, this.nombreComercial, required this.street, required this.postalCode, required this.city, required this.province, this.countryCode = 'ES', required this.invoiceSeriesPrefix, required this.installationNumber, required this.softwareId, required this.softwareVersion, this.softwareName = 'Mollar TPV', this.networkId});
+class _BusinessConfig extends BusinessConfig {
+  const _BusinessConfig({required this.nif, required this.nombreRazon, this.nombreComercial, required this.street, required this.postalCode, required this.city, required this.province, this.countryCode = 'ES', required this.invoiceSeriesPrefix, required this.installationNumber, required this.softwareId, required this.softwareVersion, this.softwareName = 'Mollar TPV', this.networkId}): super._();
   
 
 @override final  SpanishTaxId nif;
