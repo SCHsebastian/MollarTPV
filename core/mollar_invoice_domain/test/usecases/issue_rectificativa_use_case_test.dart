@@ -10,10 +10,13 @@ class MockInvoiceRepository extends Mock implements InvoiceRepository {}
 class MockBusinessConfigRepository extends Mock
     implements BusinessConfigRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late IssueRectificativaUseCase useCase;
   late MockInvoiceRepository mockInvoiceRepo;
   late MockBusinessConfigRepository mockConfigRepo;
+  late MockEventBus mockEventBus;
 
   setUpAll(() {
     registerFallbackValue(CorrectionMethod.diferencias);
@@ -23,15 +26,26 @@ void main() {
     registerFallbackValue(<TaxBreakdown>[]);
     registerFallbackValue(InvoiceSeries.fromTrusted('A'));
     registerFallbackValue(Money.fromTrusted(0));
+    registerFallbackValue(
+      RectificativaIssued(
+        rectificativaId: '',
+        originalInvoiceId: '',
+        correctionMethod: '',
+      ),
+    );
   });
 
   setUp(() {
     mockInvoiceRepo = MockInvoiceRepository();
     mockConfigRepo = MockBusinessConfigRepository();
+    mockEventBus = MockEventBus();
     useCase = IssueRectificativaUseCase(
       invoiceRepository: mockInvoiceRepo,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
+
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
   });
 
   // ---------------------------------------------------------------------------
@@ -261,6 +275,7 @@ void main() {
         (_) => fail('Expected failure'),
       );
       verifyNever(() => mockConfigRepo.getConfig());
+      verifyNever(() => mockEventBus.publish(any()));
     });
 
     test('returns ValidationFailure when original invoice is annulled',
@@ -698,6 +713,8 @@ void main() {
           expect(res.originalInvoice.status, InvoiceStatus.corrected);
         },
       );
+      verify(() => mockEventBus.publish(any(that: isA<RectificativaIssued>())))
+          .called(1);
     });
 
     test('propagates repository Failure on error', () async {
@@ -740,6 +757,7 @@ void main() {
         (f) => expect(f, isA<CacheFailure>()),
         (_) => fail('Expected failure'),
       );
+      verifyNever(() => mockEventBus.publish(any()));
     });
   });
 }

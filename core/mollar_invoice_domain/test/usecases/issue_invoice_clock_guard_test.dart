@@ -10,18 +10,25 @@ class MockInvoiceRepository extends Mock implements InvoiceRepository {}
 class MockBusinessConfigRepository extends Mock
     implements BusinessConfigRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   late MockInvoiceRepository mockRepo;
   late MockBusinessConfigRepository mockConfigRepo;
+  late MockEventBus mockEventBus;
   late IssueInvoiceUseCase useCase;
 
   setUp(() {
     mockRepo = MockInvoiceRepository();
     mockConfigRepo = MockBusinessConfigRepository();
+    mockEventBus = MockEventBus();
     useCase = IssueInvoiceUseCase(
       invoiceRepository: mockRepo,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
+
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
   });
 
   setUpAll(() {
@@ -30,6 +37,14 @@ void main() {
     registerFallbackValue(const <TaxBreakdown>[]);
     registerFallbackValue(InvoiceSeries.fromTrusted('A'));
     registerFallbackValue(Money.fromTrusted(0));
+    registerFallbackValue(
+      InvoiceIssued(
+        invoiceId: '',
+        seriesPrefix: '',
+        invoiceType: '',
+        totalAmount: 0,
+      ),
+    );
   });
 
   BusinessConfig config() => BusinessConfig(

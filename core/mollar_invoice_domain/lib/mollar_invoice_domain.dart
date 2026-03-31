@@ -1,6 +1,10 @@
 export 'src/entities/invoice.dart';
 export 'src/entities/payment_entry.dart';
 export 'src/entities/tax_breakdown.dart';
+export 'src/events/invoice_issued.dart';
+export 'src/events/invoice_voided.dart';
+export 'src/events/payment_applied.dart';
+export 'src/events/rectificativa_issued.dart';
 export 'src/repositories/invoice_hash_repository.dart';
 export 'src/repositories/invoice_repository.dart';
 export 'src/repositories/submission_repository.dart';

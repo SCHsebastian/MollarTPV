@@ -24,6 +24,8 @@ class _MockReceiptPdfBuilder extends Mock implements ReceiptPdfBuilder {}
 
 class _MockSubmitInvoiceUseCase extends Mock implements SubmitInvoiceUseCase {}
 
+class _MockEventBus extends Mock implements EventBus {}
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /// A single haircut line item (F2-safe at 25€).
@@ -71,6 +73,14 @@ T _unwrap<T>(Either<Failure, T> result, [String? label]) =>
 void main() {
   setUpAll(() {
     registerFallbackValue(const SubmitInvoiceParams(invoiceId: ''));
+    registerFallbackValue(
+      InvoiceIssued(
+        invoiceId: '',
+        seriesPrefix: '',
+        invoiceType: '',
+        totalAmount: 0,
+      ),
+    );
   });
 
   late InvoiceDatabase db;
@@ -82,6 +92,7 @@ void main() {
   // Use cases
   late IssueInvoiceUseCase issueInvoiceUseCase;
   late _MockSubmitInvoiceUseCase mockSubmitInvoice;
+  late _MockEventBus mockEventBus;
   late ProcessSaleUseCase processSaleUseCase;
   late VoidInvoiceUseCase voidInvoiceUseCase;
   late IssueRectificativaUseCase issueRectificativaUseCase;
@@ -107,9 +118,13 @@ void main() {
 
     hashRepository = InvoiceHashRepositoryImpl(invoiceDao: dao);
 
+    mockEventBus = _MockEventBus();
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
+
     issueInvoiceUseCase = IssueInvoiceUseCase(
       invoiceRepository: repository,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
 
     mockSubmitInvoice = _MockSubmitInvoiceUseCase();
@@ -119,16 +134,19 @@ void main() {
     processSaleUseCase = ProcessSaleUseCase(
       issueInvoice: issueInvoiceUseCase,
       submitInvoice: mockSubmitInvoice,
+      eventBus: mockEventBus,
     );
 
     voidInvoiceUseCase = VoidInvoiceUseCase(
       invoiceRepository: repository,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
 
     issueRectificativaUseCase = IssueRectificativaUseCase(
       invoiceRepository: repository,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
 
     verifyHashChainUseCase = VerifyHashChainUseCase(

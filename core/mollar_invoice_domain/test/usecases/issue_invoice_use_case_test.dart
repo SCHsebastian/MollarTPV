@@ -10,6 +10,8 @@ class MockInvoiceRepository extends Mock implements InvoiceRepository {}
 class MockBusinessConfigRepository extends Mock
     implements BusinessConfigRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(InvoiceType.f2);
@@ -17,19 +19,32 @@ void main() {
     registerFallbackValue(<TaxBreakdown>[]);
     registerFallbackValue(InvoiceSeries.fromTrusted('A'));
     registerFallbackValue(Money.fromTrusted(0));
+    registerFallbackValue(
+      InvoiceIssued(
+        invoiceId: '',
+        seriesPrefix: '',
+        invoiceType: '',
+        totalAmount: 0,
+      ),
+    );
   });
 
   late IssueInvoiceUseCase useCase;
   late MockInvoiceRepository mockInvoiceRepo;
   late MockBusinessConfigRepository mockConfigRepo;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockInvoiceRepo = MockInvoiceRepository();
     mockConfigRepo = MockBusinessConfigRepository();
+    mockEventBus = MockEventBus();
     useCase = IssueInvoiceUseCase(
       invoiceRepository: mockInvoiceRepo,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
+
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
 
     // Default: no previous invoices (clock guard passes).
     when(() => mockInvoiceRepo.getLastInvoiceTimestamp(any()))
@@ -65,6 +80,7 @@ void main() {
       (failure) => expect(failure, isA<ValidationFailure>()),
       (_) => fail('Should have returned failure'),
     );
+    verifyNever(() => mockEventBus.publish(any()));
   });
 
   test('should reject F1 invoice without clientId', () async {
@@ -78,6 +94,7 @@ void main() {
       (failure) => expect(failure, isA<ValidationFailure>()),
       (_) => fail('Should have returned failure'),
     );
+    verifyNever(() => mockEventBus.publish(any()));
   });
 
   test('should issue F2 invoice successfully', () async {
@@ -104,6 +121,8 @@ void main() {
     ));
 
     expect(result.isRight(), true);
+    verify(() => mockEventBus.publish(any(that: isA<InvoiceIssued>())))
+        .called(1);
   });
 
   test('should read seriesPrefix from BusinessConfig', () async {
@@ -153,6 +172,7 @@ void main() {
     ));
 
     expect(result.isLeft(), true);
+    verifyNever(() => mockEventBus.publish(any()));
   });
 }
 

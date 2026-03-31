@@ -2,6 +2,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
+import 'package:mollar_invoice_domain/src/events/invoice_voided.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 
 enum VoidInvoiceValidationError {
@@ -21,11 +22,14 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
   VoidInvoiceUseCase({
     required InvoiceRepository invoiceRepository,
     required BusinessConfigRepository businessConfigRepository,
+    required EventBus eventBus,
   })  : _invoiceRepository = invoiceRepository,
-        _configRepository = businessConfigRepository;
+        _configRepository = businessConfigRepository,
+        _eventBus = eventBus;
 
   final InvoiceRepository _invoiceRepository;
   final BusinessConfigRepository _configRepository;
+  final EventBus _eventBus;
 
   static String _formatGeneratedAt(DateTime dateTime) {
     final local = dateTime.toLocal();
@@ -80,11 +84,21 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
                 }
 
                 // 5. Delegate to repository
-                return _invoiceRepository.voidInvoice(
+                final result = await _invoiceRepository.voidInvoice(
                   invoiceId: invoiceId,
                   nif: config.nif.value,
                   generatedAt: _formatGeneratedAt(DateTime.now()),
                 );
+                await result.fold(
+                  (_) async {},
+                  (voidResult) async => _eventBus.publish(
+                    InvoiceVoided(
+                      invoiceId: voidResult.voidedInvoice.id,
+                      anulacionHash: voidResult.anulacionHash,
+                    ),
+                  ),
+                );
+                return result;
               },
             );
           },

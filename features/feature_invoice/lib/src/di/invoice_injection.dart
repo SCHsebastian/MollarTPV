@@ -55,20 +55,24 @@ void registerInvoiceFeature(GetIt sl) {
     ..registerLazySingleton(() => IssueInvoiceUseCase(
           invoiceRepository: sl(),
           businessConfigRepository: sl(),
+          eventBus: sl<EventBus>(),
         ))
     ..registerLazySingleton(() => ProcessSaleUseCase(
           issueInvoice: sl(),
           submitInvoice: sl(),
+          eventBus: sl<EventBus>(),
         ))
     ..registerLazySingleton(() => GetInvoicesUseCase(sl()))
     ..registerLazySingleton(() => GetInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VoidInvoiceUseCase(
           invoiceRepository: sl(),
           businessConfigRepository: sl(),
+          eventBus: sl<EventBus>(),
         ))
     ..registerLazySingleton(() => IssueRectificativaUseCase(
           invoiceRepository: sl(),
           businessConfigRepository: sl(),
+          eventBus: sl<EventBus>(),
         ))
     ..registerLazySingleton(() => ExportInvoiceUseCase(sl()))
     ..registerLazySingleton(() => VerifyHashChainUseCase(

@@ -10,18 +10,31 @@ class MockInvoiceRepository extends Mock implements InvoiceRepository {}
 class MockBusinessConfigRepository extends Mock
     implements BusinessConfigRepository {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
+  setUpAll(() {
+    registerFallbackValue(
+      InvoiceVoided(invoiceId: '', anulacionHash: ''),
+    );
+  });
+
   late VoidInvoiceUseCase useCase;
   late MockInvoiceRepository mockInvoiceRepo;
   late MockBusinessConfigRepository mockConfigRepo;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockInvoiceRepo = MockInvoiceRepository();
     mockConfigRepo = MockBusinessConfigRepository();
+    mockEventBus = MockEventBus();
     useCase = VoidInvoiceUseCase(
       invoiceRepository: mockInvoiceRepo,
       businessConfigRepository: mockConfigRepo,
+      eventBus: mockEventBus,
     );
+
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
   });
 
   group('VoidInvoiceUseCase', () {
@@ -39,6 +52,7 @@ void main() {
         (_) => fail('Expected failure'),
       );
       verifyNever(() => mockConfigRepo.getConfig());
+      verifyNever(() => mockEventBus.publish(any()));
     });
 
     test('returns ValidationFailure when invoice is already annulled',
@@ -135,6 +149,8 @@ void main() {
             nif: '12345678Z',
             generatedAt: any(named: 'generatedAt'),
           )).called(1);
+      verify(() => mockEventBus.publish(any(that: isA<InvoiceVoided>())))
+          .called(1);
     });
 
     test('passes NIF from business config to repository', () async {

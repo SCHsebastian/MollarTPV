@@ -4,6 +4,8 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
+import 'package:mollar_invoice_domain/src/events/invoice_issued.dart';
+import 'package:mollar_invoice_domain/src/events/payment_applied.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
 import 'package:mollar_invoice_domain/src/usecases/issue_invoice_use_case.dart';
 import 'package:mollar_invoice_domain/src/usecases/submit_invoice_use_case.dart';
@@ -15,13 +17,16 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
   ProcessSaleUseCase({
     required IssueInvoiceUseCase issueInvoice,
     required SubmitInvoiceUseCase submitInvoice,
+    required EventBus eventBus,
     TaxBreakdownCalculator calculator = const TaxBreakdownCalculator(),
   })  : _issueInvoice = issueInvoice,
         _submitInvoice = submitInvoice,
+        _eventBus = eventBus,
         _calculator = calculator;
 
   final IssueInvoiceUseCase _issueInvoice;
   final SubmitInvoiceUseCase _submitInvoice;
+  final EventBus _eventBus;
   final TaxBreakdownCalculator _calculator;
 
   @override
@@ -72,6 +77,31 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
       (invoice) => unawaited(
         _submitInvoice(SubmitInvoiceParams(invoiceId: invoice.id)),
       ),
+    );
+
+    // 7. Publish domain events on success.
+    await result.fold(
+      (_) async {},
+      (invoice) async {
+        await _eventBus.publish(
+          InvoiceIssued(
+            invoiceId: invoice.id,
+            seriesPrefix: invoice.seriesPrefix.value,
+            invoiceType: invoice.invoiceType.name,
+            totalAmount: invoice.totalAmount.value,
+            clientId: invoice.clientId,
+          ),
+        );
+        for (final payment in params.payments) {
+          await _eventBus.publish(
+            PaymentApplied(
+              invoiceId: invoice.id,
+              paymentMethod: payment.method.name,
+              amount: payment.amount.value,
+            ),
+          );
+        }
+      },
     );
 
     return result.map(

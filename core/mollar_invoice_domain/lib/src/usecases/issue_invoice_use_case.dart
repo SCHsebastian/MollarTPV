@@ -3,6 +3,7 @@ import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
+import 'package:mollar_invoice_domain/src/events/invoice_issued.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
 
@@ -25,13 +26,16 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
   IssueInvoiceUseCase({
     required InvoiceRepository invoiceRepository,
     required BusinessConfigRepository businessConfigRepository,
+    required EventBus eventBus,
     TaxBreakdownCalculator calculator = const TaxBreakdownCalculator(),
   })  : _invoiceRepository = invoiceRepository,
         _configRepository = businessConfigRepository,
+        _eventBus = eventBus,
         _calculator = calculator;
 
   final InvoiceRepository _invoiceRepository;
   final BusinessConfigRepository _configRepository;
+  final EventBus _eventBus;
   final TaxBreakdownCalculator _calculator;
 
   static final Money _f2MaxAmount = Money.fromTrusted(3000);
@@ -104,7 +108,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
               );
             }
 
-            return _invoiceRepository.issueInvoice(
+            final result = await _invoiceRepository.issueInvoice(
               lineItems: params.lineItems,
               invoiceType: params.invoiceType,
               clientId: params.clientId,
@@ -116,6 +120,19 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
               generatedAt: _formatGeneratedAt(DateTime.now()),
               payments: params.payments,
             );
+            await result.fold(
+              (_) async {},
+              (invoice) async => _eventBus.publish(
+                InvoiceIssued(
+                  invoiceId: invoice.id,
+                  seriesPrefix: invoice.seriesPrefix.value,
+                  invoiceType: invoice.invoiceType.name,
+                  totalAmount: invoice.totalAmount.value,
+                  clientId: invoice.clientId,
+                ),
+              ),
+            );
+            return result;
           },
         );
       },

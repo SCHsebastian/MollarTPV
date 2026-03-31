@@ -8,6 +8,8 @@ class MockIssueInvoiceUseCase extends Mock implements IssueInvoiceUseCase {}
 
 class MockSubmitInvoiceUseCase extends Mock implements SubmitInvoiceUseCase {}
 
+class MockEventBus extends Mock implements EventBus {}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(const IssueInvoiceParams(
@@ -15,20 +17,32 @@ void main() {
       invoiceType: InvoiceType.f2,
     ));
     registerFallbackValue(const SubmitInvoiceParams(invoiceId: ''));
+    registerFallbackValue(
+      InvoiceIssued(
+        invoiceId: '',
+        seriesPrefix: '',
+        invoiceType: '',
+        totalAmount: 0,
+      ),
+    );
   });
 
   late ProcessSaleUseCase useCase;
   late MockIssueInvoiceUseCase mockIssueInvoice;
   late MockSubmitInvoiceUseCase mockSubmitInvoice;
+  late MockEventBus mockEventBus;
 
   setUp(() {
     mockIssueInvoice = MockIssueInvoiceUseCase();
     mockSubmitInvoice = MockSubmitInvoiceUseCase();
+    mockEventBus = MockEventBus();
     when(() => mockSubmitInvoice(any()))
         .thenAnswer((_) async => const Right(null));
+    when(() => mockEventBus.publish(any())).thenAnswer((_) async {});
     useCase = ProcessSaleUseCase(
       issueInvoice: mockIssueInvoice,
       submitInvoice: mockSubmitInvoice,
+      eventBus: mockEventBus,
     );
   });
 
@@ -83,6 +97,7 @@ void main() {
         (_) => fail('Expected failure'),
       );
       verifyNever(() => mockIssueInvoice(any()));
+      verifyNever(() => mockEventBus.publish(any()));
     });
 
     test('card payment exceeding total returns ValidationFailure', () async {
@@ -101,6 +116,7 @@ void main() {
         (_) => fail('Expected failure'),
       );
       verifyNever(() => mockIssueInvoice(any()));
+      verifyNever(() => mockEventBus.publish(any()));
     });
 
     test('exact cash payment produces zero change and issues invoice',
@@ -123,6 +139,10 @@ void main() {
           expect(saleResult.invoice.totalAmount, Money.fromTrusted(25));
         },
       );
+      verify(() => mockEventBus.publish(any(that: isA<InvoiceIssued>())))
+          .called(1);
+      verify(() => mockEventBus.publish(any(that: isA<PaymentApplied>())))
+          .called(1);
     });
 
     test('cash overpayment returns correct change', () async {
@@ -164,6 +184,10 @@ void main() {
         (SaleResult saleResult) =>
             expect(saleResult.change.value, closeTo(0.0, 0.001)),
       );
+      verify(() => mockEventBus.publish(any(that: isA<InvoiceIssued>())))
+          .called(1);
+      verify(() => mockEventBus.publish(any(that: isA<PaymentApplied>())))
+          .called(2);
     });
 
     test('split payment with cash overpayment returns correct change',
