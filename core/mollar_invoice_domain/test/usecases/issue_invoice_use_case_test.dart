@@ -183,7 +183,7 @@ BusinessConfig _sampleConfig() => BusinessConfig(
       postalCode: '07001',
       city: 'Palma',
       province: Province.fromCode('07')!,
-      invoiceSeriesPrefix: 'A',
+      invoiceSeriesPrefix: InvoiceSeries.fromTrusted('A'),
       installationNumber: '001',
       softwareId: 'MOLLAR01',
       softwareVersion: '1.0.0',

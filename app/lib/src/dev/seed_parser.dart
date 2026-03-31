@@ -48,7 +48,9 @@ abstract final class SeedParser {
               'Unknown province: ${bcMap['province']}',
             )),
         countryCode: bcMap['countryCode'] as String? ?? 'ES',
-        invoiceSeriesPrefix: bcMap['invoiceSeriesPrefix'] as String,
+        invoiceSeriesPrefix: InvoiceSeries.fromTrusted(
+          bcMap['invoiceSeriesPrefix'] as String,
+        ),
         installationNumber: bcMap['installationNumber'] as String,
         softwareId: bcMap['softwareId'] as String,
         softwareVersion: bcMap['softwareVersion'] as String,

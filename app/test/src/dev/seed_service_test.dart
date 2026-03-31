@@ -38,7 +38,7 @@ void main() {
     postalCode: '07001',
     city: 'Palma',
     province: Province.fromCode('07')!,
-    invoiceSeriesPrefix: 'AF2',
+    invoiceSeriesPrefix: InvoiceSeries.fromTrusted('AF2'),
     installationNumber: 'DEV-001',
     softwareId: 'MOLLAR-DEV',
     softwareVersion: '0.1.0',

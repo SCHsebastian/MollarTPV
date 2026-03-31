@@ -18,7 +18,7 @@ void main() {
         postalCode: '46001',
         city: 'Valencia',
         province: Province.fromCode('46')!,
-        invoiceSeriesPrefix: 'A',
+        invoiceSeriesPrefix: InvoiceSeries.fromTrusted('A'),
         installationNumber: '001',
         softwareId: 'MOLLAR-TPV',
         softwareVersion: '1.0.0',
@@ -26,6 +26,7 @@ void main() {
 
       expect(config.nif, nif);
       expect(config.nombreRazon, 'Peluquería Mollar S.L.');
+      expect(config.invoiceSeriesPrefix, InvoiceSeries.fromTrusted('A'));
       expect(config.countryCode, 'ES'); // default
       expect(config.softwareName, 'Mollar TPV'); // default
       expect(config.nombreComercial, isNull); // optional
@@ -39,7 +40,7 @@ void main() {
         postalCode: '46001',
         city: 'Valencia',
         province: Province.fromCode('46')!,
-        invoiceSeriesPrefix: 'A',
+        invoiceSeriesPrefix: InvoiceSeries.fromTrusted('A'),
         installationNumber: '001',
         softwareId: 'MOLLAR-TPV',
         softwareVersion: '1.0.0',
@@ -58,7 +59,7 @@ void main() {
         postalCode: '46001',
         city: 'Valencia',
         province: Province.fromCode('46')!,
-        invoiceSeriesPrefix: 'A',
+        invoiceSeriesPrefix: InvoiceSeries.fromTrusted('A'),
         installationNumber: '001',
         softwareId: 'MOLLAR-TPV',
         softwareVersion: '1.0.0',

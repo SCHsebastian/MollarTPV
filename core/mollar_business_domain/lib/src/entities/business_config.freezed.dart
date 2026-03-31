@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BusinessConfig {
 
- SpanishTaxId get nif; String get nombreRazon; String? get nombreComercial; String get street; String get postalCode; String get city; Province get province; String get countryCode; String get invoiceSeriesPrefix; String get installationNumber; String get softwareId; String get softwareVersion; String get softwareName; String? get networkId;
+ SpanishTaxId get nif; String get nombreRazon; String? get nombreComercial; String get street; String get postalCode; String get city; Province get province; String get countryCode; InvoiceSeries get invoiceSeriesPrefix; String get installationNumber; String get softwareId; String get softwareVersion; String get softwareName; String? get networkId;
 /// Create a copy of BusinessConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,7 +45,7 @@ abstract mixin class $BusinessConfigCopyWith<$Res>  {
   factory $BusinessConfigCopyWith(BusinessConfig value, $Res Function(BusinessConfig) _then) = _$BusinessConfigCopyWithImpl;
 @useResult
 $Res call({
- SpanishTaxId nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, Province province, String countryCode, String invoiceSeriesPrefix, String installationNumber, String softwareId, String softwareVersion, String softwareName, String? networkId
+ SpanishTaxId nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, Province province, String countryCode, InvoiceSeries invoiceSeriesPrefix, String installationNumber, String softwareId, String softwareVersion, String softwareName, String? networkId
 });
 
 
@@ -73,7 +73,7 @@ as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non
 as String,province: null == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
 as Province,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
 as String,invoiceSeriesPrefix: null == invoiceSeriesPrefix ? _self.invoiceSeriesPrefix : invoiceSeriesPrefix // ignore: cast_nullable_to_non_nullable
-as String,installationNumber: null == installationNumber ? _self.installationNumber : installationNumber // ignore: cast_nullable_to_non_nullable
+as InvoiceSeries,installationNumber: null == installationNumber ? _self.installationNumber : installationNumber // ignore: cast_nullable_to_non_nullable
 as String,softwareId: null == softwareId ? _self.softwareId : softwareId // ignore: cast_nullable_to_non_nullable
 as String,softwareVersion: null == softwareVersion ? _self.softwareVersion : softwareVersion // ignore: cast_nullable_to_non_nullable
 as String,softwareName: null == softwareName ? _self.softwareName : softwareName // ignore: cast_nullable_to_non_nullable
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  String invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  InvoiceSeries invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BusinessConfig() when $default != null:
 return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_that.postalCode,_that.city,_that.province,_that.countryCode,_that.invoiceSeriesPrefix,_that.installationNumber,_that.softwareId,_that.softwareVersion,_that.softwareName,_that.networkId);case _:
@@ -184,7 +184,7 @@ return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  String invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  InvoiceSeries invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)  $default,) {final _that = this;
 switch (_that) {
 case _BusinessConfig():
 return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_that.postalCode,_that.city,_that.province,_that.countryCode,_that.invoiceSeriesPrefix,_that.installationNumber,_that.softwareId,_that.softwareVersion,_that.softwareName,_that.networkId);case _:
@@ -204,7 +204,7 @@ return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  String invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SpanishTaxId nif,  String nombreRazon,  String? nombreComercial,  String street,  String postalCode,  String city,  Province province,  String countryCode,  InvoiceSeries invoiceSeriesPrefix,  String installationNumber,  String softwareId,  String softwareVersion,  String softwareName,  String? networkId)?  $default,) {final _that = this;
 switch (_that) {
 case _BusinessConfig() when $default != null:
 return $default(_that.nif,_that.nombreRazon,_that.nombreComercial,_that.street,_that.postalCode,_that.city,_that.province,_that.countryCode,_that.invoiceSeriesPrefix,_that.installationNumber,_that.softwareId,_that.softwareVersion,_that.softwareName,_that.networkId);case _:
@@ -230,7 +230,7 @@ class _BusinessConfig implements BusinessConfig {
 @override final  String city;
 @override final  Province province;
 @override@JsonKey() final  String countryCode;
-@override final  String invoiceSeriesPrefix;
+@override final  InvoiceSeries invoiceSeriesPrefix;
 @override final  String installationNumber;
 @override final  String softwareId;
 @override final  String softwareVersion;
@@ -267,7 +267,7 @@ abstract mixin class _$BusinessConfigCopyWith<$Res> implements $BusinessConfigCo
   factory _$BusinessConfigCopyWith(_BusinessConfig value, $Res Function(_BusinessConfig) _then) = __$BusinessConfigCopyWithImpl;
 @override @useResult
 $Res call({
- SpanishTaxId nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, Province province, String countryCode, String invoiceSeriesPrefix, String installationNumber, String softwareId, String softwareVersion, String softwareName, String? networkId
+ SpanishTaxId nif, String nombreRazon, String? nombreComercial, String street, String postalCode, String city, Province province, String countryCode, InvoiceSeries invoiceSeriesPrefix, String installationNumber, String softwareId, String softwareVersion, String softwareName, String? networkId
 });
 
 
@@ -295,7 +295,7 @@ as String,city: null == city ? _self.city : city // ignore: cast_nullable_to_non
 as String,province: null == province ? _self.province : province // ignore: cast_nullable_to_non_nullable
 as Province,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
 as String,invoiceSeriesPrefix: null == invoiceSeriesPrefix ? _self.invoiceSeriesPrefix : invoiceSeriesPrefix // ignore: cast_nullable_to_non_nullable
-as String,installationNumber: null == installationNumber ? _self.installationNumber : installationNumber // ignore: cast_nullable_to_non_nullable
+as InvoiceSeries,installationNumber: null == installationNumber ? _self.installationNumber : installationNumber // ignore: cast_nullable_to_non_nullable
 as String,softwareId: null == softwareId ? _self.softwareId : softwareId // ignore: cast_nullable_to_non_nullable
 as String,softwareVersion: null == softwareVersion ? _self.softwareVersion : softwareVersion // ignore: cast_nullable_to_non_nullable
 as String,softwareName: null == softwareName ? _self.softwareName : softwareName // ignore: cast_nullable_to_non_nullable

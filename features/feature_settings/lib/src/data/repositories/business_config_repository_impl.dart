@@ -39,7 +39,7 @@ class BusinessConfigRepositoryImpl implements BusinessConfigRepository {
           city: config.city,
           province: config.province.code,
           countryCode: Value(config.countryCode),
-          invoiceSeriesPrefix: config.invoiceSeriesPrefix,
+          invoiceSeriesPrefix: config.invoiceSeriesPrefix.value,
           installationNumber: config.installationNumber,
           softwareId: config.softwareId,
           softwareVersion: config.softwareVersion,
@@ -64,7 +64,7 @@ class BusinessConfigRepositoryImpl implements BusinessConfigRepository {
           ?? Province.fromName(record.province)
           ?? Province.values.first,
       countryCode: record.countryCode,
-      invoiceSeriesPrefix: record.invoiceSeriesPrefix,
+      invoiceSeriesPrefix: InvoiceSeries.fromTrusted(record.invoiceSeriesPrefix),
       installationNumber: record.installationNumber,
       softwareId: record.softwareId,
       softwareVersion: record.softwareVersion,

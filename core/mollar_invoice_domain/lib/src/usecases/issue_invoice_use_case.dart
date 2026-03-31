@@ -74,9 +74,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
           );
         }
 
-        final series = InvoiceSeries.fromTrusted(
-          config.invoiceSeriesPrefix,
-        );
+        final series = config.invoiceSeriesPrefix;
 
         // Clock manipulation guard: reject if now < last invoice time.
         final timestampResult =

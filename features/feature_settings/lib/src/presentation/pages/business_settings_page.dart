@@ -93,7 +93,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _cityController.text = config.city;
     _installationNumberController.text = config.installationNumber;
     setState(() {
-      _seriesPrefix = config.invoiceSeriesPrefix;
+      _seriesPrefix = config.invoiceSeriesPrefix.value;
       _selectedProvince = config.province;
     });
   }

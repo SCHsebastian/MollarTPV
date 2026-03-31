@@ -19,7 +19,7 @@ BusinessConfig _makeConfig() {
     postalCode: '08001',
     city: 'Barcelona',
     province: Province.fromCode('08')!,
-    invoiceSeriesPrefix: 'T',
+    invoiceSeriesPrefix: InvoiceSeries.fromTrusted('T'),
     installationNumber: '001',
     softwareId: 'SW001',
     softwareVersion: '1.0.0',

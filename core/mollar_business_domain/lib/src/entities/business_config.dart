@@ -14,7 +14,7 @@ abstract class BusinessConfig with _$BusinessConfig {
     required String city,
     required Province province,
     @Default('ES') String countryCode,
-    required String invoiceSeriesPrefix,
+    required InvoiceSeries invoiceSeriesPrefix,
     required String installationNumber,
     required String softwareId,
     required String softwareVersion,

@@ -33,7 +33,7 @@ void main() {
     postalCode: '28001',
     city: 'Madrid',
     province: Province.fromCode('28')!,
-    invoiceSeriesPrefix: 'FAC',
+    invoiceSeriesPrefix: InvoiceSeries.fromTrusted('FAC'),
     installationNumber: '001',
     softwareId: 'MOLLAR-TPV-001',
     softwareVersion: '1.0.0',
@@ -44,7 +44,18 @@ void main() {
     mockSaveConfig = MockSaveBusinessConfigUseCase();
 
     registerFallbackValue(const NoParams());
-    registerFallbackValue(testConfig);
+    registerFallbackValue(
+      SaveBusinessConfigParams(
+        nif: '12345678Z',
+        nombreRazon: 'fallback',
+        street: 'street',
+        postalCode: '00000',
+        city: 'city',
+        province: Province.fromCode('08')!,
+        invoiceSeriesPrefix: 'A',
+        installationNumber: '001',
+      ),
+    );
   });
 
   BusinessSettingsBloc buildBloc() => BusinessSettingsBloc(
@@ -106,7 +117,7 @@ void main() {
   // ---------------------------------------------------------------------------
 
   group('BusinessSettingsSaveRequested', () {
-    final saveEventWithValidNif = BusinessSettingsSaveRequested(
+    final saveEvent = BusinessSettingsSaveRequested(
       nif: '12345678Z',
       nombreRazon: 'Test Business SL',
       street: 'Calle Mayor 1',
@@ -117,42 +128,34 @@ void main() {
       installationNumber: '001',
     );
 
-    final saveEventWithInvalidNif = BusinessSettingsSaveRequested(
-      nif: 'INVALID',
-      nombreRazon: 'Test Business SL',
-      street: 'Calle Mayor 1',
-      postalCode: '28001',
-      city: 'Madrid',
-      province: Province.fromCode('28')!,
-      invoiceSeriesPrefix: 'FAC',
-      installationNumber: '001',
-    );
-
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [error] (no loading) when NIF is invalid',
-      build: buildBloc,
-      act: (bloc) => bloc.add(saveEventWithInvalidNif),
-      expect: () => [
-        isA<BusinessSettingsError>(),
-      ],
-      // Verify that saveConfig was never called — the bloc returned early after
-      // NIF validation failed, before emitting a loading state.
-      verify: (_) {
-        verifyNever(() => mockSaveConfig(any()));
-      },
-    );
-
-    blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, saved(config)] on success with valid NIF',
+      'emits [loading, saved(config)] on success',
       setUp: () {
         when(() => mockSaveConfig(any()))
             .thenAnswer((_) async => Right(testConfig));
       },
       build: buildBloc,
-      act: (bloc) => bloc.add(saveEventWithValidNif),
+      act: (bloc) => bloc.add(saveEvent),
       expect: () => [
         const BusinessSettingsLoading(),
         BusinessSettingsSaved(config: testConfig),
+      ],
+    );
+
+    blocTest<BusinessSettingsBloc, BusinessSettingsState>(
+      'emits [loading, error] when use case returns validation failure',
+      setUp: () {
+        when(() => mockSaveConfig(any())).thenAnswer(
+          (_) async => const Left(
+            ValidationFailure(SpanishTaxIdValidationError.invalidNif),
+          ),
+        );
+      },
+      build: buildBloc,
+      act: (bloc) => bloc.add(saveEvent),
+      expect: () => [
+        const BusinessSettingsLoading(),
+        const BusinessSettingsError(message: 'invalidNif'),
       ],
     );
 
@@ -164,7 +167,7 @@ void main() {
         );
       },
       build: buildBloc,
-      act: (bloc) => bloc.add(saveEventWithValidNif),
+      act: (bloc) => bloc.add(saveEvent),
       expect: () => [
         const BusinessSettingsLoading(),
         const BusinessSettingsError(message: 'save failed'),
