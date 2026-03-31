@@ -14,7 +14,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Client {
 
- String get id; SpanishTaxId get nif; ClientName get name; Email? get email; PhoneNumber? get phone; String? get street; String? get postalCode; String? get city; Province? get province;
+ String get id; SpanishTaxId get nif;/// Nombre del cliente.
+ ClientName get name;/// Correo electrónico del cliente.
+ Email? get email;/// Teléfono del cliente.
+ PhoneNumber? get phone; String? get street; String? get postalCode; String? get city; Province? get province;
 /// Create a copy of Client
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -252,8 +255,11 @@ class _Client extends Client {
 
 @override final  String id;
 @override final  SpanishTaxId nif;
+/// Nombre del cliente.
 @override final  ClientName name;
+/// Correo electrónico del cliente.
 @override final  Email? email;
+/// Teléfono del cliente.
 @override final  PhoneNumber? phone;
 @override final  String? street;
 @override final  String? postalCode;

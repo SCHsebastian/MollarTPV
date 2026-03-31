@@ -14,7 +14,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Product {
 
- String get id; String get name; String get ticketName; double get pvp; IvaType get ivaType; String? get categoryId; String? get imagePath; String? get barcode;
+ String get id;/// Nombre del producto.
+ ProductName get name; String get ticketName;/// Precio de Venta al Público (PVP), impuestos incluidos.
+ Money get pvp;/// Tipo de IVA aplicable.
+ IvaType get ivaType; String? get categoryId; String? get imagePath; String? get barcode;
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,11 +48,11 @@ abstract mixin class $ProductCopyWith<$Res>  {
   factory $ProductCopyWith(Product value, $Res Function(Product) _then) = _$ProductCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String ticketName, double pvp, IvaType ivaType, String? categoryId, String? imagePath, String? barcode
+ String id, ProductName name, String ticketName, Money pvp, IvaType ivaType, String? categoryId, String? imagePath, String? barcode
 });
 
 
-
+$ProductNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -66,16 +69,25 @@ class _$ProductCopyWithImpl<$Res>
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
+as ProductName,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
 as String,pvp: null == pvp ? _self.pvp : pvp // ignore: cast_nullable_to_non_nullable
-as double,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
+as Money,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,barcode: freezed == barcode ? _self.barcode : barcode // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
-
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ProductNameCopyWith<$Res> get name {
+  
+  return $ProductNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 
@@ -157,7 +169,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String ticketName,  double pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ProductName name,  String ticketName,  Money pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
 return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_that.categoryId,_that.imagePath,_that.barcode);case _:
@@ -178,7 +190,7 @@ return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String ticketName,  double pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ProductName name,  String ticketName,  Money pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)  $default,) {final _that = this;
 switch (_that) {
 case _Product():
 return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_that.categoryId,_that.imagePath,_that.barcode);case _:
@@ -198,7 +210,7 @@ return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String ticketName,  double pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ProductName name,  String ticketName,  Money pvp,  IvaType ivaType,  String? categoryId,  String? imagePath,  String? barcode)?  $default,) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
 return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_that.categoryId,_that.imagePath,_that.barcode);case _:
@@ -212,14 +224,17 @@ return $default(_that.id,_that.name,_that.ticketName,_that.pvp,_that.ivaType,_th
 /// @nodoc
 
 
-class _Product implements Product {
-  const _Product({required this.id, required this.name, required this.ticketName, required this.pvp, required this.ivaType, this.categoryId, this.imagePath, this.barcode});
+class _Product extends Product {
+  const _Product({required this.id, required this.name, required this.ticketName, required this.pvp, required this.ivaType, this.categoryId, this.imagePath, this.barcode}): super._();
   
 
 @override final  String id;
-@override final  String name;
+/// Nombre del producto.
+@override final  ProductName name;
 @override final  String ticketName;
-@override final  double pvp;
+/// Precio de Venta al Público (PVP), impuestos incluidos.
+@override final  Money pvp;
+/// Tipo de IVA aplicable.
 @override final  IvaType ivaType;
 @override final  String? categoryId;
 @override final  String? imagePath;
@@ -255,11 +270,11 @@ abstract mixin class _$ProductCopyWith<$Res> implements $ProductCopyWith<$Res> {
   factory _$ProductCopyWith(_Product value, $Res Function(_Product) _then) = __$ProductCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String ticketName, double pvp, IvaType ivaType, String? categoryId, String? imagePath, String? barcode
+ String id, ProductName name, String ticketName, Money pvp, IvaType ivaType, String? categoryId, String? imagePath, String? barcode
 });
 
 
-
+@override $ProductNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -276,9 +291,9 @@ class __$ProductCopyWithImpl<$Res>
   return _then(_Product(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
+as ProductName,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
 as String,pvp: null == pvp ? _self.pvp : pvp // ignore: cast_nullable_to_non_nullable
-as double,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
+as Money,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,categoryId: freezed == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String?,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,barcode: freezed == barcode ? _self.barcode : barcode // ignore: cast_nullable_to_non_nullable
@@ -286,7 +301,16 @@ as String?,
   ));
 }
 
-
+/// Create a copy of Product
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ProductNameCopyWith<$Res> get name {
+  
+  return $ProductNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 // dart format on
