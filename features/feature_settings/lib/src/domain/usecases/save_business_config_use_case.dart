@@ -4,9 +4,13 @@ import 'package:mollar_core/mollar_core.dart';
 
 class SaveBusinessConfigUseCase
     extends UseCase<BusinessConfig, SaveBusinessConfigParams> {
-  SaveBusinessConfigUseCase(this._repository);
+  SaveBusinessConfigUseCase(
+    this._repository, {
+    required EventBus eventBus,
+  }) : _eventBus = eventBus;
 
   final BusinessConfigRepository _repository;
+  final EventBus _eventBus;
 
   // Default software identity constants.
   static const _softwareId = 'MOLLAR-TPV-001';
@@ -28,6 +32,10 @@ class SaveBusinessConfigUseCase
       return Left(seriesResult.getLeft().toNullable()!);
     }
 
+    // Determine if this is the first-time setup or an update.
+    final existingResult = await _repository.getConfig();
+    final isFirstTime = existingResult.fold((_) => true, (c) => c == null);
+
     final config = BusinessConfig(
       nif: nifResult.getOrElse((_) => throw StateError('unreachable')),
       nombreRazon: params.nombreRazon,
@@ -44,7 +52,21 @@ class SaveBusinessConfigUseCase
       softwareVersion: _softwareVersion,
     );
 
-    return _repository.saveConfig(config);
+    final result = await _repository.saveConfig(config);
+
+    await result.fold(
+      (_) async {},
+      (saved) async => _eventBus.publish(
+        isFirstTime
+            ? BusinessConfigured(
+                nif: saved.nif.value,
+                nombreRazon: saved.nombreRazon,
+              )
+            : BusinessConfigUpdated(nif: saved.nif.value),
+      ),
+    );
+
+    return result;
   }
 }
 
