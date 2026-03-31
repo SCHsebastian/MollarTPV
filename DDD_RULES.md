@@ -63,7 +63,9 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 ### Settings Context (mollar_business_domain)
 | Domain Term | Code Name | Definition |
 |---|---|---|
-| Configuración del negocio | `BusinessConfig` | Singleton: business identity, address, tax setup |
+| Configuración del negocio | `BusinessConfig` | Singleton: business identity, address, tax setup — ✅ DONE |
+| Negocio configurado | `BusinessConfigured` | Domain event: first-time business setup — ✅ DONE |
+| Configuración actualizada | `BusinessConfigUpdated` | Domain event: subsequent config updates — ✅ DONE |
 
 ### Rules
 - When adding a new concept, add it to the glossary FIRST, then write code.

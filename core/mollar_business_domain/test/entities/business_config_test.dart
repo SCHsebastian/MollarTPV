@@ -52,7 +52,7 @@ void main() {
     });
 
     group('isComplete', () {
-      BusinessConfig _completeConfig() => BusinessConfig(
+      BusinessConfig completeConfig() => BusinessConfig(
             nif: nif,
             nombreRazon: 'Peluquería Mollar S.L.',
             street: 'Calle Mayor 1',
@@ -66,40 +66,40 @@ void main() {
           );
 
       test('returns true when all required fields are populated', () {
-        expect(_completeConfig().isComplete, isTrue);
+        expect(completeConfig().isComplete, isTrue);
       });
 
       test('returns false when nombreRazon is empty', () {
         expect(
-          _completeConfig().copyWith(nombreRazon: '').isComplete,
+          completeConfig().copyWith(nombreRazon: '').isComplete,
           isFalse,
         );
       });
 
       test('returns false when street is whitespace-only', () {
         expect(
-          _completeConfig().copyWith(street: '  ').isComplete,
+          completeConfig().copyWith(street: '  ').isComplete,
           isFalse,
         );
       });
 
       test('returns false when postalCode is empty', () {
         expect(
-          _completeConfig().copyWith(postalCode: '').isComplete,
+          completeConfig().copyWith(postalCode: '').isComplete,
           isFalse,
         );
       });
 
       test('returns false when city is empty', () {
         expect(
-          _completeConfig().copyWith(city: '').isComplete,
+          completeConfig().copyWith(city: '').isComplete,
           isFalse,
         );
       });
 
       test('returns false when installationNumber is empty', () {
         expect(
-          _completeConfig().copyWith(installationNumber: '').isComplete,
+          completeConfig().copyWith(installationNumber: '').isComplete,
           isFalse,
         );
       });

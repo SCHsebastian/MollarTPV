@@ -14,7 +14,21 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BusinessConfig {
 
- SpanishTaxId get nif; String get nombreRazon; String? get nombreComercial; String get street; String get postalCode; String get city; Province get province; String get countryCode; InvoiceSeries get invoiceSeriesPrefix; String get installationNumber; String get softwareId; String get softwareVersion; String get softwareName; String? get networkId;
+/// NIF/CIF del negocio emisor.
+ SpanishTaxId get nif;/// Nombre o razón social del negocio.
+ String get nombreRazon;/// Nombre comercial (opcional, para mostrar en facturas).
+ String? get nombreComercial;/// Dirección fiscal: calle y número.
+ String get street;/// Código postal.
+ String get postalCode;/// Municipio.
+ String get city;/// Provincia (código INE de 2 dígitos).
+ Province get province;/// Código de país ISO 3166-1 alpha-2.
+ String get countryCode;/// Serie para numeración de facturas (e.g., "A", "AF2").
+ InvoiceSeries get invoiceSeriesPrefix;/// Número de instalación del sistema de facturación.
+ String get installationNumber;/// Identificador del software de facturación.
+ String get softwareId;/// Versión del software de facturación.
+ String get softwareVersion;/// Nombre del software de facturación.
+ String get softwareName;/// Identificador de red (opcional, para sistemas conectados).
+ String? get networkId;
 /// Create a copy of BusinessConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -222,19 +236,33 @@ class _BusinessConfig extends BusinessConfig {
   const _BusinessConfig({required this.nif, required this.nombreRazon, this.nombreComercial, required this.street, required this.postalCode, required this.city, required this.province, this.countryCode = 'ES', required this.invoiceSeriesPrefix, required this.installationNumber, required this.softwareId, required this.softwareVersion, this.softwareName = 'Mollar TPV', this.networkId}): super._();
   
 
+/// NIF/CIF del negocio emisor.
 @override final  SpanishTaxId nif;
+/// Nombre o razón social del negocio.
 @override final  String nombreRazon;
+/// Nombre comercial (opcional, para mostrar en facturas).
 @override final  String? nombreComercial;
+/// Dirección fiscal: calle y número.
 @override final  String street;
+/// Código postal.
 @override final  String postalCode;
+/// Municipio.
 @override final  String city;
+/// Provincia (código INE de 2 dígitos).
 @override final  Province province;
+/// Código de país ISO 3166-1 alpha-2.
 @override@JsonKey() final  String countryCode;
+/// Serie para numeración de facturas (e.g., "A", "AF2").
 @override final  InvoiceSeries invoiceSeriesPrefix;
+/// Número de instalación del sistema de facturación.
 @override final  String installationNumber;
+/// Identificador del software de facturación.
 @override final  String softwareId;
+/// Versión del software de facturación.
 @override final  String softwareVersion;
+/// Nombre del software de facturación.
 @override@JsonKey() final  String softwareName;
+/// Identificador de red (opcional, para sistemas conectados).
 @override final  String? networkId;
 
 /// Create a copy of BusinessConfig
