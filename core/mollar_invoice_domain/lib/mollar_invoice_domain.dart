@@ -11,6 +11,7 @@ export 'src/repositories/submission_repository.dart';
 export 'src/services/invoice_hash_service.dart';
 export 'src/services/invoice_qr_service.dart';
 export 'src/services/tax_breakdown_calculator.dart';
+export 'src/services/verifactu_timestamp.dart';
 export 'src/usecases/export_invoice_use_case.dart';
 export 'src/usecases/get_invoice_use_case.dart';
 export 'src/usecases/get_invoices_use_case.dart';

@@ -6,6 +6,7 @@ import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/events/invoice_issued.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
+import 'package:mollar_invoice_domain/src/services/verifactu_timestamp.dart';
 
 enum IssueInvoiceValidationError {
   f2ExceedsLimit,
@@ -39,19 +40,6 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
   final TaxBreakdownCalculator _calculator;
 
   static final Money _f2MaxAmount = Money.fromTrusted(3000);
-
-  /// Formats a DateTime as ISO 8601 with timezone offset (e.g., 2027-01-15T19:20:30+01:00).
-  ///
-  /// Required by Verifactu for FechaHoraHusoGenRegistro field.
-  static String _formatGeneratedAt(DateTime dateTime) {
-    final local = dateTime.toLocal();
-    final offset = local.timeZoneOffset;
-    final sign = offset.isNegative ? '-' : '+';
-    final hours = offset.inHours.abs().toString().padLeft(2, '0');
-    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
-    final iso = local.toIso8601String().split('.').first;
-    return '$iso$sign$hours:$minutes';
-  }
 
   @override
   Future<Either<Failure, Invoice>> execute(IssueInvoiceParams params) async {
@@ -117,7 +105,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
               totalAmount: taxResult.totalAmount,
               totalTax: taxResult.totalTax,
               nif: config.nif.value,
-              generatedAt: _formatGeneratedAt(DateTime.now()),
+              generatedAt: VerifactuTimestamp.format(DateTime.now()),
               payments: params.payments,
             );
             await result.fold(

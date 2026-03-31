@@ -4,6 +4,7 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/events/invoice_voided.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
+import 'package:mollar_invoice_domain/src/services/verifactu_timestamp.dart';
 
 enum VoidInvoiceValidationError {
   onlyPaidCanBeVoided,
@@ -30,16 +31,6 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
   final InvoiceRepository _invoiceRepository;
   final BusinessConfigRepository _configRepository;
   final EventBus _eventBus;
-
-  static String _formatGeneratedAt(DateTime dateTime) {
-    final local = dateTime.toLocal();
-    final offset = local.timeZoneOffset;
-    final sign = offset.isNegative ? '-' : '+';
-    final hours = offset.inHours.abs().toString().padLeft(2, '0');
-    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
-    final iso = local.toIso8601String().split('.').first;
-    return '$iso$sign$hours:$minutes';
-  }
 
   @override
   Future<Either<Failure, VoidResult>> execute(String invoiceId) async {
@@ -87,7 +78,7 @@ class VoidInvoiceUseCase extends UseCase<VoidResult, String> {
                 final result = await _invoiceRepository.voidInvoice(
                   invoiceId: invoiceId,
                   nif: config.nif.value,
-                  generatedAt: _formatGeneratedAt(DateTime.now()),
+                  generatedAt: VerifactuTimestamp.format(DateTime.now()),
                 );
                 await result.fold(
                   (_) async {},

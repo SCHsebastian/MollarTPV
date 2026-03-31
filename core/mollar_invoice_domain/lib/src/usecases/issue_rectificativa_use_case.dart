@@ -6,6 +6,7 @@ import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/events/rectificativa_issued.dart';
 import 'package:mollar_invoice_domain/src/repositories/invoice_repository.dart';
 import 'package:mollar_invoice_domain/src/services/tax_breakdown_calculator.dart';
+import 'package:mollar_invoice_domain/src/services/verifactu_timestamp.dart';
 
 enum IssueRectificativaValidationError {
   onlyPaidCanBeRectified,
@@ -43,16 +44,6 @@ class IssueRectificativaUseCase
   final TaxBreakdownCalculator _calculator;
 
   static final Money _f2MaxAmount = Money.fromTrusted(3000);
-
-  static String _formatGeneratedAt(DateTime dateTime) {
-    final local = dateTime.toLocal();
-    final offset = local.timeZoneOffset;
-    final sign = offset.isNegative ? '-' : '+';
-    final hours = offset.inHours.abs().toString().padLeft(2, '0');
-    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
-    final iso = local.toIso8601String().split('.').first;
-    return '$iso$sign$hours:$minutes';
-  }
 
   @override
   Future<Either<Failure, RectificativaResult>> execute(
@@ -151,7 +142,7 @@ class IssueRectificativaUseCase
                   totalAmount: taxResult.totalAmount,
                   totalTax: taxResult.totalTax,
                   nif: config.nif.value,
-                  generatedAt: _formatGeneratedAt(DateTime.now()),
+                  generatedAt: VerifactuTimestamp.format(DateTime.now()),
                   clientId: params.clientId,
                 );
                 await result.fold(
