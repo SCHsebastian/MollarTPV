@@ -44,8 +44,17 @@ class App extends StatelessWidget {
             locale: preferences.locale,
             routerConfig: AppRouter.router,
             builder: (context, child) {
-              return AppScaffold(
-                child: child ?? const SizedBox.shrink(),
+              // AppScaffold sits above the Navigator, so widgets like
+              // MollarSideRail have no Overlay ancestor for Tooltips.
+              // Wrapping in Overlay provides one.
+              return Overlay(
+                initialEntries: [
+                  OverlayEntry(
+                    builder: (_) => AppScaffold(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ],
               );
             },
           );

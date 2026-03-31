@@ -84,6 +84,12 @@ abstract final class AppRouter {
                 listenWhen: (prev, curr) =>
                     curr.showPaymentSheet && !prev.showPaymentSheet,
                 listener: (context, state) async {
+                  // Wait for end of frame so the narrow-layout cart
+                  // modal can pop before we push the payment sheet.
+                  // Without this, the cart listener's pop() removes
+                  // the payment sheet instead of the cart.
+                  await WidgetsBinding.instance.endOfFrame;
+                  if (!context.mounted) return;
                   final payments = await PaymentBottomSheet.show(
                     context,
                     state.total,
