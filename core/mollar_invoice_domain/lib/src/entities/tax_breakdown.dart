@@ -5,8 +5,9 @@ import 'package:mollar_core/mollar_core.dart';
 
 part 'tax_breakdown.freezed.dart';
 
-/// Tax breakdown for a single IVA rate group within an invoice.
+/// Desglose fiscal por tipo de IVA.
 ///
+/// Tax breakdown for a single IVA rate group within an invoice.
 /// Computed at issuance time and stored as a canonical record.
 /// Used in the Verifactu XML and hash computation.
 @freezed

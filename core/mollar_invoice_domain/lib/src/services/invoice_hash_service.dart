@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:mollar_core/mollar_core.dart';
 
+/// Huella SHA-256 de la cadena Veri*factu.
+///
 /// Pure SHA-256 hash computation for Verifactu invoice records.
 ///
 /// Implements the hash formulas from Orden HAC/1177/2024, Annex I:

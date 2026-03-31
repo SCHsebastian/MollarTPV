@@ -13,7 +13,7 @@ part 'invoice.freezed.dart';
 /// - [corrected]: Superseded by a Rectificativa (SP5).
 enum InvoiceStatus { issued, paid, annulled, corrected }
 
-/// Domain entity representing a single line item within an invoice.
+/// Línea de factura — a single product entry within an invoice.
 @freezed
 abstract class InvoiceLineItem with _$InvoiceLineItem {
   const factory InvoiceLineItem({
@@ -34,8 +34,9 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
       Money.fromTrusted(quantity * unitPrice.value);
 }
 
-/// Domain entity representing an invoice in the POS system.
+/// Factura — aggregate root del contexto de facturación.
 ///
+/// Domain entity representing an invoice in the POS system.
 /// This is a pure domain object with no framework dependencies.
 /// All monetary values are canonical — computed at issuance and stored.
 @freezed

@@ -17,7 +17,7 @@ enum IssueRectificativaValidationError {
   clockAppearsBehind,
 }
 
-/// Issues a rectificativa invoice after applying domain validations:
+/// Factura rectificativa — emits a corrective invoice after domain validation:
 /// - Original invoice must be in [InvoiceStatus.paid] state.
 /// - Rectificativa type is auto-detected: F2 → R5, F1 → R1.
 /// - Series prefix is derived: "R" + original prefix (e.g. "A" → "RA").

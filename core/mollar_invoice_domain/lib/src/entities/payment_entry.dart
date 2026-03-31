@@ -3,8 +3,9 @@ import 'package:mollar_core/mollar_core.dart';
 
 part 'payment_entry.freezed.dart';
 
-/// A single payment applied to an invoice.
+/// Pago aplicado a una factura.
 ///
+/// A single payment applied to an invoice.
 /// An invoice may have multiple [PaymentEntry] records when the customer
 /// splits payment across different methods (e.g. part cash, part card).
 @freezed

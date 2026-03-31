@@ -30,7 +30,7 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 | Provincia | `Province` | Spanish province (INE 2-digit code) |
 | IVA | `IvaType` | Spanish VAT rate (21%, 10%, 4%, 0%) |
 | Fallo | `Failure` | Domain error (sealed: `ServerFailure`, `CacheFailure`, `ValidationFailure`) |
-| Dinero | `Money` | Monetary amount with currency (EUR default) — **TO CREATE** |
+| Dinero | `Money` | Monetary amount with currency (EUR default) — ✅ DONE |
 
 ### Client Context (mollar_client_domain)
 | Domain Term | Code Name | Definition |
@@ -58,7 +58,7 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 | Huella | `InvoiceHash` | SHA-256 hash in the Verifactu chain |
 | Factura rectificativa | `Rectificativa` | A corrective invoice referencing an original |
 | Anulación | `VoidedInvoice` | A voided/cancelled invoice |
-| Serie | `InvoiceSeries` | Series prefix for invoice numbering (e.g., "AF2") — **TO CREATE** |
+| Serie | `InvoiceSeries` | Series prefix for invoice numbering (e.g., "AF2") — ✅ DONE |
 
 ### Settings Context (mollar_business_domain)
 | Domain Term | Code Name | Definition |
@@ -191,7 +191,7 @@ abstract class Email with _$Email {
 | `PhoneNumber` | mollar_client_domain | `String?` in Client | Spanish phone format, trimmed |
 | `ClientName` | mollar_client_domain | `String` in Client | Non-empty, trimmed |
 | `ProductName` | mollar_catalog_domain | `String` in Product | Non-empty, trimmed |
-| `InvoiceSeries` | mollar_invoice_domain | `String` series prefix | Non-empty, uppercase, alphanumeric |
+| `InvoiceSeries` | mollar_core | `String` series prefix | Non-empty, uppercase, alphanumeric — ✅ DONE |
 
 ---
 
