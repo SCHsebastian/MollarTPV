@@ -19,13 +19,13 @@ class HashChainLink {
   });
 
   final String invoiceId;
-  final String seriesPrefix;
+  final InvoiceSeries seriesPrefix;
   final int sequenceNumber;
   final String nif;
   final DateTime issuedAt;
   final InvoiceType invoiceType;
-  final double totalTax;
-  final double totalAmount;
+  final Money totalTax;
+  final Money totalAmount;
   final String generatedAt;
   final String storedHash;
 
@@ -40,9 +40,9 @@ abstract class InvoiceHashRepository {
   /// Returns the full chain for a series with all data needed
   /// for recomputation.
   Future<Either<Failure, List<HashChainLink>>> getChainForVerification(
-    String seriesPrefix,
+    InvoiceSeries seriesPrefix,
   );
 
   /// Returns all unique series prefixes that have hash chains.
-  Future<Either<Failure, List<String>>> getAllSeriesPrefixes();
+  Future<Either<Failure, List<InvoiceSeries>>> getAllSeriesPrefixes();
 }

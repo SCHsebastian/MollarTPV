@@ -219,7 +219,7 @@ class _DetailBody extends StatelessWidget {
                   Text('x${item.quantity}', style: textStyle),
                   const SizedBox(width: 16),
                   Text(
-                    '${item.totalPrice.toStringAsFixed(2)} \u20AC',
+                    '${item.totalPrice.toFixedString()} \u20AC',
                     style: textStyle,
                   ),
                 ],
@@ -261,8 +261,8 @@ class _DetailBody extends StatelessWidget {
                 (b) => TableRow(
                   children: [
                     Text(b.ivaType.name),
-                    Text('\u20AC${b.baseImponible.toStringAsFixed(2)}'),
-                    Text('\u20AC${b.cuotaIva.toStringAsFixed(2)}'),
+                    Text('\u20AC${b.baseImponible.toFixedString()}'),
+                    Text('\u20AC${b.cuotaIva.toFixedString()}'),
                     Text('${b.tipoImpositivo.toStringAsFixed(0)}%'),
                   ],
                 ),
@@ -282,7 +282,7 @@ class _DetailBody extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               Text(
-                '\u20AC${_fmt(invoice.totalAmount - invoice.totalTax)}',
+                '\u20AC${(invoice.totalAmount - invoice.totalTax).toFixedString()}',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
@@ -296,7 +296,7 @@ class _DetailBody extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               Text(
-                '\u20AC${invoice.totalTax.toStringAsFixed(2)}',
+                '\u20AC${invoice.totalTax.toFixedString()}',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ],
@@ -310,7 +310,7 @@ class _DetailBody extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                '\u20AC${invoice.totalAmount.toStringAsFixed(2)}',
+                '\u20AC${invoice.totalAmount.toFixedString()}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ],
@@ -347,7 +347,7 @@ class _DetailBody extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Text('${p.amount.toStringAsFixed(2)} \u20AC'),
+                    Text('${p.amount.toFixedString()} \u20AC'),
                   ],
                 ),
               ),
@@ -499,7 +499,6 @@ class _DetailBody extends StatelessWidget {
   }
 }
 
-String _fmt(double value) => value.toStringAsFixed(2);
 
 String _formatDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/'

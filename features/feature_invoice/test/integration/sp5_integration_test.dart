@@ -27,18 +27,18 @@ class _MockSubmitInvoiceUseCase extends Mock implements SubmitInvoiceUseCase {}
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 /// A single haircut line item (F2-safe at 25€).
-const _haircut = InvoiceLineItem(
+final _haircut = InvoiceLineItem(
   description: 'Haircut',
   quantity: 1,
-  unitPrice: 25,
+  unitPrice: Money.fromTrusted(25),
   ivaType: IvaType.general,
 );
 
 /// A service line item with total > 3000€ (exceeds F2 and R5 limits).
-const _expensiveService = InvoiceLineItem(
+final _expensiveService = InvoiceLineItem(
   description: 'Luxury Treatment',
   quantity: 1,
-  unitPrice: 3500,
+  unitPrice: Money.fromTrusted(3500),
   ivaType: IvaType.general,
 );
 
@@ -146,11 +146,11 @@ void main() {
       'invoice status = paid, payment records stored, hash chain record exists',
       () async {
         final result = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 25),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
             ],
           ),
         );
@@ -166,14 +166,14 @@ void main() {
         // Payment record stored
         expect(invoice.payments.length, 1);
         expect(invoice.payments.first.method, PaymentMethod.cash);
-        expect(invoice.payments.first.amount, closeTo(25, 0.001));
+        expect(invoice.payments.first.amount.value, closeTo(25, 0.001));
 
         // Hash chain record exists and is valid 64-char hex
         expect(invoice.currentHash, isNotNull);
         expect(invoice.currentHash!.length, 64);
 
         // Exact cash — no change
-        expect(sale.change, closeTo(0, 0.001));
+        expect(sale.change.value, closeTo(0, 0.001));
       },
     );
   });
@@ -188,12 +188,12 @@ void main() {
         const cardAmount = 10.0;
 
         final result = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: cashAmount),
-              PaymentEntry(method: PaymentMethod.card, amount: cardAmount),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(cashAmount)),
+              PaymentEntry(method: PaymentMethod.card, amount: Money.fromTrusted(cardAmount)),
             ],
           ),
         );
@@ -213,15 +213,15 @@ void main() {
         final cardEntry = invoice.payments
             .firstWhere((p) => p.method == PaymentMethod.card);
 
-        expect(cashEntry.amount, closeTo(cashAmount, 0.001));
-        expect(cardEntry.amount, closeTo(cardAmount, 0.001));
+        expect(cashEntry.amount.value, closeTo(cashAmount, 0.001));
+        expect(cardEntry.amount.value, closeTo(cardAmount, 0.001));
 
         // Total payments >= total invoice amount
         final totalPaid = invoice.payments
-            .fold<double>(0, (sum, p) => sum + p.amount);
+            .fold<double>(0, (sum, p) => sum + p.amount.value);
         expect(
           totalPaid,
-          greaterThanOrEqualTo(invoice.totalAmount - 0.001),
+          greaterThanOrEqualTo(invoice.totalAmount.value - 0.001),
         );
       },
     );
@@ -235,11 +235,11 @@ void main() {
       () async {
         // 1. Issue and pay an invoice.
         final saleResult = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 25),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
             ],
           ),
         );
@@ -272,11 +272,11 @@ void main() {
     test('cannot void an already-annulled invoice', () async {
       // Issue + pay.
       final saleResult = await processSaleUseCase(
-        const ProcessSaleParams(
+        ProcessSaleParams(
           lineItems: [_haircut],
           invoiceType: InvoiceType.f2,
           payments: [
-            PaymentEntry(method: PaymentMethod.cash, amount: 25),
+            PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
           ],
         ),
       );
@@ -304,11 +304,11 @@ void main() {
       () async {
         // 1. Issue an F2 invoice.
         final saleResult = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 25),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
             ],
           ),
         );
@@ -319,16 +319,16 @@ void main() {
           IssueRectificativaParams(
             originalInvoiceId: original.id,
             correctionMethod: CorrectionMethod.sustitution,
-            lineItems: const [
+            lineItems: [
               InvoiceLineItem(
                 description: 'Haircut (corrected)',
                 quantity: 1,
-                unitPrice: 30,
+                unitPrice: Money.fromTrusted(30),
                 ivaType: IvaType.general,
               ),
             ],
-            payments: const [
-              PaymentEntry(method: PaymentMethod.cash, amount: 30),
+            payments: [
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(30)),
             ],
           ),
         );
@@ -353,7 +353,7 @@ void main() {
         // Series = "R" + original prefix.
         expect(
           rectificativa.rectificativa.seriesPrefix,
-          'R${original.seriesPrefix}',
+          InvoiceSeries.fromTrusted('R${original.seriesPrefix.value}'),
         );
 
         // Links back to original.
@@ -386,11 +386,11 @@ void main() {
       () async {
         // 1. Issue an F2 invoice.
         final saleResult = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 25),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
             ],
           ),
         );
@@ -402,11 +402,11 @@ void main() {
           IssueRectificativaParams(
             originalInvoiceId: original.id,
             correctionMethod: CorrectionMethod.diferencias,
-            lineItems: const [
+            lineItems: [
               InvoiceLineItem(
                 description: 'Haircut (diferencias)',
                 quantity: 1,
-                unitPrice: -25,
+                unitPrice: Money.fromTrusted(-25),
                 ivaType: IvaType.general,
               ),
             ],
@@ -423,7 +423,7 @@ void main() {
         final rectificativa = _unwrap(rectResult, 'issueRectificativa');
 
         // Negative total (refund).
-        expect(rectificativa.rectificativa.totalAmount, lessThan(0));
+        expect(rectificativa.rectificativa.totalAmount.value, lessThan(0));
 
         // R5 type (F2 → R5).
         expect(rectificativa.rectificativa.invoiceType, InvoiceType.r5);
@@ -453,11 +453,11 @@ void main() {
       () async {
         // 1. Issue a valid F2 invoice (under 3000€).
         final saleResult = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_haircut],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 25),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
             ],
           ),
         );
@@ -468,9 +468,9 @@ void main() {
           IssueRectificativaParams(
             originalInvoiceId: original.id,
             correctionMethod: CorrectionMethod.sustitution,
-            lineItems: const [_expensiveService],
-            payments: const [
-              PaymentEntry(method: PaymentMethod.cash, amount: 3500),
+            lineItems: [_expensiveService],
+            payments: [
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(3500)),
             ],
           ),
         );
@@ -493,11 +493,11 @@ void main() {
       'ProcessSaleUseCase blocks issuing an F2 invoice > 3000€',
       () async {
         final result = await processSaleUseCase(
-          const ProcessSaleParams(
+          ProcessSaleParams(
             lineItems: [_expensiveService],
             invoiceType: InvoiceType.f2,
             payments: [
-              PaymentEntry(method: PaymentMethod.cash, amount: 3500),
+              PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(3500)),
             ],
           ),
         );

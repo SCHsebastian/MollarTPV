@@ -15,8 +15,8 @@ class TaxBreakdownResult {
   });
 
   final List<TaxBreakdown> breakdowns;
-  final double totalAmount;
-  final double totalTax;
+  final Money totalAmount;
+  final Money totalTax;
 }
 
 /// Pure domain service that computes the Verifactu desglose from line items.
@@ -31,17 +31,17 @@ class TaxBreakdownCalculator {
   /// Prices are tax-inclusive (PVP). The desglose extracts net amounts.
   TaxBreakdownResult calculate(List<InvoiceLineItem> lineItems) {
     if (lineItems.isEmpty) {
-      return const TaxBreakdownResult(
-        breakdowns: [],
-        totalAmount: 0,
-        totalTax: 0,
+      return TaxBreakdownResult(
+        breakdowns: const [],
+        totalAmount: Money.zero,
+        totalTax: Money.zero,
       );
     }
 
     // Group by IVA type.
     final groups = <IvaType, double>{};
     for (final item in lineItems) {
-      final lineTotal = item.unitPrice * item.quantity;
+      final lineTotal = item.unitPrice.value * item.quantity;
       groups.update(
         item.ivaType,
         (existing) => existing + lineTotal,
@@ -73,8 +73,8 @@ class TaxBreakdownCalculator {
         TaxBreakdown(
           ivaType: ivaType,
           tipoImpositivo: rate,
-          baseImponible: baseImponible,
-          cuotaIva: cuotaIva,
+          baseImponible: Money.fromTrusted(baseImponible),
+          cuotaIva: Money.fromTrusted(cuotaIva),
         ),
       );
 
@@ -84,8 +84,8 @@ class TaxBreakdownCalculator {
 
     return TaxBreakdownResult(
       breakdowns: breakdowns,
-      totalAmount: totalAmount,
-      totalTax: totalTax,
+      totalAmount: Money.fromTrusted(totalAmount),
+      totalTax: Money.fromTrusted(totalTax),
     );
   }
 

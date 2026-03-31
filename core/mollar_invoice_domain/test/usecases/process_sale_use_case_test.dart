@@ -33,30 +33,30 @@ void main() {
   });
 
   final sampleLineItems = [
-    const InvoiceLineItem(
+    InvoiceLineItem(
       description: 'Haircut',
       quantity: 1,
-      unitPrice: 25,
+      unitPrice: Money.fromTrusted(25),
       ivaType: IvaType.general,
     ),
   ];
 
   Invoice sampleInvoice() => Invoice(
         id: 'test-id',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 1,
         invoiceType: InvoiceType.f2,
         lineItems: sampleLineItems,
-        taxBreakdowns: const [
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 20.66,
-            cuotaIva: 4.34,
+            baseImponible: Money.fromTrusted(20.66),
+            cuotaIva: Money.fromTrusted(4.34),
           ),
         ],
-        totalAmount: 25,
-        totalTax: 4.34,
+        totalAmount: Money.fromTrusted(25),
+        totalTax: Money.fromTrusted(4.34),
         issuedAt: DateTime(2026, 3, 24),
         generatedAt: DateTime(2026, 3, 24),
         status: InvoiceStatus.issued,
@@ -72,8 +72,8 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.cash, amount: 10),
+        payments: [
+          PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(10)),
         ],
       ));
 
@@ -90,8 +90,8 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.card, amount: 30),
+        payments: [
+          PaymentEntry(method: PaymentMethod.card, amount: Money.fromTrusted(30)),
         ],
       ));
 
@@ -110,8 +110,8 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.cash, amount: 25),
+        payments: [
+          PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
         ],
       ));
 
@@ -119,8 +119,8 @@ void main() {
       result.fold(
         (_) => fail('Expected success'),
         (SaleResult saleResult) {
-          expect(saleResult.change, closeTo(0.0, 0.001));
-          expect(saleResult.invoice.totalAmount, 25);
+          expect(saleResult.change.value, closeTo(0.0, 0.001));
+          expect(saleResult.invoice.totalAmount, Money.fromTrusted(25));
         },
       );
     });
@@ -132,8 +132,8 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.cash, amount: 30),
+        payments: [
+          PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(30)),
         ],
       ));
 
@@ -141,7 +141,7 @@ void main() {
       result.fold(
         (_) => fail('Expected success'),
         (SaleResult saleResult) =>
-            expect(saleResult.change, closeTo(5.0, 0.001)),
+            expect(saleResult.change.value, closeTo(5.0, 0.001)),
       );
     });
 
@@ -152,9 +152,9 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.card, amount: 10),
-          PaymentEntry(method: PaymentMethod.cash, amount: 15),
+        payments: [
+          PaymentEntry(method: PaymentMethod.card, amount: Money.fromTrusted(10)),
+          PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(15)),
         ],
       ));
 
@@ -162,7 +162,7 @@ void main() {
       result.fold(
         (_) => fail('Expected success'),
         (SaleResult saleResult) =>
-            expect(saleResult.change, closeTo(0.0, 0.001)),
+            expect(saleResult.change.value, closeTo(0.0, 0.001)),
       );
     });
 
@@ -174,9 +174,9 @@ void main() {
       final result = await useCase(ProcessSaleParams(
         lineItems: sampleLineItems,
         invoiceType: InvoiceType.f2,
-        payments: const [
-          PaymentEntry(method: PaymentMethod.card, amount: 10),
-          PaymentEntry(method: PaymentMethod.cash, amount: 20),
+        payments: [
+          PaymentEntry(method: PaymentMethod.card, amount: Money.fromTrusted(10)),
+          PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(20)),
         ],
       ));
 
@@ -184,15 +184,15 @@ void main() {
       result.fold(
         (_) => fail('Expected success'),
         (SaleResult saleResult) =>
-            expect(saleResult.change, closeTo(5.0, 0.001)),
+            expect(saleResult.change.value, closeTo(5.0, 0.001)),
       );
     });
 
     test('delegates correct params to IssueInvoiceUseCase', () async {
       stubIssueInvoiceSuccess();
 
-      const payments = [
-        PaymentEntry(method: PaymentMethod.cash, amount: 25),
+      final payments = [
+        PaymentEntry(method: PaymentMethod.cash, amount: Money.fromTrusted(25)),
       ];
 
       await useCase(ProcessSaleParams(

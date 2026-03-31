@@ -41,10 +41,10 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required List<InvoiceLineItem> lineItems,
     required InvoiceType invoiceType,
     required String? clientId,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required List<TaxBreakdown> taxBreakdowns,
-    required double totalAmount,
-    required double totalTax,
+    required Money totalAmount,
+    required Money totalTax,
     required String nif,
     required String generatedAt,
     List<PaymentEntry> payments = const [],
@@ -55,12 +55,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
 
       final invoiceRecord = InvoiceRecord(
         id: invoiceId,
-        seriesPrefix: seriesPrefix,
+        seriesPrefix: seriesPrefix.value,
         sequentialNumber: 0, // Placeholder — DAO assigns the real number.
         invoiceType: invoiceType.name,
         clientId: clientId,
-        totalAmount: totalAmount,
-        totalTax: totalTax,
+        totalAmount: totalAmount.value,
+        totalTax: totalTax.value,
         issuedAt: now,
         generatedAt: now,
         status: payments.isEmpty
@@ -77,7 +77,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
               invoiceId: invoiceId,
               description: item.description,
               quantity: item.quantity,
-              unitPrice: item.unitPrice,
+              unitPrice: item.unitPrice.value,
               ivaType: item.ivaType.name,
               productId: item.productId,
               updatedAt: now,
@@ -93,8 +93,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
               invoiceId: invoiceId,
               ivaType: b.ivaType.name,
               tipoImpositivo: b.tipoImpositivo,
-              baseImponible: b.baseImponible,
-              cuotaIva: b.cuotaIva,
+              baseImponible: b.baseImponible.value,
+              cuotaIva: b.cuotaIva.value,
               updatedAt: now,
               deviceOrigin: 'D01',
             ),
@@ -106,7 +106,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 id: 0,
                 invoiceId: invoiceId,
                 method: p.method.name,
-                amount: p.amount,
+                amount: p.amount.value,
                 updatedAt: now,
                 deviceOrigin: 'D01',
               ))
@@ -252,7 +252,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         generatedAtIso: generatedAt,
         computeHash: (previousHash) => _hashService.computeAnulacionHash(
           nif: nif,
-          seriesPrefix: invoice.seriesPrefix,
+          seriesPrefix: InvoiceSeries.fromTrusted(invoice.seriesPrefix),
           issuedAt: invoice.issuedAt,
           previousHash: previousHash ?? '',
           generatedAt: generatedAt,
@@ -280,10 +280,10 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     required InvoiceType rectificativaType,
     required List<InvoiceLineItem> lineItems,
     required List<PaymentEntry> payments,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required List<TaxBreakdown> taxBreakdowns,
-    required double totalAmount,
-    required double totalTax,
+    required Money totalAmount,
+    required Money totalTax,
     required String nif,
     required String generatedAt,
     String? clientId,
@@ -294,12 +294,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
 
       final invoiceRecord = InvoiceRecord(
         id: invoiceId,
-        seriesPrefix: seriesPrefix,
+        seriesPrefix: seriesPrefix.value,
         sequentialNumber: 0,
         invoiceType: rectificativaType.name,
         clientId: clientId,
-        totalAmount: totalAmount,
-        totalTax: totalTax,
+        totalAmount: totalAmount.value,
+        totalTax: totalTax.value,
         issuedAt: now,
         generatedAt: now,
         status: payments.isEmpty
@@ -317,7 +317,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 invoiceId: invoiceId,
                 description: item.description,
                 quantity: item.quantity,
-                unitPrice: item.unitPrice,
+                unitPrice: item.unitPrice.value,
                 ivaType: item.ivaType.name,
                 productId: item.productId,
                 updatedAt: now,
@@ -331,8 +331,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 invoiceId: invoiceId,
                 ivaType: b.ivaType.name,
                 tipoImpositivo: b.tipoImpositivo,
-                baseImponible: b.baseImponible,
-                cuotaIva: b.cuotaIva,
+                baseImponible: b.baseImponible.value,
+                cuotaIva: b.cuotaIva.value,
                 updatedAt: now,
                 deviceOrigin: 'D01',
               ))
@@ -343,7 +343,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
                 id: 0,
                 invoiceId: invoiceId,
                 method: p.method.name,
-                amount: p.amount,
+                amount: p.amount.value,
                 updatedAt: now,
                 deviceOrigin: 'D01',
               ))
@@ -476,11 +476,11 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
 
   @override
   Future<Either<Failure, DateTime?>> getLastInvoiceTimestamp(
-    String seriesPrefix,
+    InvoiceSeries seriesPrefix,
   ) async {
     try {
       final lastHash =
-          await _invoiceDao.getLastHashForSeries(seriesPrefix);
+          await _invoiceDao.getLastHashForSeries(seriesPrefix.value);
       if (lastHash == null) return const Right(null);
 
       final invoice =
@@ -504,7 +504,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           (item) => InvoiceLineItem(
             description: item.description,
             quantity: item.quantity,
-            unitPrice: item.unitPrice,
+            unitPrice: Money.fromTrusted(item.unitPrice),
             ivaType: IvaType.values.byName(item.ivaType),
             productId: item.productId,
             parentLineIndex: item.parentLineIndex,
@@ -517,8 +517,8 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           (b) => TaxBreakdown(
             ivaType: IvaType.values.byName(b.ivaType),
             tipoImpositivo: b.tipoImpositivo,
-            baseImponible: b.baseImponible,
-            cuotaIva: b.cuotaIva,
+            baseImponible: Money.fromTrusted(b.baseImponible),
+            cuotaIva: Money.fromTrusted(b.cuotaIva),
           ),
         )
         .toList();
@@ -526,19 +526,19 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
     final payments = paymentRecords
         .map((p) => PaymentEntry(
               method: PaymentMethod.values.byName(p.method),
-              amount: p.amount,
+              amount: Money.fromTrusted(p.amount),
             ))
         .toList();
 
     return Invoice(
       id: record.id,
-      seriesPrefix: record.seriesPrefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(record.seriesPrefix),
       sequentialNumber: record.sequentialNumber,
       invoiceType: InvoiceType.values.byName(record.invoiceType),
       lineItems: lineItems,
       taxBreakdowns: taxBreakdowns,
-      totalAmount: record.totalAmount,
-      totalTax: record.totalTax,
+      totalAmount: Money.fromTrusted(record.totalAmount),
+      totalTax: Money.fromTrusted(record.totalTax),
       issuedAt: record.issuedAt,
       generatedAt: record.generatedAt,
       status: InvoiceStatus.values.byName(record.status),

@@ -19,7 +19,7 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
   const factory InvoiceLineItem({
     required String description,
     required int quantity,
-    required double unitPrice,
+    required Money unitPrice,
     required IvaType ivaType,
     String? productId,
     /// Index of the parent line item. Null for normal items.
@@ -30,7 +30,8 @@ abstract class InvoiceLineItem with _$InvoiceLineItem {
   const InvoiceLineItem._();
 
   /// Computed total — quantity times unit price.
-  double get totalPrice => quantity * unitPrice;
+  Money get totalPrice =>
+      Money.fromTrusted(quantity * unitPrice.value);
 }
 
 /// Domain entity representing an invoice in the POS system.
@@ -48,13 +49,13 @@ abstract class Invoice with _$Invoice {
   )
   const factory Invoice({
     required String id,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required int sequentialNumber,
     required InvoiceType invoiceType,
     required List<InvoiceLineItem> lineItems,
     required List<TaxBreakdown> taxBreakdowns,
-    required double totalAmount,
-    required double totalTax,
+    required Money totalAmount,
+    required Money totalTax,
     required DateTime issuedAt,
     required DateTime generatedAt,
     required InvoiceStatus status,
@@ -77,6 +78,6 @@ abstract class Invoice with _$Invoice {
       InvoiceType.r5 => 'R5',
     };
     final num = sequentialNumber.toString().padLeft(6, '0');
-    return '$seriesPrefix$type-$num';
+    return '${seriesPrefix.value}$type-$num';
   }
 }

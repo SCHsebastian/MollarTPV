@@ -39,10 +39,10 @@ abstract class InvoiceRepository {
     required List<InvoiceLineItem> lineItems,
     required InvoiceType invoiceType,
     required String? clientId,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required List<TaxBreakdown> taxBreakdowns,
-    required double totalAmount,
-    required double totalTax,
+    required Money totalAmount,
+    required Money totalTax,
     required String nif,
     required String generatedAt,
     List<PaymentEntry> payments = const [],
@@ -71,7 +71,7 @@ abstract class InvoiceRepository {
   /// Returns the generatedAt timestamp of the most recent invoice
   /// in a [seriesPrefix]. Returns null if no invoices exist.
   Future<Either<Failure, DateTime?>> getLastInvoiceTimestamp(
-    String seriesPrefix,
+    InvoiceSeries seriesPrefix,
   );
 
   /// Issues a rectificativa invoice and marks the original as corrected.
@@ -81,10 +81,10 @@ abstract class InvoiceRepository {
     required InvoiceType rectificativaType,
     required List<InvoiceLineItem> lineItems,
     required List<PaymentEntry> payments,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required List<TaxBreakdown> taxBreakdowns,
-    required double totalAmount,
-    required double totalTax,
+    required Money totalAmount,
+    required Money totalTax,
     required String nif,
     required String generatedAt,
     String? clientId,

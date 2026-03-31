@@ -12,10 +12,10 @@ class InvoiceHashRepositoryImpl implements InvoiceHashRepository {
 
   @override
   Future<Either<Failure, List<HashChainLink>>> getChainForVerification(
-    String seriesPrefix,
+    InvoiceSeries seriesPrefix,
   ) async {
     try {
-      final hashRecords = await _dao.getFullChain(seriesPrefix);
+      final hashRecords = await _dao.getFullChain(seriesPrefix.value);
       final links = <HashChainLink>[];
 
       for (final hash in hashRecords) {
@@ -29,13 +29,13 @@ class InvoiceHashRepositoryImpl implements InvoiceHashRepository {
 
         links.add(HashChainLink(
           invoiceId: hash.invoiceId,
-          seriesPrefix: hash.seriesPrefix,
+          seriesPrefix: InvoiceSeries.fromTrusted(hash.seriesPrefix),
           sequenceNumber: hash.sequenceNumber,
           nif: hash.nif,
           issuedAt: invoice.issuedAt,
           invoiceType: InvoiceType.values.byName(invoice.invoiceType),
-          totalTax: invoice.totalTax,
-          totalAmount: invoice.totalAmount,
+          totalTax: Money.fromTrusted(invoice.totalTax),
+          totalAmount: Money.fromTrusted(invoice.totalAmount),
           generatedAt: hash.generatedAtIso,
           storedHash: hash.currentHash,
           recordType: hash.recordType,
@@ -50,10 +50,12 @@ class InvoiceHashRepositoryImpl implements InvoiceHashRepository {
   }
 
   @override
-  Future<Either<Failure, List<String>>> getAllSeriesPrefixes() async {
+  Future<Either<Failure, List<InvoiceSeries>>> getAllSeriesPrefixes() async {
     try {
       final prefixes = await _dao.getAllHashSeriesPrefixes();
-      return Right(prefixes);
+      return Right(
+        prefixes.map(InvoiceSeries.fromTrusted).toList(),
+      );
     } on Exception catch (e) {
       return Left(CacheFailure('Failed to load series prefixes: $e'));
     }

@@ -11,6 +11,6 @@ part 'payment_entry.freezed.dart';
 abstract class PaymentEntry with _$PaymentEntry {
   const factory PaymentEntry({
     required PaymentMethod method,
-    required double amount,
+    required Money amount,
   }) = _PaymentEntry;
 }

@@ -22,14 +22,14 @@ class InvoiceQrService {
   /// QR code.
   String generateVerificationUrl({
     required String nif,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required int sequentialNumber,
     required DateTime issuedAt,
     required InvoiceType invoiceType,
-    required double totalAmount,
+    required Money totalAmount,
   }) {
     final numSerie =
-        '$seriesPrefix${sequentialNumber.toString().padLeft(6, '0')}';
+        '${seriesPrefix.value}${sequentialNumber.toString().padLeft(6, '0')}';
     final fecha = _formatDate(issuedAt);
     final tipo = switch (invoiceType) {
       InvoiceType.f1 => 'F1',
@@ -37,7 +37,7 @@ class InvoiceQrService {
       InvoiceType.r1 => 'R1',
       InvoiceType.r5 => 'R5',
     };
-    final importe = totalAmount.toStringAsFixed(2);
+    final importe = totalAmount.toFixedString();
 
     return '$baseUrl'
         '?nif=$nif'

@@ -137,7 +137,7 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Invoice original)?  chooseMethod,TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)?  editItems,TResult Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)?  enterAdjustment,TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  double totalAmount)?  confirm,TResult Function()?  processing,TResult Function( Invoice rectificativa)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Invoice original)?  chooseMethod,TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)?  editItems,TResult Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)?  enterAdjustment,TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  Money totalAmount)?  confirm,TResult Function()?  processing,TResult Function( Invoice rectificativa)?  success,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RectificativaLoading() when loading != null:
 return loading();case RectificativaChooseMethod() when chooseMethod != null:
@@ -165,7 +165,7 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Invoice original)  chooseMethod,required TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)  editItems,required TResult Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)  enterAdjustment,required TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  double totalAmount)  confirm,required TResult Function()  processing,required TResult Function( Invoice rectificativa)  success,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Invoice original)  chooseMethod,required TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)  editItems,required TResult Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)  enterAdjustment,required TResult Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  Money totalAmount)  confirm,required TResult Function()  processing,required TResult Function( Invoice rectificativa)  success,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case RectificativaLoading():
 return loading();case RectificativaChooseMethod():
@@ -189,7 +189,7 @@ return error(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Invoice original)?  chooseMethod,TResult? Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)?  editItems,TResult? Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)?  enterAdjustment,TResult? Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  double totalAmount)?  confirm,TResult? Function()?  processing,TResult? Function( Invoice rectificativa)?  success,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Invoice original)?  chooseMethod,TResult? Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems)?  editItems,TResult? Function( Invoice original,  CorrectionMethod method,  String description,  double amount,  IvaType ivaType)?  enterAdjustment,TResult? Function( Invoice original,  CorrectionMethod method,  List<InvoiceLineItem> lineItems,  InvoiceType rectificativaType,  String seriesPrefix,  Money totalAmount)?  confirm,TResult? Function()?  processing,TResult? Function( Invoice rectificativa)?  success,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case RectificativaLoading() when loading != null:
 return loading();case RectificativaChooseMethod() when chooseMethod != null:
@@ -500,7 +500,7 @@ class RectificativaConfirm implements RectificativaState {
 
  final  InvoiceType rectificativaType;
  final  String seriesPrefix;
- final  double totalAmount;
+ final  Money totalAmount;
 
 /// Create a copy of RectificativaState
 /// with the given fields replaced by the non-null parameter values.
@@ -532,7 +532,7 @@ abstract mixin class $RectificativaConfirmCopyWith<$Res> implements $Rectificati
   factory $RectificativaConfirmCopyWith(RectificativaConfirm value, $Res Function(RectificativaConfirm) _then) = _$RectificativaConfirmCopyWithImpl;
 @useResult
 $Res call({
- Invoice original, CorrectionMethod method, List<InvoiceLineItem> lineItems, InvoiceType rectificativaType, String seriesPrefix, double totalAmount
+ Invoice original, CorrectionMethod method, List<InvoiceLineItem> lineItems, InvoiceType rectificativaType, String seriesPrefix, Money totalAmount
 });
 
 
@@ -557,7 +557,7 @@ as CorrectionMethod,lineItems: null == lineItems ? _self._lineItems : lineItems 
 as List<InvoiceLineItem>,rectificativaType: null == rectificativaType ? _self.rectificativaType : rectificativaType // ignore: cast_nullable_to_non_nullable
 as InvoiceType,seriesPrefix: null == seriesPrefix ? _self.seriesPrefix : seriesPrefix // ignore: cast_nullable_to_non_nullable
 as String,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,
   ));
 }
 

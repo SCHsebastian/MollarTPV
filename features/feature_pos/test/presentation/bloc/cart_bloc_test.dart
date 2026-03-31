@@ -246,21 +246,21 @@ void main() {
   group('checkout', () {
     final invoiceResult = Invoice(
       id: 'inv-1',
-      seriesPrefix: 'A',
+      seriesPrefix: InvoiceSeries.fromTrusted('A'),
       sequentialNumber: 1,
       invoiceType: InvoiceType.f2,
       lineItems: const [],
       taxBreakdowns: const [],
-      totalAmount: 0.0,
-      totalTax: 0.0,
+      totalAmount: Money.fromTrusted(0),
+      totalTax: Money.fromTrusted(0),
       issuedAt: DateTime(2026, 3, 23),
       generatedAt: DateTime(2026, 3, 23),
       status: InvoiceStatus.issued,
     );
 
-    const cashPayment = PaymentEntry(
+    final cashPayment = PaymentEntry(
       method: PaymentMethod.cash,
-      amount: 10,
+      amount: Money.fromTrusted(10),
     );
 
     // --- checkoutPressed (F2 path) ---
@@ -332,7 +332,7 @@ void main() {
         when(() => mockProcessSale(any<ProcessSaleParams>()))
             .thenAnswer(
           (_) async => Right<Failure, SaleResult>(
-            SaleResult(invoice: invoiceResult, change: 4.75),
+            SaleResult(invoice: invoiceResult, change: Money.fromTrusted(4.75)),
           ),
         );
       },
@@ -341,7 +341,7 @@ void main() {
         [CartItem(product: testProduct, quantity: 2)],
       ),
       act: (b) => b.add(
-        const CartPaymentConfirmed(payments: [cashPayment]),
+        CartPaymentConfirmed(payments: [cashPayment]),
       ),
       expect: () => [
         isA<CartState>()
@@ -388,7 +388,7 @@ void main() {
         [CartItem(product: testProduct, quantity: 1)],
       ),
       act: (b) => b.add(
-        const CartPaymentConfirmed(payments: [cashPayment]),
+        CartPaymentConfirmed(payments: [cashPayment]),
       ),
       expect: () => [
         isA<CartState>()

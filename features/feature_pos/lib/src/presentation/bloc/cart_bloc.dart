@@ -292,7 +292,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       lineItems.add(InvoiceLineItem(
         description: item.displayName,
         quantity: item.quantity,
-        unitPrice: item.unitPrice,
+        unitPrice: Money.fromTrusted(item.unitPrice),
         ivaType: item.ivaType,
         productId: item.product?.id,
       ));
@@ -300,7 +300,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         lineItems.add(InvoiceLineItem(
           description: complement.name,
           quantity: item.quantity,
-          unitPrice: complement.price,
+          unitPrice: Money.fromTrusted(complement.price),
           ivaType: item.ivaType,
           parentLineIndex: parentIndex,
         ));
@@ -334,7 +334,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           nextOrderId: newId + 1,
           isProcessing: false,
           checkoutInvoiceId: sale.invoice.id,
-          checkoutChange: sale.change,
+          checkoutChange: sale.change.value,
           f1Required: false,
           pendingClientId: null,
         ));

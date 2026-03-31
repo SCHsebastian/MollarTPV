@@ -199,7 +199,7 @@ class _InvoiceCard extends StatelessWidget {
         title: Text(invoice.displayNumber),
         subtitle: Text(_formatDate(invoice.issuedAt)),
         trailing: Text(
-          '€${invoice.totalAmount.toStringAsFixed(2)}',
+          '€${invoice.totalAmount.toFixedString()}',
           style: theme.textTheme.titleMedium,
         ),
         onTap: onTap,
@@ -240,7 +240,7 @@ class _InvoiceListTile extends StatelessWidget {
       title: Text(invoice.displayNumber),
       subtitle: Text(_formatDate(invoice.issuedAt)),
       trailing: Text(
-        '€${invoice.totalAmount.toStringAsFixed(2)}',
+        '€${invoice.totalAmount.toFixedString()}',
         style: theme.textTheme.bodySmall,
       ),
       onTap: onTap,

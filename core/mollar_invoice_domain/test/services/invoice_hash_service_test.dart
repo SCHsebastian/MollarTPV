@@ -28,11 +28,11 @@ void main() {
 
         final result = service.computeAltaHash(
           nif: '12345678Z',
-          seriesPrefix: 'A',
+          seriesPrefix: InvoiceSeries.fromTrusted('A'),
           issuedAt: DateTime(2027, 1, 15),
           invoiceType: InvoiceType.f2,
-          totalTax: 4.34,
-          totalAmount: 25,
+          totalTax: Money.fromTrusted(4.34),
+          totalAmount: Money.fromTrusted(25),
           previousHash: '',
           generatedAt: '2027-01-15T19:20:30+01:00',
         );
@@ -46,11 +46,11 @@ void main() {
         () {
       final firstHash = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -67,11 +67,11 @@ void main() {
 
       final result = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f1,
-        totalTax: 10.50,
-        totalAmount: 60.50,
+        totalTax: Money.fromTrusted(10.50),
+        totalAmount: Money.fromTrusted(60.50),
         previousHash: firstHash,
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
@@ -93,11 +93,11 @@ void main() {
 
       final result = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'B',
+        seriesPrefix: InvoiceSeries.fromTrusted('B'),
         issuedAt: DateTime(2027, 2),
         invoiceType: InvoiceType.f2,
-        totalTax: 10.5,
-        totalAmount: 100,
+        totalTax: Money.fromTrusted(10.5),
+        totalAmount: Money.fromTrusted(100),
         previousHash: '',
         generatedAt: '2027-02-01T10:00:00+01:00',
       );
@@ -118,11 +118,11 @@ void main() {
 
       final result = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 5),
         invoiceType: InvoiceType.f2,
-        totalTax: 0,
-        totalAmount: 0,
+        totalTax: Money.fromTrusted(0),
+        totalAmount: Money.fromTrusted(0),
         previousHash: '',
         generatedAt: '2027-01-05T08:00:00+01:00',
       );
@@ -133,11 +133,11 @@ void main() {
     test('hash output is lowercase hex', () {
       final result = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -148,22 +148,22 @@ void main() {
     test('different NIF produces different hash', () {
       final hash1 = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
       final hash2 = service.computeAltaHash(
         nif: '87654321X',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -174,22 +174,22 @@ void main() {
     test('is deterministic — same inputs always produce same output', () {
       final hash1 = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
       final hash2 = service.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -209,7 +209,7 @@ void main() {
 
       final result = service.computeAnulacionHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         previousHash: '',
         generatedAt: '2027-01-16T10:00:00+01:00',
@@ -231,7 +231,7 @@ void main() {
 
       final result = service.computeAnulacionHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         previousHash: previousHash,
         generatedAt: '2027-01-16T10:00:00+01:00',
@@ -245,11 +245,11 @@ void main() {
     test('builds correct input string', () {
       final result = InvoiceHashService.buildAltaInput(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );

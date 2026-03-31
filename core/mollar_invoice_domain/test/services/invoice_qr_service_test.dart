@@ -9,11 +9,11 @@ void main() {
     test('generates correct URL for F2 invoice', () {
       final url = service.generateVerificationUrl(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 1,
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalAmount: 25.00,
+        totalAmount: Money.fromTrusted(25.00),
       );
 
       expect(
@@ -30,11 +30,11 @@ void main() {
     test('generates correct URL for F1 invoice', () {
       final url = service.generateVerificationUrl(
         nif: 'B12345678',
-        seriesPrefix: 'B',
+        seriesPrefix: InvoiceSeries.fromTrusted('B'),
         sequentialNumber: 42,
         issuedAt: DateTime(2027, 3, 5),
         invoiceType: InvoiceType.f1,
-        totalAmount: 3500.50,
+        totalAmount: Money.fromTrusted(3500.50),
       );
 
       expect(
@@ -51,11 +51,11 @@ void main() {
     test('zero-pads sequential number to 6 digits', () {
       final url = service.generateVerificationUrl(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 7,
         issuedAt: DateTime(2027, 1, 1),
         invoiceType: InvoiceType.f2,
-        totalAmount: 10,
+        totalAmount: Money.fromTrusted(10),
       );
 
       expect(url, contains('numserie=A000007'));
@@ -64,11 +64,11 @@ void main() {
     test('formats amount with exactly 2 decimal places', () {
       final url = service.generateVerificationUrl(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 1,
         issuedAt: DateTime(2027, 1, 1),
         invoiceType: InvoiceType.f2,
-        totalAmount: 100,
+        totalAmount: Money.fromTrusted(100),
       );
 
       expect(url, contains('importe=100.00'));
@@ -77,11 +77,11 @@ void main() {
     test('formats date as DD-MM-YYYY with zero padding', () {
       final url = service.generateVerificationUrl(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 1,
         issuedAt: DateTime(2027, 1, 5),
         invoiceType: InvoiceType.f2,
-        totalAmount: 10,
+        totalAmount: Money.fromTrusted(10),
       );
 
       expect(url, contains('fecha=05-01-2027'));

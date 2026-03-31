@@ -163,9 +163,14 @@ void main() {
   });
 
   group('Money VO validation', () {
-    test('rejects negative price', () {
-      final result = Money.create(-5);
+    test('rejects negative price via createPositive', () {
+      final result = Money.createPositive(-5);
       expect(result.isLeft(), isTrue);
+    });
+
+    test('create allows negative (for rectificativa totals)', () {
+      final result = Money.create(-5);
+      expect(result.isRight(), isTrue);
     });
 
     test('accepts zero price', () {

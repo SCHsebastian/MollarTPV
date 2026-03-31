@@ -11,27 +11,27 @@ void main() {
 
     final invoice = Invoice(
       id: 'flow-test',
-      seriesPrefix: 'A',
+      seriesPrefix: InvoiceSeries.fromTrusted('A'),
       sequentialNumber: 1,
       invoiceType: InvoiceType.f2,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Service',
           quantity: 1,
-          unitPrice: 50,
+          unitPrice: Money.fromTrusted(50),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: 41.32,
-          cuotaIva: 8.68,
+          baseImponible: Money.fromTrusted(41.32),
+          cuotaIva: Money.fromTrusted(8.68),
         ),
       ],
-      totalAmount: 50,
-      totalTax: 8.68,
+      totalAmount: Money.fromTrusted(50),
+      totalTax: Money.fromTrusted(8.68),
       issuedAt: DateTime(2027, 1, 15),
       generatedAt: DateTime(2027, 1, 15),
       status: InvoiceStatus.issued,

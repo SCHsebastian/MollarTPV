@@ -33,13 +33,13 @@ void main() {
   }) {
     return HashChainLink(
       invoiceId: 'inv-$seq',
-      seriesPrefix: prefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(prefix),
       sequenceNumber: seq,
       nif: nif,
       issuedAt: DateTime(2027, 1, 15),
       invoiceType: InvoiceType.f2,
-      totalTax: totalTax,
-      totalAmount: totalAmount,
+      totalTax: Money.fromTrusted(totalTax),
+      totalAmount: Money.fromTrusted(totalAmount),
       generatedAt: generatedAt,
       storedHash: hash,
       recordType: recordType,
@@ -49,10 +49,10 @@ void main() {
 
   group('verify', () {
     test('returns valid for empty chain', () async {
-      when(() => mockRepo.getChainForVerification('A'))
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => const Right([]));
 
-      final result = await useCase.verify('A');
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
 
       expect(result.isRight(), true);
       result.fold((_) {}, (verification) {
@@ -64,21 +64,21 @@ void main() {
     test('returns valid for a correct single-invoice chain', () async {
       final hash = hashService.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25.00,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25.00),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification('A'))
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash),
               ]));
 
-      final result = await useCase.verify('A');
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
 
       expect(result.isRight(), true);
       result.fold((_) {}, (v) => expect(v.isValid, true));
@@ -87,26 +87,26 @@ void main() {
     test('returns valid for a correct multi-invoice chain', () async {
       final hash1 = hashService.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25.00,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25.00),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
       final hash2 = hashService.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 10.00,
-        totalAmount: 50.00,
+        totalTax: Money.fromTrusted(10.00),
+        totalAmount: Money.fromTrusted(50.00),
         previousHash: hash1,
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification('A'))
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash1),
                 link(
@@ -119,12 +119,12 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify('A');
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) => expect(v.isValid, true));
     });
 
     test('detects tampered hash', () async {
-      when(() => mockRepo.getChainForVerification('A'))
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
                 link(
                   seq: 1,
@@ -132,7 +132,7 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify('A');
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) {
         expect(v.isValid, false);
         expect(v.brokenLinks.length, 1);
@@ -143,11 +143,11 @@ void main() {
     test('detects break in chain continuity', () async {
       final hash1 = hashService.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 4.34,
-        totalAmount: 25.00,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25.00),
         previousHash: '',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -155,16 +155,16 @@ void main() {
       final wrongPrevious = 'aaaa' * 16; // 64 chars
       final hash2WithWrongChain = hashService.computeAltaHash(
         nif: '12345678Z',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         issuedAt: DateTime(2027, 1, 15),
         invoiceType: InvoiceType.f2,
-        totalTax: 10.00,
-        totalAmount: 50.00,
+        totalTax: Money.fromTrusted(10.00),
+        totalAmount: Money.fromTrusted(50.00),
         previousHash: wrongPrevious,
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification('A'))
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash1),
                 link(
@@ -177,7 +177,7 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify('A');
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) {
         expect(v.isValid, false);
         expect(v.brokenLinks.length, 1);

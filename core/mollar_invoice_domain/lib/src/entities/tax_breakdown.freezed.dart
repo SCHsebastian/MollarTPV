@@ -17,8 +17,8 @@ mixin _$TaxBreakdown {
 /// IVA type (general, reducido, superreducido, exento).
  IvaType get ivaType;/// Tax rate as percentage (21.0, 10.0, 4.0, 0.0).
  double get tipoImpositivo;/// Net amount (total before tax) for this rate group.
- double get baseImponible;/// Tax amount for this rate group.
- double get cuotaIva;
+ Money get baseImponible;/// Tax amount for this rate group.
+ Money get cuotaIva;
 /// Create a copy of TaxBreakdown
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -49,7 +49,7 @@ abstract mixin class $TaxBreakdownCopyWith<$Res>  {
   factory $TaxBreakdownCopyWith(TaxBreakdown value, $Res Function(TaxBreakdown) _then) = _$TaxBreakdownCopyWithImpl;
 @useResult
 $Res call({
- IvaType ivaType, double tipoImpositivo, double baseImponible, double cuotaIva
+ IvaType ivaType, double tipoImpositivo, Money baseImponible, Money cuotaIva
 });
 
 
@@ -71,8 +71,8 @@ class _$TaxBreakdownCopyWithImpl<$Res>
 ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,tipoImpositivo: null == tipoImpositivo ? _self.tipoImpositivo : tipoImpositivo // ignore: cast_nullable_to_non_nullable
 as double,baseImponible: null == baseImponible ? _self.baseImponible : baseImponible // ignore: cast_nullable_to_non_nullable
-as double,cuotaIva: null == cuotaIva ? _self.cuotaIva : cuotaIva // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,cuotaIva: null == cuotaIva ? _self.cuotaIva : cuotaIva // ignore: cast_nullable_to_non_nullable
+as Money,
   ));
 }
 
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( IvaType ivaType,  double tipoImpositivo,  double baseImponible,  double cuotaIva)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( IvaType ivaType,  double tipoImpositivo,  Money baseImponible,  Money cuotaIva)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaxBreakdown() when $default != null:
 return $default(_that.ivaType,_that.tipoImpositivo,_that.baseImponible,_that.cuotaIva);case _:
@@ -178,7 +178,7 @@ return $default(_that.ivaType,_that.tipoImpositivo,_that.baseImponible,_that.cuo
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( IvaType ivaType,  double tipoImpositivo,  double baseImponible,  double cuotaIva)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( IvaType ivaType,  double tipoImpositivo,  Money baseImponible,  Money cuotaIva)  $default,) {final _that = this;
 switch (_that) {
 case _TaxBreakdown():
 return $default(_that.ivaType,_that.tipoImpositivo,_that.baseImponible,_that.cuotaIva);case _:
@@ -198,7 +198,7 @@ return $default(_that.ivaType,_that.tipoImpositivo,_that.baseImponible,_that.cuo
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( IvaType ivaType,  double tipoImpositivo,  double baseImponible,  double cuotaIva)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( IvaType ivaType,  double tipoImpositivo,  Money baseImponible,  Money cuotaIva)?  $default,) {final _that = this;
 switch (_that) {
 case _TaxBreakdown() when $default != null:
 return $default(_that.ivaType,_that.tipoImpositivo,_that.baseImponible,_that.cuotaIva);case _:
@@ -221,9 +221,9 @@ class _TaxBreakdown implements TaxBreakdown {
 /// Tax rate as percentage (21.0, 10.0, 4.0, 0.0).
 @override final  double tipoImpositivo;
 /// Net amount (total before tax) for this rate group.
-@override final  double baseImponible;
+@override final  Money baseImponible;
 /// Tax amount for this rate group.
-@override final  double cuotaIva;
+@override final  Money cuotaIva;
 
 /// Create a copy of TaxBreakdown
 /// with the given fields replaced by the non-null parameter values.
@@ -255,7 +255,7 @@ abstract mixin class _$TaxBreakdownCopyWith<$Res> implements $TaxBreakdownCopyWi
   factory _$TaxBreakdownCopyWith(_TaxBreakdown value, $Res Function(_TaxBreakdown) _then) = __$TaxBreakdownCopyWithImpl;
 @override @useResult
 $Res call({
- IvaType ivaType, double tipoImpositivo, double baseImponible, double cuotaIva
+ IvaType ivaType, double tipoImpositivo, Money baseImponible, Money cuotaIva
 });
 
 
@@ -277,8 +277,8 @@ class __$TaxBreakdownCopyWithImpl<$Res>
 ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,tipoImpositivo: null == tipoImpositivo ? _self.tipoImpositivo : tipoImpositivo // ignore: cast_nullable_to_non_nullable
 as double,baseImponible: null == baseImponible ? _self.baseImponible : baseImponible // ignore: cast_nullable_to_non_nullable
-as double,cuotaIva: null == cuotaIva ? _self.cuotaIva : cuotaIva // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,cuotaIva: null == cuotaIva ? _self.cuotaIva : cuotaIva // ignore: cast_nullable_to_non_nullable
+as Money,
   ));
 }
 

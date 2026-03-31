@@ -13,27 +13,27 @@ void main() {
         businessAddress: 'Calle Test 1, 07001 Palma',
         invoice: Invoice(
           id: 'inv-1',
-          seriesPrefix: 'A',
+          seriesPrefix: InvoiceSeries.fromTrusted('A'),
           sequentialNumber: 1,
           invoiceType: InvoiceType.f2,
-          lineItems: const [
+          lineItems: [
             InvoiceLineItem(
               description: 'Haircut',
               quantity: 1,
-              unitPrice: 25,
+              unitPrice: Money.fromTrusted(25),
               ivaType: IvaType.general,
             ),
           ],
-          taxBreakdowns: const [
+          taxBreakdowns: [
             TaxBreakdown(
               ivaType: IvaType.general,
               tipoImpositivo: 21,
-              baseImponible: 20.66,
-              cuotaIva: 4.34,
+              baseImponible: Money.fromTrusted(20.66),
+              cuotaIva: Money.fromTrusted(4.34),
             ),
           ],
-          totalAmount: 25,
-          totalTax: 4.34,
+          totalAmount: Money.fromTrusted(25),
+          totalTax: Money.fromTrusted(4.34),
           issuedAt: DateTime(2027, 1, 15),
           generatedAt: DateTime(2027, 1, 15),
           status: InvoiceStatus.issued,
@@ -62,27 +62,27 @@ void main() {
       businessAddress: 'Address',
       invoice: Invoice(
         id: 'inv-2',
-        seriesPrefix: 'A',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
         sequentialNumber: 2,
         invoiceType: InvoiceType.f2,
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Item',
             quantity: 1,
-            unitPrice: 10,
+            unitPrice: Money.fromTrusted(10),
             ivaType: IvaType.general,
           ),
         ],
-        taxBreakdowns: const [
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 8.26,
-            cuotaIva: 1.74,
+            baseImponible: Money.fromTrusted(8.26),
+            cuotaIva: Money.fromTrusted(1.74),
           ),
         ],
-        totalAmount: 10,
-        totalTax: 1.74,
+        totalAmount: Money.fromTrusted(10),
+        totalTax: Money.fromTrusted(1.74),
         issuedAt: DateTime(2027, 1, 15),
         generatedAt: DateTime(2027, 1, 15),
         status: InvoiceStatus.issued,

@@ -10,6 +10,7 @@ export 'src/logger/app_logger.dart';
 export 'src/logger/console_logger.dart';
 export 'src/usecases/use_case.dart';
 export 'src/validators/field_validators.dart';
+export 'src/value_objects/invoice_series.dart';
 export 'src/value_objects/province.dart';
 export 'src/value_objects/money.dart';
 export 'src/value_objects/spanish_tax_id.dart';

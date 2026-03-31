@@ -28,6 +28,8 @@ void main() {
     registerFallbackValue(InvoiceType.f2);
     registerFallbackValue(const <InvoiceLineItem>[]);
     registerFallbackValue(const <TaxBreakdown>[]);
+    registerFallbackValue(InvoiceSeries.fromTrusted('A'));
+    registerFallbackValue(Money.fromTrusted(0));
   });
 
   BusinessConfig config() => BusinessConfig(
@@ -45,10 +47,10 @@ void main() {
       );
 
   final sampleItems = [
-    const InvoiceLineItem(
+    InvoiceLineItem(
       description: 'Test',
       quantity: 1,
-      unitPrice: 10,
+      unitPrice: Money.fromTrusted(10),
       ivaType: IvaType.general,
     ),
   ];
@@ -90,13 +92,13 @@ void main() {
           generatedAt: any(named: 'generatedAt'),
         )).thenAnswer((_) async => Right(Invoice(
           id: 'test',
-          seriesPrefix: 'A',
+          seriesPrefix: InvoiceSeries.fromTrusted('A'),
           sequentialNumber: 1,
           invoiceType: InvoiceType.f2,
           lineItems: const [],
           taxBreakdowns: const [],
-          totalAmount: 10,
-          totalTax: 1.74,
+          totalAmount: Money.fromTrusted(10),
+          totalTax: Money.fromTrusted(1.74),
           issuedAt: DateTime.now(),
           generatedAt: DateTime.now(),
           status: InvoiceStatus.issued,

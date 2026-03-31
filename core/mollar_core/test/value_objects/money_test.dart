@@ -17,9 +17,48 @@ void main() {
       );
     });
 
-    test('returns Left for negative amount', () {
+    test('returns Right for negative amount (rectificativa totals)', () {
       Money.create(-1.0).fold(
-        (f) => expect((f as ValidationFailure).code, MoneyValidationError.negative),
+        (_) => fail('Expected Right'),
+        (money) => expect(money.value, -1.0),
+      );
+    });
+
+    test('returns Left for NaN', () {
+      Money.create(double.nan).fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          MoneyValidationError.invalidFormat,
+        ),
+        (_) => fail('Expected Left'),
+      );
+    });
+
+    test('returns Left for infinity', () {
+      Money.create(double.infinity).fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          MoneyValidationError.invalidFormat,
+        ),
+        (_) => fail('Expected Left'),
+      );
+    });
+  });
+
+  group('Money.createPositive', () {
+    test('returns Right for positive amount', () {
+      Money.createPositive(19.99).fold(
+        (_) => fail('Expected Right'),
+        (money) => expect(money.value, 19.99),
+      );
+    });
+
+    test('returns Left for negative amount', () {
+      Money.createPositive(-1.0).fold(
+        (f) => expect(
+          (f as ValidationFailure).code,
+          MoneyValidationError.negative,
+        ),
         (_) => fail('Expected Left'),
       );
     });
@@ -31,8 +70,13 @@ void main() {
       expect(money.value, 25.50);
     });
 
-    test('throws StateError for negative value', () {
-      expect(() => Money.fromTrusted(-1.0), throwsStateError);
+    test('creates Money from negative value', () {
+      final money = Money.fromTrusted(-10.0);
+      expect(money.value, -10.0);
+    });
+
+    test('throws StateError for NaN', () {
+      expect(() => Money.fromTrusted(double.nan), throwsStateError);
     });
   });
 

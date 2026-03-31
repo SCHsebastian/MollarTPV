@@ -573,7 +573,7 @@ class _SplitModeContent extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${entry.amount.toStringAsFixed(2)} \u20AC',
+                      '${entry.amount.toFixedString()} \u20AC',
                       style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(width: 8),

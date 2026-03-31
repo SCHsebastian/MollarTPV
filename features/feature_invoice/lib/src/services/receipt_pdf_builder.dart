@@ -109,7 +109,7 @@ class ReceiptPdfBuilder {
                     ),
                     pw.SizedBox(width: 8),
                     pw.Text(
-                      '${item.totalPrice.toStringAsFixed(2)} \u20ac',
+                      '${item.totalPrice.toFixedString()} \u20ac',
                       style: const pw.TextStyle(fontSize: 9),
                     ),
                   ],
@@ -136,10 +136,10 @@ class ReceiptPdfBuilder {
                     flex: 2,
                   ),
                   _cell(
-                    '${b.baseImponible.toStringAsFixed(2)} \u20ac',
+                    '${b.baseImponible.toFixedString()} \u20ac',
                   ),
                   _cell(
-                    '${b.cuotaIva.toStringAsFixed(2)} \u20ac',
+                    '${b.cuotaIva.toFixedString()} \u20ac',
                   ),
                 ],
               ),
@@ -151,16 +151,16 @@ class ReceiptPdfBuilder {
             // Totals
             _totalRow(
               'Base imponible',
-              (invoice.totalAmount - invoice.totalTax).toStringAsFixed(2),
+              (invoice.totalAmount - invoice.totalTax).toFixedString(),
             ),
             _totalRow(
               'Impuestos',
-              invoice.totalTax.toStringAsFixed(2),
+              invoice.totalTax.toFixedString(),
             ),
             pw.SizedBox(height: 4),
             _totalRow(
               'TOTAL',
-              invoice.totalAmount.toStringAsFixed(2),
+              invoice.totalAmount.toFixedString(),
               bold: true,
               fontSize: 14,
             ),

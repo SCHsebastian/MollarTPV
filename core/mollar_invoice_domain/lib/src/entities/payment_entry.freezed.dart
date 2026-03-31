@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PaymentEntry {
 
- PaymentMethod get method; double get amount;
+ PaymentMethod get method; Money get amount;
 /// Create a copy of PaymentEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,7 +45,7 @@ abstract mixin class $PaymentEntryCopyWith<$Res>  {
   factory $PaymentEntryCopyWith(PaymentEntry value, $Res Function(PaymentEntry) _then) = _$PaymentEntryCopyWithImpl;
 @useResult
 $Res call({
- PaymentMethod method, double amount
+ PaymentMethod method, Money amount
 });
 
 
@@ -66,7 +66,7 @@ class _$PaymentEntryCopyWithImpl<$Res>
   return _then(_self.copyWith(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,
   ));
 }
 
@@ -151,7 +151,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentMethod method,  double amount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentMethod method,  Money amount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentEntry() when $default != null:
 return $default(_that.method,_that.amount);case _:
@@ -172,7 +172,7 @@ return $default(_that.method,_that.amount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentMethod method,  double amount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentMethod method,  Money amount)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentEntry():
 return $default(_that.method,_that.amount);case _:
@@ -192,7 +192,7 @@ return $default(_that.method,_that.amount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentMethod method,  double amount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentMethod method,  Money amount)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentEntry() when $default != null:
 return $default(_that.method,_that.amount);case _:
@@ -211,7 +211,7 @@ class _PaymentEntry implements PaymentEntry {
   
 
 @override final  PaymentMethod method;
-@override final  double amount;
+@override final  Money amount;
 
 /// Create a copy of PaymentEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -243,7 +243,7 @@ abstract mixin class _$PaymentEntryCopyWith<$Res> implements $PaymentEntryCopyWi
   factory _$PaymentEntryCopyWith(_PaymentEntry value, $Res Function(_PaymentEntry) _then) = __$PaymentEntryCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentMethod method, double amount
+ PaymentMethod method, Money amount
 });
 
 
@@ -264,7 +264,7 @@ class __$PaymentEntryCopyWithImpl<$Res>
   return _then(_PaymentEntry(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
 as PaymentMethod,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,
   ));
 }
 

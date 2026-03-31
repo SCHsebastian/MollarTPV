@@ -28,7 +28,7 @@ abstract class PaymentState with _$PaymentState {
 
   /// Sum of all confirmed [entries].
   double get totalPaid =>
-      entries.fold(0.0, (double s, PaymentEntry e) => s + e.amount);
+      entries.fold(0.0, (double s, PaymentEntry e) => s + e.amount.value);
 
   /// How much is still owed (from confirmed entries only).
   double get remaining => total - totalPaid;
@@ -55,7 +55,7 @@ abstract class PaymentState with _$PaymentState {
     if (!canConfirmSplit) return 0;
     final cashTotal = entries
         .where((PaymentEntry e) => e.method == PaymentMethod.cash)
-        .fold(0.0, (double s, PaymentEntry e) => s + e.amount);
+        .fold(0.0, (double s, PaymentEntry e) => s + e.amount.value);
     if (cashTotal == 0) return 0;
     final nonCashTotal = totalPaid - cashTotal;
     final cashOwed = total - nonCashTotal;

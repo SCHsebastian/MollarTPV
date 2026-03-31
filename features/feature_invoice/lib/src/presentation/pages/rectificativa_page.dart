@@ -275,7 +275,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
           (item) => _EditableItem(
             description: item.description,
             quantity: item.quantity,
-            unitPrice: item.unitPrice,
+            unitPrice: item.unitPrice.value,
             ivaType: item.ivaType,
             productId: item.productId,
           ),
@@ -284,7 +284,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
   }
 
   double get _runningTotal => _items.fold(
-        0,
+        0.0,
         (sum, item) => sum + item.quantity * item.unitPrice,
       );
 
@@ -294,7 +294,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
           (e) => InvoiceLineItem(
             description: e.description,
             quantity: e.quantity,
-            unitPrice: e.unitPrice,
+            unitPrice: Money.fromTrusted(e.unitPrice),
             ivaType: e.ivaType,
             productId: e.productId,
           ),
@@ -767,7 +767,7 @@ class _ConfirmStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isRefund = state.totalAmount < 0;
+    final isRefund = state.totalAmount.value < 0;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -813,7 +813,7 @@ class _ConfirmStep extends StatelessWidget {
                   _SummaryRow(
                     label: context.l10n.rectificativaAmount,
                     value:
-                        '${state.totalAmount.toStringAsFixed(2)} \u20AC',
+                        '${state.totalAmount.toFixedString()} \u20AC',
                     valueStyle: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isRefund ? colorScheme.error : colorScheme.primary,
@@ -836,11 +836,11 @@ class _ConfirmStep extends StatelessWidget {
                   title: Text(item.description),
                   subtitle: Text(
                     '${item.quantity} × '
-                    '${item.unitPrice.toStringAsFixed(2)} \u20AC '
+                    '${item.unitPrice.toFixedString()} \u20AC '
                     '(${_ivaLabel(context, item.ivaType)})',
                   ),
                   trailing: Text(
-                    '${item.totalPrice.toStringAsFixed(2)} \u20AC',
+                    '${item.totalPrice.toFixedString()} \u20AC',
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
@@ -854,7 +854,7 @@ class _ConfirmStep extends StatelessWidget {
             onPressed: () async {
               final payments = await PaymentBottomSheet.show(
                 context,
-                state.totalAmount.abs(),
+                state.totalAmount.value.abs(),
               );
               if (payments != null &&
                   payments.isNotEmpty &&

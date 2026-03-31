@@ -84,7 +84,10 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     final amount = state.currentAmount;
     if (amount <= 0) return;
 
-    final entry = PaymentEntry(method: state.activeMethod, amount: amount);
+    final entry = PaymentEntry(
+      method: state.activeMethod,
+      amount: Money.fromTrusted(amount),
+    );
     emit(state.copyWith(
       entries: [...state.entries, entry],
       currentInput: '',
@@ -124,7 +127,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
 
     final entry = PaymentEntry(
       method: state.activeMethod,
-      amount: amount,
+      amount: Money.fromTrusted(amount),
     );
     emit(state.copyWith(confirmedEntries: [entry]));
   }

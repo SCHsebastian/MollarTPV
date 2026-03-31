@@ -21,6 +21,8 @@ void main() {
     registerFallbackValue(<InvoiceLineItem>[]);
     registerFallbackValue(<PaymentEntry>[]);
     registerFallbackValue(<TaxBreakdown>[]);
+    registerFallbackValue(InvoiceSeries.fromTrusted('A'));
+    registerFallbackValue(Money.fromTrusted(0));
   });
 
   setUp(() {
@@ -46,7 +48,8 @@ void main() {
         .thenAnswer((_) async => Right(original));
     when(() => mockConfigRepo.getConfig())
         .thenAnswer((_) async => Right(_sampleConfig()));
-    when(() => mockInvoiceRepo.getLastInvoiceTimestamp(seriesPrefix))
+    when(() => mockInvoiceRepo
+            .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted(seriesPrefix)))
         .thenAnswer((_) async => const Right(null));
     when(() => mockInvoiceRepo.issueRectificativa(
           originalInvoiceId: any(named: 'originalInvoiceId'),
@@ -176,7 +179,7 @@ void main() {
             generatedAt: any(named: 'generatedAt'),
             clientId: any(named: 'clientId'),
           )).captured;
-      expect(captured.single, 'RA');
+      expect(captured.single, InvoiceSeries.fromTrusted('RA'));
     });
 
     test('series prefix "B" → "RB"', () async {
@@ -190,7 +193,8 @@ void main() {
           .thenAnswer((_) async => Right(original));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('RB'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('RB')))
           .thenAnswer((_) async => const Right(null));
       when(() => mockInvoiceRepo.issueRectificativa(
             originalInvoiceId: any(named: 'originalInvoiceId'),
@@ -230,7 +234,7 @@ void main() {
             generatedAt: any(named: 'generatedAt'),
             clientId: any(named: 'clientId'),
           )).captured;
-      expect(captured.single, 'RB');
+      expect(captured.single, InvoiceSeries.fromTrusted('RB'));
     });
   });
 
@@ -501,10 +505,10 @@ void main() {
         originalInvoiceId: original.id,
         correctionMethod: CorrectionMethod.diferencias,
         lineItems: [
-          const InvoiceLineItem(
+          InvoiceLineItem(
             description: 'Refund haircut',
             quantity: -1,
-            unitPrice: 25,
+            unitPrice: Money.fromTrusted(25),
             ivaType: IvaType.general,
           ),
         ],
@@ -587,7 +591,8 @@ void main() {
           .thenAnswer((_) async => Right(original));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('RA'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('RA')))
           .thenAnswer((_) async => Right(futureTs));
 
       final params = IssueRectificativaParams(
@@ -702,7 +707,8 @@ void main() {
           .thenAnswer((_) async => Right(original));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('RA'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('RA')))
           .thenAnswer((_) async => const Right(null));
       when(() => mockInvoiceRepo.issueRectificativa(
             originalInvoiceId: any(named: 'originalInvoiceId'),
@@ -749,27 +755,27 @@ Invoice _f2Invoice({
 }) =>
     Invoice(
       id: id,
-      seriesPrefix: seriesPrefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(seriesPrefix),
       sequentialNumber: 1,
       invoiceType: InvoiceType.f2,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Haircut',
           quantity: 1,
-          unitPrice: 25,
+          unitPrice: Money.fromTrusted(25),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: 20.66,
-          cuotaIva: 4.34,
+          baseImponible: Money.fromTrusted(20.66),
+          cuotaIva: Money.fromTrusted(4.34),
         ),
       ],
-      totalAmount: 25,
-      totalTax: 4.34,
+      totalAmount: Money.fromTrusted(25),
+      totalTax: Money.fromTrusted(4.34),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: status,
@@ -782,28 +788,28 @@ Invoice _f1Invoice({
 }) =>
     Invoice(
       id: id,
-      seriesPrefix: seriesPrefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(seriesPrefix),
       sequentialNumber: 2,
       invoiceType: InvoiceType.f1,
       clientId: 'c1',
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Service',
           quantity: 1,
-          unitPrice: 100,
+          unitPrice: Money.fromTrusted(100),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: 82.64,
-          cuotaIva: 17.36,
+          baseImponible: Money.fromTrusted(82.64),
+          cuotaIva: Money.fromTrusted(17.36),
         ),
       ],
-      totalAmount: 100,
-      totalTax: 17.36,
+      totalAmount: Money.fromTrusted(100),
+      totalTax: Money.fromTrusted(17.36),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: status,
@@ -811,29 +817,29 @@ Invoice _f1Invoice({
 
 Invoice _r5Invoice({String seriesPrefix = 'RA'}) => Invoice(
       id: 'rect-1',
-      seriesPrefix: seriesPrefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(seriesPrefix),
       sequentialNumber: 1,
       invoiceType: InvoiceType.r5,
       rectifiedInvoiceId: 'inv-1',
       correctionMethod: CorrectionMethod.diferencias,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Refund haircut',
           quantity: -1,
-          unitPrice: 25,
+          unitPrice: Money.fromTrusted(25),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: -20.66,
-          cuotaIva: -4.34,
+          baseImponible: Money.fromTrusted(-20.66),
+          cuotaIva: Money.fromTrusted(-4.34),
         ),
       ],
-      totalAmount: -25,
-      totalTax: -4.34,
+      totalAmount: Money.fromTrusted(-25),
+      totalTax: Money.fromTrusted(-4.34),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: InvoiceStatus.issued,
@@ -841,30 +847,30 @@ Invoice _r5Invoice({String seriesPrefix = 'RA'}) => Invoice(
 
 Invoice _r1Invoice({String seriesPrefix = 'RA'}) => Invoice(
       id: 'rect-2',
-      seriesPrefix: seriesPrefix,
+      seriesPrefix: InvoiceSeries.fromTrusted(seriesPrefix),
       sequentialNumber: 1,
       invoiceType: InvoiceType.r1,
       clientId: 'c1',
       rectifiedInvoiceId: 'inv-2',
       correctionMethod: CorrectionMethod.diferencias,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Refund service',
           quantity: -1,
-          unitPrice: 100,
+          unitPrice: Money.fromTrusted(100),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: -82.64,
-          cuotaIva: -17.36,
+          baseImponible: Money.fromTrusted(-82.64),
+          cuotaIva: Money.fromTrusted(-17.36),
         ),
       ],
-      totalAmount: -100,
-      totalTax: -17.36,
+      totalAmount: Money.fromTrusted(-100),
+      totalTax: Money.fromTrusted(-17.36),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: InvoiceStatus.issued,
@@ -874,7 +880,7 @@ List<InvoiceLineItem> _singleLineItem({required double unitPrice}) => [
       InvoiceLineItem(
         description: 'Item',
         quantity: 1,
-        unitPrice: unitPrice,
+        unitPrice: Money.fromTrusted(unitPrice),
         ivaType: IvaType.general,
       ),
     ];

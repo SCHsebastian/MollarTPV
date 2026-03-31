@@ -17,20 +17,41 @@ final class Money {
 
   static const Money zero = Money._(0.0);
 
+  /// Smart constructor: validates the amount is a finite number.
+  ///
+  /// Negative amounts are allowed because rectificativa invoices (corrections)
+  /// legitimately produce negative totals, tax breakdowns, and line amounts.
   static Either<ValidationFailure, Money> create(double amount) {
-    if (amount < 0) {
-      return const Left(ValidationFailure(MoneyValidationError.negative));
+    if (amount.isNaN || amount.isInfinite) {
+      return const Left(ValidationFailure(MoneyValidationError.invalidFormat));
     }
     return Right(Money._(amount));
   }
 
+  /// Creates a [Money] that must be non-negative (e.g., for product prices).
+  static Either<ValidationFailure, Money> createPositive(double amount) {
+    if (amount < 0) {
+      return const Left(ValidationFailure(MoneyValidationError.negative));
+    }
+    return create(amount);
+  }
+
+  /// Unsafe constructor for internal/trusted use (e.g., reading from DB,
+  /// test fixtures). Throws if the value is NaN or infinite.
   static Money fromTrusted(double amount) {
     return create(amount).getOrElse((f) => throw StateError(f.message));
   }
 
   Money operator +(Money other) => Money._(value + other.value);
   Money operator -(Money other) => Money._(value - other.value);
+  bool operator >(Money other) => value > other.value;
   bool operator >=(Money other) => value >= other.value;
+  bool operator <(Money other) => value < other.value;
+  bool operator <=(Money other) => value <= other.value;
+
+  bool get isPositive => value > 0;
+  bool get isNegative => value < 0;
+  bool get isZero => value == 0;
 
   String toFixedString() => value.toStringAsFixed(2);
 

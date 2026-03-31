@@ -84,7 +84,8 @@ void main() {
               ));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('A'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right(futureTs));
 
       final result = await useCase('inv-1');
@@ -106,7 +107,8 @@ void main() {
               ));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('A'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => const Right(null));
       when(() => mockInvoiceRepo.voidInvoice(
             invoiceId: any(named: 'invoiceId'),
@@ -144,7 +146,8 @@ void main() {
               ));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('A'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => const Right(null));
       when(() => mockInvoiceRepo.voidInvoice(
             invoiceId: any(named: 'invoiceId'),
@@ -175,7 +178,8 @@ void main() {
               ));
       when(() => mockConfigRepo.getConfig())
           .thenAnswer((_) async => Right(_sampleConfig()));
-      when(() => mockInvoiceRepo.getLastInvoiceTimestamp('A'))
+      when(() => mockInvoiceRepo
+              .getLastInvoiceTimestamp(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => const Right(null));
       when(() => mockInvoiceRepo.voidInvoice(
             invoiceId: any(named: 'invoiceId'),
@@ -195,27 +199,27 @@ void main() {
 
 Invoice _invoiceWithStatus(InvoiceStatus status) => Invoice(
       id: 'inv-1',
-      seriesPrefix: 'A',
+      seriesPrefix: InvoiceSeries.fromTrusted('A'),
       sequentialNumber: 1,
       invoiceType: InvoiceType.f2,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Haircut',
           quantity: 1,
-          unitPrice: 25,
+          unitPrice: Money.fromTrusted(25),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: 20.66,
-          cuotaIva: 4.34,
+          baseImponible: Money.fromTrusted(20.66),
+          cuotaIva: Money.fromTrusted(4.34),
         ),
       ],
-      totalAmount: 25,
-      totalTax: 4.34,
+      totalAmount: Money.fromTrusted(25),
+      totalTax: Money.fromTrusted(4.34),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: status,

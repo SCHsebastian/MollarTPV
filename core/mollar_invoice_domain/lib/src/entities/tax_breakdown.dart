@@ -19,9 +19,9 @@ abstract class TaxBreakdown with _$TaxBreakdown {
     required double tipoImpositivo,
 
     /// Net amount (total before tax) for this rate group.
-    required double baseImponible,
+    required Money baseImponible,
 
     /// Tax amount for this rate group.
-    required double cuotaIva,
+    required Money cuotaIva,
   }) = _TaxBreakdown;
 }

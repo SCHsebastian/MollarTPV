@@ -38,7 +38,7 @@ class IssueRectificativaUseCase
   final BusinessConfigRepository _configRepository;
   final TaxBreakdownCalculator _calculator;
 
-  static const double _f2MaxAmount = 3000;
+  static final Money _f2MaxAmount = Money.fromTrusted(3000);
 
   static String _formatGeneratedAt(DateTime dateTime) {
     final local = dateTime.toLocal();
@@ -77,14 +77,16 @@ class IssueRectificativaUseCase
             : InvoiceType.r1;
 
         // 4. Derive series prefix: "R" + original prefix
-        final seriesPrefix = 'R${original.seriesPrefix}';
+        final seriesPrefix = InvoiceSeries.fromTrusted(
+          'R${original.seriesPrefix.value}',
+        );
 
         // 5. Compute tax breakdown
         final taxResult = _calculator.calculate(params.lineItems);
 
         // 6. Validate correction method rules
         if (params.correctionMethod == CorrectionMethod.sustitution &&
-            taxResult.totalAmount <= 0) {
+            taxResult.totalAmount <= Money.zero) {
           return const Left(
             ValidationFailure(
               IssueRectificativaValidationError.substitutionMustHavePositiveTotal,
@@ -123,7 +125,9 @@ class IssueRectificativaUseCase
 
             // 10. Clock guard
             final tsResult =
-                await _invoiceRepository.getLastInvoiceTimestamp(seriesPrefix);
+                await _invoiceRepository.getLastInvoiceTimestamp(
+              seriesPrefix,
+            );
             return tsResult.fold(
               Left.new,
               (lastTs) async {

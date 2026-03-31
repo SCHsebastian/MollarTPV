@@ -32,7 +32,7 @@ sealed class RectificativaState with _$RectificativaState {
     required List<InvoiceLineItem> lineItems,
     required InvoiceType rectificativaType,
     required String seriesPrefix,
-    required double totalAmount,
+    required Money totalAmount,
   }) = RectificativaConfirm;
 
   const factory RectificativaState.processing() = RectificativaProcessing;

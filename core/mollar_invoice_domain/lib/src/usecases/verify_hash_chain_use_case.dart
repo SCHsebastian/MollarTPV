@@ -11,7 +11,7 @@ class ChainVerificationResult {
     required this.brokenLinks,
   });
 
-  final String seriesPrefix;
+  final InvoiceSeries seriesPrefix;
   final int totalLinks;
   final List<BrokenLink> brokenLinks;
 
@@ -45,7 +45,7 @@ class VerifyHashChainUseCase {
 
   /// Verifies the hash chain for a single [seriesPrefix].
   Future<Either<Failure, ChainVerificationResult>> verify(
-    String seriesPrefix,
+    InvoiceSeries seriesPrefix,
   ) async {
     final chainResult =
         await _hashRepository.getChainForVerification(seriesPrefix);

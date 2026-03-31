@@ -31,8 +31,8 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
     final total = taxResult.totalAmount;
 
     // 2. Validate payments cover total.
-    final paymentSum = params.payments.fold<double>(
-      0.0,
+    final paymentSum = params.payments.fold<Money>(
+      Money.zero,
       (sum, p) => sum + p.amount,
     );
     if (paymentSum < total) {
@@ -44,10 +44,10 @@ class ProcessSaleUseCase extends UseCase<SaleResult, ProcessSaleParams> {
     // 3. Validate card cannot produce change.
     final cashTotal = params.payments
         .where((p) => p.method == PaymentMethod.cash)
-        .fold<double>(0.0, (sum, p) => sum + p.amount);
+        .fold<Money>(Money.zero, (sum, p) => sum + p.amount);
     final cardTotal = params.payments
         .where((p) => p.method == PaymentMethod.card)
-        .fold<double>(0.0, (sum, p) => sum + p.amount);
+        .fold<Money>(Money.zero, (sum, p) => sum + p.amount);
 
     if (cardTotal > total) {
       return Left(
@@ -100,5 +100,5 @@ class SaleResult {
   const SaleResult({required this.invoice, required this.change});
 
   final Invoice invoice;
-  final double change;
+  final Money change;
 }

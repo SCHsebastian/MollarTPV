@@ -63,7 +63,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       return;
     }
 
-    final pvpResult = Money.create(event.pvp);
+    final pvpResult = Money.createPositive(event.pvp);
     if (pvpResult.isLeft()) {
       pvpResult.fold(
         (f) => emit(ProductError(message: f.message)),

@@ -36,27 +36,27 @@ void main() {
   group('Hash chain integration', () {
     test('first invoice gets a hash with no previousHash', () async {
       final result = await repo.issueInvoice(
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Haircut',
             quantity: 1,
-            unitPrice: 25,
+            unitPrice: Money.fromTrusted(25),
             ivaType: IvaType.general,
           ),
         ],
         invoiceType: InvoiceType.f2,
         clientId: null,
-        seriesPrefix: 'A',
-        taxBreakdowns: const [
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 20.66,
-            cuotaIva: 4.34,
+            baseImponible: Money.fromTrusted(20.66),
+            cuotaIva: Money.fromTrusted(4.34),
           ),
         ],
-        totalAmount: 25,
-        totalTax: 4.34,
+        totalAmount: Money.fromTrusted(25),
+        totalTax: Money.fromTrusted(4.34),
         nif: '12345678Z',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -71,27 +71,27 @@ void main() {
     test('second invoice chains to first hash', () async {
       // Issue first invoice
       final first = await repo.issueInvoice(
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Haircut',
             quantity: 1,
-            unitPrice: 25,
+            unitPrice: Money.fromTrusted(25),
             ivaType: IvaType.general,
           ),
         ],
         invoiceType: InvoiceType.f2,
         clientId: null,
-        seriesPrefix: 'A',
-        taxBreakdowns: const [
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 20.66,
-            cuotaIva: 4.34,
+            baseImponible: Money.fromTrusted(20.66),
+            cuotaIva: Money.fromTrusted(4.34),
           ),
         ],
-        totalAmount: 25,
-        totalTax: 4.34,
+        totalAmount: Money.fromTrusted(25),
+        totalTax: Money.fromTrusted(4.34),
         nif: '12345678Z',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
@@ -100,27 +100,27 @@ void main() {
 
       // Issue second invoice
       final second = await repo.issueInvoice(
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Color',
             quantity: 1,
-            unitPrice: 50,
+            unitPrice: Money.fromTrusted(50),
             ivaType: IvaType.general,
           ),
         ],
         invoiceType: InvoiceType.f2,
         clientId: null,
-        seriesPrefix: 'A',
-        taxBreakdowns: const [
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 41.32,
-            cuotaIva: 8.68,
+            baseImponible: Money.fromTrusted(41.32),
+            cuotaIva: Money.fromTrusted(8.68),
           ),
         ],
-        totalAmount: 50,
-        totalTax: 8.68,
+        totalAmount: Money.fromTrusted(50),
+        totalTax: Money.fromTrusted(8.68),
         nif: '12345678Z',
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
@@ -133,54 +133,54 @@ void main() {
     test('different series have independent chains', () async {
       // Issue invoice in series A
       final resultA = await repo.issueInvoice(
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Haircut',
             quantity: 1,
-            unitPrice: 25,
+            unitPrice: Money.fromTrusted(25),
             ivaType: IvaType.general,
           ),
         ],
         invoiceType: InvoiceType.f2,
         clientId: null,
-        seriesPrefix: 'A',
-        taxBreakdowns: const [
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 20.66,
-            cuotaIva: 4.34,
+            baseImponible: Money.fromTrusted(20.66),
+            cuotaIva: Money.fromTrusted(4.34),
           ),
         ],
-        totalAmount: 25,
-        totalTax: 4.34,
+        totalAmount: Money.fromTrusted(25),
+        totalTax: Money.fromTrusted(4.34),
         nif: '12345678Z',
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
       // Issue invoice in series B
       final resultB = await repo.issueInvoice(
-        lineItems: const [
+        lineItems: [
           InvoiceLineItem(
             description: 'Massage',
             quantity: 1,
-            unitPrice: 40,
+            unitPrice: Money.fromTrusted(40),
             ivaType: IvaType.general,
           ),
         ],
         invoiceType: InvoiceType.f2,
         clientId: null,
-        seriesPrefix: 'B',
-        taxBreakdowns: const [
+        seriesPrefix: InvoiceSeries.fromTrusted('B'),
+        taxBreakdowns: [
           TaxBreakdown(
             ivaType: IvaType.general,
             tipoImpositivo: 21,
-            baseImponible: 33.06,
-            cuotaIva: 6.94,
+            baseImponible: Money.fromTrusted(33.06),
+            cuotaIva: Money.fromTrusted(6.94),
           ),
         ],
-        totalAmount: 40,
-        totalTax: 6.94,
+        totalAmount: Money.fromTrusted(40),
+        totalTax: Money.fromTrusted(6.94),
         nif: '12345678Z',
         generatedAt: '2027-01-15T19:30:00+01:00',
       );

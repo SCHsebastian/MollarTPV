@@ -96,7 +96,7 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
             ? 'Price correction'
             : event.description,
         quantity: event.amount < 0 ? -1 : 1,
-        unitPrice: event.amount.abs(),
+        unitPrice: Money.fromTrusted(event.amount.abs()),
         ivaType: event.ivaType,
       ),
     ];
@@ -131,7 +131,7 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
     final rectType = isSimplified
         ? InvoiceType.r5
         : InvoiceType.r1;
-    final seriesPrefix = 'R${original.seriesPrefix}';
+    final seriesPrefix = 'R${original.seriesPrefix.value}';
 
     const calculator = TaxBreakdownCalculator();
     final taxResult = calculator.calculate(lineItems);

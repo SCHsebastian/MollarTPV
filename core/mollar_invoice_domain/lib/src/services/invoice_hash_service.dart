@@ -16,17 +16,17 @@ class InvoiceHashService {
   /// Computes the SHA-256 hash for a Registro de Facturación de Alta.
   ///
   /// **Monetary precision note:** [totalTax] and [totalAmount] must be the
-  /// canonical values stored in the database (not recomputed from line items).
-  /// These values are formatted with [toStringAsFixed(2)] which is deterministic
-  /// for any given [double] value. The hash service does not perform rounding —
-  /// callers must ensure values are already correctly rounded to 2 decimal places.
+  /// canonical [Money] values stored in the database (not recomputed from line
+  /// items). [Money.toFixedString()] produces deterministic 2-decimal output.
+  /// The hash service does not perform rounding — callers must ensure values
+  /// are already correctly rounded.
   String computeAltaHash({
     required String nif,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
     required InvoiceType invoiceType,
-    required double totalTax,
-    required double totalAmount,
+    required Money totalTax,
+    required Money totalAmount,
     required String previousHash,
     required String generatedAt,
   }) {
@@ -46,7 +46,7 @@ class InvoiceHashService {
   /// Computes the SHA-256 hash for a Registro de Facturación de Anulación.
   String computeAnulacionHash({
     required String nif,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
     required String previousHash,
     required String generatedAt,
@@ -65,11 +65,11 @@ class InvoiceHashService {
   /// Visible for testing.
   static String buildAltaInput({
     required String nif,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
     required InvoiceType invoiceType,
-    required double totalTax,
-    required double totalAmount,
+    required Money totalTax,
+    required Money totalAmount,
     required String previousHash,
     required String generatedAt,
   }) {
@@ -80,11 +80,11 @@ class InvoiceHashService {
       InvoiceType.r1 => 'R1',
       InvoiceType.r5 => 'R5',
     };
-    final tax = totalTax.toStringAsFixed(2);
-    final amount = totalAmount.toStringAsFixed(2);
+    final tax = totalTax.toFixedString();
+    final amount = totalAmount.toFixedString();
 
     return 'IDEmisorFactura=$nif'
-        '&NumSerieFactura=$seriesPrefix'
+        '&NumSerieFactura=${seriesPrefix.value}'
         '&FechaExpedicionFactura=$date'
         '&TipoFactura=$type'
         '&CuotaTotal=$tax'
@@ -96,7 +96,7 @@ class InvoiceHashService {
   /// Builds the input string for a Registro de Anulación hash.
   static String buildAnulacionInput({
     required String nif,
-    required String seriesPrefix,
+    required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
     required String previousHash,
     required String generatedAt,
@@ -104,7 +104,7 @@ class InvoiceHashService {
     final date = _formatDate(issuedAt);
 
     return 'IDEmisorFacturaAnulada=$nif'
-        '&NumSerieFacturaAnulada=$seriesPrefix'
+        '&NumSerieFacturaAnulada=${seriesPrefix.value}'
         '&FechaExpedicionFacturaAnulada=$date'
         '&Huella=$previousHash'
         '&FechaHoraHusoGenRegistro=$generatedAt';

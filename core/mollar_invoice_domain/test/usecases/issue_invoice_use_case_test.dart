@@ -15,6 +15,8 @@ void main() {
     registerFallbackValue(InvoiceType.f2);
     registerFallbackValue(<InvoiceLineItem>[]);
     registerFallbackValue(<TaxBreakdown>[]);
+    registerFallbackValue(InvoiceSeries.fromTrusted('A'));
+    registerFallbackValue(Money.fromTrusted(0));
   });
 
   late IssueInvoiceUseCase useCase;
@@ -35,20 +37,20 @@ void main() {
   });
 
   final sampleLineItems = [
-    const InvoiceLineItem(
+    InvoiceLineItem(
       description: 'Haircut',
       quantity: 1,
-      unitPrice: 25,
+      unitPrice: Money.fromTrusted(25),
       ivaType: IvaType.general,
     ),
   ];
 
   test('should reject F2 invoice when total > 3000€', () async {
     final expensiveItems = [
-      const InvoiceLineItem(
+      InvoiceLineItem(
         description: 'Expensive service',
         quantity: 1,
-        unitPrice: 3500,
+        unitPrice: Money.fromTrusted(3500),
         ivaType: IvaType.general,
       ),
     ];
@@ -131,7 +133,7 @@ void main() {
           lineItems: any(named: 'lineItems'),
           invoiceType: InvoiceType.f2,
           clientId: null,
-          seriesPrefix: 'A',
+          seriesPrefix: InvoiceSeries.fromTrusted('A'),
           taxBreakdowns: any(named: 'taxBreakdowns'),
           totalAmount: any(named: 'totalAmount'),
           totalTax: any(named: 'totalTax'),
@@ -169,27 +171,27 @@ BusinessConfig _sampleConfig() => BusinessConfig(
 
 Invoice _sampleInvoice() => Invoice(
       id: 'test-id',
-      seriesPrefix: 'A',
+      seriesPrefix: InvoiceSeries.fromTrusted('A'),
       sequentialNumber: 1,
       invoiceType: InvoiceType.f2,
-      lineItems: const [
+      lineItems: [
         InvoiceLineItem(
           description: 'Haircut',
           quantity: 1,
-          unitPrice: 25,
+          unitPrice: Money.fromTrusted(25),
           ivaType: IvaType.general,
         ),
       ],
-      taxBreakdowns: const [
+      taxBreakdowns: [
         TaxBreakdown(
           ivaType: IvaType.general,
           tipoImpositivo: 21,
-          baseImponible: 20.66,
-          cuotaIva: 4.34,
+          baseImponible: Money.fromTrusted(20.66),
+          cuotaIva: Money.fromTrusted(4.34),
         ),
       ],
-      totalAmount: 25,
-      totalTax: 4.34,
+      totalAmount: Money.fromTrusted(25),
+      totalTax: Money.fromTrusted(4.34),
       issuedAt: DateTime(2026, 3, 24),
       generatedAt: DateTime(2026, 3, 24),
       status: InvoiceStatus.issued,

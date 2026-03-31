@@ -34,7 +34,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
   final BusinessConfigRepository _configRepository;
   final TaxBreakdownCalculator _calculator;
 
-  static const double _f2MaxAmount = 3000;
+  static final Money _f2MaxAmount = Money.fromTrusted(3000);
 
   /// Formats a DateTime as ISO 8601 with timezone offset (e.g., 2027-01-15T19:20:30+01:00).
   ///
@@ -82,10 +82,14 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
           );
         }
 
+        final series = InvoiceSeries.fromTrusted(
+          config.invoiceSeriesPrefix,
+        );
+
         // Clock manipulation guard: reject if now < last invoice time.
         final timestampResult =
             await _invoiceRepository.getLastInvoiceTimestamp(
-          config.invoiceSeriesPrefix,
+          series,
         );
 
         return timestampResult.fold(
@@ -104,7 +108,7 @@ class IssueInvoiceUseCase extends UseCase<Invoice, IssueInvoiceParams> {
               lineItems: params.lineItems,
               invoiceType: params.invoiceType,
               clientId: params.clientId,
-              seriesPrefix: config.invoiceSeriesPrefix,
+              seriesPrefix: series,
               taxBreakdowns: taxResult.breakdowns,
               totalAmount: taxResult.totalAmount,
               totalTax: taxResult.totalTax,
