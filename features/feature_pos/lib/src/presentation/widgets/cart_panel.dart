@@ -28,6 +28,28 @@ Future<void> _navigateToClientPicker(BuildContext context) async {
   }
 }
 
+Future<bool?> _confirmCartAction(
+  BuildContext context, {
+  required String message,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(context.l10n.confirm),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Right-side panel displaying the current cart, totals, and pay button.
 class CartPanel extends StatelessWidget {
   const CartPanel({super.key});
@@ -87,11 +109,17 @@ class CartPanel extends StatelessWidget {
                     // Delete order (when 2+) or Clear items (when single)
                     if (state.orders.length > 1)
                       IconButton(
-                        onPressed: () => context
-                            .read<CartBloc>()
-                            .add(CartOrderDeleted(
-                              orderId: state.activeOrderId,
-                            )),
+                        onPressed: () async {
+                          final confirmed = await _confirmCartAction(
+                            context,
+                            message: context.l10n.posConfirmDeleteOrder,
+                          );
+                          if ((confirmed ?? false) && context.mounted) {
+                            context.read<CartBloc>().add(CartOrderDeleted(
+                                  orderId: state.activeOrderId,
+                                ));
+                          }
+                        },
                         icon: const Icon(Icons.close),
                         tooltip: context.l10n.posDeleteOrder,
                         iconSize: 20,
@@ -99,9 +127,17 @@ class CartPanel extends StatelessWidget {
                       )
                     else if (!state.isEmpty)
                       IconButton(
-                        onPressed: () => context
-                            .read<CartBloc>()
-                            .add(const CartCleared()),
+                        onPressed: () async {
+                          final confirmed = await _confirmCartAction(
+                            context,
+                            message: context.l10n.posConfirmClearOrder,
+                          );
+                          if ((confirmed ?? false) && context.mounted) {
+                            context
+                                .read<CartBloc>()
+                                .add(const CartCleared());
+                          }
+                        },
                         icon: const Icon(Icons.delete_outline),
                         tooltip: context.l10n.posClearOrder,
                         iconSize: 20,
