@@ -154,7 +154,10 @@ void main() {
           bloc.add(const ClientEvent.deleteRequested(id: 'test-id-1')),
       expect: () => [
         const ClientState(status: ClientStatus.loading),
-        const ClientState(status: ClientStatus.success),
+        const ClientState(
+          status: ClientStatus.success,
+          lastAction: ClientAction.deleted,
+        ),
       ],
       verify: (_) {
         verify(() => mockDelete('test-id-1')).called(1);

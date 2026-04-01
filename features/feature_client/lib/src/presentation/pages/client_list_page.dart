@@ -46,7 +46,7 @@ class _ClientListPageState extends State<ClientListPage> {
   }
 
   Future<void> _showClientDialog(Client? client) async {
-    await showDialog<void>(
+    final saved = await showDialog<bool>(
       context: context,
       builder: (_) => BlocProvider(
         create: (_) {
@@ -57,8 +57,18 @@ class _ClientListPageState extends State<ClientListPage> {
         child: const ClientFormDialog(),
       ),
     );
-    // Reload after dialog closes regardless of outcome (cancel or save).
     if (mounted) {
+      if (saved ?? false) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              client != null
+                  ? context.l10n.clientUpdated
+                  : context.l10n.clientCreated,
+            ),
+          ),
+        );
+      }
       context.read<ClientBloc>().add(const ClientsLoadRequested());
     }
   }
@@ -93,70 +103,84 @@ class _ClientListPageState extends State<ClientListPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.clientsTitle),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              controller: _searchCtrl,
-              onChanged: _onSearchChanged,
-              decoration: InputDecoration(
-                hintText: context.l10n.clientsSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          _onSearchChanged('');
-                        },
-                      )
-                    : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+    return BlocListener<ClientBloc, ClientState>(
+      listenWhen: (prev, curr) =>
+          curr.lastAction != null && prev.lastAction == null,
+      listener: (context, state) {
+        final message = switch (state.lastAction!) {
+          ClientAction.created => context.l10n.clientCreated,
+          ClientAction.updated => context.l10n.clientUpdated,
+          ClientAction.deleted => context.l10n.clientDeleted,
+        };
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(context.l10n.clientsTitle),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                controller: _searchCtrl,
+                onChanged: _onSearchChanged,
+                decoration: InputDecoration(
+                  hintText: context.l10n.clientsSearchHint,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _searchCtrl.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            _onSearchChanged('');
+                          },
+                        )
+                      : null,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: BlocBuilder<ClientBloc, ClientState>(
-              builder: (context, state) {
-                if (state.isLoading) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (state.hasFailure) {
-                  return Center(
-                    child: Text(
-                      state.failure!.toLocalizedMessage(context.l10n),
-                    ),
+            Expanded(
+              child: BlocBuilder<ClientBloc, ClientState>(
+                builder: (context, state) {
+                  if (state.isLoading) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state.hasFailure) {
+                    return Center(
+                      child: Text(
+                        state.failure!.toLocalizedMessage(context.l10n),
+                      ),
+                    );
+                  }
+                  if (state.clients.isEmpty) {
+                    return Center(
+                      child: Text(
+                        context.l10n.clientsEmpty,
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+                  return _ClientListView(
+                    clients: state.clients,
+                    onEdit: _showClientDialog,
+                    onDelete: _confirmDeleteClient,
                   );
-                }
-                if (state.clients.isEmpty) {
-                  return Center(
-                    child: Text(
-                      context.l10n.clientsEmpty,
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-                return _ClientListView(
-                  clients: state.clients,
-                  onEdit: _showClientDialog,
-                  onDelete: _confirmDeleteClient,
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showClientDialog(null),
-        icon: const Icon(Icons.add),
-        label: Text(context.l10n.clientNew),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () => _showClientDialog(null),
+          icon: const Icon(Icons.add),
+          label: Text(context.l10n.clientNew),
+        ),
       ),
     );
   }

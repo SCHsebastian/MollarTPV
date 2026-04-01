@@ -28,7 +28,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     ClientsLoadRequested event,
     Emitter<ClientState> emit,
   ) async {
-    emit(state.copyWith(status: ClientStatus.loading));
+    emit(state.copyWith(status: ClientStatus.loading, lastAction: () => null));
     final result = await _getClients(const NoParams());
     result.fold(
       (f) => emit(
@@ -44,7 +44,7 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
     ClientsSearchRequested event,
     Emitter<ClientState> emit,
   ) async {
-    emit(state.copyWith(status: ClientStatus.loading));
+    emit(state.copyWith(status: ClientStatus.loading, lastAction: () => null));
     final result = event.query.isEmpty
         ? await _getClients(const NoParams())
         : await _searchClients(event.query);
@@ -76,7 +76,11 @@ class ClientBloc extends Bloc<ClientEvent, ClientState> {
             state.copyWith(status: ClientStatus.failure, failure: () => f),
           ),
           (clients) => emit(
-            state.copyWith(status: ClientStatus.success, clients: clients),
+            state.copyWith(
+              status: ClientStatus.success,
+              clients: clients,
+              lastAction: () => ClientAction.deleted,
+            ),
           ),
         );
       },

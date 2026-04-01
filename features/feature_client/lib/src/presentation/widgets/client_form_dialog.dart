@@ -98,7 +98,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
       listenWhen: (prev, curr) => prev.status != curr.status,
       listener: (context, state) {
         if (state.status == FormzSubmissionStatus.success) {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
         }
       },
       child: BlocBuilder<ClientFormCubit, ClientFormState>(
