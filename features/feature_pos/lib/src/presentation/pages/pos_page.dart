@@ -215,6 +215,36 @@ class _PosPageState extends State<PosPage> {
             }
             final allProducts = prodState.products;
 
+            // Global empty: no products at all in the database.
+            if (allProducts.isEmpty && prodState.status == ProductStatus.success) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 64,
+                      color: Theme.of(context).colorScheme.outline,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      context.l10n.posNoProductsGlobal,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Theme.of(context).colorScheme.outline,
+                          ),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: () => GoRouter.of(context).go('/catalog'),
+                      icon: const Icon(Icons.storefront),
+                      label: Text(context.l10n.posGoToCatalog),
+                    ),
+                  ],
+                ),
+              );
+            }
+
             final products =
                 _selectedCategoryId == CategoryChipBar.uncategorized ||
                         _selectedCategoryId ==
