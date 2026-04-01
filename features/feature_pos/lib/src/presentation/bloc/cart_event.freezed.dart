@@ -176,7 +176,7 @@ return decrementItemAtIndex(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Product product)?  addProduct,TResult Function( String productId)?  decrementProduct,TResult Function( String productId,  int quantity)?  setQuantity,TResult Function( String productId)?  removeProduct,TResult Function()?  cleared,TResult Function()?  checkoutPressed,TResult Function()?  newOrder,TResult Function( int orderId)?  switchOrder,TResult Function( int orderId)?  deleteOrder,TResult Function()?  facturaCompletaPressed,TResult Function( String clientId)?  clientSelected,TResult Function()?  clientSelectionCancelled,TResult Function( List<PaymentEntry> payments)?  paymentConfirmed,TResult Function()?  paymentDismissed,TResult Function( Product product,  List<Complement> complements)?  addProductWithComplements,TResult Function( String name,  double price,  IvaType ivaType)?  addAdHocItem,TResult Function( int cartIndex,  String complementId)?  removeComplement,TResult Function( int cartIndex,  double newPrice)?  overridePrice,TResult Function( int cartIndex)?  removeItemAtIndex,TResult Function( int cartIndex,  int step)?  incrementItemAtIndex,TResult Function( int cartIndex,  int step)?  decrementItemAtIndex,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Product product)?  addProduct,TResult Function( String productId)?  decrementProduct,TResult Function( String productId,  int quantity)?  setQuantity,TResult Function( String productId)?  removeProduct,TResult Function()?  cleared,TResult Function()?  checkoutPressed,TResult Function()?  newOrder,TResult Function( int orderId)?  switchOrder,TResult Function( int orderId)?  deleteOrder,TResult Function()?  facturaCompletaPressed,TResult Function( String clientId)?  clientSelected,TResult Function()?  clientSelectionCancelled,TResult Function( List<PaymentEntry> payments)?  paymentConfirmed,TResult Function()?  paymentDismissed,TResult Function( Product product,  List<Complement> complements)?  addProductWithComplements,TResult Function( String name,  Money price,  IvaType ivaType)?  addAdHocItem,TResult Function( int cartIndex,  String complementId)?  removeComplement,TResult Function( int cartIndex,  Money newPrice)?  overridePrice,TResult Function( int cartIndex)?  removeItemAtIndex,TResult Function( int cartIndex,  int step)?  incrementItemAtIndex,TResult Function( int cartIndex,  int step)?  decrementItemAtIndex,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
 return addProduct(_that.product);case CartProductDecremented() when decrementProduct != null:
@@ -217,7 +217,7 @@ return decrementItemAtIndex(_that.cartIndex,_that.step);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Product product)  addProduct,required TResult Function( String productId)  decrementProduct,required TResult Function( String productId,  int quantity)  setQuantity,required TResult Function( String productId)  removeProduct,required TResult Function()  cleared,required TResult Function()  checkoutPressed,required TResult Function()  newOrder,required TResult Function( int orderId)  switchOrder,required TResult Function( int orderId)  deleteOrder,required TResult Function()  facturaCompletaPressed,required TResult Function( String clientId)  clientSelected,required TResult Function()  clientSelectionCancelled,required TResult Function( List<PaymentEntry> payments)  paymentConfirmed,required TResult Function()  paymentDismissed,required TResult Function( Product product,  List<Complement> complements)  addProductWithComplements,required TResult Function( String name,  double price,  IvaType ivaType)  addAdHocItem,required TResult Function( int cartIndex,  String complementId)  removeComplement,required TResult Function( int cartIndex,  double newPrice)  overridePrice,required TResult Function( int cartIndex)  removeItemAtIndex,required TResult Function( int cartIndex,  int step)  incrementItemAtIndex,required TResult Function( int cartIndex,  int step)  decrementItemAtIndex,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Product product)  addProduct,required TResult Function( String productId)  decrementProduct,required TResult Function( String productId,  int quantity)  setQuantity,required TResult Function( String productId)  removeProduct,required TResult Function()  cleared,required TResult Function()  checkoutPressed,required TResult Function()  newOrder,required TResult Function( int orderId)  switchOrder,required TResult Function( int orderId)  deleteOrder,required TResult Function()  facturaCompletaPressed,required TResult Function( String clientId)  clientSelected,required TResult Function()  clientSelectionCancelled,required TResult Function( List<PaymentEntry> payments)  paymentConfirmed,required TResult Function()  paymentDismissed,required TResult Function( Product product,  List<Complement> complements)  addProductWithComplements,required TResult Function( String name,  Money price,  IvaType ivaType)  addAdHocItem,required TResult Function( int cartIndex,  String complementId)  removeComplement,required TResult Function( int cartIndex,  Money newPrice)  overridePrice,required TResult Function( int cartIndex)  removeItemAtIndex,required TResult Function( int cartIndex,  int step)  incrementItemAtIndex,required TResult Function( int cartIndex,  int step)  decrementItemAtIndex,}) {final _that = this;
 switch (_that) {
 case CartProductAdded():
 return addProduct(_that.product);case CartProductDecremented():
@@ -254,7 +254,7 @@ return decrementItemAtIndex(_that.cartIndex,_that.step);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Product product)?  addProduct,TResult? Function( String productId)?  decrementProduct,TResult? Function( String productId,  int quantity)?  setQuantity,TResult? Function( String productId)?  removeProduct,TResult? Function()?  cleared,TResult? Function()?  checkoutPressed,TResult? Function()?  newOrder,TResult? Function( int orderId)?  switchOrder,TResult? Function( int orderId)?  deleteOrder,TResult? Function()?  facturaCompletaPressed,TResult? Function( String clientId)?  clientSelected,TResult? Function()?  clientSelectionCancelled,TResult? Function( List<PaymentEntry> payments)?  paymentConfirmed,TResult? Function()?  paymentDismissed,TResult? Function( Product product,  List<Complement> complements)?  addProductWithComplements,TResult? Function( String name,  double price,  IvaType ivaType)?  addAdHocItem,TResult? Function( int cartIndex,  String complementId)?  removeComplement,TResult? Function( int cartIndex,  double newPrice)?  overridePrice,TResult? Function( int cartIndex)?  removeItemAtIndex,TResult? Function( int cartIndex,  int step)?  incrementItemAtIndex,TResult? Function( int cartIndex,  int step)?  decrementItemAtIndex,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Product product)?  addProduct,TResult? Function( String productId)?  decrementProduct,TResult? Function( String productId,  int quantity)?  setQuantity,TResult? Function( String productId)?  removeProduct,TResult? Function()?  cleared,TResult? Function()?  checkoutPressed,TResult? Function()?  newOrder,TResult? Function( int orderId)?  switchOrder,TResult? Function( int orderId)?  deleteOrder,TResult? Function()?  facturaCompletaPressed,TResult? Function( String clientId)?  clientSelected,TResult? Function()?  clientSelectionCancelled,TResult? Function( List<PaymentEntry> payments)?  paymentConfirmed,TResult? Function()?  paymentDismissed,TResult? Function( Product product,  List<Complement> complements)?  addProductWithComplements,TResult? Function( String name,  Money price,  IvaType ivaType)?  addAdHocItem,TResult? Function( int cartIndex,  String complementId)?  removeComplement,TResult? Function( int cartIndex,  Money newPrice)?  overridePrice,TResult? Function( int cartIndex)?  removeItemAtIndex,TResult? Function( int cartIndex,  int step)?  incrementItemAtIndex,TResult? Function( int cartIndex,  int step)?  decrementItemAtIndex,}) {final _that = this;
 switch (_that) {
 case CartProductAdded() when addProduct != null:
 return addProduct(_that.product);case CartProductDecremented() when decrementProduct != null:
@@ -1113,7 +1113,7 @@ class CartAdHocItemAdded implements CartEvent {
   
 
  final  String name;
- final  double price;
+ final  Money price;
  final  IvaType ivaType;
 
 /// Create a copy of CartEvent
@@ -1146,7 +1146,7 @@ abstract mixin class $CartAdHocItemAddedCopyWith<$Res> implements $CartEventCopy
   factory $CartAdHocItemAddedCopyWith(CartAdHocItemAdded value, $Res Function(CartAdHocItemAdded) _then) = _$CartAdHocItemAddedCopyWithImpl;
 @useResult
 $Res call({
- String name, double price, IvaType ivaType
+ String name, Money price, IvaType ivaType
 });
 
 
@@ -1167,7 +1167,7 @@ class _$CartAdHocItemAddedCopyWithImpl<$Res>
   return _then(CartAdHocItemAdded(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
+as Money,ivaType: null == ivaType ? _self.ivaType : ivaType // ignore: cast_nullable_to_non_nullable
 as IvaType,
   ));
 }
@@ -1251,7 +1251,7 @@ class CartPriceOverridden implements CartEvent {
   
 
  final  int cartIndex;
- final  double newPrice;
+ final  Money newPrice;
 
 /// Create a copy of CartEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -1283,7 +1283,7 @@ abstract mixin class $CartPriceOverriddenCopyWith<$Res> implements $CartEventCop
   factory $CartPriceOverriddenCopyWith(CartPriceOverridden value, $Res Function(CartPriceOverridden) _then) = _$CartPriceOverriddenCopyWithImpl;
 @useResult
 $Res call({
- int cartIndex, double newPrice
+ int cartIndex, Money newPrice
 });
 
 
@@ -1304,7 +1304,7 @@ class _$CartPriceOverriddenCopyWithImpl<$Res>
   return _then(CartPriceOverridden(
 cartIndex: null == cartIndex ? _self.cartIndex : cartIndex // ignore: cast_nullable_to_non_nullable
 as int,newPrice: null == newPrice ? _self.newPrice : newPrice // ignore: cast_nullable_to_non_nullable
-as double,
+as Money,
   ));
 }
 

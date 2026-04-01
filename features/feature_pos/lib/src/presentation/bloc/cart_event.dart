@@ -73,7 +73,7 @@ sealed class CartEvent with _$CartEvent {
   /// Add an ad-hoc (free-form) item to the cart.
   const factory CartEvent.addAdHocItem({
     required String name,
-    required double price,
+    required Money price,
     required IvaType ivaType,
   }) = CartAdHocItemAdded;
 
@@ -86,7 +86,7 @@ sealed class CartEvent with _$CartEvent {
   /// Override the price of a cart item at a specific index.
   const factory CartEvent.overridePrice({
     required int cartIndex,
-    required double newPrice,
+    required Money newPrice,
   }) = CartPriceOverridden;
 
   /// Remove a cart item by its index in the active order.

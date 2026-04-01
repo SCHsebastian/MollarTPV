@@ -423,7 +423,7 @@ void main() {
         CartItem(product: testProduct2, quantity: 1),
       ]);
 
-      expect(state.total, closeTo(9.00, 0.01));
+      expect(state.total.value, closeTo(9.00, 0.01));
       expect(state.totalItems, 3);
       expect(
         state.taxBreakdown.containsKey(IvaType.reducido),

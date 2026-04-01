@@ -325,7 +325,7 @@ class _CartFab extends StatelessWidget {
           onPressed: () => _openCart(context),
           icon: const Icon(Icons.shopping_cart),
           label: Text(
-            '${state.totalItems}  ·  €${state.total.toStringAsFixed(2)}',
+            '${state.totalItems}  ·  €${state.total.toFixedString()}',
           ),
         );
       },
