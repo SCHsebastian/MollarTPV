@@ -10,6 +10,7 @@ dependencies:
   crypto: ^3.0.6
   fpdart: ^1.1.0
   freezed_annotation: ^3.0.0
+  meta: ^1.9.0
   mollar_business_domain:
     path: ../mollar_business_domain
   mollar_core:

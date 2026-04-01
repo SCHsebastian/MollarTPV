@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
+import 'package:mollar_invoice_domain/src/value_objects/invoice_hash.dart';
 
 part 'invoice.freezed.dart';
 
@@ -62,8 +63,8 @@ abstract class Invoice with _$Invoice {
     required InvoiceStatus status,
     @Default([]) List<PaymentEntry> payments,
     String? clientId,
-    String? currentHash,
-    String? previousHash,
+    InvoiceHash? currentHash,
+    InvoiceHash? previousHash,
     String? rectifiedInvoiceId,
     CorrectionMethod? correctionMethod,
   }) = _Invoice;

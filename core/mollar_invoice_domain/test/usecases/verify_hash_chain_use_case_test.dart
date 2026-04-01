@@ -75,7 +75,7 @@ void main() {
 
       when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
-                link(seq: 1, hash: hash),
+                link(seq: 1, hash: hash.value),
               ]));
 
       final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
@@ -102,17 +102,17 @@ void main() {
         invoiceType: InvoiceType.f2,
         totalTax: Money.fromTrusted(10.00),
         totalAmount: Money.fromTrusted(50.00),
-        previousHash: hash1,
+        previousHash: hash1.value,
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
       when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
-                link(seq: 1, hash: hash1),
+                link(seq: 1, hash: hash1.value),
                 link(
                   seq: 2,
-                  hash: hash2,
-                  previousHash: hash1,
+                  hash: hash2.value,
+                  previousHash: hash1.value,
                   totalTax: 10.00,
                   totalAmount: 50.00,
                   generatedAt: '2027-01-15T20:00:00+01:00',
@@ -166,10 +166,10 @@ void main() {
 
       when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
           .thenAnswer((_) async => Right([
-                link(seq: 1, hash: hash1),
+                link(seq: 1, hash: hash1.value),
                 link(
                   seq: 2,
-                  hash: hash2WithWrongChain,
+                  hash: hash2WithWrongChain.value,
                   previousHash: wrongPrevious,
                   totalTax: 10.00,
                   totalAmount: 50.00,

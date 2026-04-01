@@ -49,18 +49,19 @@ void main() {
 
   group('InvoiceVoided', () {
     test('populates fields and payload', () {
+      final hash = InvoiceHash.fromTrusted('a' * 64);
       final event = InvoiceVoided(
         invoiceId: 'inv-1',
-        anulacionHash: 'abc123hash',
+        anulacionHash: hash,
       );
       expect(event.invoiceId, 'inv-1');
-      expect(event.anulacionHash, 'abc123hash');
+      expect(event.anulacionHash, hash);
       expect(event.aggregateId, 'inv-1');
       expect(event.aggregateType, 'Invoice');
       expect(event.eventType, 'InvoiceVoided');
       expect(event.toPayload(), {
         'invoiceId': 'inv-1',
-        'anulacionHash': 'abc123hash',
+        'anulacionHash': 'a' * 64,
       });
       expect(event.eventId, isNotEmpty);
       expect(event.occurredAt, isA<DateTime>());

@@ -290,7 +290,7 @@ as int?,
 /// @nodoc
 mixin _$Invoice {
 
- String get id; InvoiceSeries get seriesPrefix; int get sequentialNumber; InvoiceType get invoiceType; List<InvoiceLineItem> get lineItems; List<TaxBreakdown> get taxBreakdowns; Money get totalAmount; Money get totalTax; DateTime get issuedAt; DateTime get generatedAt; InvoiceStatus get status; List<PaymentEntry> get payments; String? get clientId; String? get currentHash; String? get previousHash; String? get rectifiedInvoiceId; CorrectionMethod? get correctionMethod;
+ String get id; InvoiceSeries get seriesPrefix; int get sequentialNumber; InvoiceType get invoiceType; List<InvoiceLineItem> get lineItems; List<TaxBreakdown> get taxBreakdowns; Money get totalAmount; Money get totalTax; DateTime get issuedAt; DateTime get generatedAt; InvoiceStatus get status; List<PaymentEntry> get payments; String? get clientId; InvoiceHash? get currentHash; InvoiceHash? get previousHash; String? get rectifiedInvoiceId; CorrectionMethod? get correctionMethod;
 /// Create a copy of Invoice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -321,7 +321,7 @@ abstract mixin class $InvoiceCopyWith<$Res>  {
   factory $InvoiceCopyWith(Invoice value, $Res Function(Invoice) _then) = _$InvoiceCopyWithImpl;
 @useResult
 $Res call({
- String id, InvoiceSeries seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, Money totalAmount, Money totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, String? currentHash, String? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
+ String id, InvoiceSeries seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, Money totalAmount, Money totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, InvoiceHash? currentHash, InvoiceHash? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
 });
 
 
@@ -354,8 +354,8 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as InvoiceStatus,payments: null == payments ? _self.payments : payments // ignore: cast_nullable_to_non_nullable
 as List<PaymentEntry>,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,currentHash: freezed == currentHash ? _self.currentHash : currentHash // ignore: cast_nullable_to_non_nullable
-as String?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
-as String?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
+as InvoiceHash?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
+as InvoiceHash?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
 as String?,correctionMethod: freezed == correctionMethod ? _self.correctionMethod : correctionMethod // ignore: cast_nullable_to_non_nullable
 as CorrectionMethod?,
   ));
@@ -442,7 +442,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  InvoiceHash? currentHash,  InvoiceHash? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
 return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
@@ -463,7 +463,7 @@ return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoice
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  InvoiceHash? currentHash,  InvoiceHash? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)  $default,) {final _that = this;
 switch (_that) {
 case _Invoice():
 return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
@@ -483,7 +483,7 @@ return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoice
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  String? currentHash,  String? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  InvoiceSeries seriesPrefix,  int sequentialNumber,  InvoiceType invoiceType,  List<InvoiceLineItem> lineItems,  List<TaxBreakdown> taxBreakdowns,  Money totalAmount,  Money totalTax,  DateTime issuedAt,  DateTime generatedAt,  InvoiceStatus status,  List<PaymentEntry> payments,  String? clientId,  InvoiceHash? currentHash,  InvoiceHash? previousHash,  String? rectifiedInvoiceId,  CorrectionMethod? correctionMethod)?  $default,) {final _that = this;
 switch (_that) {
 case _Invoice() when $default != null:
 return $default(_that.id,_that.seriesPrefix,_that.sequentialNumber,_that.invoiceType,_that.lineItems,_that.taxBreakdowns,_that.totalAmount,_that.totalTax,_that.issuedAt,_that.generatedAt,_that.status,_that.payments,_that.clientId,_that.currentHash,_that.previousHash,_that.rectifiedInvoiceId,_that.correctionMethod);case _:
@@ -532,8 +532,8 @@ class _Invoice extends Invoice {
 }
 
 @override final  String? clientId;
-@override final  String? currentHash;
-@override final  String? previousHash;
+@override final  InvoiceHash? currentHash;
+@override final  InvoiceHash? previousHash;
 @override final  String? rectifiedInvoiceId;
 @override final  CorrectionMethod? correctionMethod;
 
@@ -567,7 +567,7 @@ abstract mixin class _$InvoiceCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
   factory _$InvoiceCopyWith(_Invoice value, $Res Function(_Invoice) _then) = __$InvoiceCopyWithImpl;
 @override @useResult
 $Res call({
- String id, InvoiceSeries seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, Money totalAmount, Money totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, String? currentHash, String? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
+ String id, InvoiceSeries seriesPrefix, int sequentialNumber, InvoiceType invoiceType, List<InvoiceLineItem> lineItems, List<TaxBreakdown> taxBreakdowns, Money totalAmount, Money totalTax, DateTime issuedAt, DateTime generatedAt, InvoiceStatus status, List<PaymentEntry> payments, String? clientId, InvoiceHash? currentHash, InvoiceHash? previousHash, String? rectifiedInvoiceId, CorrectionMethod? correctionMethod
 });
 
 
@@ -600,8 +600,8 @@ as DateTime,status: null == status ? _self.status : status // ignore: cast_nulla
 as InvoiceStatus,payments: null == payments ? _self._payments : payments // ignore: cast_nullable_to_non_nullable
 as List<PaymentEntry>,clientId: freezed == clientId ? _self.clientId : clientId // ignore: cast_nullable_to_non_nullable
 as String?,currentHash: freezed == currentHash ? _self.currentHash : currentHash // ignore: cast_nullable_to_non_nullable
-as String?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
-as String?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
+as InvoiceHash?,previousHash: freezed == previousHash ? _self.previousHash : previousHash // ignore: cast_nullable_to_non_nullable
+as InvoiceHash?,rectifiedInvoiceId: freezed == rectifiedInvoiceId ? _self.rectifiedInvoiceId : rectifiedInvoiceId // ignore: cast_nullable_to_non_nullable
 as String?,correctionMethod: freezed == correctionMethod ? _self.correctionMethod : correctionMethod // ignore: cast_nullable_to_non_nullable
 as CorrectionMethod?,
   ));

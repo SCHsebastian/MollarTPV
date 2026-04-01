@@ -64,7 +64,7 @@ void main() {
       expect(result.isRight(), true);
       final invoice = result.getOrElse((_) => throw Exception());
       expect(invoice.currentHash, isNotNull);
-      expect(invoice.currentHash!.length, 64);
+      expect(invoice.currentHash!.value.length, 64);
       expect(invoice.previousHash, isNull);
     });
 

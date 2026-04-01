@@ -37,8 +37,8 @@ void main() {
           generatedAt: '2027-01-15T19:20:30+01:00',
         );
 
-        expect(result, expectedHash);
-        expect(result.length, 64);
+        expect(result.value, expectedHash);
+        expect(result.value.length, 64);
       },
     );
 
@@ -61,7 +61,7 @@ void main() {
           '&TipoFactura=F1'
           '&CuotaTotal=10.50'
           '&ImporteTotal=60.50'
-          '&Huella=$firstHash'
+          '&Huella=${firstHash.value}'
           '&FechaHoraHusoGenRegistro=2027-01-15T20:00:00+01:00';
       final expectedHash = sha256.convert(utf8.encode(input)).toString();
 
@@ -72,11 +72,11 @@ void main() {
         invoiceType: InvoiceType.f1,
         totalTax: Money.fromTrusted(10.50),
         totalAmount: Money.fromTrusted(60.50),
-        previousHash: firstHash,
+        previousHash: firstHash.value,
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      expect(result, expectedHash);
+      expect(result.value, expectedHash);
       expect(result, isNot(firstHash));
     });
 
@@ -102,7 +102,7 @@ void main() {
         generatedAt: '2027-02-01T10:00:00+01:00',
       );
 
-      expect(result, expectedHash);
+      expect(result.value, expectedHash);
     });
 
     test('formats date as DD-MM-YYYY with zero-padding', () {
@@ -127,7 +127,7 @@ void main() {
         generatedAt: '2027-01-05T08:00:00+01:00',
       );
 
-      expect(result, expectedHash);
+      expect(result.value, expectedHash);
     });
 
     test('hash output is lowercase hex', () {
@@ -142,7 +142,7 @@ void main() {
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
-      expect(result, matches(RegExp(r'^[0-9a-f]{64}$')));
+      expect(result.value, matches(RegExp(r'^[0-9a-f]{64}$')));
     });
 
     test('different NIF produces different hash', () {
@@ -168,7 +168,7 @@ void main() {
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
-      expect(hash1, isNot(hash2));
+      expect(hash1.value, isNot(hash2.value));
     });
 
     test('is deterministic — same inputs always produce same output', () {
@@ -215,7 +215,7 @@ void main() {
         generatedAt: '2027-01-16T10:00:00+01:00',
       );
 
-      expect(result, expectedHash);
+      expect(result.value, expectedHash);
     });
 
     test('chains annulation to previous hash', () {
@@ -237,7 +237,7 @@ void main() {
         generatedAt: '2027-01-16T10:00:00+01:00',
       );
 
-      expect(result, expectedHash);
+      expect(result.value, expectedHash);
     });
   });
 

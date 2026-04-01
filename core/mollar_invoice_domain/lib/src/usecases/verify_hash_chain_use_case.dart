@@ -88,12 +88,12 @@ class VerifyHashChainUseCase {
                   generatedAt: link.generatedAt,
                 );
 
-          if (recomputed != link.storedHash) {
+          if (recomputed.value != link.storedHash) {
             brokenLinks.add(BrokenLink(
               invoiceId: link.invoiceId,
               sequenceNumber: link.sequenceNumber,
               reason: 'Hash mismatch: stored="${link.storedHash}", '
-                  'recomputed="$recomputed"',
+                  'recomputed="${recomputed.value}"',
             ));
           }
 
