@@ -794,4 +794,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorTaxIdInvalidCif => 'CIF no válido';
+
+  @override
+  String get posNoProductsGlobal =>
+      'No hay productos aún. Ve al Catálogo para crear tu primero.';
+
+  @override
+  String get posGoToCatalog => 'Ir al catálogo';
+
+  @override
+  String get posConfirmClearOrder => '¿Limpiar todos los productos del pedido?';
+
+  @override
+  String get posConfirmDeleteOrder =>
+      '¿Eliminar este pedido y todos sus productos?';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get catalogCategoryCreated => 'Categoría creada';
+
+  @override
+  String get catalogCategoryUpdated => 'Categoría actualizada';
+
+  @override
+  String get catalogCategoryDeleted => 'Categoría eliminada';
+
+  @override
+  String get catalogProductCreated => 'Producto creado';
+
+  @override
+  String get catalogProductUpdated => 'Producto actualizado';
+
+  @override
+  String get catalogProductDeleted => 'Producto eliminado';
+
+  @override
+  String get clientCreated => 'Cliente creado';
+
+  @override
+  String get clientUpdated => 'Cliente actualizado';
+
+  @override
+  String get clientDeleted => 'Cliente eliminado';
 }

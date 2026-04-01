@@ -384,5 +384,19 @@
   "errorTaxIdEmpty": "Tax ID is required",
   "errorTaxIdInvalidNif": "Invalid NIF",
   "errorTaxIdInvalidNie": "Invalid NIE",
-  "errorTaxIdInvalidCif": "Invalid CIF"
+  "errorTaxIdInvalidCif": "Invalid CIF",
+  "posNoProductsGlobal": "No products yet. Go to Catalog to create your first one.",
+  "posGoToCatalog": "Go to Catalog",
+  "posConfirmClearOrder": "Clear all items from this order?",
+  "posConfirmDeleteOrder": "Delete this order and all its items?",
+  "confirm": "Confirm",
+  "catalogCategoryCreated": "Category created",
+  "catalogCategoryUpdated": "Category updated",
+  "catalogCategoryDeleted": "Category deleted",
+  "catalogProductCreated": "Product created",
+  "catalogProductUpdated": "Product updated",
+  "catalogProductDeleted": "Product deleted",
+  "clientCreated": "Client created",
+  "clientUpdated": "Client updated",
+  "clientDeleted": "Client deleted"
 }

@@ -384,5 +384,19 @@
   "errorTaxIdEmpty": "El NIF/CIF/NIE es obligatorio",
   "errorTaxIdInvalidNif": "NIF no válido",
   "errorTaxIdInvalidNie": "NIE no válido",
-  "errorTaxIdInvalidCif": "CIF no válido"
+  "errorTaxIdInvalidCif": "CIF no válido",
+  "posNoProductsGlobal": "No hay productos aún. Ve al Catálogo para crear tu primero.",
+  "posGoToCatalog": "Ir al catálogo",
+  "posConfirmClearOrder": "¿Limpiar todos los productos del pedido?",
+  "posConfirmDeleteOrder": "¿Eliminar este pedido y todos sus productos?",
+  "confirm": "Confirmar",
+  "catalogCategoryCreated": "Categoría creada",
+  "catalogCategoryUpdated": "Categoría actualizada",
+  "catalogCategoryDeleted": "Categoría eliminada",
+  "catalogProductCreated": "Producto creado",
+  "catalogProductUpdated": "Producto actualizado",
+  "catalogProductDeleted": "Producto eliminado",
+  "clientCreated": "Cliente creado",
+  "clientUpdated": "Cliente actualizado",
+  "clientDeleted": "Cliente eliminado"
 }

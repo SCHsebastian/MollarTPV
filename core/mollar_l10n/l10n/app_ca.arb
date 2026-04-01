@@ -384,5 +384,19 @@
   "errorTaxIdEmpty": "El NIF/CIF/NIE és obligatori",
   "errorTaxIdInvalidNif": "NIF no vàlid",
   "errorTaxIdInvalidNie": "NIE no vàlid",
-  "errorTaxIdInvalidCif": "CIF no vàlid"
+  "errorTaxIdInvalidCif": "CIF no vàlid",
+  "posNoProductsGlobal": "No hi ha productes encara. Ves al Catàleg per crear el primer.",
+  "posGoToCatalog": "Anar al catàleg",
+  "posConfirmClearOrder": "Netejar tots els productes de la comanda?",
+  "posConfirmDeleteOrder": "Eliminar aquesta comanda i tots els seus productes?",
+  "confirm": "Confirmar",
+  "catalogCategoryCreated": "Categoria creada",
+  "catalogCategoryUpdated": "Categoria actualitzada",
+  "catalogCategoryDeleted": "Categoria eliminada",
+  "catalogProductCreated": "Producte creat",
+  "catalogProductUpdated": "Producte actualitzat",
+  "catalogProductDeleted": "Producte eliminat",
+  "clientCreated": "Client creat",
+  "clientUpdated": "Client actualitzat",
+  "clientDeleted": "Client eliminat"
 }

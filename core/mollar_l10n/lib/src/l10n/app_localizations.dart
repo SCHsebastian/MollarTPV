@@ -1575,6 +1575,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'CIF no válido'**
   String get errorTaxIdInvalidCif;
+
+  /// No description provided for @posNoProductsGlobal.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos aún. Ve al Catálogo para crear tu primero.'**
+  String get posNoProductsGlobal;
+
+  /// No description provided for @posGoToCatalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir al catálogo'**
+  String get posGoToCatalog;
+
+  /// No description provided for @posConfirmClearOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Limpiar todos los productos del pedido?'**
+  String get posConfirmClearOrder;
+
+  /// No description provided for @posConfirmDeleteOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este pedido y todos sus productos?'**
+  String get posConfirmDeleteOrder;
+
+  /// No description provided for @confirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get confirm;
+
+  /// No description provided for @catalogCategoryCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría creada'**
+  String get catalogCategoryCreated;
+
+  /// No description provided for @catalogCategoryUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría actualizada'**
+  String get catalogCategoryUpdated;
+
+  /// No description provided for @catalogCategoryDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Categoría eliminada'**
+  String get catalogCategoryDeleted;
+
+  /// No description provided for @catalogProductCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto creado'**
+  String get catalogProductCreated;
+
+  /// No description provided for @catalogProductUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto actualizado'**
+  String get catalogProductUpdated;
+
+  /// No description provided for @catalogProductDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Producto eliminado'**
+  String get catalogProductDeleted;
+
+  /// No description provided for @clientCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente creado'**
+  String get clientCreated;
+
+  /// No description provided for @clientUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente actualizado'**
+  String get clientUpdated;
+
+  /// No description provided for @clientDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Cliente eliminado'**
+  String get clientDeleted;
 }
 
 class _AppLocalizationsDelegate

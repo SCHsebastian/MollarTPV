@@ -795,4 +795,49 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get errorTaxIdInvalidCif => 'CIF no vàlid';
+
+  @override
+  String get posNoProductsGlobal =>
+      'No hi ha productes encara. Ves al Catàleg per crear el primer.';
+
+  @override
+  String get posGoToCatalog => 'Anar al catàleg';
+
+  @override
+  String get posConfirmClearOrder =>
+      'Netejar tots els productes de la comanda?';
+
+  @override
+  String get posConfirmDeleteOrder =>
+      'Eliminar aquesta comanda i tots els seus productes?';
+
+  @override
+  String get confirm => 'Confirmar';
+
+  @override
+  String get catalogCategoryCreated => 'Categoria creada';
+
+  @override
+  String get catalogCategoryUpdated => 'Categoria actualitzada';
+
+  @override
+  String get catalogCategoryDeleted => 'Categoria eliminada';
+
+  @override
+  String get catalogProductCreated => 'Producte creat';
+
+  @override
+  String get catalogProductUpdated => 'Producte actualitzat';
+
+  @override
+  String get catalogProductDeleted => 'Producte eliminat';
+
+  @override
+  String get clientCreated => 'Client creat';
+
+  @override
+  String get clientUpdated => 'Client actualitzat';
+
+  @override
+  String get clientDeleted => 'Client eliminat';
 }

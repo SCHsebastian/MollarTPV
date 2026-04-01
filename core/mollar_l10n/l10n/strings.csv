@@ -245,3 +245,17 @@ errorTaxIdEmpty,El NIF/CIF/NIE es obligatorio,Tax ID is required,El NIF/CIF/NIE 
 errorTaxIdInvalidNif,NIF no válido,Invalid NIF,NIF no vàlid
 errorTaxIdInvalidNie,NIE no válido,Invalid NIE,NIE no vàlid
 errorTaxIdInvalidCif,CIF no válido,Invalid CIF,CIF no vàlid
+posNoProductsGlobal,"No hay productos aún. Ve al Catálogo para crear tu primero.","No products yet. Go to Catalog to create your first one.","No hi ha productes encara. Ves al Catàleg per crear el primer."
+posGoToCatalog,Ir al catálogo,Go to Catalog,Anar al catàleg
+posConfirmClearOrder,¿Limpiar todos los productos del pedido?,Clear all items from this order?,Netejar tots els productes de la comanda?
+posConfirmDeleteOrder,¿Eliminar este pedido y todos sus productos?,Delete this order and all its items?,Eliminar aquesta comanda i tots els seus productes?
+confirm,Confirmar,Confirm,Confirmar
+catalogCategoryCreated,Categoría creada,Category created,Categoria creada
+catalogCategoryUpdated,Categoría actualizada,Category updated,Categoria actualitzada
+catalogCategoryDeleted,Categoría eliminada,Category deleted,Categoria eliminada
+catalogProductCreated,Producto creado,Product created,Producte creat
+catalogProductUpdated,Producto actualizado,Product updated,Producte actualitzat
+catalogProductDeleted,Producto eliminado,Product deleted,Producte eliminat
+clientCreated,Cliente creado,Client created,Client creat
+clientUpdated,Cliente actualizado,Client updated,Client actualitzat
+clientDeleted,Cliente eliminado,Client deleted,Client eliminat
