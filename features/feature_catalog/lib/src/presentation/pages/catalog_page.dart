@@ -1130,6 +1130,7 @@ class _ProductTile extends StatelessWidget {
     final category = categories
         .where((c) => c.id == product.categoryId)
         .firstOrNull;
+    final isNarrow = MediaQuery.of(context).size.width < 600;
 
     return Dismissible(
       key: ValueKey(product.id),
@@ -1153,27 +1154,57 @@ class _ProductTile extends StatelessWidget {
             product.name.value,
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(
-            product.ticketName != product.name.value
-                ? context.l10n.catalogTicketLabel(product.ticketName)
-                : (category?.name.value ?? context.l10n.catalogNoCategory),
-            style: theme.textTheme.bodySmall,
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _IvaBadge(ivaType: product.ivaType),
-              const SizedBox(width: 12),
-              Text(
-                '€${product.pvp.toFixedString()}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: theme.colorScheme.primary,
+          subtitle: isNarrow
+              ? Row(
+                  children: [
+                    _IvaBadge(ivaType: product.ivaType),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        product.ticketName != product.name.value
+                            ? context.l10n
+                                .catalogTicketLabel(product.ticketName)
+                            : (category?.name.value ??
+                                context.l10n.catalogNoCategory),
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                )
+              : Text(
+                  product.ticketName != product.name.value
+                      ? context.l10n.catalogTicketLabel(product.ticketName)
+                      : (category?.name.value ??
+                          context.l10n.catalogNoCategory),
+                  style: theme.textTheme.bodySmall,
                 ),
-              ),
-            ],
-          ),
+          trailing: isNarrow
+              ? Text(
+                  '€${product.pvp.toFixedString()}',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.primary,
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _IvaBadge(ivaType: product.ivaType),
+                    const SizedBox(width: 12),
+                    Text(
+                      '€${product.pvp.toFixedString()}',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

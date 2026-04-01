@@ -201,10 +201,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceTypeF2 => 'F2';
 
   @override
+  String get invoiceTypeF3 => 'F3';
+
+  @override
   String get invoiceTypeF1Full => 'F1 — Full';
 
   @override
   String get invoiceTypeF2Full => 'F2 — Simplified';
+
+  @override
+  String get invoiceTypeF3Full => 'F3 — Replacement';
 
   @override
   String invoiceDate(String date) {

@@ -968,6 +968,7 @@ String _invoiceTypeLabel(BuildContext context, InvoiceType type) =>
       InvoiceType.r5 => context.l10n.invoiceTypeR5Label,
       InvoiceType.f1 => context.l10n.invoiceTypeF1,
       InvoiceType.f2 => context.l10n.invoiceTypeF2,
+      InvoiceType.f3 => context.l10n.invoiceTypeF3,
     };
 
 String _correctionMethodLabel(BuildContext context, CorrectionMethod method) =>

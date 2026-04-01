@@ -107,6 +107,7 @@ class _DetailBody extends StatelessWidget {
                 label: Text(switch (invoice.invoiceType) {
                   InvoiceType.f1 => context.l10n.invoiceTypeF1Full,
                   InvoiceType.f2 => context.l10n.invoiceTypeF2Full,
+                  InvoiceType.f3 => context.l10n.invoiceTypeF3Full,
                   InvoiceType.r1 => context.l10n.invoiceTypeR1Full,
                   InvoiceType.r5 => context.l10n.invoiceTypeR5Full,
                 }),

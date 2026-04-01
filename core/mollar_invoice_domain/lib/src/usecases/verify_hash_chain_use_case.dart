@@ -55,9 +55,21 @@ class VerifyHashChainUseCase {
       (chain) {
         final brokenLinks = <BrokenLink>[];
         String? expectedPreviousHash;
+        int? previousSeqNumber;
 
         for (final link in chain) {
-          // 1. Check previousHash continuity.
+          // 1. Check sequence number continuity (detect gaps).
+          final expectedSeq = (previousSeqNumber ?? 0) + 1;
+          if (link.sequenceNumber != expectedSeq) {
+            brokenLinks.add(BrokenLink(
+              invoiceId: link.invoiceId,
+              sequenceNumber: link.sequenceNumber,
+              reason: 'Sequence gap: expected $expectedSeq, '
+                  'found ${link.sequenceNumber}',
+            ));
+          }
+
+          // 2. Check previousHash continuity.
           if (link.storedPreviousHash != expectedPreviousHash) {
             brokenLinks.add(BrokenLink(
               invoiceId: link.invoiceId,
@@ -68,25 +80,26 @@ class VerifyHashChainUseCase {
             ));
           }
 
-          // 2. Recompute hash and compare (formula depends on record type).
-          final recomputed = link.recordType == 'anulacion'
-              ? _hashService.computeAnulacionHash(
-                  nif: link.nif,
-                  seriesPrefix: link.seriesPrefix,
-                  issuedAt: link.issuedAt,
-                  previousHash: link.storedPreviousHash ?? '',
-                  generatedAt: link.generatedAt,
-                )
-              : _hashService.computeAltaHash(
-                  nif: link.nif,
-                  seriesPrefix: link.seriesPrefix,
-                  issuedAt: link.issuedAt,
-                  invoiceType: link.invoiceType,
-                  totalTax: link.totalTax,
-                  totalAmount: link.totalAmount,
-                  previousHash: link.storedPreviousHash ?? '',
-                  generatedAt: link.generatedAt,
-                );
+          // 3. Recompute hash and compare (formula depends on record type).
+          final recomputed = switch (link.recordType) {
+            HashRecordType.anulacion => _hashService.computeAnulacionHash(
+                nif: link.nif,
+                seriesPrefix: link.seriesPrefix,
+                issuedAt: link.issuedAt,
+                previousHash: link.storedPreviousHash ?? '',
+                generatedAt: link.generatedAt,
+              ),
+            HashRecordType.alta => _hashService.computeAltaHash(
+                nif: link.nif,
+                seriesPrefix: link.seriesPrefix,
+                issuedAt: link.issuedAt,
+                invoiceType: link.invoiceType,
+                totalTax: link.totalTax,
+                totalAmount: link.totalAmount,
+                previousHash: link.storedPreviousHash ?? '',
+                generatedAt: link.generatedAt,
+              ),
+          };
 
           if (recomputed.value != link.storedHash) {
             brokenLinks.add(BrokenLink(
@@ -98,6 +111,7 @@ class VerifyHashChainUseCase {
           }
 
           expectedPreviousHash = link.storedHash;
+          previousSeqNumber = link.sequenceNumber;
         }
 
         return Right(ChainVerificationResult(
@@ -120,14 +134,14 @@ class VerifyHashChainUseCase {
         for (final prefix in prefixes) {
           final result = await verify(prefix);
           final verification = result.fold(
-            (_) => ChainVerificationResult(
+            (failure) => ChainVerificationResult(
               seriesPrefix: prefix,
               totalLinks: 0,
               brokenLinks: [
-                const BrokenLink(
+                BrokenLink(
                   invoiceId: '',
                   sequenceNumber: 0,
-                  reason: 'Failed to load chain for verification',
+                  reason: 'Failed to load chain: ${failure.message}',
                 ),
               ],
             ),

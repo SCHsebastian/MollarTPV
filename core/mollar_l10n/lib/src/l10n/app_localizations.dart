@@ -472,6 +472,12 @@ abstract class AppLocalizations {
   /// **'F2'**
   String get invoiceTypeF2;
 
+  /// No description provided for @invoiceTypeF3.
+  ///
+  /// In es, this message translates to:
+  /// **'F3'**
+  String get invoiceTypeF3;
+
   /// No description provided for @invoiceTypeF1Full.
   ///
   /// In es, this message translates to:
@@ -483,6 +489,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'F2 — Simplificada'**
   String get invoiceTypeF2Full;
+
+  /// No description provided for @invoiceTypeF3Full.
+  ///
+  /// In es, this message translates to:
+  /// **'F3 — Sustitutiva'**
+  String get invoiceTypeF3Full;
 
   /// No description provided for @invoiceDate.
   ///

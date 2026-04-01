@@ -61,7 +61,7 @@ class CategoryChipBar extends StatelessWidget {
             (cat) => Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text(cat.name),
+                label: Text(cat.name.value),
                 selected: selectedId == cat.id,
                 onSelected: (_) => onSelected(cat.id),
                 avatar: CircleAvatar(

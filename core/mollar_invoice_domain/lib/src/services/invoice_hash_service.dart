@@ -85,6 +85,7 @@ class InvoiceHashService {
     final type = switch (invoiceType) {
       InvoiceType.f1 => 'F1',
       InvoiceType.f2 => 'F2',
+      InvoiceType.f3 => 'F3',
       InvoiceType.r1 => 'R1',
       InvoiceType.r5 => 'R5',
     };

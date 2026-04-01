@@ -83,8 +83,10 @@
   "invoiceSelectPrompt": "Select an invoice",
   "invoiceTypeF1": "F1",
   "invoiceTypeF2": "F2",
+  "invoiceTypeF3": "F3",
   "invoiceTypeF1Full": "F1 — Full",
   "invoiceTypeF2Full": "F2 — Simplified",
+  "invoiceTypeF3Full": "F3 — Replacement",
   "invoiceDate": "Date: {date}",
   "@invoiceDate": {
     "placeholders": {

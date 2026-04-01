@@ -32,13 +32,13 @@ class InvoiceHashRepositoryImpl implements InvoiceHashRepository {
           seriesPrefix: InvoiceSeries.fromTrusted(hash.seriesPrefix),
           sequenceNumber: hash.sequenceNumber,
           nif: hash.nif,
-          issuedAt: invoice.issuedAt,
+          issuedAt: invoice.issuedAt.toLocal(),
           invoiceType: InvoiceType.values.byName(invoice.invoiceType),
           totalTax: Money.fromTrusted(invoice.totalTax),
           totalAmount: Money.fromTrusted(invoice.totalAmount),
           generatedAt: hash.generatedAtIso,
           storedHash: hash.currentHash,
-          recordType: hash.recordType,
+          recordType: HashRecordType.fromString(hash.recordType),
           storedPreviousHash: hash.previousHash,
         ));
       }

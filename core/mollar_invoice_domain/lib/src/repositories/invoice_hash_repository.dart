@@ -29,8 +29,8 @@ class HashChainLink {
   final String generatedAt;
   final String storedHash;
 
-  /// Record type: `"alta"` for issued invoices, `"anulacion"` for voided ones.
-  final String recordType;
+  /// Record type: [HashRecordType.alta] for issued, [HashRecordType.anulacion] for voided.
+  final HashRecordType recordType;
 
   final String? storedPreviousHash;
 }

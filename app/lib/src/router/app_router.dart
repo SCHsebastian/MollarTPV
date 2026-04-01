@@ -92,7 +92,7 @@ abstract final class AppRouter {
                   if (!context.mounted) return;
                   final payments = await PaymentBottomSheet.show(
                     context,
-                    state.total,
+                    state.total.value,
                   );
                   if (!context.mounted) return;
                   if (payments != null && payments.isNotEmpty) {

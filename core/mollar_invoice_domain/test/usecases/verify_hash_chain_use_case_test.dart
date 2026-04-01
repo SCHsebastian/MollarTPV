@@ -29,7 +29,7 @@ void main() {
     double totalTax = 4.34,
     double totalAmount = 25.00,
     String generatedAt = '2027-01-15T19:20:30+01:00',
-    String recordType = 'alta',
+    HashRecordType recordType = HashRecordType.alta,
   }) {
     return HashChainLink(
       invoiceId: 'inv-$seq',
@@ -140,6 +140,87 @@ void main() {
       });
     });
 
+    test('detects sequence number gap', () async {
+      final hash1 = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25.00),
+        previousHash: '',
+        generatedAt: '2027-01-15T19:20:30+01:00',
+      );
+      // Sequence jumps from 1 to 3 (missing 2).
+      final hash3 = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: Money.fromTrusted(10.00),
+        totalAmount: Money.fromTrusted(50.00),
+        previousHash: hash1.value,
+        generatedAt: '2027-01-15T20:00:00+01:00',
+      );
+
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+          .thenAnswer((_) async => Right([
+                link(seq: 1, hash: hash1.value),
+                link(
+                  seq: 3, // gap!
+                  hash: hash3.value,
+                  previousHash: hash1.value,
+                  totalTax: 10.00,
+                  totalAmount: 50.00,
+                  generatedAt: '2027-01-15T20:00:00+01:00',
+                ),
+              ]));
+
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      result.fold((_) {}, (v) {
+        expect(v.isValid, false);
+        expect(
+          v.brokenLinks.any((b) => b.reason.contains('Sequence gap')),
+          true,
+        );
+      });
+    });
+
+    test('validates anulacion record in chain', () async {
+      final altaHash = hashService.computeAltaHash(
+        nif: '12345678Z',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        issuedAt: DateTime(2027, 1, 15),
+        invoiceType: InvoiceType.f2,
+        totalTax: Money.fromTrusted(4.34),
+        totalAmount: Money.fromTrusted(25.00),
+        previousHash: '',
+        generatedAt: '2027-01-15T19:20:30+01:00',
+      );
+      final anulacionHash = hashService.computeAnulacionHash(
+        nif: '12345678Z',
+        seriesPrefix: InvoiceSeries.fromTrusted('A'),
+        issuedAt: DateTime(2027, 1, 15),
+        previousHash: altaHash.value,
+        generatedAt: '2027-01-16T10:00:00+01:00',
+      );
+
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+          .thenAnswer((_) async => Right([
+                link(seq: 1, hash: altaHash.value),
+                link(
+                  seq: 2,
+                  hash: anulacionHash.value,
+                  previousHash: altaHash.value,
+                  recordType: HashRecordType.anulacion,
+                  generatedAt: '2027-01-16T10:00:00+01:00',
+                ),
+              ]));
+
+      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      result.fold((_) {}, (v) => expect(v.isValid, true));
+    });
+
     test('detects break in chain continuity', () async {
       final hash1 = hashService.computeAltaHash(
         nif: '12345678Z',
@@ -182,6 +263,28 @@ void main() {
         expect(v.isValid, false);
         expect(v.brokenLinks.length, 1);
         expect(v.brokenLinks.first.sequenceNumber, 2);
+      });
+    });
+  });
+
+  group('verifyAll', () {
+    test('propagates failure message when series fails to load', () async {
+      when(() => mockRepo.getAllSeriesPrefixes()).thenAnswer(
+        (_) async => Right([InvoiceSeries.fromTrusted('A')]),
+      );
+      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+          .thenAnswer(
+        (_) async => const Left(CacheFailure('DB connection lost')),
+      );
+
+      final result = await useCase.verifyAll();
+      result.fold((_) {}, (results) {
+        expect(results.length, 1);
+        expect(results.first.isValid, false);
+        expect(
+          results.first.brokenLinks.first.reason,
+          contains('DB connection lost'),
+        );
       });
     });
   });
