@@ -64,12 +64,22 @@ void main() {
       );
 
   // ---------------------------------------------------------------------------
+  // Initial state
+  // ---------------------------------------------------------------------------
+
+  test('initial state is BusinessSettingsState()', () {
+    final bloc = buildBloc();
+    expect(bloc.state, const BusinessSettingsState());
+    bloc.close();
+  });
+
+  // ---------------------------------------------------------------------------
   // Load
   // ---------------------------------------------------------------------------
 
   group('BusinessSettingsLoadRequested', () {
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, loaded(config)] when config exists',
+      'emits [loading, success(config)] when config exists',
       setUp: () {
         when(() => mockGetConfig(any()))
             .thenAnswer((_) async => Right(testConfig));
@@ -77,13 +87,18 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const BusinessSettingsLoadRequested()),
       expect: () => [
-        const BusinessSettingsLoading(),
-        BusinessSettingsLoaded(config: testConfig),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        BusinessSettingsState(
+          status: BusinessSettingsStatus.success,
+          config: testConfig,
+        ),
       ],
     );
 
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, loaded(null)] when no config exists',
+      'emits [loading, success(null)] when no config exists',
       setUp: () {
         when(() => mockGetConfig(any()))
             .thenAnswer((_) async => const Right(null));
@@ -91,13 +106,17 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const BusinessSettingsLoadRequested()),
       expect: () => [
-        const BusinessSettingsLoading(),
-        const BusinessSettingsLoaded(),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.success,
+        ),
       ],
     );
 
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, error] when repository fails',
+      'emits [loading, failure] when repository fails',
       setUp: () {
         when(() => mockGetConfig(any())).thenAnswer(
           (_) async => const Left(CacheFailure('db error')),
@@ -106,8 +125,13 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const BusinessSettingsLoadRequested()),
       expect: () => [
-        const BusinessSettingsLoading(),
-        const BusinessSettingsError(message: 'db error'),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.failure,
+          error: CacheFailure('db error'),
+        ),
       ],
     );
   });
@@ -129,7 +153,7 @@ void main() {
     );
 
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, saved(config)] on success',
+      'emits [loading, success(justSaved: true)] on success',
       setUp: () {
         when(() => mockSaveConfig(any()))
             .thenAnswer((_) async => Right(testConfig));
@@ -137,13 +161,19 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(saveEvent),
       expect: () => [
-        const BusinessSettingsLoading(),
-        BusinessSettingsSaved(config: testConfig),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        BusinessSettingsState(
+          status: BusinessSettingsStatus.success,
+          config: testConfig,
+          justSaved: true,
+        ),
       ],
     );
 
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, error] when use case returns validation failure',
+      'emits [loading, failure] when use case returns validation failure',
       setUp: () {
         when(() => mockSaveConfig(any())).thenAnswer(
           (_) async => const Left(
@@ -154,13 +184,18 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(saveEvent),
       expect: () => [
-        const BusinessSettingsLoading(),
-        const BusinessSettingsError(message: 'invalidNif'),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.failure,
+          error: ValidationFailure(SpanishTaxIdValidationError.invalidNif),
+        ),
       ],
     );
 
     blocTest<BusinessSettingsBloc, BusinessSettingsState>(
-      'emits [loading, error] when repository fails on save',
+      'emits [loading, failure] when repository fails on save',
       setUp: () {
         when(() => mockSaveConfig(any())).thenAnswer(
           (_) async => const Left(CacheFailure('save failed')),
@@ -169,8 +204,13 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(saveEvent),
       expect: () => [
-        const BusinessSettingsLoading(),
-        const BusinessSettingsError(message: 'save failed'),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.loading,
+        ),
+        const BusinessSettingsState(
+          status: BusinessSettingsStatus.failure,
+          error: CacheFailure('save failed'),
+        ),
       ],
     );
   });

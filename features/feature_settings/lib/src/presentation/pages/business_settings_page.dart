@@ -126,28 +126,31 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
 
     return BlocConsumer<BusinessSettingsBloc, BusinessSettingsState>(
       listener: (context, state) {
-        switch (state) {
-          case BusinessSettingsLoaded(:final config):
-            if (!_populated && config != null) {
-              _populateForm(config);
-              _populated = true;
-            }
-          case BusinessSettingsSaved():
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(l10n.settingsSaved),
-              ),
-            );
-          case BusinessSettingsError(:final message):
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message)),
-            );
-          case _:
-            break;
+        // Populate form on first successful load
+        if (state.status == BusinessSettingsStatus.success &&
+            !_populated &&
+            state.config != null) {
+          _populateForm(state.config!);
+          _populated = true;
+        }
+
+        // Show snackbar on save
+        if (state.justSaved) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(l10n.settingsSaved)),
+          );
+        }
+
+        // Show error snackbar
+        if (state.status == BusinessSettingsStatus.failure &&
+            state.error != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.error!.message)),
+          );
         }
       },
       builder: (context, state) {
-        final isLoading = state is BusinessSettingsLoading;
+        final isLoading = state.isLoading;
 
         return Scaffold(
           appBar: AppBar(title: Text(l10n.settingsBusinessData)),

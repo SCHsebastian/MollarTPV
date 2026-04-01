@@ -12,7 +12,7 @@ class BusinessSettingsBloc
     required SaveBusinessConfigUseCase saveBusinessConfigUseCase,
   })  : _getConfig = getBusinessConfigUseCase,
         _saveConfig = saveBusinessConfigUseCase,
-        super(const BusinessSettingsInitial()) {
+        super(const BusinessSettingsState()) {
     on<BusinessSettingsLoadRequested>(_onLoad);
     on<BusinessSettingsSaveRequested>(_onSave);
   }
@@ -24,13 +24,27 @@ class BusinessSettingsBloc
     BusinessSettingsLoadRequested event,
     Emitter<BusinessSettingsState> emit,
   ) async {
-    emit(const BusinessSettingsLoading());
+    emit(
+      state.copyWith(
+        status: BusinessSettingsStatus.loading,
+        justSaved: false,
+        error: () => null,
+      ),
+    );
     final result = await _getConfig(const NoParams());
     result.fold(
       (failure) => emit(
-        BusinessSettingsError(message: failure.message),
+        state.copyWith(
+          status: BusinessSettingsStatus.failure,
+          error: () => failure,
+        ),
       ),
-      (config) => emit(BusinessSettingsLoaded(config: config)),
+      (config) => emit(
+        state.copyWith(
+          status: BusinessSettingsStatus.success,
+          config: config,
+        ),
+      ),
     );
   }
 
@@ -38,7 +52,13 @@ class BusinessSettingsBloc
     BusinessSettingsSaveRequested event,
     Emitter<BusinessSettingsState> emit,
   ) async {
-    emit(const BusinessSettingsLoading());
+    emit(
+      state.copyWith(
+        status: BusinessSettingsStatus.loading,
+        justSaved: false,
+        error: () => null,
+      ),
+    );
 
     final params = SaveBusinessConfigParams(
       nif: event.nif,
@@ -55,10 +75,17 @@ class BusinessSettingsBloc
     final result = await _saveConfig(params);
     result.fold(
       (failure) => emit(
-        BusinessSettingsError(message: failure.message),
+        state.copyWith(
+          status: BusinessSettingsStatus.failure,
+          error: () => failure,
+        ),
       ),
       (saved) => emit(
-        BusinessSettingsSaved(config: saved),
+        state.copyWith(
+          status: BusinessSettingsStatus.success,
+          config: saved,
+          justSaved: true,
+        ),
       ),
     );
   }
