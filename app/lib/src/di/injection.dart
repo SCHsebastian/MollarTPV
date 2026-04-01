@@ -58,6 +58,7 @@ Future<void> initDependencies({
         eventStore: sl<EventStore>(),
         eventDeserializer: sl<EventDeserializer>(),
       ),
+      dispose: (bus) => (bus as PersistentEventBus).dispose(),
     );
 
   // --- Feature: Settings ---

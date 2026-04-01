@@ -10,6 +10,10 @@ import 'package:mollar_event_store/mollar_event_store.dart';
 /// 2. Broadcast through in-memory [StreamController]
 /// 3. Mark event as dispatched in [EventStore]
 ///
+/// Guarantees **at-least-once delivery**: if step 3 fails after
+/// broadcasting, the event will be replayed on next startup.
+/// Subscribers should be idempotent.
+///
 /// On startup, [replayUndispatched] recovers events that were persisted
 /// but not dispatched (e.g. after an app crash between steps 1 and 3).
 /// Events are deserialized back to typed [DomainEvent]s via
@@ -43,11 +47,25 @@ class PersistentEventBus implements EventBus {
   Future<void> replayUndispatched() async {
     final storedEvents = await _eventStore.getUndispatched();
     for (final stored in storedEvents) {
-      final event = _eventDeserializer.deserialize(stored);
-      if (event != null) {
-        _controller.add(event);
+      try {
+        final event = _eventDeserializer.deserialize(stored);
+        if (event != null) {
+          _controller.add(event);
+        }
+        await _eventStore.markDispatched(stored.eventId);
+      } on Object catch (e, s) {
+        AppLogger.instance.error(
+          'Failed to replay event ${stored.eventId} '
+          '(${stored.eventType}): $e',
+          tag: 'PersistentEventBus',
+          stack: s,
+        );
       }
-      await _eventStore.markDispatched(stored.eventId);
     }
+  }
+
+  /// Closes the internal broadcast stream.
+  void dispose() {
+    _controller.close();
   }
 }
