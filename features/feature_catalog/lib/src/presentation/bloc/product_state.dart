@@ -1,14 +1,35 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
-part 'product_state.freezed.dart';
+enum ProductStatus { initial, loading, success, failure }
 
-@freezed
-sealed class ProductState with _$ProductState {
-  const factory ProductState.initial() = ProductInitial;
-  const factory ProductState.loading() = ProductLoading;
-  const factory ProductState.success({
-    required List<Product> products,
-  }) = ProductSuccess;
-  const factory ProductState.error({required String message}) = ProductError;
+class ProductState extends Equatable {
+  const ProductState({
+    this.status = ProductStatus.initial,
+    this.products = const [],
+    this.failure,
+  });
+
+  final ProductStatus status;
+  final List<Product> products;
+  final Failure? failure;
+
+  bool get isLoading => status == ProductStatus.loading;
+  bool get hasFailure => status == ProductStatus.failure && failure != null;
+
+  ProductState copyWith({
+    ProductStatus? status,
+    List<Product>? products,
+    Failure? Function()? failure,
+  }) {
+    return ProductState(
+      status: status ?? this.status,
+      products: products ?? this.products,
+      failure: failure != null ? failure() : this.failure,
+    );
+  }
+
+  @override
+  List<Object?> get props => [status, products, failure];
 }

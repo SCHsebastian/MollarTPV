@@ -113,7 +113,7 @@ class _PosPageState extends State<PosPage> {
           flex: 2,
           child: BlocBuilder<CategoryBloc, CategoryState>(
             builder: (context, state) {
-              final categories = state is CategorySuccess
+              final categories = state.status == CategoryStatus.success
                   ? state.categories
                   : <Category>[];
               return CategorySideRail(
@@ -148,9 +148,10 @@ class _PosPageState extends State<PosPage> {
           children: [
             BlocBuilder<CategoryBloc, CategoryState>(
               builder: (context, state) {
-                final categories = state is CategorySuccess
-                    ? state.categories
-                    : <Category>[];
+                final categories =
+                    state.status == CategoryStatus.success
+                        ? state.categories
+                        : <Category>[];
                 return CategoryChipBar(
                   categories: categories,
                   selectedId: _selectedCategoryId,
@@ -180,7 +181,7 @@ class _PosPageState extends State<PosPage> {
   Widget _buildCategoryGrid() {
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, state) {
-        final categories = state is CategorySuccess
+        final categories = state.status == CategoryStatus.success
             ? state.categories
             : <Category>[];
         return CategoryGrid(
@@ -199,20 +200,19 @@ class _PosPageState extends State<PosPage> {
   Widget _buildProductGrid({bool showBack = true}) {
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, catState) {
-        final categories = catState is CategorySuccess
-            ? catState.categories
-            : <Category>[];
+        final categories =
+            catState.status == CategoryStatus.success
+                ? catState.categories
+                : <Category>[];
         return BlocBuilder<ProductBloc, ProductState>(
           builder: (context, prodState) {
-            if (prodState is ProductLoading ||
-                prodState is ProductInitial) {
+            if (prodState.isLoading && prodState.products.isEmpty) {
               return const Center(child: CircularProgressIndicator());
             }
-            if (prodState is ProductError) {
-              return Center(child: Text(prodState.message));
+            if (prodState.hasFailure && prodState.products.isEmpty) {
+              return Center(child: Text(prodState.failure!.message));
             }
-            final allProducts =
-                (prodState as ProductSuccess).products;
+            final allProducts = prodState.products;
 
             final products =
                 _selectedCategoryId == CategoryChipBar.uncategorized ||
