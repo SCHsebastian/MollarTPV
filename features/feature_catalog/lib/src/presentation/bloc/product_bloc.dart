@@ -2,6 +2,7 @@ import 'package:feature_catalog/src/domain/usecases/create_product_use_case.dart
 import 'package:feature_catalog/src/domain/usecases/delete_product_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/get_products_use_case.dart';
 import 'package:feature_catalog/src/domain/usecases/update_product_use_case.dart';
+import 'package:feature_catalog/src/presentation/bloc/category_state.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_event.dart';
 import 'package:feature_catalog/src/presentation/bloc/product_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -91,7 +92,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       (f) async => emit(
         state.copyWith(status: ProductStatus.failure, failure: () => f),
       ),
-      (_) async => _loadProducts(emit),
+      (_) async => _loadProducts(emit, action: CatalogAction.created),
     );
   }
 
@@ -105,7 +106,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       (f) async => emit(
         state.copyWith(status: ProductStatus.failure, failure: () => f),
       ),
-      (_) async => _loadProducts(emit),
+      (_) async => _loadProducts(emit, action: CatalogAction.updated),
     );
   }
 
@@ -119,12 +120,20 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       (f) async => emit(
         state.copyWith(status: ProductStatus.failure, failure: () => f),
       ),
-      (_) async => _loadProducts(emit),
+      (_) async => _loadProducts(emit, action: CatalogAction.deleted),
     );
   }
 
-  Future<void> _loadProducts(Emitter<ProductState> emit) async {
-    emit(state.copyWith(status: ProductStatus.loading));
+  Future<void> _loadProducts(
+    Emitter<ProductState> emit, {
+    CatalogAction? action,
+  }) async {
+    emit(
+      state.copyWith(
+        status: ProductStatus.loading,
+        lastAction: () => null,
+      ),
+    );
     final result = await _getProducts(
       GetProductsParams(categoryId: _currentCategoryFilter),
     );
@@ -137,6 +146,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
           status: ProductStatus.success,
           products: products,
           failure: () => null,
+          lastAction: () => action,
         ),
       ),
     );

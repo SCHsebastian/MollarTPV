@@ -980,9 +980,23 @@ class _ProductsTabState extends State<_ProductsTab> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductBloc, ProductState>(
-      builder: (context, productState) {
-        return BlocBuilder<CategoryBloc, CategoryState>(
+    return BlocListener<ProductBloc, ProductState>(
+      listenWhen: (prev, curr) =>
+          curr.lastAction != null && prev.lastAction == null,
+      listener: (context, state) {
+        final l10n = context.l10n;
+        final message = switch (state.lastAction!) {
+          CatalogAction.created => l10n.catalogProductCreated,
+          CatalogAction.updated => l10n.catalogProductUpdated,
+          CatalogAction.deleted => l10n.catalogProductDeleted,
+        };
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message)),
+        );
+      },
+      child: BlocBuilder<ProductBloc, ProductState>(
+        builder: (context, productState) {
+          return BlocBuilder<CategoryBloc, CategoryState>(
           builder: (context, categoryState) {
             final categories = categoryState.status == CategoryStatus.success
                 ? categoryState.categories
@@ -1040,6 +1054,7 @@ class _ProductsTabState extends State<_ProductsTab> {
           },
         );
       },
+      ),
     );
   }
 
