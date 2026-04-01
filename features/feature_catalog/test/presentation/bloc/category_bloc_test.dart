@@ -64,7 +64,7 @@ void main() {
       act: (bloc) => bloc.add(const CategoriesLoadRequested()),
       expect: () => [
         const CategoryState(status: CategoryStatus.loading),
-        const CategoryState(
+        CategoryState(
           status: CategoryStatus.success,
           categories: [testCategory],
         ),
