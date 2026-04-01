@@ -16,7 +16,7 @@ class ClientFormCubit extends Cubit<ClientFormState> {
     required UpdateClientUseCase updateClientUseCase,
   })  : _createClient = createClientUseCase,
         _updateClient = updateClientUseCase,
-        super(const ClientFormState());
+        super(ClientFormState());
 
   final CreateClientUseCase _createClient;
   final UpdateClientUseCase _updateClient;

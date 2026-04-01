@@ -7,7 +7,7 @@ import 'package:formz/formz.dart';
 import 'package:mollar_core/mollar_core.dart';
 
 class ClientFormState extends Equatable {
-  const ClientFormState({
+  ClientFormState({
     this.nif = const NifInput.pure(),
     this.name = const NameInput.pure(),
     this.email = const EmailInput.pure(),
@@ -15,11 +15,11 @@ class ClientFormState extends Equatable {
     this.street = '',
     this.postalCode = '',
     this.city = '',
-    this.province,
+    Province? province,
     this.editingClientId,
     this.status = FormzSubmissionStatus.initial,
     this.submissionError,
-  });
+  }) : province = province ?? Province.values.first;
 
   final NifInput nif;
   final NameInput name;

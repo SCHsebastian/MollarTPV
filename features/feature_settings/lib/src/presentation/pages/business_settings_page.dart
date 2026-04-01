@@ -40,7 +40,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   late final FocusNode _installationNumberFocus;
 
   String _seriesPrefix = 'A';
-  Province? _selectedProvince;
+  Province? _selectedProvince = Province.values.first;
   bool _populated = false;
 
   @override
