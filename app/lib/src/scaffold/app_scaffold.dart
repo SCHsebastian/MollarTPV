@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
-import 'package:mollar_sync/mollar_sync.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_network/mollar_network.dart';
@@ -65,8 +64,8 @@ class _AppScaffoldState extends State<AppScaffold> {
     // 3. Verify hash chains.
     await _verifyHashChains();
 
-    // 4. Start sync engine.
-    unawaited(sl<SyncEngine>().start());
+    // TODO(multi-device): re-enable when LAN sync is ready
+    // unawaited(sl<SyncEngine>().start());
   }
 
   Future<void> _verifyHashChains() async {
@@ -113,13 +112,10 @@ class _AppScaffoldState extends State<AppScaffold> {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<NavigationState>.value(
       value: _navigationState,
-      child: BlocProvider(
-        create: (_) => sl<SyncStatusBloc>()
-          ..add(const SyncStatusEvent.started()),
-        child: _ScaffoldBody(
-          currentLocation: _currentLocation,
-          child: widget.child,
-        ),
+      // TODO(multi-device): re-enable SyncStatusBloc when LAN sync is ready
+      child: _ScaffoldBody(
+        currentLocation: _currentLocation,
+        child: widget.child,
       ),
     );
   }
@@ -182,10 +178,7 @@ class _ScaffoldBody extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        const Align(
-                          alignment: Alignment.centerRight,
-                          child: SyncStatusIndicator(),
-                        ),
+                        // TODO(multi-device): re-enable SyncStatusIndicator
                         Expanded(child: child),
                       ],
                     ),
