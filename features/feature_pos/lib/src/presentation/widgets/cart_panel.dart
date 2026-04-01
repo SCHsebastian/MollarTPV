@@ -282,12 +282,12 @@ class _CartItemGroup extends StatelessWidget {
 
   String _priceLabel(CartItem item) {
     if (item.complements.isEmpty) {
-      return '€${item.unitPrice.toStringAsFixed(2)} × ${item.quantity}'
-          ' = €${item.lineTotal.toStringAsFixed(2)}';
+      return '€${item.unitPrice.toFixedString()} × ${item.quantity}'
+          ' = €${item.lineTotal.toFixedString()}';
     }
-    final upc = item.unitPriceWithComplements.toStringAsFixed(2);
+    final upc = item.unitPriceWithComplements.toFixedString();
     return '€$upc × ${item.quantity}'
-        ' = €${item.lineTotal.toStringAsFixed(2)}';
+        ' = €${item.lineTotal.toFixedString()}';
   }
 }
 
@@ -314,13 +314,13 @@ class _CartSummary extends StatelessWidget {
           // Subtotal
           _SummaryRow(
             label: context.l10n.posSubtotal,
-            value: '€${state.subtotal.toStringAsFixed(2)}',
+            value: '€${state.subtotal.toFixedString()}',
           ),
           // Tax breakdown
           ...state.taxBreakdown.entries.map(
             (e) => _SummaryRow(
               label: _ivaLabel(context, e.key),
-              value: '€${e.value.toStringAsFixed(2)}',
+              value: '€${e.value.toFixedString()}',
             ),
           ),
           const Divider(),
@@ -335,7 +335,7 @@ class _CartSummary extends StatelessWidget {
                 ),
               ),
               Text(
-                '€${state.total.toStringAsFixed(2)}',
+                '€${state.total.toFixedString()}',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                   color: theme.colorScheme.primary,
@@ -380,7 +380,7 @@ class _CartSummary extends StatelessWidget {
                 state.isProcessing
                     ? context.l10n.posProcessing
                     : context.l10n.posPayAmount(
-                        state.total.toStringAsFixed(2),
+                        state.total.toFixedString(),
                       ),
               ),
             ),

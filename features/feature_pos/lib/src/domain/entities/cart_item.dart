@@ -22,13 +22,13 @@ abstract class CartItem with _$CartItem {
     String? adHocName,
 
     /// Price for ad-hoc items (when product is null).
-    double? adHocPrice,
+    Money? adHocPrice,
 
     /// IVA type for ad-hoc items (when product is null).
     IvaType? adHocIvaType,
 
     /// Optional price override for catalog products.
-    double? priceOverride,
+    Money? priceOverride,
 
     /// Selected complements for this item. Empty = no extras.
     @Default([]) List<Complement> complements,
@@ -40,25 +40,30 @@ abstract class CartItem with _$CartItem {
   String get displayName => product?.name.value ?? adHocName ?? '';
 
   /// Effective unit price of the base item (before complements).
-  double get unitPrice =>
-      priceOverride ?? product?.pvp.value ?? adHocPrice ?? 0;
+  Money get unitPrice =>
+      priceOverride ?? product?.pvp ?? adHocPrice ?? Money.zero;
 
   /// IVA type — from product or ad-hoc.
   IvaType get ivaType => product?.ivaType ?? adHocIvaType ?? IvaType.general;
 
   /// Sum of complement prices per unit.
-  double get complementsUnitPrice =>
-      complements.fold<double>(0, (sum, c) => sum + c.price);
+  /// Note: Complement.price is still double, so convert here.
+  Money get complementsUnitPrice => complements.fold<Money>(
+        Money.zero,
+        (sum, c) => sum + Money.fromTrusted(c.price),
+      );
 
   /// Total price per unit including complements.
-  double get unitPriceWithComplements => unitPrice + complementsUnitPrice;
+  Money get unitPriceWithComplements => unitPrice + complementsUnitPrice;
 
   /// Line total (tax-inclusive) — (base + complements) * quantity.
-  double get lineTotal => unitPriceWithComplements * quantity;
+  Money get lineTotal =>
+      Money.fromTrusted(unitPriceWithComplements.value * quantity);
 
   /// Tax amount for the entire group (base + complements).
-  double get taxAmount =>
-      lineTotal - (lineTotal / (1 + ivaType.rate / 100));
+  Money get taxAmount => Money.fromTrusted(
+        lineTotal.value - (lineTotal.value / (1 + ivaType.rate / 100)),
+      );
 
   /// Whether this is an ad-hoc (free-form) item.
   bool get isAdHoc => product == null;

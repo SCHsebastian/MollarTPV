@@ -17,9 +17,9 @@ mixin _$CartItem {
  int get quantity;/// The catalog product. Null for ad-hoc items.
  Product? get product;/// Name for ad-hoc items (when product is null).
  String? get adHocName;/// Price for ad-hoc items (when product is null).
- double? get adHocPrice;/// IVA type for ad-hoc items (when product is null).
+ Money? get adHocPrice;/// IVA type for ad-hoc items (when product is null).
  IvaType? get adHocIvaType;/// Optional price override for catalog products.
- double? get priceOverride;/// Selected complements for this item. Empty = no extras.
+ Money? get priceOverride;/// Selected complements for this item. Empty = no extras.
  List<Complement> get complements;
 /// Create a copy of CartItem
 /// with the given fields replaced by the non-null parameter values.
@@ -51,7 +51,7 @@ abstract mixin class $CartItemCopyWith<$Res>  {
   factory $CartItemCopyWith(CartItem value, $Res Function(CartItem) _then) = _$CartItemCopyWithImpl;
 @useResult
 $Res call({
- int quantity, Product? product, String? adHocName, double? adHocPrice, IvaType? adHocIvaType, double? priceOverride, List<Complement> complements
+ int quantity, Product? product, String? adHocName, Money? adHocPrice, IvaType? adHocIvaType, Money? priceOverride, List<Complement> complements
 });
 
 
@@ -74,9 +74,9 @@ quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_
 as int,product: freezed == product ? _self.product : product // ignore: cast_nullable_to_non_nullable
 as Product?,adHocName: freezed == adHocName ? _self.adHocName : adHocName // ignore: cast_nullable_to_non_nullable
 as String?,adHocPrice: freezed == adHocPrice ? _self.adHocPrice : adHocPrice // ignore: cast_nullable_to_non_nullable
-as double?,adHocIvaType: freezed == adHocIvaType ? _self.adHocIvaType : adHocIvaType // ignore: cast_nullable_to_non_nullable
+as Money?,adHocIvaType: freezed == adHocIvaType ? _self.adHocIvaType : adHocIvaType // ignore: cast_nullable_to_non_nullable
 as IvaType?,priceOverride: freezed == priceOverride ? _self.priceOverride : priceOverride // ignore: cast_nullable_to_non_nullable
-as double?,complements: null == complements ? _self.complements : complements // ignore: cast_nullable_to_non_nullable
+as Money?,complements: null == complements ? _self.complements : complements // ignore: cast_nullable_to_non_nullable
 as List<Complement>,
   ));
 }
@@ -174,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int quantity,  Product? product,  String? adHocName,  double? adHocPrice,  IvaType? adHocIvaType,  double? priceOverride,  List<Complement> complements)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int quantity,  Product? product,  String? adHocName,  Money? adHocPrice,  IvaType? adHocIvaType,  Money? priceOverride,  List<Complement> complements)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CartItem() when $default != null:
 return $default(_that.quantity,_that.product,_that.adHocName,_that.adHocPrice,_that.adHocIvaType,_that.priceOverride,_that.complements);case _:
@@ -195,7 +195,7 @@ return $default(_that.quantity,_that.product,_that.adHocName,_that.adHocPrice,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int quantity,  Product? product,  String? adHocName,  double? adHocPrice,  IvaType? adHocIvaType,  double? priceOverride,  List<Complement> complements)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int quantity,  Product? product,  String? adHocName,  Money? adHocPrice,  IvaType? adHocIvaType,  Money? priceOverride,  List<Complement> complements)  $default,) {final _that = this;
 switch (_that) {
 case _CartItem():
 return $default(_that.quantity,_that.product,_that.adHocName,_that.adHocPrice,_that.adHocIvaType,_that.priceOverride,_that.complements);case _:
@@ -215,7 +215,7 @@ return $default(_that.quantity,_that.product,_that.adHocName,_that.adHocPrice,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int quantity,  Product? product,  String? adHocName,  double? adHocPrice,  IvaType? adHocIvaType,  double? priceOverride,  List<Complement> complements)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int quantity,  Product? product,  String? adHocName,  Money? adHocPrice,  IvaType? adHocIvaType,  Money? priceOverride,  List<Complement> complements)?  $default,) {final _that = this;
 switch (_that) {
 case _CartItem() when $default != null:
 return $default(_that.quantity,_that.product,_that.adHocName,_that.adHocPrice,_that.adHocIvaType,_that.priceOverride,_that.complements);case _:
@@ -239,11 +239,11 @@ class _CartItem extends CartItem {
 /// Name for ad-hoc items (when product is null).
 @override final  String? adHocName;
 /// Price for ad-hoc items (when product is null).
-@override final  double? adHocPrice;
+@override final  Money? adHocPrice;
 /// IVA type for ad-hoc items (when product is null).
 @override final  IvaType? adHocIvaType;
 /// Optional price override for catalog products.
-@override final  double? priceOverride;
+@override final  Money? priceOverride;
 /// Selected complements for this item. Empty = no extras.
  final  List<Complement> _complements;
 /// Selected complements for this item. Empty = no extras.
@@ -284,7 +284,7 @@ abstract mixin class _$CartItemCopyWith<$Res> implements $CartItemCopyWith<$Res>
   factory _$CartItemCopyWith(_CartItem value, $Res Function(_CartItem) _then) = __$CartItemCopyWithImpl;
 @override @useResult
 $Res call({
- int quantity, Product? product, String? adHocName, double? adHocPrice, IvaType? adHocIvaType, double? priceOverride, List<Complement> complements
+ int quantity, Product? product, String? adHocName, Money? adHocPrice, IvaType? adHocIvaType, Money? priceOverride, List<Complement> complements
 });
 
 
@@ -307,9 +307,9 @@ quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_
 as int,product: freezed == product ? _self.product : product // ignore: cast_nullable_to_non_nullable
 as Product?,adHocName: freezed == adHocName ? _self.adHocName : adHocName // ignore: cast_nullable_to_non_nullable
 as String?,adHocPrice: freezed == adHocPrice ? _self.adHocPrice : adHocPrice // ignore: cast_nullable_to_non_nullable
-as double?,adHocIvaType: freezed == adHocIvaType ? _self.adHocIvaType : adHocIvaType // ignore: cast_nullable_to_non_nullable
+as Money?,adHocIvaType: freezed == adHocIvaType ? _self.adHocIvaType : adHocIvaType // ignore: cast_nullable_to_non_nullable
 as IvaType?,priceOverride: freezed == priceOverride ? _self.priceOverride : priceOverride // ignore: cast_nullable_to_non_nullable
-as double?,complements: null == complements ? _self._complements : complements // ignore: cast_nullable_to_non_nullable
+as Money?,complements: null == complements ? _self._complements : complements // ignore: cast_nullable_to_non_nullable
 as List<Complement>,
   ));
 }

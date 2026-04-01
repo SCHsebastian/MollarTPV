@@ -52,21 +52,21 @@ abstract class CartState with _$CartState {
   int get totalItems =>
       items.fold<int>(0, (sum, i) => sum + i.quantity);
 
-  double get subtotal {
-    return items.fold<double>(
-      0,
-      (sum, item) => sum + item.lineTotal - item.taxAmount,
+  Money get subtotal {
+    return items.fold<Money>(
+      Money.zero,
+      (sum, item) => sum + (item.lineTotal - item.taxAmount),
     );
   }
 
-  double get totalTax =>
-      items.fold<double>(0, (sum, i) => sum + i.taxAmount);
+  Money get totalTax =>
+      items.fold<Money>(Money.zero, (sum, i) => sum + i.taxAmount);
 
-  double get total =>
-      items.fold<double>(0, (sum, i) => sum + i.lineTotal);
+  Money get total =>
+      items.fold<Money>(Money.zero, (sum, i) => sum + i.lineTotal);
 
-  Map<IvaType, double> get taxBreakdown {
-    final map = <IvaType, double>{};
+  Map<IvaType, Money> get taxBreakdown {
+    final map = <IvaType, Money>{};
     for (final item in items) {
       map.update(
         item.ivaType,

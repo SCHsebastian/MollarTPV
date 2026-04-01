@@ -222,7 +222,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (state.isEmpty) return;
 
     // Check if F1 is required (total > 3,000€).
-    if (state.total > 3000) {
+    if (state.total > Money.fromTrusted(3000)) {
       emit(state.copyWith(
         navigateToClientPicker: true,
         f1Required: true,
@@ -292,7 +292,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       lineItems.add(InvoiceLineItem(
         description: item.displayName,
         quantity: item.quantity,
-        unitPrice: Money.fromTrusted(item.unitPrice),
+        unitPrice: item.unitPrice,
         ivaType: item.ivaType,
         productId: item.product?.id,
       ));

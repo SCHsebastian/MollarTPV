@@ -99,16 +99,16 @@ void main() {
     blocTest<CartBloc, CartState>(
       'adds ad-hoc item with name, price, and IVA type',
       build: () => bloc,
-      act: (b) => b.add(const CartAdHocItemAdded(
+      act: (b) => b.add(CartAdHocItemAdded(
         name: 'Custom service',
-        price: 15,
+        price: Money.fromTrusted(15),
         ivaType: IvaType.general,
       )),
       expect: () => [
         _stateWith([
-          const CartItem(
+          CartItem(
             adHocName: 'Custom service',
-            adHocPrice: 15,
+            adHocPrice: Money.fromTrusted(15),
             adHocIvaType: IvaType.general,
             quantity: 1,
           ),
@@ -118,9 +118,9 @@ void main() {
 
     test('ad-hoc CartItem has isAdHoc true and displayName returns the name',
         () {
-      const item = CartItem(
+      final item = CartItem(
         adHocName: 'Custom service',
-        adHocPrice: 15,
+        adHocPrice: Money.fromTrusted(15),
         adHocIvaType: IvaType.general,
         quantity: 1,
       );
@@ -212,18 +212,18 @@ void main() {
         quantity: 2,
         complements: [complement1, complement2],
       );
-      expect(item.lineTotal, closeTo(5.40, 0.001));
+      expect(item.lineTotal.value, closeTo(5.40, 0.001));
     });
 
     test('ad-hoc item computes lineTotal correctly', () {
-      const item = CartItem(
+      final item = CartItem(
         adHocName: 'Service',
-        adHocPrice: 10,
+        adHocPrice: Money.fromTrusted(10),
         adHocIvaType: IvaType.general,
         quantity: 3,
       );
-      expect(item.lineTotal, closeTo(30.00, 0.001));
-      expect(item.unitPrice, closeTo(10.00, 0.001));
+      expect(item.lineTotal.value, closeTo(30.00, 0.001));
+      expect(item.unitPrice.value, closeTo(10.00, 0.001));
       expect(item.ivaType, IvaType.general);
     });
 
@@ -231,10 +231,10 @@ void main() {
       final item = CartItem(
         product: product,
         quantity: 1,
-        priceOverride: 5,
+        priceOverride: Money.fromTrusted(5),
       );
-      expect(item.unitPrice, closeTo(5.00, 0.001));
-      expect(item.lineTotal, closeTo(5.00, 0.001));
+      expect(item.unitPrice.value, closeTo(5.00, 0.001));
+      expect(item.lineTotal.value, closeTo(5.00, 0.001));
     });
 
     test('deduplicationKey is null when complements present', () {
