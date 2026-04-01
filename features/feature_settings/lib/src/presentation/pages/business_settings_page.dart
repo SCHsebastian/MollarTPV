@@ -189,6 +189,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         const SizedBox(height: 16),
                         MollarTextField(
                           label: l10n.fieldRazonSocial,
+                          hintText: l10n.hintRazonSocial,
                           controller: _nombreRazonController,
                           focusNode: _nombreRazonFocus,
                           textInputAction: TextInputAction.next,
@@ -209,6 +210,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         const SizedBox(height: 16),
                         MollarTextField(
                           label: l10n.fieldNombreComercial,
+                          hintText: l10n.hintNombreComercial,
                           controller: _nombreComercialController,
                           focusNode: _nombreComercialFocus,
                           textInputAction: TextInputAction.next,
@@ -226,6 +228,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         const SizedBox(height: 12),
                         MollarTextField(
                           label: l10n.fieldStreet,
+                          hintText: l10n.hintStreet,
                           controller: _streetController,
                           focusNode: _streetFocus,
                           textInputAction: TextInputAction.next,
@@ -250,6 +253,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                             Expanded(
                               child: MollarTextField(
                                 label: l10n.fieldPostalCode,
+                                hintText: l10n.hintPostalCode,
                                 controller: _postalCodeController,
                                 focusNode: _postalCodeFocus,
                                 textInputAction: TextInputAction.next,
@@ -281,6 +285,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                               flex: 2,
                               child: MollarTextField(
                                 label: l10n.fieldCity,
+                                hintText: l10n.hintCity,
                                 controller: _cityController,
                                 focusNode: _cityFocus,
                                 textInputAction: TextInputAction.next,

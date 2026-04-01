@@ -840,4 +840,58 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get clientDeleted => 'Client eliminat';
+
+  @override
+  String get hintRazonSocial => 'Ex: Perruqueria Laura S.L.';
+
+  @override
+  String get hintNombreComercial => 'Ex: Perruqueria Laura';
+
+  @override
+  String get hintStreet => 'Ex: Carrer Major 5';
+
+  @override
+  String get hintPostalCode => 'Ex: 08001';
+
+  @override
+  String get hintCity => 'Ex: Barcelona';
+
+  @override
+  String get hintClientName => 'Ex: Joan Garcia López';
+
+  @override
+  String get hintClientNif => 'Ex: 12345678Z';
+
+  @override
+  String get hintClientEmail => 'Ex: correu@exemple.com';
+
+  @override
+  String get hintClientPhone => 'Ex: 612345678';
+
+  @override
+  String get hintCategoryName => 'Ex: Talls de cabell';
+
+  @override
+  String get hintProductName => 'Ex: Tall home';
+
+  @override
+  String get hintPvp => 'Ex: 15,00';
+
+  @override
+  String get hintBarcode => 'Ex: 8423456789012';
+
+  @override
+  String get hintComplementName => 'Ex: Tint';
+
+  @override
+  String get hintComplementTicketName => 'Ex: TINT';
+
+  @override
+  String get hintComplementPrice => 'Ex: 5,00';
+
+  @override
+  String get hintAdHocName => 'Ex: Servei especial';
+
+  @override
+  String get hintAdHocPrice => 'Ex: 10,00';
 }

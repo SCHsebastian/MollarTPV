@@ -110,20 +110,19 @@ class SettingsHubPage extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-
-          // --- Devices ---
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.devices),
-              title: const Text('Dispositivos'),
-              subtitle: const Text(
-                'Gestionar dispositivos de la red local',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.goNamed('settings-devices'),
-            ),
-          ),
+          // TODO(multi-device): re-enable when LAN sync is ready
+          // const SizedBox(height: 16),
+          // Card(
+          //   child: ListTile(
+          //     leading: const Icon(Icons.devices),
+          //     title: const Text('Dispositivos'),
+          //     subtitle: const Text(
+          //       'Gestionar dispositivos de la red local',
+          //     ),
+          //     trailing: const Icon(Icons.chevron_right),
+          //     onTap: () => context.goNamed('settings-devices'),
+          //   ),
+          // ),
         ],
       ),
     );

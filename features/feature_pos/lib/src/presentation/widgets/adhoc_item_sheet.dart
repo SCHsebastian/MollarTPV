@@ -84,6 +84,7 @@ class _AdHocItemSheetState extends State<AdHocItemSheet> {
               controller: _nameController,
               decoration: InputDecoration(
                 labelText: context.l10n.posAdHocName,
+                hintText: context.l10n.hintAdHocName,
                 border: const OutlineInputBorder(),
               ),
               textCapitalization: TextCapitalization.sentences,
@@ -94,6 +95,7 @@ class _AdHocItemSheetState extends State<AdHocItemSheet> {
               controller: _priceController,
               decoration: InputDecoration(
                 labelText: context.l10n.posAdHocPrice,
+                hintText: context.l10n.hintAdHocPrice,
                 prefixText: '€ ',
                 border: const OutlineInputBorder(),
               ),

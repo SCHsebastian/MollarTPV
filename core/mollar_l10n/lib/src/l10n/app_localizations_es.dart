@@ -838,4 +838,58 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientDeleted => 'Cliente eliminado';
+
+  @override
+  String get hintRazonSocial => 'Ej: Peluquería Laura S.L.';
+
+  @override
+  String get hintNombreComercial => 'Ej: Peluquería Laura';
+
+  @override
+  String get hintStreet => 'Ej: Calle Mayor 5';
+
+  @override
+  String get hintPostalCode => 'Ej: 28001';
+
+  @override
+  String get hintCity => 'Ej: Madrid';
+
+  @override
+  String get hintClientName => 'Ej: Juan García López';
+
+  @override
+  String get hintClientNif => 'Ej: 12345678Z';
+
+  @override
+  String get hintClientEmail => 'Ej: correo@ejemplo.com';
+
+  @override
+  String get hintClientPhone => 'Ej: 612345678';
+
+  @override
+  String get hintCategoryName => 'Ej: Cortes de pelo';
+
+  @override
+  String get hintProductName => 'Ej: Corte caballero';
+
+  @override
+  String get hintPvp => 'Ej: 15,00';
+
+  @override
+  String get hintBarcode => 'Ej: 8423456789012';
+
+  @override
+  String get hintComplementName => 'Ej: Tinte';
+
+  @override
+  String get hintComplementTicketName => 'Ej: TINTE';
+
+  @override
+  String get hintComplementPrice => 'Ej: 5,00';
+
+  @override
+  String get hintAdHocName => 'Ej: Servicio especial';
+
+  @override
+  String get hintAdHocPrice => 'Ej: 10,00';
 }

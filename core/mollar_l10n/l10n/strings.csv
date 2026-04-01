@@ -259,3 +259,21 @@ catalogProductDeleted,Producto eliminado,Product deleted,Producte eliminat
 clientCreated,Cliente creado,Client created,Client creat
 clientUpdated,Cliente actualizado,Client updated,Client actualitzat
 clientDeleted,Cliente eliminado,Client deleted,Client eliminat
+hintRazonSocial,Ej: Peluquería Laura S.L.,e.g. Laura's Salon Ltd,Ex: Perruqueria Laura S.L.
+hintNombreComercial,Ej: Peluquería Laura,e.g. Laura's Salon,Ex: Perruqueria Laura
+hintStreet,Ej: Calle Mayor 5,e.g. 5 Main Street,Ex: Carrer Major 5
+hintPostalCode,Ej: 28001,e.g. 28001,Ex: 08001
+hintCity,Ej: Madrid,e.g. Madrid,Ex: Barcelona
+hintClientName,Ej: Juan García López,e.g. John Smith,Ex: Joan Garcia López
+hintClientNif,Ej: 12345678Z,e.g. 12345678Z,Ex: 12345678Z
+hintClientEmail,Ej: correo@ejemplo.com,e.g. email@example.com,Ex: correu@exemple.com
+hintClientPhone,Ej: 612345678,e.g. 612345678,Ex: 612345678
+hintCategoryName,Ej: Cortes de pelo,e.g. Haircuts,Ex: Talls de cabell
+hintProductName,Ej: Corte caballero,e.g. Men's haircut,Ex: Tall home
+hintPvp,"Ej: 15,00","e.g. 15.00","Ex: 15,00"
+hintBarcode,Ej: 8423456789012,e.g. 8423456789012,Ex: 8423456789012
+hintComplementName,Ej: Tinte,e.g. Hair dye,Ex: Tint
+hintComplementTicketName,Ej: TINTE,e.g. DYE,Ex: TINT
+hintComplementPrice,"Ej: 5,00","e.g. 5.00","Ex: 5,00"
+hintAdHocName,Ej: Servicio especial,e.g. Special service,Ex: Servei especial
+hintAdHocPrice,"Ej: 10,00","e.g. 10.00","Ex: 10,00"

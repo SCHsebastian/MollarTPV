@@ -1659,6 +1659,114 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cliente eliminado'**
   String get clientDeleted;
+
+  /// No description provided for @hintRazonSocial.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Peluquería Laura S.L.'**
+  String get hintRazonSocial;
+
+  /// No description provided for @hintNombreComercial.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Peluquería Laura'**
+  String get hintNombreComercial;
+
+  /// No description provided for @hintStreet.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Calle Mayor 5'**
+  String get hintStreet;
+
+  /// No description provided for @hintPostalCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 28001'**
+  String get hintPostalCode;
+
+  /// No description provided for @hintCity.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Madrid'**
+  String get hintCity;
+
+  /// No description provided for @hintClientName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Juan García López'**
+  String get hintClientName;
+
+  /// No description provided for @hintClientNif.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 12345678Z'**
+  String get hintClientNif;
+
+  /// No description provided for @hintClientEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: correo@ejemplo.com'**
+  String get hintClientEmail;
+
+  /// No description provided for @hintClientPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 612345678'**
+  String get hintClientPhone;
+
+  /// No description provided for @hintCategoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Cortes de pelo'**
+  String get hintCategoryName;
+
+  /// No description provided for @hintProductName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Corte caballero'**
+  String get hintProductName;
+
+  /// No description provided for @hintPvp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 15,00'**
+  String get hintPvp;
+
+  /// No description provided for @hintBarcode.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 8423456789012'**
+  String get hintBarcode;
+
+  /// No description provided for @hintComplementName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Tinte'**
+  String get hintComplementName;
+
+  /// No description provided for @hintComplementTicketName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: TINTE'**
+  String get hintComplementTicketName;
+
+  /// No description provided for @hintComplementPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 5,00'**
+  String get hintComplementPrice;
+
+  /// No description provided for @hintAdHocName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: Servicio especial'**
+  String get hintAdHocName;
+
+  /// No description provided for @hintAdHocPrice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej: 10,00'**
+  String get hintAdHocPrice;
 }
 
 class _AppLocalizationsDelegate

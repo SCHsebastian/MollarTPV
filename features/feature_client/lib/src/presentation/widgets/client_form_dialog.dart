@@ -117,6 +117,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                   children: [
                     MollarTextField(
                       label: l10n.fieldNifCifNie,
+                      hintText: l10n.hintClientNif,
                       controller: _nifCtrl,
                       focusNode: _nifFocus,
                       prefixIcon: Icons.badge_outlined,
@@ -133,6 +134,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: l10n.fieldNombre,
+                      hintText: l10n.hintClientName,
                       controller: _nameCtrl,
                       focusNode: _nameFocus,
                       prefixIcon: Icons.person_outline,
@@ -147,6 +149,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: 'Correo electrónico',
+                      hintText: l10n.hintClientEmail,
                       controller: _emailCtrl,
                       focusNode: _emailFocus,
                       prefixIcon: Icons.email_outlined,
@@ -161,6 +164,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: 'Teléfono',
+                      hintText: l10n.hintClientPhone,
                       controller: _phoneCtrl,
                       focusNode: _phoneFocus,
                       prefixIcon: Icons.phone_outlined,
@@ -175,6 +179,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: l10n.fieldCalle,
+                      hintText: l10n.hintStreet,
                       controller: _streetCtrl,
                       focusNode: _streetFocus,
                       prefixIcon: Icons.location_on_outlined,
@@ -186,6 +191,7 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: l10n.fieldCp,
+                      hintText: l10n.hintPostalCode,
                       controller: _postalCodeCtrl,
                       focusNode: _postalCodeFocus,
                       prefixIcon: Icons.mail_outline,
@@ -193,11 +199,16 @@ class _ClientFormDialogState extends State<ClientFormDialog> {
                       inputFormatters: [PostalCodeFormatter()],
                       textInputAction: TextInputAction.next,
                       onChanged: cubit.onPostalCodeChanged,
+                      errorText: state.postalCode.isNotEmpty &&
+                              !RegExp(r'^\d{5}$').hasMatch(state.postalCode)
+                          ? l10n.validationInvalidPostalCode
+                          : null,
                       onFieldSubmitted: (_) => _cityFocus.requestFocus(),
                     ),
                     const SizedBox(height: 16),
                     MollarTextField(
                       label: l10n.fieldCity,
+                      hintText: l10n.hintCity,
                       controller: _cityCtrl,
                       focusNode: _cityFocus,
                       prefixIcon: Icons.apartment_outlined,

@@ -448,6 +448,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
                   controller: _nameCtrl,
                   autofocus: true,
                   label: context.l10n.catalogFieldCategoryName,
+                  hintText: context.l10n.hintCategoryName,
                   prefixIcon: Icons.label_outline,
                   validator: (String? v) =>
                       validateRequired(
@@ -907,6 +908,7 @@ class _ComplementFormDialogState extends State<_ComplementFormDialog> {
                 controller: _nameCtrl,
                 autofocus: true,
                 label: l10n.catalogComplementName,
+                hintText: l10n.hintComplementName,
                 prefixIcon: Icons.label_outline,
                 validator: (String? v) => validateRequired(
                   v,
@@ -918,6 +920,7 @@ class _ComplementFormDialogState extends State<_ComplementFormDialog> {
               MollarTextField(
                 controller: _ticketNameCtrl,
                 label: l10n.catalogComplementTicketName,
+                hintText: l10n.hintComplementTicketName,
                 prefixIcon: Icons.receipt_outlined,
                 textInputAction: TextInputAction.next,
               ),
@@ -925,6 +928,7 @@ class _ComplementFormDialogState extends State<_ComplementFormDialog> {
               MollarTextField(
                 controller: _priceCtrl,
                 label: l10n.catalogComplementPrice,
+                hintText: l10n.hintComplementPrice,
                 prefixIcon: Icons.euro,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -1503,6 +1507,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   focusNode: _nameFocus,
                   autofocus: true,
                   label: context.l10n.catalogFieldProductName,
+                  hintText: context.l10n.hintProductName,
                   prefixIcon: Icons.inventory_2_outlined,
                   validator: (String? v) =>
                       validateRequired(
@@ -1547,6 +1552,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   controller: _pvpCtrl,
                   focusNode: _pvpFocus,
                   label: context.l10n.catalogFieldPvp,
+                  hintText: context.l10n.hintPvp,
                   prefixIcon: Icons.euro,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -1635,6 +1641,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                   controller: _barcodeCtrl,
                   focusNode: _barcodeFocus,
                   label: context.l10n.catalogFieldBarcode,
+                  hintText: context.l10n.hintBarcode,
                   prefixIcon: Icons.barcode_reader,
                   validator: (String? v) => validateMaxLength(
                     v,

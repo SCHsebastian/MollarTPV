@@ -835,4 +835,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clientDeleted => 'Client deleted';
+
+  @override
+  String get hintRazonSocial => 'e.g. Laura\'s Salon Ltd';
+
+  @override
+  String get hintNombreComercial => 'e.g. Laura\'s Salon';
+
+  @override
+  String get hintStreet => 'e.g. 5 Main Street';
+
+  @override
+  String get hintPostalCode => 'e.g. 28001';
+
+  @override
+  String get hintCity => 'e.g. Madrid';
+
+  @override
+  String get hintClientName => 'e.g. John Smith';
+
+  @override
+  String get hintClientNif => 'e.g. 12345678Z';
+
+  @override
+  String get hintClientEmail => 'e.g. email@example.com';
+
+  @override
+  String get hintClientPhone => 'e.g. 612345678';
+
+  @override
+  String get hintCategoryName => 'e.g. Haircuts';
+
+  @override
+  String get hintProductName => 'e.g. Men\'s haircut';
+
+  @override
+  String get hintPvp => 'e.g. 15.00';
+
+  @override
+  String get hintBarcode => 'e.g. 8423456789012';
+
+  @override
+  String get hintComplementName => 'e.g. Hair dye';
+
+  @override
+  String get hintComplementTicketName => 'e.g. DYE';
+
+  @override
+  String get hintComplementPrice => 'e.g. 5.00';
+
+  @override
+  String get hintAdHocName => 'e.g. Special service';
+
+  @override
+  String get hintAdHocPrice => 'e.g. 10.00';
 }
