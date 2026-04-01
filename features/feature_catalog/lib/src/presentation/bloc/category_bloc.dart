@@ -74,7 +74,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     final result = await _updateCategory(
       Category(
         id: event.id,
-        name: event.name,
+        name: CategoryName.fromTrusted(event.name),
         color: event.color,
         imagePath: event.imagePath,
       ),

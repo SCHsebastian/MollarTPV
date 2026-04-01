@@ -52,7 +52,7 @@ class CategorySideRail extends StatelessWidget {
             itemBuilder: (context, i) {
               final cat = categories[i];
               return _SideRailItem(
-                label: cat.name,
+                label: cat.name.value,
                 dotColor: Color(cat.color),
                 isSelected: selectedId == cat.id,
                 onTap: () => onSelected(cat.id),

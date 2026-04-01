@@ -7,13 +7,13 @@ import 'package:mollar_l10n/mollar_l10n.dart';
 final _categories = [
   Category(
     id: 'cat-1',
-    name: 'Bebidas',
+    name: CategoryName.fromTrusted('Bebidas'),
     color: 0xFF4CAF50,
     imagePath: null,
   ),
   Category(
     id: 'cat-2',
-    name: 'Comida',
+    name: CategoryName.fromTrusted('Comida'),
     color: 0xFFFF9800,
     imagePath: null,
   ),

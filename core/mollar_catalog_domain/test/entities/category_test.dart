@@ -4,22 +4,22 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 void main() {
   group('Category', () {
     test('creates with required fields', () {
-      const category = Category(
+      final category = Category(
         id: 'cat-1',
-        name: 'Cortes',
+        name: CategoryName.fromTrusted('Cortes'),
         color: 0xFF1E88E5,
       );
 
       expect(category.id, 'cat-1');
-      expect(category.name, 'Cortes');
+      expect(category.name.value, 'Cortes');
       expect(category.color, 0xFF1E88E5);
       expect(category.imagePath, isNull);
     });
 
     test('creates with optional imagePath', () {
-      const category = Category(
+      final category = Category(
         id: 'cat-2',
-        name: 'Tintes',
+        name: CategoryName.fromTrusted('Tintes'),
         color: 0xFFE53935,
         imagePath: 'catalog/categories/cat-2.jpg',
       );
@@ -28,15 +28,27 @@ void main() {
     });
 
     test('supports equality (freezed)', () {
-      const a = Category(id: '1', name: 'A', color: 0xFF000000);
-      const b = Category(id: '1', name: 'A', color: 0xFF000000);
+      final a = Category(
+        id: '1',
+        name: CategoryName.fromTrusted('A'),
+        color: 0xFF000000,
+      );
+      final b = Category(
+        id: '1',
+        name: CategoryName.fromTrusted('A'),
+        color: 0xFF000000,
+      );
       expect(a, equals(b));
     });
 
     test('copyWith works', () {
-      const original = Category(id: '1', name: 'A', color: 0xFF000000);
-      final updated = original.copyWith(name: 'B');
-      expect(updated.name, 'B');
+      final original = Category(
+        id: '1',
+        name: CategoryName.fromTrusted('A'),
+        color: 0xFF000000,
+      );
+      final updated = original.copyWith(name: CategoryName.fromTrusted('B'));
+      expect(updated.name.value, 'B');
       expect(updated.id, '1');
     });
   });

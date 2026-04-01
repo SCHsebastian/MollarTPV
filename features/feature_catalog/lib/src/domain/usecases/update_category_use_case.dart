@@ -2,9 +2,10 @@ import 'package:fpdart/fpdart.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 
-enum CategoryNameValidationError { empty }
-
-/// Updates an existing category after validating the name is not blank.
+/// Updates an existing category.
+///
+/// Name validation is enforced by the [CategoryName] value object at
+/// construction time, so the use case no longer performs inline checks.
 class UpdateCategoryUseCase extends UseCase<Category, Category> {
   UpdateCategoryUseCase(this._repository, {required EventBus eventBus})
       : _eventBus = eventBus;
@@ -13,18 +14,13 @@ class UpdateCategoryUseCase extends UseCase<Category, Category> {
 
   @override
   Future<Either<Failure, Category>> execute(Category params) async {
-    if (params.name.trim().isEmpty) {
-      return const Left(
-        ValidationFailure(CategoryNameValidationError.empty),
-      );
-    }
     final result = await _repository.updateCategory(params);
     await result.fold(
       (_) async {},
       (updated) async => _eventBus.publish(
         CategoryUpdated(
           categoryId: updated.id,
-          categoryName: updated.name,
+          categoryName: updated.name.value,
         ),
       ),
     );

@@ -16,11 +16,11 @@ void main() {
   setUp(() {
     mockRepo = MockComplementRepository();
     registerFallbackValue(
-      const Complement(
+      Complement(
         id: '',
-        name: '',
+        name: ComplementName.fromTrusted('fallback'),
         ticketName: '',
-        price: 0,
+        price: Money.fromTrusted(0),
         categoryId: '',
         sortOrder: 0,
       ),
@@ -32,18 +32,18 @@ void main() {
     setUp(() => useCase = GetComplementsUseCase(mockRepo));
 
     test('returns complements for a category', () async {
-      const complements = [
+      final complements = [
         Complement(
           id: 'c-1',
-          name: 'Extra cheese',
+          name: ComplementName.fromTrusted('Extra cheese'),
           ticketName: 'Extra cheese',
-          price: 1.5,
+          price: Money.fromTrusted(1.5),
           categoryId: 'cat-1',
           sortOrder: 0,
         ),
       ];
       when(() => mockRepo.getComplementsByCategory('cat-1'))
-          .thenAnswer((_) async => const Right(complements));
+          .thenAnswer((_) async => Right(complements));
       final result =
           await useCase(const GetComplementsParams(categoryId: 'cat-1'));
       expect(result.isRight(), isTrue);
@@ -73,12 +73,12 @@ void main() {
 
     test('creates complement with valid data', () async {
       when(() => mockRepo.createComplement(any())).thenAnswer(
-        (_) async => const Right(
+        (_) async => Right(
           Complement(
             id: 'id',
-            name: 'Extra cheese',
+            name: ComplementName.fromTrusted('Extra cheese'),
             ticketName: 'Extra cheese',
-            price: 1.5,
+            price: Money.fromTrusted(1.5),
             categoryId: 'cat-1',
             sortOrder: 0,
           ),
@@ -97,9 +97,9 @@ void main() {
       final captured =
           verify(() => mockRepo.createComplement(captureAny())).captured.single
               as Complement;
-      expect(captured.name, 'Extra cheese');
+      expect(captured.name.value, 'Extra cheese');
       expect(captured.ticketName, 'Extra cheese'); // defaults to name
-      expect(captured.price, 1.5);
+      expect(captured.price.value, 1.5);
       expect(captured.categoryId, 'cat-1');
       expect(captured.id, isNotEmpty);
     });
@@ -140,12 +140,12 @@ void main() {
 
     test('uses provided ticketName when not blank', () async {
       when(() => mockRepo.createComplement(any())).thenAnswer(
-        (_) async => const Right(
+        (_) async => Right(
           Complement(
             id: 'id',
-            name: 'Extra cheese',
+            name: ComplementName.fromTrusted('Extra cheese'),
             ticketName: 'Ext. cheese',
-            price: 1.5,
+            price: Money.fromTrusted(1.5),
             categoryId: 'cat-1',
             sortOrder: 0,
           ),
@@ -172,53 +172,19 @@ void main() {
     setUp(() => useCase = UpdateComplementUseCase(mockRepo));
 
     test('updates complement with valid data', () async {
-      const complement = Complement(
+      final complement = Complement(
         id: 'c-1',
-        name: 'Extra cheese',
+        name: ComplementName.fromTrusted('Extra cheese'),
         ticketName: 'Extra cheese',
-        price: 2.0,
+        price: Money.fromTrusted(2.0),
         categoryId: 'cat-1',
         sortOrder: 0,
       );
       when(() => mockRepo.updateComplement(any()))
-          .thenAnswer((_) async => const Right(complement));
+          .thenAnswer((_) async => Right(complement));
       final result = await useCase(complement);
       expect(result.isRight(), isTrue);
       verify(() => mockRepo.updateComplement(complement)).called(1);
-    });
-
-    test('returns ValidationFailure when name is blank', () async {
-      const complement = Complement(
-        id: 'c-1',
-        name: '',
-        ticketName: 'Something',
-        price: 2.0,
-        categoryId: 'cat-1',
-        sortOrder: 0,
-      );
-      final result = await useCase(complement);
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
-    });
-
-    test('returns ValidationFailure when price is zero', () async {
-      const complement = Complement(
-        id: 'c-1',
-        name: 'Extra cheese',
-        ticketName: 'Extra cheese',
-        price: 0,
-        categoryId: 'cat-1',
-        sortOrder: 0,
-      );
-      final result = await useCase(complement);
-      expect(result.isLeft(), isTrue);
-      result.fold(
-        (f) => expect(f, isA<ValidationFailure>()),
-        (_) => fail('Expected Left'),
-      );
     });
   });
 

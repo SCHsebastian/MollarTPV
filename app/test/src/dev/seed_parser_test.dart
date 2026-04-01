@@ -65,7 +65,7 @@ void main() {
           expect(data.categories.length, 1);
           expect(data.products.length, 1);
           expect(data.complements.length, 1);
-          expect(data.complements.first.name, 'Leche de avena');
+          expect(data.complements.first.name.value, 'Leche de avena');
           expect(data.clients.length, 1);
         },
       );

@@ -3,8 +3,6 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
-enum CategoryNameValidationError { empty }
-
 /// Creates a new category after validating the name is not blank.
 ///
 /// A [Uuid] can be injected for testing to produce deterministic IDs.
@@ -23,15 +21,15 @@ class CreateCategoryUseCase extends UseCase<Category, CreateCategoryParams> {
   Future<Either<Failure, Category>> execute(
     CreateCategoryParams params,
   ) async {
-    if (params.name.trim().isEmpty) {
-      return const Left(
-        ValidationFailure(CategoryNameValidationError.empty),
-      );
+    final nameResult = CategoryName.create(params.name);
+    if (nameResult.isLeft()) {
+      return Left(nameResult.getLeft().toNullable()!);
     }
+    final name = nameResult.getOrElse((_) => throw StateError('validated'));
 
     final category = Category(
       id: _uuid.v4(),
-      name: params.name.trim(),
+      name: name,
       color: params.color,
       imagePath: params.imagePath,
     );
@@ -42,7 +40,7 @@ class CreateCategoryUseCase extends UseCase<Category, CreateCategoryParams> {
       (created) async => _eventBus.publish(
         CategoryCreated(
           categoryId: created.id,
-          categoryName: created.name,
+          categoryName: created.name.value,
         ),
       ),
     );

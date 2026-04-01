@@ -25,7 +25,11 @@ void main() {
   group('CategoryRepositoryImpl', () {
     test('createCategory inserts and returns category', () async {
       final result = await repository.createCategory(
-        const Category(id: 'cat-1', name: 'Cortes', color: 0xFF1E88E5),
+        Category(
+          id: 'cat-1',
+          name: CategoryName.fromTrusted('Cortes'),
+          color: 0xFF1E88E5,
+        ),
       );
 
       result.fold(
@@ -33,17 +37,25 @@ void main() {
             fail('Expected Right, got Left: ${failure.message}'),
         (Category category) {
           expect(category.id, 'cat-1');
-          expect(category.name, 'Cortes');
+          expect(category.name.value, 'Cortes');
         },
       );
     });
 
     test('getCategories returns all categories', () async {
       await repository.createCategory(
-        const Category(id: 'cat-1', name: 'Cortes', color: 0xFF1E88E5),
+        Category(
+          id: 'cat-1',
+          name: CategoryName.fromTrusted('Cortes'),
+          color: 0xFF1E88E5,
+        ),
       );
       await repository.createCategory(
-        const Category(id: 'cat-2', name: 'Tintes', color: 0xFFE53935),
+        Category(
+          id: 'cat-2',
+          name: CategoryName.fromTrusted('Tintes'),
+          color: 0xFFE53935,
+        ),
       );
 
       final result = await repository.getCategories();
@@ -56,7 +68,11 @@ void main() {
 
     test('getCategoryById returns the correct category', () async {
       await repository.createCategory(
-        const Category(id: 'cat-1', name: 'Cortes', color: 0xFF1E88E5),
+        Category(
+          id: 'cat-1',
+          name: CategoryName.fromTrusted('Cortes'),
+          color: 0xFF1E88E5,
+        ),
       );
 
       final result = await repository.getCategoryById('cat-1');
@@ -66,7 +82,7 @@ void main() {
             fail('Expected Right, got Left: ${failure.message}'),
         (Category category) {
           expect(category.id, 'cat-1');
-          expect(category.name, 'Cortes');
+          expect(category.name.value, 'Cortes');
           expect(category.color, 0xFF1E88E5);
         },
       );
@@ -84,13 +100,17 @@ void main() {
 
     test('updateCategory persists updated fields', () async {
       await repository.createCategory(
-        const Category(id: 'cat-1', name: 'Cortes', color: 0xFF1E88E5),
+        Category(
+          id: 'cat-1',
+          name: CategoryName.fromTrusted('Cortes'),
+          color: 0xFF1E88E5,
+        ),
       );
 
       await repository.updateCategory(
-        const Category(
+        Category(
           id: 'cat-1',
-          name: 'Cortes Premium',
+          name: CategoryName.fromTrusted('Cortes Premium'),
           color: 0xFF000000,
         ),
       );
@@ -100,7 +120,7 @@ void main() {
       result.fold(
         (Failure failure) => fail('Expected Right, got Left'),
         (Category category) {
-          expect(category.name, 'Cortes Premium');
+          expect(category.name.value, 'Cortes Premium');
           expect(category.color, 0xFF000000);
         },
       );
@@ -110,7 +130,11 @@ void main() {
         'deleteCategory with deleteProducts: false orphans products and '
         'removes the category', () async {
       await repository.createCategory(
-        const Category(id: 'cat-1', name: 'Cortes', color: 0xFF1E88E5),
+        Category(
+          id: 'cat-1',
+          name: CategoryName.fromTrusted('Cortes'),
+          color: 0xFF1E88E5,
+        ),
       );
 
       final result = await repository.deleteCategory(

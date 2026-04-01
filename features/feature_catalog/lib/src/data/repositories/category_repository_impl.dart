@@ -40,7 +40,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
       await _categoryDao.insertCategory(
         CategoriesCompanion.insert(
           id: category.id,
-          name: category.name,
+          name: category.name.value,
           color: category.color,
           imagePath: Value(category.imagePath),
         ),
@@ -57,7 +57,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
       await _categoryDao.updateCategory(
         CategoriesCompanion(
           id: Value(category.id),
-          name: Value(category.name),
+          name: Value(category.name.value),
           color: Value(category.color),
           imagePath: Value(category.imagePath),
         ),
@@ -87,7 +87,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   Category _toDomain(CategoryRecord record) {
     return Category(
       id: record.id,
-      name: record.name,
+      name: CategoryName.fromTrusted(record.name),
       color: record.color,
       imagePath: record.imagePath,
     );

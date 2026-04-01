@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_catalog_domain/src/value_objects/complement_name.dart';
+import 'package:mollar_core/mollar_core.dart';
 
 part 'complement.freezed.dart';
 
@@ -10,9 +12,9 @@ part 'complement.freezed.dart';
 abstract class Complement with _$Complement {
   const factory Complement({
     required String id,
-    required String name,
+    required ComplementName name,
     required String ticketName,
-    required double price,
+    required Money price,
     required String categoryId,
     required int sortOrder,
   }) = _Complement;

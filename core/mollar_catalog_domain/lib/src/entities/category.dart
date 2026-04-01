@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_catalog_domain/src/value_objects/category_name.dart';
 
 part 'category.freezed.dart';
 
@@ -10,7 +11,7 @@ part 'category.freezed.dart';
 abstract class Category with _$Category {
   const factory Category({
     required String id,
-    required String name,
+    required CategoryName name,
     required int color,
     String? imagePath,
   }) = _Category;

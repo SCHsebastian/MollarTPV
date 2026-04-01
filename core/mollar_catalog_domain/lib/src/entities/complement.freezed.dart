@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Complement {
 
- String get id; String get name; String get ticketName; double get price; String get categoryId; int get sortOrder;
+ String get id; ComplementName get name; String get ticketName; Money get price; String get categoryId; int get sortOrder;
 /// Create a copy of Complement
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,11 +45,11 @@ abstract mixin class $ComplementCopyWith<$Res>  {
   factory $ComplementCopyWith(Complement value, $Res Function(Complement) _then) = _$ComplementCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String ticketName, double price, String categoryId, int sortOrder
+ String id, ComplementName name, String ticketName, Money price, String categoryId, int sortOrder
 });
 
 
-
+$ComplementNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -66,14 +66,23 @@ class _$ComplementCopyWithImpl<$Res>
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
+as ComplementName,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as Money,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
-
+/// Create a copy of Complement
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ComplementNameCopyWith<$Res> get name {
+  
+  return $ComplementNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 
@@ -155,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String ticketName,  double price,  String categoryId,  int sortOrder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  ComplementName name,  String ticketName,  Money price,  String categoryId,  int sortOrder)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Complement() when $default != null:
 return $default(_that.id,_that.name,_that.ticketName,_that.price,_that.categoryId,_that.sortOrder);case _:
@@ -176,7 +185,7 @@ return $default(_that.id,_that.name,_that.ticketName,_that.price,_that.categoryI
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String ticketName,  double price,  String categoryId,  int sortOrder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  ComplementName name,  String ticketName,  Money price,  String categoryId,  int sortOrder)  $default,) {final _that = this;
 switch (_that) {
 case _Complement():
 return $default(_that.id,_that.name,_that.ticketName,_that.price,_that.categoryId,_that.sortOrder);case _:
@@ -196,7 +205,7 @@ return $default(_that.id,_that.name,_that.ticketName,_that.price,_that.categoryI
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String ticketName,  double price,  String categoryId,  int sortOrder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  ComplementName name,  String ticketName,  Money price,  String categoryId,  int sortOrder)?  $default,) {final _that = this;
 switch (_that) {
 case _Complement() when $default != null:
 return $default(_that.id,_that.name,_that.ticketName,_that.price,_that.categoryId,_that.sortOrder);case _:
@@ -215,9 +224,9 @@ class _Complement implements Complement {
   
 
 @override final  String id;
-@override final  String name;
+@override final  ComplementName name;
 @override final  String ticketName;
-@override final  double price;
+@override final  Money price;
 @override final  String categoryId;
 @override final  int sortOrder;
 
@@ -251,11 +260,11 @@ abstract mixin class _$ComplementCopyWith<$Res> implements $ComplementCopyWith<$
   factory _$ComplementCopyWith(_Complement value, $Res Function(_Complement) _then) = __$ComplementCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String ticketName, double price, String categoryId, int sortOrder
+ String id, ComplementName name, String ticketName, Money price, String categoryId, int sortOrder
 });
 
 
-
+@override $ComplementNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -272,15 +281,24 @@ class __$ComplementCopyWithImpl<$Res>
   return _then(_Complement(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
+as ComplementName,ticketName: null == ticketName ? _self.ticketName : ticketName // ignore: cast_nullable_to_non_nullable
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
-as double,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
+as Money,categoryId: null == categoryId ? _self.categoryId : categoryId // ignore: cast_nullable_to_non_nullable
 as String,sortOrder: null == sortOrder ? _self.sortOrder : sortOrder // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }
 
-
+/// Create a copy of Complement
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ComplementNameCopyWith<$Res> get name {
+  
+  return $ComplementNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 // dart format on

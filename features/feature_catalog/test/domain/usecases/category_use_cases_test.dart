@@ -20,7 +20,11 @@ void main() {
     mockRepo = MockCategoryRepository();
     mockEventBus = MockEventBus();
     registerFallbackValue(
-      const Category(id: '', name: '', color: 0),
+      Category(
+        id: '',
+        name: CategoryName.fromTrusted('fallback'),
+        color: 0,
+      ),
     );
     registerFallbackValue(
       CategoryCreated(categoryId: '', categoryName: ''),
@@ -58,8 +62,12 @@ void main() {
 
     test('delegates to repository with generated UUID', () async {
       when(() => mockRepo.createCategory(any())).thenAnswer(
-        (_) async => const Right(
-          Category(id: 'id', name: 'Test', color: 0xFF000000),
+        (_) async => Right(
+          Category(
+            id: 'id',
+            name: CategoryName.fromTrusted('Test'),
+            color: 0xFF000000,
+          ),
         ),
       );
       final result = await useCase(
@@ -71,8 +79,12 @@ void main() {
 
     test('publishes CategoryCreated event on success', () async {
       when(() => mockRepo.createCategory(any())).thenAnswer(
-        (_) async => const Right(
-          Category(id: 'cat-1', name: 'Servicios', color: 0xFF000000),
+        (_) async => Right(
+          Category(
+            id: 'cat-1',
+            name: CategoryName.fromTrusted('Servicios'),
+            color: 0xFF000000,
+          ),
         ),
       );
       await useCase(
@@ -87,8 +99,12 @@ void main() {
 
     test('trims name before passing to repository', () async {
       when(() => mockRepo.createCategory(any())).thenAnswer(
-        (_) async => const Right(
-          Category(id: 'id', name: 'Cortes', color: 0xFF000000),
+        (_) async => Right(
+          Category(
+            id: 'id',
+            name: CategoryName.fromTrusted('Cortes'),
+            color: 0xFF000000,
+          ),
         ),
       );
       await useCase(
@@ -97,7 +113,7 @@ void main() {
       final captured =
           verify(() => mockRepo.createCategory(captureAny())).captured.single
               as Category;
-      expect(captured.name, 'Cortes');
+      expect(captured.name.value, 'Cortes');
     });
   });
 
@@ -109,13 +125,13 @@ void main() {
     });
 
     test('publishes CategoryUpdated event on success', () async {
-      const category = Category(
+      final category = Category(
         id: 'cat-1',
-        name: 'Updated',
+        name: CategoryName.fromTrusted('Updated'),
         color: 0xFF000000,
       );
       when(() => mockRepo.updateCategory(any()))
-          .thenAnswer((_) async => const Right(category));
+          .thenAnswer((_) async => Right(category));
       await useCase(category);
       final captured =
           verify(() => mockEventBus.publish(captureAny())).captured.single;

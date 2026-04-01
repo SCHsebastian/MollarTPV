@@ -64,7 +64,7 @@ abstract final class SeedParser {
         categories.add(
           Category(
             id: catMap['id'] as String,
-            name: catMap['name'] as String,
+            name: CategoryName.fromTrusted(catMap['name'] as String),
             color: catMap['color'] as int,
           ),
         );
@@ -103,9 +103,9 @@ abstract final class SeedParser {
         complements.add(
           Complement(
             id: compMap['id'] as String,
-            name: compMap['name'] as String,
+            name: ComplementName.fromTrusted(compMap['name'] as String),
             ticketName: compMap['ticketName'] as String,
-            price: (compMap['price'] as num).toDouble(),
+            price: Money.fromTrusted((compMap['price'] as num).toDouble()),
             categoryId: compMap['categoryId'] as String,
             sortOrder: compMap['sortOrder'] as int? ?? i,
           ),

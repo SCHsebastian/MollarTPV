@@ -215,7 +215,7 @@ class _CategoryCard extends StatelessWidget {
             alignment: Alignment.center,
             padding: const EdgeInsets.all(8),
             child: Text(
-              category.name,
+              category.name.value,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: onColor,
                     fontWeight: FontWeight.w600,
@@ -238,7 +238,7 @@ class _CategoryCard extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(
-          context.l10n.catalogDeleteCategoryConfirm(category.name),
+          context.l10n.catalogDeleteCategoryConfirm(category.name.value),
         ),
         content: Text(
           context.l10n.catalogDeleteCategoryQuestion,
@@ -339,7 +339,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.existing?.name ?? '');
+    _nameCtrl = TextEditingController(text: widget.existing?.name.value ?? '');
     _selectedColor = widget.existing != null
         ? Color(widget.existing!.color)
         : _kCategoryColors.first;
@@ -572,9 +572,9 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
     if (existing != null) {
       await GetIt.instance<UpdateComplementUseCase>().execute(
         existing.copyWith(
-          name: result.name,
+          name: ComplementName.fromTrusted(result.name),
           ticketName: result.ticketName,
-          price: result.price,
+          price: Money.fromTrusted(result.price),
         ),
       );
     } else {
@@ -596,7 +596,7 @@ class _CategoryFormDialogState extends State<_CategoryFormDialog> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          context.l10n.catalogComplementDeleteConfirm(complement.name),
+          context.l10n.catalogComplementDeleteConfirm(complement.name.value),
         ),
         content: Text(context.l10n.actionCannotBeUndone),
         actions: [
@@ -736,7 +736,7 @@ class _ComplementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final showTicketName =
-        complement.ticketName != complement.name;
+        complement.ticketName != complement.name.value;
 
     return InkWell(
       onTap: onEdit,
@@ -750,7 +750,7 @@ class _ComplementTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    complement.name,
+                    complement.name.value,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
@@ -766,7 +766,7 @@ class _ComplementTile extends StatelessWidget {
               ),
             ),
             Text(
-              '${complement.price.toStringAsFixed(2)} \u20AC',
+              '${complement.price.toFixedString()} \u20AC',
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: theme.colorScheme.primary,
@@ -825,16 +825,18 @@ class _ComplementFormDialogState extends State<_ComplementFormDialog> {
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.existing?.name ?? '');
+    _nameCtrl = TextEditingController(
+      text: widget.existing?.name.value ?? '',
+    );
     _ticketNameCtrl = TextEditingController(
       text: widget.existing != null &&
-              widget.existing!.ticketName != widget.existing!.name
+              widget.existing!.ticketName != widget.existing!.name.value
           ? widget.existing!.ticketName
           : '',
     );
     _priceCtrl = TextEditingController(
       text: widget.existing != null
-          ? widget.existing!.price.toStringAsFixed(2)
+          ? widget.existing!.price.toFixedString()
           : '',
     );
   }
@@ -1080,7 +1082,7 @@ class _CategoryFilterBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(c.name),
+                  Text(c.name.value),
                 ],
               ),
             ),
@@ -1154,7 +1156,7 @@ class _ProductTile extends StatelessWidget {
           subtitle: Text(
             product.ticketName != product.name.value
                 ? context.l10n.catalogTicketLabel(product.ticketName)
-                : (category?.name ?? context.l10n.catalogNoCategory),
+                : (category?.name.value ?? context.l10n.catalogNoCategory),
             style: theme.textTheme.bodySmall,
           ),
           trailing: Row(
@@ -1550,7 +1552,7 @@ class _ProductFormDialogState extends State<_ProductFormDialog> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Text(c.name),
+                              Text(c.name.value),
                             ],
                           ),
                         ),

@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Category {
 
- String get id; String get name; int get color; String? get imagePath;
+ String get id; CategoryName get name; int get color; String? get imagePath;
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,11 +45,11 @@ abstract mixin class $CategoryCopyWith<$Res>  {
   factory $CategoryCopyWith(Category value, $Res Function(Category) _then) = _$CategoryCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, int color, String? imagePath
+ String id, CategoryName name, int color, String? imagePath
 });
 
 
-
+$CategoryNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -66,12 +66,21 @@ class _$CategoryCopyWithImpl<$Res>
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as CategoryName,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as int,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
-
+/// Create a copy of Category
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CategoryNameCopyWith<$Res> get name {
+  
+  return $CategoryNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 
@@ -153,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  int color,  String? imagePath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  CategoryName name,  int color,  String? imagePath)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.imagePath);case _:
@@ -174,7 +183,7 @@ return $default(_that.id,_that.name,_that.color,_that.imagePath);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  int color,  String? imagePath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  CategoryName name,  int color,  String? imagePath)  $default,) {final _that = this;
 switch (_that) {
 case _Category():
 return $default(_that.id,_that.name,_that.color,_that.imagePath);case _:
@@ -194,7 +203,7 @@ return $default(_that.id,_that.name,_that.color,_that.imagePath);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  int color,  String? imagePath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  CategoryName name,  int color,  String? imagePath)?  $default,) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
 return $default(_that.id,_that.name,_that.color,_that.imagePath);case _:
@@ -213,7 +222,7 @@ class _Category extends Category {
   
 
 @override final  String id;
-@override final  String name;
+@override final  CategoryName name;
 @override final  int color;
 @override final  String? imagePath;
 
@@ -247,11 +256,11 @@ abstract mixin class _$CategoryCopyWith<$Res> implements $CategoryCopyWith<$Res>
   factory _$CategoryCopyWith(_Category value, $Res Function(_Category) _then) = __$CategoryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, int color, String? imagePath
+ String id, CategoryName name, int color, String? imagePath
 });
 
 
-
+@override $CategoryNameCopyWith<$Res> get name;
 
 }
 /// @nodoc
@@ -268,13 +277,22 @@ class __$CategoryCopyWithImpl<$Res>
   return _then(_Category(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as CategoryName,color: null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as int,imagePath: freezed == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
 
-
+/// Create a copy of Category
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CategoryNameCopyWith<$Res> get name {
+  
+  return $CategoryNameCopyWith<$Res>(_self.name, (value) {
+    return _then(_self.copyWith(name: value));
+  });
+}
 }
 
 // dart format on

@@ -298,9 +298,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       ));
       for (final complement in item.complements) {
         lineItems.add(InvoiceLineItem(
-          description: complement.name,
+          description: complement.name.value,
           quantity: item.quantity,
-          unitPrice: Money.fromTrusted(complement.price),
+          unitPrice: complement.price,
           ivaType: item.ivaType,
           parentLineIndex: parentIndex,
         ));

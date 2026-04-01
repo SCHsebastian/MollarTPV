@@ -42,7 +42,7 @@ class _ComplementSelectionSheetState extends State<ComplementSelectionSheet> {
 
   double get _extrasTotal => widget.complements
       .where((c) => _selected.contains(c.id))
-      .fold<double>(0, (sum, c) => sum + c.price);
+      .fold<double>(0, (sum, c) => sum + c.price.value);
 
   @override
   Widget build(BuildContext context) {
@@ -80,8 +80,8 @@ class _ComplementSelectionSheetState extends State<ComplementSelectionSheet> {
                       ? _selected.remove(complement.id)
                       : _selected.add(complement.id);
                 }),
-                title: Text(complement.name),
-                subtitle: Text('+€${complement.price.toStringAsFixed(2)}'),
+                title: Text(complement.name.value),
+                subtitle: Text('+€${complement.price.toFixedString()}'),
                 dense: true,
                 controlAffinity: ListTileControlAffinity.leading,
               );

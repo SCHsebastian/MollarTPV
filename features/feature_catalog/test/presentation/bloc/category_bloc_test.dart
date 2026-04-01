@@ -26,7 +26,11 @@ void main() {
   late MockUpdateCategory mockUpdate;
   late MockDeleteCategory mockDelete;
 
-  const testCategory = Category(id: '1', name: 'Cortes', color: 0xFF000000);
+  final testCategory = Category(
+    id: '1',
+    name: CategoryName.fromTrusted('Cortes'),
+    color: 0xFF000000,
+  );
 
   setUp(() {
     mockGet = MockGetCategories();
@@ -54,13 +58,13 @@ void main() {
       'emits [loading, success] when getCategories succeeds',
       setUp: () {
         when(() => mockGet(any()))
-            .thenAnswer((_) async => const Right([testCategory]));
+            .thenAnswer((_) async => Right([testCategory]));
       },
       build: buildBloc,
       act: (bloc) => bloc.add(const CategoriesLoadRequested()),
       expect: () => [
         const CategoryLoading(),
-        const CategorySuccess(categories: [testCategory]),
+        CategorySuccess(categories: [testCategory]),
       ],
     );
 

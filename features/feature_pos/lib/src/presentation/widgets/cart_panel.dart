@@ -251,8 +251,8 @@ class _CartItemGroup extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      '${complement.name}  '
-                      '+€${complement.price.toStringAsFixed(2)} '
+                      '${complement.name.value}  '
+                      '+€${complement.price.toFixedString()} '
                       '×${item.quantity}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,

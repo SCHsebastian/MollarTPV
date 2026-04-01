@@ -97,7 +97,7 @@ class _PosCategoryCard extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                category.name,
+                category.name.value,
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: onColor,

@@ -13,9 +13,9 @@ class ComplementRepositoryImpl implements ComplementRepository {
 
   Complement _toDomain(ComplementRecord record) => Complement(
         id: record.id,
-        name: record.name,
+        name: ComplementName.fromTrusted(record.name),
         ticketName: record.ticketName,
-        price: record.price,
+        price: Money.fromTrusted(record.price),
         categoryId: record.categoryId,
         sortOrder: record.sortOrder,
       );
@@ -40,9 +40,9 @@ class ComplementRepositoryImpl implements ComplementRepository {
       await _dao.insertComplement(
         ComplementsCompanion.insert(
           id: complement.id,
-          name: complement.name,
+          name: complement.name.value,
           ticketName: complement.ticketName,
-          price: complement.price,
+          price: complement.price.value,
           categoryId: complement.categoryId,
           sortOrder: Value(complement.sortOrder),
         ),
@@ -61,9 +61,9 @@ class ComplementRepositoryImpl implements ComplementRepository {
       await _dao.updateComplement(
         ComplementsCompanion(
           id: Value(complement.id),
-          name: Value(complement.name),
+          name: Value(complement.name.value),
           ticketName: Value(complement.ticketName),
-          price: Value(complement.price),
+          price: Value(complement.price.value),
           categoryId: Value(complement.categoryId),
           sortOrder: Value(complement.sortOrder),
         ),

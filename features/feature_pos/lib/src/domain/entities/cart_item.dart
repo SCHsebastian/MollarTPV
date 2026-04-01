@@ -48,7 +48,7 @@ abstract class CartItem with _$CartItem {
 
   /// Sum of complement prices per unit.
   double get complementsUnitPrice =>
-      complements.fold<double>(0, (sum, c) => sum + c.price);
+      complements.fold<double>(0, (sum, c) => sum + c.price.value);
 
   /// Total price per unit including complements.
   double get unitPriceWithComplements => unitPrice + complementsUnitPrice;

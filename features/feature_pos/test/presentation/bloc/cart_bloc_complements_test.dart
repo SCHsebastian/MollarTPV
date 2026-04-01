@@ -28,20 +28,20 @@ void main() {
     categoryId: 'cat1',
   );
 
-  const complement1 = Complement(
+  final complement1 = Complement(
     id: 'comp1',
-    name: 'Leche de avena',
+    name: ComplementName.fromTrusted('Leche de avena'),
     ticketName: 'Avena',
-    price: 0.30,
+    price: Money.fromTrusted(0.30),
     categoryId: 'cat1',
     sortOrder: 0,
   );
 
-  const complement2 = Complement(
+  final complement2 = Complement(
     id: 'comp2',
-    name: 'Shot extra',
+    name: ComplementName.fromTrusted('Shot extra'),
     ticketName: 'Shot',
-    price: 0.40,
+    price: Money.fromTrusted(0.40),
     categoryId: 'cat1',
     sortOrder: 1,
   );

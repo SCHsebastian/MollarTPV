@@ -3,13 +3,9 @@ import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:uuid/uuid.dart';
 
-enum ComplementNameValidationError { empty }
-
-enum ComplementPriceValidationError { notPositive }
-
 /// Creates a new complement after applying business rules:
-/// - Name must not be blank.
-/// - Price must be greater than zero.
+/// - Name must not be blank (validated by [ComplementName]).
+/// - Price must be positive (validated by [Money.createPositive]).
 /// - ticketName defaults to name when omitted or blank (used on receipts).
 ///
 /// A [Uuid] can be injected for testing to produce deterministic IDs.
@@ -22,26 +18,35 @@ class CreateComplementUseCase
 
   @override
   Future<Either<Failure, Complement>> execute(CreateComplementParams params) {
-    if (params.name.trim().isEmpty) {
-      return Future.value(
-        const Left(ValidationFailure(ComplementNameValidationError.empty)),
-      );
+    final nameResult = ComplementName.create(params.name);
+    if (nameResult.isLeft()) {
+      return Future.value(Left(nameResult.getLeft().toNullable()!));
     }
-    if (params.price <= 0) {
+    final name = nameResult.getOrElse((_) => throw StateError('validated'));
+
+    final priceResult = Money.createPositive(params.price);
+    if (priceResult.isLeft()) {
+      return Future.value(Left(priceResult.getLeft().toNullable()!));
+    }
+    final price = priceResult.getOrElse((_) => throw StateError('validated'));
+
+    // Money.createPositive allows zero; enforce strictly positive for
+    // complement prices (a zero-price complement has no business meaning).
+    if (price.isZero) {
       return Future.value(
-        const Left(ValidationFailure(ComplementPriceValidationError.notPositive)),
+        const Left(ValidationFailure(MoneyValidationError.negative)),
       );
     }
 
     final ticketName = params.ticketName.trim().isNotEmpty
         ? params.ticketName.trim()
-        : params.name.trim();
+        : name.value;
 
     final complement = Complement(
       id: _uuid.v4(),
-      name: params.name.trim(),
+      name: name,
       ticketName: ticketName,
-      price: params.price,
+      price: price,
       categoryId: params.categoryId,
       sortOrder: params.sortOrder,
     );
