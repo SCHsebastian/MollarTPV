@@ -1,25 +1,44 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
 
-part 'business_settings_state.freezed.dart';
+/// Status of the business settings screen.
+enum BusinessSettingsStatus { initial, loading, success, failure }
 
-@freezed
-sealed class BusinessSettingsState with _$BusinessSettingsState {
-  const factory BusinessSettingsState.initial() =
-      BusinessSettingsInitial;
+/// Single data-class state for the business settings BLoC.
+///
+/// [justSaved] is `true` only immediately after a successful save.
+/// The UI consumes it (e.g. snackbar) and subsequent emissions reset it.
+class BusinessSettingsState extends Equatable {
+  const BusinessSettingsState({
+    this.status = BusinessSettingsStatus.initial,
+    this.config,
+    this.justSaved = false,
+    this.error,
+  });
 
-  const factory BusinessSettingsState.loading() =
-      BusinessSettingsLoading;
+  final BusinessSettingsStatus status;
+  final BusinessConfig? config;
 
-  const factory BusinessSettingsState.loaded({
+  /// True after a successful save -- consumed by BlocListener for snackbar.
+  final bool justSaved;
+  final Failure? error;
+
+  bool get isLoading => status == BusinessSettingsStatus.loading;
+
+  BusinessSettingsState copyWith({
+    BusinessSettingsStatus? status,
     BusinessConfig? config,
-  }) = BusinessSettingsLoaded;
+    bool? justSaved,
+    Failure? Function()? error,
+  }) =>
+      BusinessSettingsState(
+        status: status ?? this.status,
+        config: config ?? this.config,
+        justSaved: justSaved ?? this.justSaved,
+        error: error != null ? error() : this.error,
+      );
 
-  const factory BusinessSettingsState.saved({
-    required BusinessConfig config,
-  }) = BusinessSettingsSaved;
-
-  const factory BusinessSettingsState.error({
-    required String message,
-  }) = BusinessSettingsError;
+  @override
+  List<Object?> get props => [status, config, justSaved, error];
 }

@@ -176,7 +176,7 @@ abstract final class AppRouter {
                   child: BlocListener<BusinessSettingsBloc,
                       BusinessSettingsState>(
                     listenWhen: (previous, current) =>
-                        current is BusinessSettingsSaved,
+                        current.justSaved,
                     listener: (context, state) {
                       GetIt.instance<OnboardingGuard>().markConfigured();
                     },
