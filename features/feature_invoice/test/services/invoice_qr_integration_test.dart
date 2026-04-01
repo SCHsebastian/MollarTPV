@@ -35,7 +35,7 @@ void main() {
       issuedAt: DateTime(2027, 1, 15),
       generatedAt: DateTime(2027, 1, 15),
       status: InvoiceStatus.issued,
-      currentHash: 'a' * 64,
+      currentHash: InvoiceHash.fromTrusted('a' * 64),
     );
 
     // Generate QR URL

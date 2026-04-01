@@ -1,4 +1,5 @@
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/value_objects/invoice_hash.dart';
 
 /// Emitted when an invoice is voided (anulación).
 class InvoiceVoided extends DomainEvent {
@@ -8,7 +9,7 @@ class InvoiceVoided extends DomainEvent {
   }) : super(aggregateId: invoiceId, aggregateType: 'Invoice');
 
   final String invoiceId;
-  final String anulacionHash;
+  final InvoiceHash anulacionHash;
 
   @override
   String get eventType => 'InvoiceVoided';
@@ -16,6 +17,6 @@ class InvoiceVoided extends DomainEvent {
   @override
   Map<String, dynamic> toPayload() => {
         'invoiceId': invoiceId,
-        'anulacionHash': anulacionHash,
+        'anulacionHash': anulacionHash.value,
       };
 }

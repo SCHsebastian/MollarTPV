@@ -24,3 +24,4 @@ export 'src/usecases/retry_submission_use_case.dart';
 export 'src/usecases/submit_invoice_use_case.dart';
 export 'src/usecases/verify_hash_chain_use_case.dart';
 export 'src/usecases/void_invoice_use_case.dart';
+export 'src/value_objects/invoice_hash.dart';

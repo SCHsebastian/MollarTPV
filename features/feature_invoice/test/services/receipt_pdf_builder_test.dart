@@ -37,8 +37,10 @@ void main() {
           issuedAt: DateTime(2027, 1, 15),
           generatedAt: DateTime(2027, 1, 15),
           status: InvoiceStatus.issued,
-          currentHash: 'abcdef1234567890abcdef1234567890'
-              'abcdef1234567890abcdef1234567890',
+          currentHash: InvoiceHash.fromTrusted(
+            'abcdef1234567890abcdef1234567890'
+            'abcdef1234567890abcdef1234567890',
+          ),
         ),
         qrUrl: 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR'
             '?nif=12345678Z&numserie=A000001'

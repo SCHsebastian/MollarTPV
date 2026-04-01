@@ -188,7 +188,7 @@ void main() {
 
         // Hash chain record exists and is valid 64-char hex
         expect(invoice.currentHash, isNotNull);
-        expect(invoice.currentHash!.length, 64);
+        expect(invoice.currentHash!.value.length, 64);
 
         // Exact cash — no change
         expect(sale.change.value, closeTo(0, 0.001));
@@ -275,7 +275,7 @@ void main() {
 
         // Anulación hash is a valid 64-char hex string.
         expect(voided.anulacionHash, isNotNull);
-        expect(voided.anulacionHash.length, 64);
+        expect(voided.anulacionHash.value.length, 64);
 
         // Chain now has 2 links: alta + anulacion.
         final chainResult =

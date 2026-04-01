@@ -190,7 +190,7 @@ class ReceiptPdfBuilder {
             if (invoice.currentHash != null)
               pw.Center(
                 child: pw.Text(
-                  'Hash: ${invoice.currentHash!.substring(0, 8)}...',
+                  'Hash: ${invoice.currentHash!.value.substring(0, 8)}...',
                   style: const pw.TextStyle(fontSize: 7),
                 ),
               ),

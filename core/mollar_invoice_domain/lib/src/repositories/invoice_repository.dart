@@ -3,6 +3,7 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/src/entities/invoice.dart';
 import 'package:mollar_invoice_domain/src/entities/payment_entry.dart';
 import 'package:mollar_invoice_domain/src/entities/tax_breakdown.dart';
+import 'package:mollar_invoice_domain/src/value_objects/invoice_hash.dart';
 
 /// Result of issuing a rectificativa.
 class RectificativaResult {
@@ -23,7 +24,7 @@ class VoidResult {
   });
 
   final Invoice voidedInvoice;
-  final String anulacionHash;
+  final InvoiceHash anulacionHash;
 }
 
 /// Domain contract for invoice persistence.

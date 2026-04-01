@@ -127,7 +127,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             totalAmount: totalAmount,
             previousHash: previousHash ?? '',
             generatedAt: generatedAt,
-          );
+          ).value;
         },
         hashData: HashInsertData(
           nif: nif,
@@ -152,8 +152,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           generatedAt: now,
           status: issuedStatus,
           clientId: clientId,
-          currentHash: result.currentHash,
-          previousHash: result.previousHash,
+          currentHash: result.currentHash != null
+              ? InvoiceHash.fromTrusted(result.currentHash!)
+              : null,
+          previousHash: result.previousHash != null
+              ? InvoiceHash.fromTrusted(result.previousHash!)
+              : null,
           payments: payments,
         ),
       );
@@ -256,7 +260,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
           issuedAt: invoice.issuedAt,
           previousHash: previousHash ?? '',
           generatedAt: generatedAt,
-        ),
+        ).value,
       );
 
       // Re-fetch to get updated status and full domain object.
@@ -265,7 +269,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         Left.new,
         (updatedInvoice) => Right(VoidResult(
           voidedInvoice: updatedInvoice,
-          anulacionHash: result.currentHash,
+          anulacionHash: InvoiceHash.fromTrusted(result.currentHash),
         )),
       );
     } on Exception catch (e) {
@@ -364,7 +368,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
             totalAmount: totalAmount,
             previousHash: previousHash ?? '',
             generatedAt: generatedAt,
-          );
+          ).value;
         },
         hashData: HashInsertData(
           nif: nif,
@@ -392,8 +396,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         generatedAt: now,
         status: rectificativaStatus,
         clientId: clientId,
-        currentHash: result.currentHash,
-        previousHash: result.previousHash,
+        currentHash: result.currentHash != null
+            ? InvoiceHash.fromTrusted(result.currentHash!)
+            : null,
+        previousHash: result.previousHash != null
+            ? InvoiceHash.fromTrusted(result.previousHash!)
+            : null,
         payments: payments,
         rectifiedInvoiceId: originalInvoiceId,
         correctionMethod: correctionMethod,
@@ -543,8 +551,12 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
       generatedAt: record.generatedAt,
       status: InvoiceStatus.values.byName(record.status),
       clientId: record.clientId,
-      currentHash: currentHash,
-      previousHash: previousHash,
+      currentHash: currentHash != null
+          ? InvoiceHash.fromTrusted(currentHash)
+          : null,
+      previousHash: previousHash != null
+          ? InvoiceHash.fromTrusted(previousHash)
+          : null,
       payments: payments,
       rectifiedInvoiceId: record.rectifiedInvoiceId,
       correctionMethod: record.correctionMethod != null

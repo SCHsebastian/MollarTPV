@@ -62,7 +62,7 @@ class InvoiceQrSection extends StatelessWidget {
           ),
           Text(
             context.l10n.invoiceHashFingerprint(
-              '${invoice.currentHash!.substring(0, 8)}...',
+              '${invoice.currentHash!.value.substring(0, 8)}...',
             ),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   fontFamily: 'monospace',

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_invoice_domain/src/value_objects/invoice_hash.dart';
 
 /// Huella SHA-256 de la cadena Veri*factu.
 ///
@@ -22,7 +23,10 @@ class InvoiceHashService {
   /// items). [Money.toFixedString()] produces deterministic 2-decimal output.
   /// The hash service does not perform rounding — callers must ensure values
   /// are already correctly rounded.
-  String computeAltaHash({
+  ///
+  /// [previousHash] stays as [String] because the first invoice in a chain
+  /// uses an empty string `''`, which is not a valid [InvoiceHash].
+  InvoiceHash computeAltaHash({
     required String nif,
     required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
@@ -42,11 +46,13 @@ class InvoiceHashService {
       previousHash: previousHash,
       generatedAt: generatedAt,
     );
-    return _sha256(input);
+    return InvoiceHash.fromTrusted(_sha256(input));
   }
 
   /// Computes the SHA-256 hash for a Registro de Facturación de Anulación.
-  String computeAnulacionHash({
+  ///
+  /// [previousHash] stays as [String] — see [computeAltaHash] for rationale.
+  InvoiceHash computeAnulacionHash({
     required String nif,
     required InvoiceSeries seriesPrefix,
     required DateTime issuedAt,
@@ -60,7 +66,7 @@ class InvoiceHashService {
       previousHash: previousHash,
       generatedAt: generatedAt,
     );
-    return _sha256(input);
+    return InvoiceHash.fromTrusted(_sha256(input));
   }
 
   /// Builds the input string for a Registro de Alta hash.

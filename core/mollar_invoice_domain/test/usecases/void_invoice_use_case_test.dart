@@ -15,7 +15,10 @@ class MockEventBus extends Mock implements EventBus {}
 void main() {
   setUpAll(() {
     registerFallbackValue(
-      InvoiceVoided(invoiceId: '', anulacionHash: ''),
+      InvoiceVoided(
+        invoiceId: '',
+        anulacionHash: InvoiceHash.fromTrusted('a' * 64),
+      ),
     );
   });
 
@@ -113,7 +116,7 @@ void main() {
 
     test('delegates to repository when all validations pass', () async {
       final voidedInvoice = _invoiceWithStatus(InvoiceStatus.annulled);
-      const anulacionHash = 'abc123hash';
+      final anulacionHash = InvoiceHash.fromTrusted('a' * 64);
 
       when(() => mockInvoiceRepo.getInvoiceById('inv-1'))
           .thenAnswer((_) async => Right(
@@ -171,7 +174,7 @@ void main() {
             generatedAt: any(named: 'generatedAt'),
           )).thenAnswer((_) async => Right(VoidResult(
             voidedInvoice: voidedInvoice,
-            anulacionHash: 'somehash',
+            anulacionHash: InvoiceHash.fromTrusted('b' * 64),
           )));
 
       await useCase('inv-1');
@@ -203,7 +206,7 @@ void main() {
             generatedAt: any(named: 'generatedAt'),
           )).thenAnswer((_) async => Right(VoidResult(
             voidedInvoice: voidedInvoice,
-            anulacionHash: 'hash',
+            anulacionHash: InvoiceHash.fromTrusted('c' * 64),
           )));
 
       final result = await useCase('inv-1');
