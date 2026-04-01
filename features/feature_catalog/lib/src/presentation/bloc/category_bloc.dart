@@ -34,7 +34,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     CategoriesLoadRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(state.copyWith(status: CategoryStatus.loading));
+    emit(state.copyWith(status: CategoryStatus.loading, lastAction: () => null));
     final result = await _getCategories(const NoParams());
     result.fold(
       (f) => emit(
@@ -77,6 +77,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
               status: CategoryStatus.success,
               categories: categories,
               failure: () => null,
+              lastAction: () => CatalogAction.created,
             ),
           ),
         );
@@ -112,6 +113,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
               status: CategoryStatus.success,
               categories: categories,
               failure: () => null,
+              lastAction: () => CatalogAction.updated,
             ),
           ),
         );
@@ -145,6 +147,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
               status: CategoryStatus.success,
               categories: categories,
               failure: () => null,
+              lastAction: () => CatalogAction.deleted,
             ),
           ),
         );

@@ -51,14 +51,33 @@ class _CatalogPageState extends State<CatalogPage>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<CategoryBloc, CategoryState>(
-      // When categories change after a delete, refresh products so that
-      // products whose category was removed show correctly.
-      listenWhen: (previous, current) =>
-          previous.isLoading && current.status == CategoryStatus.success,
-      listener: (context, state) {
-        context.read<ProductBloc>().add(const ProductsRefreshRequested());
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CategoryBloc, CategoryState>(
+          // When categories change after a delete, refresh products so that
+          // products whose category was removed show correctly.
+          listenWhen: (previous, current) =>
+              previous.isLoading && current.status == CategoryStatus.success,
+          listener: (context, state) {
+            context.read<ProductBloc>().add(const ProductsRefreshRequested());
+          },
+        ),
+        BlocListener<CategoryBloc, CategoryState>(
+          listenWhen: (prev, curr) =>
+              curr.lastAction != null && prev.lastAction == null,
+          listener: (context, state) {
+            final l10n = context.l10n;
+            final message = switch (state.lastAction!) {
+              CatalogAction.created => l10n.catalogCategoryCreated,
+              CatalogAction.updated => l10n.catalogCategoryUpdated,
+              CatalogAction.deleted => l10n.catalogCategoryDeleted,
+            };
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          },
+        ),
+      ],
       child: Scaffold(
         appBar: AppBar(
           title: Text(context.l10n.catalogTitle),
