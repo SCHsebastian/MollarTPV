@@ -16,10 +16,10 @@ class SyncStatusBloc extends Bloc<SyncStatusEvent, SyncStatusState> {
     required GetQueueStatusUseCase getQueueStatus,
     required GetSubmissionsUseCase getSubmissions,
     required RetrySubmissionUseCase retrySubmission,
-  })  : _getQueueStatus = getQueueStatus,
-        _getSubmissions = getSubmissions,
-        _retrySubmission = retrySubmission,
-        super(const SyncStatusInitial()) {
+  }) : _getQueueStatus = getQueueStatus,
+       _getSubmissions = getSubmissions,
+       _retrySubmission = retrySubmission,
+       super(const SyncStatusState()) {
     on<SyncStatusStarted>(_onStarted);
     on<SyncStatusRefreshed>(_onRefreshed);
     on<RetrySubmissionEvent>(_onRetry);
@@ -65,7 +65,7 @@ class SyncStatusBloc extends Bloc<SyncStatusEvent, SyncStatusState> {
 
     await statusResult.fold(
       (failure) async {
-        emit(SyncStatusError(failure.message));
+        emit(state.copyWith(status: SyncStatusStatus.failure, error: failure));
       },
       (queueStatus) async {
         // Also load failed/rejected submissions for the detail view.
@@ -80,10 +80,13 @@ class SyncStatusBloc extends Bloc<SyncStatusEvent, SyncStatusState> {
           (entries) => entries,
         );
 
-        emit(SyncStatusLoaded(
-          queueStatus: queueStatus,
-          failedSubmissions: failedList,
-        ));
+        emit(
+          state.copyWith(
+            status: SyncStatusStatus.success,
+            queueStatus: queueStatus,
+            failedSubmissions: failedList,
+          ),
+        );
       },
     );
   }

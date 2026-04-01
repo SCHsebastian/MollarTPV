@@ -5,10 +5,9 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// BLoC that manages the invoice list and filtering state.
 class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
-  InvoiceListBloc({
-    required GetInvoicesUseCase getInvoicesUseCase,
-  })  : _getInvoicesUseCase = getInvoicesUseCase,
-        super(const InvoiceListInitial()) {
+  InvoiceListBloc({required GetInvoicesUseCase getInvoicesUseCase})
+    : _getInvoicesUseCase = getInvoicesUseCase,
+      super(const InvoiceListState()) {
     on<FetchInvoicesEvent>(_onFetchInvoices);
     on<FilterByDateEvent>(_onFilterByDate);
     on<FilterByStatusEvent>(_onFilterByStatus);
@@ -22,15 +21,17 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
     FetchInvoicesEvent event,
     Emitter<InvoiceListState> emit,
   ) async {
-    emit(const InvoiceListLoading());
+    emit(state.copyWith(status: InvoiceListStatus.loading));
 
-    final result = await _getInvoicesUseCase(
-      const GetInvoicesParams(),
-    );
+    final result = await _getInvoicesUseCase(const GetInvoicesParams());
 
     result.fold(
-      (failure) => emit(InvoiceListError(failure)),
-      (invoices) => emit(InvoiceListLoaded(invoices: invoices)),
+      (failure) => emit(
+        state.copyWith(status: InvoiceListStatus.failure, error: failure),
+      ),
+      (invoices) => emit(
+        state.copyWith(status: InvoiceListStatus.success, invoices: invoices),
+      ),
     );
   }
 
@@ -38,27 +39,25 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
     FilterByDateEvent event,
     Emitter<InvoiceListState> emit,
   ) async {
-    final currentState = state;
-    if (currentState is! InvoiceListLoaded) return;
-
-    emit(const InvoiceListLoading());
+    emit(state.copyWith(status: InvoiceListStatus.loading));
 
     final result = await _getInvoicesUseCase(
       GetInvoicesParams(
         startDate: event.dateRange.start,
         endDate: event.dateRange.end,
-        statuses: currentState.statusFilter,
+        statuses: state.statusFilter,
       ),
     );
 
     result.fold(
-      (failure) => emit(InvoiceListError(failure)),
+      (failure) => emit(
+        state.copyWith(status: InvoiceListStatus.failure, error: failure),
+      ),
       (invoices) => emit(
-        InvoiceListLoaded(
+        state.copyWith(
+          status: InvoiceListStatus.success,
           invoices: invoices,
           dateFilter: event.dateRange,
-          statusFilter: currentState.statusFilter,
-          selectedInvoiceId: currentState.selectedInvoiceId,
         ),
       ),
     );
@@ -68,27 +67,25 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
     FilterByStatusEvent event,
     Emitter<InvoiceListState> emit,
   ) async {
-    final currentState = state;
-    if (currentState is! InvoiceListLoaded) return;
-
-    emit(const InvoiceListLoading());
+    emit(state.copyWith(status: InvoiceListStatus.loading));
 
     final result = await _getInvoicesUseCase(
       GetInvoicesParams(
-        startDate: currentState.dateFilter?.start,
-        endDate: currentState.dateFilter?.end,
+        startDate: state.dateFilter?.start,
+        endDate: state.dateFilter?.end,
         statuses: event.statuses,
       ),
     );
 
     result.fold(
-      (failure) => emit(InvoiceListError(failure)),
+      (failure) => emit(
+        state.copyWith(status: InvoiceListStatus.failure, error: failure),
+      ),
       (invoices) => emit(
-        InvoiceListLoaded(
+        state.copyWith(
+          status: InvoiceListStatus.success,
           invoices: invoices,
-          dateFilter: currentState.dateFilter,
           statusFilter: event.statuses,
-          selectedInvoiceId: currentState.selectedInvoiceId,
         ),
       ),
     );
@@ -98,15 +95,17 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
     ClearFiltersEvent event,
     Emitter<InvoiceListState> emit,
   ) async {
-    emit(const InvoiceListLoading());
+    emit(state.copyWith(status: InvoiceListStatus.loading));
 
-    final result = await _getInvoicesUseCase(
-      const GetInvoicesParams(),
-    );
+    final result = await _getInvoicesUseCase(const GetInvoicesParams());
 
     result.fold(
-      (failure) => emit(InvoiceListError(failure)),
-      (invoices) => emit(InvoiceListLoaded(invoices: invoices)),
+      (failure) => emit(
+        state.copyWith(status: InvoiceListStatus.failure, error: failure),
+      ),
+      (invoices) => emit(
+        InvoiceListState(status: InvoiceListStatus.success, invoices: invoices),
+      ),
     );
   }
 
@@ -114,9 +113,6 @@ class InvoiceListBloc extends Bloc<InvoiceListEvent, InvoiceListState> {
     SelectInvoiceEvent event,
     Emitter<InvoiceListState> emit,
   ) {
-    final currentState = state;
-    if (currentState is! InvoiceListLoaded) return;
-
-    emit(currentState.copyWith(selectedInvoiceId: event.invoiceId));
+    emit(state.copyWith(selectedInvoiceId: event.invoiceId));
   }
 }

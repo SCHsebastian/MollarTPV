@@ -27,42 +27,47 @@ class InvoiceDetailContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<InvoiceDetailBloc, InvoiceDetailState>(
       listener: (context, state) {
-        if (state is InvoiceDetailActionSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+        if (state.actionStatus == ActionStatus.success &&
+            state.actionMessage != null) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.actionMessage!)));
         }
       },
       builder: (context, state) {
-        return switch (state) {
-          InvoiceDetailInitial() ||
-          InvoiceDetailLoading() =>
-            const Center(child: CircularProgressIndicator()),
-          InvoiceDetailLoaded(:final invoice, :final nif) ||
-          InvoiceDetailActionSuccess(:final invoice, :final nif) =>
-            _DetailBody(invoice: invoice, nif: nif),
-          InvoiceDetailActionInProgress(:final invoice, :final nif) => Stack(
+        if (state.status == InvoiceDetailStatus.initial ||
+            state.status == InvoiceDetailStatus.loading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (state.status == InvoiceDetailStatus.failure) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _DetailBody(invoice: invoice, nif: nif),
-                const Center(child: CircularProgressIndicator()),
+                Text(context.l10n.errorWithMessage(state.error?.message ?? '')),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => context.read<InvoiceDetailBloc>().add(
+                    FetchInvoiceEvent(invoiceId),
+                  ),
+                  child: Text(context.l10n.retry),
+                ),
               ],
             ),
-          InvoiceDetailError(:final failure) => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(context.l10n.errorWithMessage(failure.message)),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => context
-                        .read<InvoiceDetailBloc>()
-                        .add(FetchInvoiceEvent(invoiceId)),
-                    child: Text(context.l10n.retry),
-                  ),
-                ],
-              ),
-            ),
-        };
+          );
+        }
+        // success state — invoice is guaranteed to be non-null
+        final invoice = state.invoice!;
+        final nif = state.nif;
+        if (state.isActionInProgress) {
+          return Stack(
+            children: [
+              _DetailBody(invoice: invoice, nif: nif),
+              const Center(child: CircularProgressIndicator()),
+            ],
+          );
+        }
+        return _DetailBody(invoice: invoice, nif: nif);
       },
     );
   }
@@ -99,14 +104,12 @@ class _DetailBody extends StatelessWidget {
           Row(
             children: [
               Chip(
-                label: Text(
-                  switch (invoice.invoiceType) {
-                    InvoiceType.f1 => context.l10n.invoiceTypeF1Full,
-                    InvoiceType.f2 => context.l10n.invoiceTypeF2Full,
-                    InvoiceType.r1 => context.l10n.invoiceTypeR1Full,
-                    InvoiceType.r5 => context.l10n.invoiceTypeR5Full,
-                  },
-                ),
+                label: Text(switch (invoice.invoiceType) {
+                  InvoiceType.f1 => context.l10n.invoiceTypeF1Full,
+                  InvoiceType.f2 => context.l10n.invoiceTypeF2Full,
+                  InvoiceType.r1 => context.l10n.invoiceTypeR1Full,
+                  InvoiceType.r5 => context.l10n.invoiceTypeR5Full,
+                }),
               ),
               const Spacer(),
               Chip(
@@ -116,11 +119,11 @@ class _DetailBody extends StatelessWidget {
                     color: _statusColor(context, invoice.status),
                   ),
                 ),
-                backgroundColor: _statusColor(context, invoice.status)
-                    .withValues(alpha: 0.15),
-                side: BorderSide(
-                  color: _statusColor(context, invoice.status),
-                ),
+                backgroundColor: _statusColor(
+                  context,
+                  invoice.status,
+                ).withValues(alpha: 0.15),
+                side: BorderSide(color: _statusColor(context, invoice.status)),
               ),
             ],
           ),
@@ -145,17 +148,13 @@ class _DetailBody extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.block,
-                    color: Theme.of(context).colorScheme.error,
-                  ),
+                  Icon(Icons.block, color: Theme.of(context).colorScheme.error),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       context.l10n.invoiceVoided,
                       style: TextStyle(
-                        color:
-                            Theme.of(context).colorScheme.onErrorContainer,
+                        color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
                     ),
                   ),
@@ -178,18 +177,16 @@ class _DetailBody extends StatelessWidget {
                 children: [
                   Icon(
                     Icons.edit_note,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onTertiaryContainer,
+                    color: Theme.of(context).colorScheme.onTertiaryContainer,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       context.l10n.invoiceCorrected,
                       style: TextStyle(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onTertiaryContainer,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onTertiaryContainer,
                       ),
                     ),
                   ),
@@ -373,9 +370,9 @@ class _DetailBody extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => context
-                    .read<InvoiceDetailBloc>()
-                    .add(const ExportToPdfEvent()),
+                onPressed: () => context.read<InvoiceDetailBloc>().add(
+                  const ExportToPdfEvent(),
+                ),
                 icon: const Icon(Icons.picture_as_pdf),
                 label: Text(context.l10n.invoiceExportPdf),
               ),
@@ -397,9 +394,9 @@ class _DetailBody extends StatelessWidget {
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () {
-                  GoRouter.of(context).push(
-                    '/history/${invoice.id}/rectificativa',
-                  );
+                  GoRouter.of(
+                    context,
+                  ).push('/history/${invoice.id}/rectificativa');
                 },
                 icon: const Icon(Icons.edit_note),
                 label: Text(context.l10n.invoiceRectify),
@@ -424,9 +421,9 @@ class _DetailBody extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => context
-                    .read<InvoiceDetailBloc>()
-                    .add(const ExportToPdfEvent()),
+                onPressed: () => context.read<InvoiceDetailBloc>().add(
+                  const ExportToPdfEvent(),
+                ),
                 icon: const Icon(Icons.picture_as_pdf),
                 label: Text(context.l10n.invoiceExportPdf),
               ),
@@ -456,8 +453,7 @@ class _DetailBody extends StatelessWidget {
     final receiptData = ReceiptData(
       businessName: config.nombreRazon,
       businessNif: config.nif.value,
-      businessAddress:
-          '${config.street}, ${config.postalCode} ${config.city}',
+      businessAddress: '${config.street}, ${config.postalCode} ${config.city}',
       invoice: invoice,
       qrUrl: qrUrl,
     );
@@ -476,9 +472,7 @@ class _DetailBody extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(context.l10n.invoiceVoidConfirmTitle),
-        content: Text(
-          context.l10n.invoiceVoidConfirmBody,
-        ),
+        content: Text(context.l10n.invoiceVoidConfirmBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
@@ -487,9 +481,9 @@ class _DetailBody extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.pop(dialogContext);
-              context
-                  .read<InvoiceDetailBloc>()
-                  .add(const VoidInvoiceDetailEvent());
+              context.read<InvoiceDetailBloc>().add(
+                const VoidInvoiceDetailEvent(),
+              );
             },
             child: Text(context.l10n.invoiceVoidAction),
           ),
@@ -498,7 +492,6 @@ class _DetailBody extends StatelessWidget {
     );
   }
 }
-
 
 String _formatDate(DateTime date) {
   return '${date.day.toString().padLeft(2, '0')}/'

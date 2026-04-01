@@ -22,19 +22,16 @@ class FailedSubmissionsSheet extends StatelessWidget {
       builder: (context, scrollController) {
         return BlocBuilder<SyncStatusBloc, SyncStatusState>(
           builder: (context, state) {
-            return switch (state) {
-              SyncStatusLoaded(
-                :final queueStatus,
-                :final failedSubmissions,
-              ) =>
-                _buildContent(
-                  context,
-                  scrollController,
-                  queueStatus,
-                  failedSubmissions,
-                ),
-              _ => const Center(child: CircularProgressIndicator()),
-            };
+            if (state.status == SyncStatusStatus.success &&
+                state.queueStatus != null) {
+              return _buildContent(
+                context,
+                scrollController,
+                state.queueStatus!,
+                state.failedSubmissions,
+              );
+            }
+            return const Center(child: CircularProgressIndicator());
           },
         );
       },
@@ -66,10 +63,7 @@ class FailedSubmissionsSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              Text(
-                'AEAT Sync',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('AEAT Sync', style: Theme.of(context).textTheme.titleMedium),
               const Spacer(),
               _StatusBadge(
                 label: 'Pending',
@@ -179,8 +173,8 @@ class _SubmissionTile extends StatelessWidget {
       trailing: FilledButton.tonal(
         onPressed: () {
           context.read<SyncStatusBloc>().add(
-                SyncStatusEvent.retrySubmission(entry.id),
-              );
+            SyncStatusEvent.retrySubmission(entry.id),
+          );
         },
         child: const Text('Retry'),
       ),

@@ -54,10 +54,18 @@ class PaymentNumpad extends StatelessWidget {
   final bool showRestButton;
 
   static const _numpadKeys = [
-    '1', '2', '3',
-    '4', '5', '6',
-    '7', '8', '9',
-    '.', '0', '⌫',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    '6',
+    '7',
+    '8',
+    '9',
+    '.',
+    '0',
+    '⌫',
   ];
 
   @override
@@ -107,14 +115,18 @@ class PaymentNumpad extends StatelessWidget {
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
           childAspectRatio: 1.4,
-          children: _numpadKeys.map((key) => _NumpadKey(
-            label: key,
-            onTap: key == '⌫'
-                ? (onBackspace != null ? () => onBackspace!() : null)
-                : (onDigit != null ? () => onDigit!(key) : null),
-            onLongPress: key == '⌫' ? onClear : null,
-            isAction: key == '⌫',
-          )).toList(),
+          children: _numpadKeys
+              .map(
+                (key) => _NumpadKey(
+                  label: key,
+                  onTap: key == '⌫'
+                      ? (onBackspace != null ? () => onBackspace!() : null)
+                      : (onDigit != null ? () => onDigit!(key) : null),
+                  onLongPress: key == '⌫' ? onClear : null,
+                  isAction: key == '⌫',
+                ),
+              )
+              .toList(),
         ),
         const SizedBox(height: 8),
 
@@ -189,10 +201,6 @@ class _NumpadKey extends StatelessWidget {
       );
     }
 
-    return FilledButton.tonal(
-      onPressed: onTap,
-      style: style,
-      child: child,
-    );
+    return FilledButton.tonal(onPressed: onTap, style: style, child: child);
   }
 }

@@ -1,32 +1,61 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
-part 'invoice_detail_state.freezed.dart';
+/// Status enum for the main loading lifecycle of [InvoiceDetailState].
+enum InvoiceDetailStatus { initial, loading, success, failure }
 
-/// Immutable states emitted by [InvoiceDetailBloc].
-@freezed
-sealed class InvoiceDetailState with _$InvoiceDetailState {
-  const factory InvoiceDetailState.initial() = InvoiceDetailInitial;
+/// Status enum for in-flight actions (void, export, reprint).
+enum ActionStatus { idle, inProgress, success }
 
-  const factory InvoiceDetailState.loading() = InvoiceDetailLoading;
+/// Single Equatable data class state for [InvoiceDetailBloc].
+///
+/// Replaces the former sealed class hierarchy. The [status] field tracks
+/// the main data loading lifecycle, while [actionStatus] tracks overlay
+/// actions such as voiding or exporting.
+class InvoiceDetailState extends Equatable {
+  const InvoiceDetailState({
+    this.status = InvoiceDetailStatus.initial,
+    this.invoice,
+    this.nif = '',
+    this.actionStatus = ActionStatus.idle,
+    this.actionMessage,
+    this.error,
+  });
 
-  const factory InvoiceDetailState.loaded({
-    required Invoice invoice,
-    @Default('') String nif,
-  }) = InvoiceDetailLoaded;
+  final InvoiceDetailStatus status;
+  final Invoice? invoice;
+  final String nif;
+  final ActionStatus actionStatus;
+  final String? actionMessage;
+  final Failure? error;
 
-  const factory InvoiceDetailState.actionInProgress({
-    required Invoice invoice,
-    @Default('') String nif,
-  }) = InvoiceDetailActionInProgress;
+  bool get isLoading => status == InvoiceDetailStatus.loading;
+  bool get isActionInProgress => actionStatus == ActionStatus.inProgress;
 
-  const factory InvoiceDetailState.actionSuccess({
-    required Invoice invoice,
-    required String message,
-    @Default('') String nif,
-  }) = InvoiceDetailActionSuccess;
+  InvoiceDetailState copyWith({
+    InvoiceDetailStatus? status,
+    Invoice? invoice,
+    String? nif,
+    ActionStatus? actionStatus,
+    String? actionMessage,
+    Failure? error,
+  }) => InvoiceDetailState(
+    status: status ?? this.status,
+    invoice: invoice ?? this.invoice,
+    nif: nif ?? this.nif,
+    actionStatus: actionStatus ?? this.actionStatus,
+    actionMessage: actionMessage ?? this.actionMessage,
+    error: error ?? this.error,
+  );
 
-  const factory InvoiceDetailState.error(Failure failure) =
-      InvoiceDetailError;
+  @override
+  List<Object?> get props => [
+    status,
+    invoice,
+    nif,
+    actionStatus,
+    actionMessage,
+    error,
+  ];
 }

@@ -10,11 +10,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 /// before the hash chain was introduced) or if the business NIF is not yet
 /// configured.
 class InvoiceQrSection extends StatelessWidget {
-  const InvoiceQrSection({
-    required this.invoice,
-    required this.nif,
-    super.key,
-  });
+  const InvoiceQrSection({required this.invoice, required this.nif, super.key});
 
   final Invoice invoice;
   final String nif;
@@ -56,17 +52,17 @@ class InvoiceQrSection extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             context.l10n.invoiceVerifactuLabel,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.bold),
           ),
           Text(
             context.l10n.invoiceHashFingerprint(
               '${invoice.currentHash!.substring(0, 8)}...',
             ),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontFamily: 'monospace',
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
           ),
         ],
       ),

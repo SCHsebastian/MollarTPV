@@ -10,8 +10,7 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 /// All business logic (entry creation, confirmation) lives here.
 /// The UI only dispatches events and reads state.
 class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
-  PaymentBloc({required double total})
-      : super(PaymentState(total: total)) {
+  PaymentBloc({required double total}) : super(PaymentState(total: total)) {
     on<PaymentMethodSelected>(_onMethodSelected);
     on<PaymentAmountUpdated>(_onAmountUpdated);
     on<PaymentQuickAmountPressed>(_onQuickAmount);
@@ -29,19 +28,14 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     PaymentMethodSelected event,
     Emitter<PaymentState> emit,
   ) {
-    emit(state.copyWith(
-      activeMethod: event.method,
-      currentInput: '',
-    ));
+    emit(state.copyWith(activeMethod: event.method, currentInput: ''));
   }
 
   void _onAmountUpdated(
     PaymentAmountUpdated event,
     Emitter<PaymentState> emit,
   ) {
-    emit(state.copyWith(
-      currentInput: event.amount.toStringAsFixed(2),
-    ));
+    emit(state.copyWith(currentInput: event.amount.toStringAsFixed(2)));
   }
 
   void _onQuickAmount(
@@ -49,9 +43,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     Emitter<PaymentState> emit,
   ) {
     // Populate current input so the user can review before confirming.
-    emit(state.copyWith(
-      currentInput: event.amount.toStringAsFixed(2),
-    ));
+    emit(state.copyWith(currentInput: event.amount.toStringAsFixed(2)));
   }
 
   void _onExactAmount(
@@ -61,9 +53,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     final remaining = state.isSplitMode ? state.remaining : state.total;
     if (remaining <= 0) return;
 
-    emit(state.copyWith(
-      currentInput: remaining.toStringAsFixed(2),
-    ));
+    emit(state.copyWith(currentInput: remaining.toStringAsFixed(2)));
   }
 
   void _onRestAmount(
@@ -72,9 +62,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   ) {
     final remaining = state.remaining;
     if (remaining <= 0) return;
-    emit(state.copyWith(
-      currentInput: remaining.toStringAsFixed(2),
-    ));
+    emit(state.copyWith(currentInput: remaining.toStringAsFixed(2)));
   }
 
   void _onSplitEntryConfirmed(
@@ -88,10 +76,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
       method: state.activeMethod,
       amount: Money.fromTrusted(amount),
     );
-    emit(state.copyWith(
-      entries: [...state.entries, entry],
-      currentInput: '',
-    ));
+    emit(state.copyWith(entries: [...state.entries, entry], currentInput: ''));
   }
 
   void _onSplitEntryRemoved(
@@ -99,8 +84,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     Emitter<PaymentState> emit,
   ) {
     if (event.index < 0 || event.index >= state.entries.length) return;
-    final entries = List<PaymentEntry>.of(state.entries)
-      ..removeAt(event.index);
+    final entries = List<PaymentEntry>.of(state.entries)..removeAt(event.index);
     emit(state.copyWith(entries: entries));
   }
 
@@ -132,10 +116,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     emit(state.copyWith(confirmedEntries: [entry]));
   }
 
-  void _onDigitPressed(
-    PaymentDigitPressed event,
-    Emitter<PaymentState> emit,
-  ) {
+  void _onDigitPressed(PaymentDigitPressed event, Emitter<PaymentState> emit) {
     var input = state.currentInput;
 
     if (event.digit == '.') {
@@ -154,21 +135,19 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     emit(state.copyWith(currentInput: '$input${event.digit}'));
   }
 
-  void _onBackspace(
-    PaymentBackspacePressed event,
-    Emitter<PaymentState> emit,
-  ) {
+  void _onBackspace(PaymentBackspacePressed event, Emitter<PaymentState> emit) {
     if (state.currentInput.isEmpty) return;
-    emit(state.copyWith(
-      currentInput:
-          state.currentInput.substring(0, state.currentInput.length - 1),
-    ));
+    emit(
+      state.copyWith(
+        currentInput: state.currentInput.substring(
+          0,
+          state.currentInput.length - 1,
+        ),
+      ),
+    );
   }
 
-  void _onClear(
-    PaymentClearPressed event,
-    Emitter<PaymentState> emit,
-  ) {
+  void _onClear(PaymentClearPressed event, Emitter<PaymentState> emit) {
     emit(state.copyWith(currentInput: ''));
   }
 }
