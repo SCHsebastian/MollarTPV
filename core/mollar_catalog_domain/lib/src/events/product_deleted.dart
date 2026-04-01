@@ -5,6 +5,14 @@ class ProductDeleted extends DomainEvent {
     required this.productId,
   }) : super(aggregateId: productId, aggregateType: 'Product');
 
+  ProductDeleted.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.productId,
+  }) : super.reconstruct();
+
   final String productId;
 
   @override

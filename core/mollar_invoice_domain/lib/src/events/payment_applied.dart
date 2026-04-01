@@ -8,6 +8,16 @@ class PaymentApplied extends DomainEvent {
     required this.amount,
   }) : super(aggregateId: invoiceId, aggregateType: 'Invoice');
 
+  PaymentApplied.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.invoiceId,
+    required this.paymentMethod,
+    required this.amount,
+  }) : super.reconstruct();
+
   final String invoiceId;
   final String paymentMethod;
   final double amount;

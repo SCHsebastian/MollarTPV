@@ -6,6 +6,14 @@ class BusinessConfigUpdated extends DomainEvent {
     required this.nif,
   }) : super(aggregateId: 'singleton', aggregateType: 'BusinessConfig');
 
+  BusinessConfigUpdated.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.nif,
+  }) : super.reconstruct();
+
   final String nif;
 
   @override

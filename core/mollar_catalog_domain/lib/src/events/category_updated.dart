@@ -6,6 +6,15 @@ class CategoryUpdated extends DomainEvent {
     required this.categoryName,
   }) : super(aggregateId: categoryId, aggregateType: 'Category');
 
+  CategoryUpdated.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.categoryId,
+    required this.categoryName,
+  }) : super.reconstruct();
+
   final String categoryId;
   final String categoryName;
 

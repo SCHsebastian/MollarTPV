@@ -10,6 +10,18 @@ class InvoiceIssued extends DomainEvent {
     this.clientId,
   }) : super(aggregateId: invoiceId, aggregateType: 'Invoice');
 
+  InvoiceIssued.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.invoiceId,
+    required this.seriesPrefix,
+    required this.invoiceType,
+    required this.totalAmount,
+    this.clientId,
+  }) : super.reconstruct();
+
   final String invoiceId;
   final String seriesPrefix;
   final String invoiceType;

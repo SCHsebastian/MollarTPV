@@ -7,6 +7,15 @@ class BusinessConfigured extends DomainEvent {
     required this.nombreRazon,
   }) : super(aggregateId: 'singleton', aggregateType: 'BusinessConfig');
 
+  BusinessConfigured.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.nif,
+    required this.nombreRazon,
+  }) : super.reconstruct();
+
   final String nif;
   final String nombreRazon;
 

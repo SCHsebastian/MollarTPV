@@ -6,6 +6,15 @@ class ProductUpdated extends DomainEvent {
     required this.productName,
   }) : super(aggregateId: productId, aggregateType: 'Product');
 
+  ProductUpdated.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.productId,
+    required this.productName,
+  }) : super.reconstruct();
+
   final String productId;
   final String productName;
 

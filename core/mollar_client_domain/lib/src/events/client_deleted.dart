@@ -5,6 +5,14 @@ class ClientDeleted extends DomainEvent {
     required this.clientId,
   }) : super(aggregateId: clientId, aggregateType: 'Client');
 
+  ClientDeleted.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.clientId,
+  }) : super.reconstruct();
+
   final String clientId;
 
   @override

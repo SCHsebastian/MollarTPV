@@ -7,6 +7,16 @@ class ProductCreated extends DomainEvent {
     required this.pvp,
   }) : super(aggregateId: productId, aggregateType: 'Product');
 
+  ProductCreated.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.productId,
+    required this.productName,
+    required this.pvp,
+  }) : super.reconstruct();
+
   final String productId;
   final String productName;
   final double pvp;

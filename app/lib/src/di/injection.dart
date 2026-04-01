@@ -15,7 +15,10 @@ import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
-import 'package:mollar_tpv/src/events/stream_event_bus.dart';
+import 'package:mollar_event_store/mollar_event_store.dart';
+import 'package:mollar_tpv/src/events/event_deserializer_registry.dart';
+import 'package:mollar_tpv/src/events/persistent_event_bus.dart';
+import 'package:mollar_tpv/src/events/register_domain_events.dart';
 import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
@@ -44,8 +47,18 @@ Future<void> initDependencies({
     ..registerLazySingleton<GeneratedDatabase>(() => db)
     ..registerLazySingleton(() => db);
 
-  // --- Core: Event Bus ---
-  sl.registerLazySingleton<EventBus>(() => StreamEventBus());
+  // --- Core: Event Store & Event Bus ---
+  sl
+    ..registerLazySingleton<EventStore>(() => DriftEventStore(db))
+    ..registerLazySingleton<EventDeserializer>(
+      buildEventDeserializerRegistry,
+    )
+    ..registerLazySingleton<EventBus>(
+      () => PersistentEventBus(
+        eventStore: sl<EventStore>(),
+        eventDeserializer: sl<EventDeserializer>(),
+      ),
+    );
 
   // --- Feature: Settings ---
   // Must be registered before Invoice: provides BusinessConfigRepository.

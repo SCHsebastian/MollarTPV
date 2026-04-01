@@ -5,6 +5,14 @@ class CategoryDeleted extends DomainEvent {
     required this.categoryId,
   }) : super(aggregateId: categoryId, aggregateType: 'Category');
 
+  CategoryDeleted.reconstruct({
+    required super.eventId,
+    required super.aggregateId,
+    required super.aggregateType,
+    required super.occurredAt,
+    required this.categoryId,
+  }) : super.reconstruct();
+
   final String categoryId;
 
   @override

@@ -30,6 +30,9 @@ Future<void> bootstrap(AppEnvironment environment) async {
   final config = EnvironmentConfig.fromEnvironment(environment);
   await initDependencies(config: config);
 
+  // Replay any events that were persisted but not dispatched before a crash.
+  await sl<EventBus>().replayUndispatched();
+
   final prefs = AppPreferences(
     prefs: await SharedPreferences.getInstance(),
   );
