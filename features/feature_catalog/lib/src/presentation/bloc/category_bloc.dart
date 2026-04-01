@@ -18,7 +18,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
         _createCategory = createCategoryUseCase,
         _updateCategory = updateCategoryUseCase,
         _deleteCategory = deleteCategoryUseCase,
-        super(const CategoryInitial()) {
+        super(const CategoryState()) {
     on<CategoriesLoadRequested>(_onLoad);
     on<CategoryCreateRequested>(_onCreate);
     on<CategoryUpdateRequested>(_onUpdate);
@@ -34,11 +34,19 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     CategoriesLoadRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(const CategoryLoading());
+    emit(state.copyWith(status: CategoryStatus.loading));
     final result = await _getCategories(const NoParams());
     result.fold(
-      (f) => emit(CategoryError(message: f.message)),
-      (categories) => emit(CategorySuccess(categories: categories)),
+      (f) => emit(
+        state.copyWith(status: CategoryStatus.failure, failure: () => f),
+      ),
+      (categories) => emit(
+        state.copyWith(
+          status: CategoryStatus.success,
+          categories: categories,
+          failure: () => null,
+        ),
+      ),
     );
   }
 
@@ -46,7 +54,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     CategoryCreateRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(const CategoryLoading());
+    emit(state.copyWith(status: CategoryStatus.loading));
     final result = await _createCategory(
       CreateCategoryParams(
         name: event.name,
@@ -55,12 +63,22 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       ),
     );
     await result.fold(
-      (f) async => emit(CategoryError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: CategoryStatus.failure, failure: () => f),
+      ),
       (_) async {
         final refreshed = await _getCategories(const NoParams());
         refreshed.fold(
-          (f) => emit(CategoryError(message: f.message)),
-          (categories) => emit(CategorySuccess(categories: categories)),
+          (f) => emit(
+            state.copyWith(status: CategoryStatus.failure, failure: () => f),
+          ),
+          (categories) => emit(
+            state.copyWith(
+              status: CategoryStatus.success,
+              categories: categories,
+              failure: () => null,
+            ),
+          ),
         );
       },
     );
@@ -70,7 +88,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     CategoryUpdateRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(const CategoryLoading());
+    emit(state.copyWith(status: CategoryStatus.loading));
     final result = await _updateCategory(
       Category(
         id: event.id,
@@ -80,12 +98,22 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       ),
     );
     await result.fold(
-      (f) async => emit(CategoryError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: CategoryStatus.failure, failure: () => f),
+      ),
       (_) async {
         final refreshed = await _getCategories(const NoParams());
         refreshed.fold(
-          (f) => emit(CategoryError(message: f.message)),
-          (categories) => emit(CategorySuccess(categories: categories)),
+          (f) => emit(
+            state.copyWith(status: CategoryStatus.failure, failure: () => f),
+          ),
+          (categories) => emit(
+            state.copyWith(
+              status: CategoryStatus.success,
+              categories: categories,
+              failure: () => null,
+            ),
+          ),
         );
       },
     );
@@ -95,7 +123,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     CategoryDeleteRequested event,
     Emitter<CategoryState> emit,
   ) async {
-    emit(const CategoryLoading());
+    emit(state.copyWith(status: CategoryStatus.loading));
     final result = await _deleteCategory(
       DeleteCategoryParams(
         id: event.categoryId,
@@ -103,12 +131,22 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       ),
     );
     await result.fold(
-      (f) async => emit(CategoryError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: CategoryStatus.failure, failure: () => f),
+      ),
       (_) async {
         final refreshed = await _getCategories(const NoParams());
         refreshed.fold(
-          (f) => emit(CategoryError(message: f.message)),
-          (categories) => emit(CategorySuccess(categories: categories)),
+          (f) => emit(
+            state.copyWith(status: CategoryStatus.failure, failure: () => f),
+          ),
+          (categories) => emit(
+            state.copyWith(
+              status: CategoryStatus.success,
+              categories: categories,
+              failure: () => null,
+            ),
+          ),
         );
       },
     );

@@ -55,7 +55,7 @@ class _CatalogPageState extends State<CatalogPage>
       // When categories change after a delete, refresh products so that
       // products whose category was removed show correctly.
       listenWhen: (previous, current) =>
-          previous is CategoryLoading && current is CategorySuccess,
+          previous.isLoading && current.status == CategoryStatus.success,
       listener: (context, state) {
         context.read<ProductBloc>().add(const ProductsRefreshRequested());
       },
@@ -101,18 +101,19 @@ class _CategoriesTab extends StatelessWidget {
       children: [
         BlocBuilder<CategoryBloc, CategoryState>(
           builder: (context, state) {
-            return switch (state) {
-              CategoryInitial() || CategoryLoading() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              CategoryError(:final message) => _ErrorView(message: message),
-              CategorySuccess(:final categories) => categories.isEmpty
-                  ? _EmptyView(
-                      icon: Icons.category_outlined,
-                      message: context.l10n.catalogCategoriesEmpty,
-                    )
-                  : _CategoryGrid(categories: categories),
-            };
+            if (state.isLoading && state.categories.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.hasFailure && state.categories.isEmpty) {
+              return _ErrorView(message: state.failure!.message);
+            }
+            if (state.categories.isEmpty) {
+              return _EmptyView(
+                icon: Icons.category_outlined,
+                message: context.l10n.catalogCategoriesEmpty,
+              );
+            }
+            return _CategoryGrid(categories: state.categories);
           },
         ),
         Positioned(
@@ -964,59 +965,59 @@ class _ProductsTabState extends State<_ProductsTab> {
       builder: (context, productState) {
         return BlocBuilder<CategoryBloc, CategoryState>(
           builder: (context, categoryState) {
-            final categories = categoryState is CategorySuccess
+            final categories = categoryState.status == CategoryStatus.success
                 ? categoryState.categories
                 : <Category>[];
 
-            return switch (productState) {
-              ProductInitial() || ProductLoading() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              ProductError(:final message) =>
-                _ErrorView(message: message),
-              ProductSuccess(:final products) => Stack(
+            if (productState.isLoading && productState.products.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (productState.hasFailure && productState.products.isEmpty) {
+              return _ErrorView(message: productState.failure!.message);
+            }
+
+            final products = productState.products;
+            return Stack(
+              children: [
+                Column(
                   children: [
-                    Column(
-                      children: [
-                        if (categories.isNotEmpty)
-                          _CategoryFilterBar(
-                            categories: categories,
-                            selectedId: _filterCategoryId,
-                            onChanged: (id) {
-                              setState(() => _filterCategoryId = id);
-                              context.read<ProductBloc>().add(
-                                    ProductsLoadRequested(categoryId: id),
-                                  );
-                            },
-                          ),
-                        Expanded(
-                          child: products.isEmpty
-                              ? _EmptyView(
-                                  icon: Icons.inventory_2_outlined,
-                                  message:
-                                      context.l10n.catalogProductsEmpty,
-                                )
-                              : _ProductList(
-                                  products: products,
-                                  categories: categories,
-                                ),
-                        ),
-                      ],
-                    ),
-                    Positioned(
-                      right: 24,
-                      bottom: 24,
-                      child: FloatingActionButton.extended(
-                        heroTag: 'fab_products',
-                        onPressed: () =>
-                            _showProductDialog(context, categories),
-                        icon: const Icon(Icons.add),
-                        label: Text(context.l10n.catalogAddProduct),
+                    if (categories.isNotEmpty)
+                      _CategoryFilterBar(
+                        categories: categories,
+                        selectedId: _filterCategoryId,
+                        onChanged: (id) {
+                          setState(() => _filterCategoryId = id);
+                          context.read<ProductBloc>().add(
+                                ProductsLoadRequested(categoryId: id),
+                              );
+                        },
                       ),
+                    Expanded(
+                      child: products.isEmpty
+                          ? _EmptyView(
+                              icon: Icons.inventory_2_outlined,
+                              message: context.l10n.catalogProductsEmpty,
+                            )
+                          : _ProductList(
+                              products: products,
+                              categories: categories,
+                            ),
                     ),
                   ],
                 ),
-            };
+                Positioned(
+                  right: 24,
+                  bottom: 24,
+                  child: FloatingActionButton.extended(
+                    heroTag: 'fab_products',
+                    onPressed: () =>
+                        _showProductDialog(context, categories),
+                    icon: const Icon(Icons.add),
+                    label: Text(context.l10n.catalogAddProduct),
+                  ),
+                ),
+              ],
+            );
           },
         );
       },

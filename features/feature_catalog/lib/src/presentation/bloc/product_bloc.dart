@@ -18,7 +18,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
         _createProduct = createProductUseCase,
         _updateProduct = updateProductUseCase,
         _deleteProduct = deleteProductUseCase,
-        super(const ProductInitial()) {
+        super(const ProductState()) {
     on<ProductsLoadRequested>(_onLoad);
     on<ProductsRefreshRequested>(_onRefresh);
     on<ProductCreateRequested>(_onCreate);
@@ -52,12 +52,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     ProductCreateRequested event,
     Emitter<ProductState> emit,
   ) async {
-    emit(const ProductLoading());
+    emit(state.copyWith(status: ProductStatus.loading));
 
     final nameResult = ProductName.create(event.name);
     if (nameResult.isLeft()) {
       nameResult.fold(
-        (f) => emit(ProductError(message: f.message)),
+        (f) => emit(
+          state.copyWith(status: ProductStatus.failure, failure: () => f),
+        ),
         (_) {},
       );
       return;
@@ -66,7 +68,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     final pvpResult = Money.createPositive(event.pvp);
     if (pvpResult.isLeft()) {
       pvpResult.fold(
-        (f) => emit(ProductError(message: f.message)),
+        (f) => emit(
+          state.copyWith(status: ProductStatus.failure, failure: () => f),
+        ),
         (_) {},
       );
       return;
@@ -84,7 +88,9 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       ),
     );
     await result.fold(
-      (f) async => emit(ProductError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: ProductStatus.failure, failure: () => f),
+      ),
       (_) async => _loadProducts(emit),
     );
   }
@@ -93,10 +99,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     ProductUpdateRequested event,
     Emitter<ProductState> emit,
   ) async {
-    emit(const ProductLoading());
+    emit(state.copyWith(status: ProductStatus.loading));
     final result = await _updateProduct(event.product);
     await result.fold(
-      (f) async => emit(ProductError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: ProductStatus.failure, failure: () => f),
+      ),
       (_) async => _loadProducts(emit),
     );
   }
@@ -105,22 +113,32 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     ProductDeleteRequested event,
     Emitter<ProductState> emit,
   ) async {
-    emit(const ProductLoading());
+    emit(state.copyWith(status: ProductStatus.loading));
     final result = await _deleteProduct(event.productId);
     await result.fold(
-      (f) async => emit(ProductError(message: f.message)),
+      (f) async => emit(
+        state.copyWith(status: ProductStatus.failure, failure: () => f),
+      ),
       (_) async => _loadProducts(emit),
     );
   }
 
   Future<void> _loadProducts(Emitter<ProductState> emit) async {
-    emit(const ProductLoading());
+    emit(state.copyWith(status: ProductStatus.loading));
     final result = await _getProducts(
       GetProductsParams(categoryId: _currentCategoryFilter),
     );
     result.fold(
-      (f) => emit(ProductError(message: f.message)),
-      (products) => emit(ProductSuccess(products: products)),
+      (f) => emit(
+        state.copyWith(status: ProductStatus.failure, failure: () => f),
+      ),
+      (products) => emit(
+        state.copyWith(
+          status: ProductStatus.success,
+          products: products,
+          failure: () => null,
+        ),
+      ),
     );
   }
 }

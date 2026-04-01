@@ -63,13 +63,16 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const CategoriesLoadRequested()),
       expect: () => [
-        const CategoryLoading(),
-        CategorySuccess(categories: [testCategory]),
+        const CategoryState(status: CategoryStatus.loading),
+        const CategoryState(
+          status: CategoryStatus.success,
+          categories: [testCategory],
+        ),
       ],
     );
 
     blocTest<CategoryBloc, CategoryState>(
-      'emits [loading, error] when getCategories fails',
+      'emits [loading, failure] when getCategories fails',
       setUp: () {
         when(() => mockGet(any()))
             .thenAnswer((_) async => const Left(CacheFailure('db error')));
@@ -77,8 +80,11 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const CategoriesLoadRequested()),
       expect: () => [
-        const CategoryLoading(),
-        const CategoryError(message: 'db error'),
+        const CategoryState(status: CategoryStatus.loading),
+        const CategoryState(
+          status: CategoryStatus.failure,
+          failure: CacheFailure('db error'),
+        ),
       ],
     );
   });

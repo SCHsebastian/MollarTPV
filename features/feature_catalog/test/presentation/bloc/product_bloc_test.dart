@@ -69,13 +69,16 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const ProductsLoadRequested()),
       expect: () => [
-        const ProductLoading(),
-        ProductSuccess(products: [testProduct]),
+        const ProductState(status: ProductStatus.loading),
+        ProductState(
+          status: ProductStatus.success,
+          products: [testProduct],
+        ),
       ],
     );
 
     blocTest<ProductBloc, ProductState>(
-      'emits [loading, error] when getProducts fails',
+      'emits [loading, failure] when getProducts fails',
       setUp: () {
         when(() => mockGet(any()))
             .thenAnswer((_) async => const Left(CacheFailure('db error')));
@@ -83,8 +86,11 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const ProductsLoadRequested()),
       expect: () => [
-        const ProductLoading(),
-        const ProductError(message: 'db error'),
+        const ProductState(status: ProductStatus.loading),
+        const ProductState(
+          status: ProductStatus.failure,
+          failure: CacheFailure('db error'),
+        ),
       ],
     );
   });
@@ -99,8 +105,8 @@ void main() {
       build: buildBloc,
       act: (bloc) => bloc.add(const ProductsRefreshRequested()),
       expect: () => [
-        const ProductLoading(),
-        const ProductSuccess(products: []),
+        const ProductState(status: ProductStatus.loading),
+        const ProductState(status: ProductStatus.success),
       ],
     );
   });
