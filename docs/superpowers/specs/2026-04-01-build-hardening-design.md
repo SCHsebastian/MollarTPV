@@ -26,18 +26,38 @@ Obfuscation flags are passed exclusively through melos scripts (Section 5). No p
 
 ---
 
-## 2. Android R8 Hardening
+## 2. Android R8 Hardening + Build Types
 
 ### What
 
-Enable R8 (Android's built-in code shrinker/obfuscator) and resource shrinking for release builds.
+Define 3 Android build types — `debug`, `pre`, and `release` — with increasing hardening. Enable R8 and resource shrinking only for `pre` and `release`.
+
+### Build Variant Matrix
+
+| Build Type | R8 (minify) | Shrink Resources | Obfuscation | Env File | Signing | Use Case |
+|------------|-------------|------------------|-------------|----------|---------|----------|
+| `debug` | No | No | No | none (defaults) | debug | Daily development, hot reload |
+| `pre` | Yes | Yes | Yes | `.env.pre` | debug | Pre-release testing, QA |
+| `release` | Yes | Yes | Yes | `.env.pro` | production (Spec C) | Store distribution |
 
 ### File: `app/android/app/build.gradle.kts`
 
-Add to the `release` buildType:
-
 ```kotlin
 buildTypes {
+    debug {
+        // No hardening — fast builds for development
+        signingConfig = signingConfigs.getByName("debug")
+    }
+    create("pre") {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(
+            getDefaultProguardFile("proguard-android-optimize.txt"),
+            "proguard-rules.pro",
+        )
+        // Pre-release uses debug signing for now
+        signingConfig = signingConfigs.getByName("debug")
+    }
     release {
         isMinifyEnabled = true
         isShrinkResources = true
@@ -45,7 +65,7 @@ buildTypes {
             getDefaultProguardFile("proguard-android-optimize.txt"),
             "proguard-rules.pro",
         )
-        // Signing remains debug for now — production keystore is Spec C
+        // Production keystore configured in Spec C
         signingConfig = signingConfigs.getByName("debug")
     }
 }
@@ -193,21 +213,42 @@ build/symbols/
 
 ### File: `melos.yaml`
 
-Add a `scripts` section with release build commands. Each command:
-1. Passes `--obfuscate --split-debug-info=build/symbols/`
-2. Passes `--dart-define-from-file` with the appropriate env file
-3. Uses the correct Flutter build target per platform
+Add a `scripts` section with build commands for 3 variants across all platforms.
+
+### Build Variant Convention
+
+| Variant | Obfuscation | Env File | Entry Point | Use Case |
+| ------- | ----------- | -------- | ----------- | -------- |
+| `dev` | No | none (defaults) | `main_dev.dart` | Daily development, seed data |
+| `pre` | Yes | `.env.pre` | `main_pre.dart` | QA testing, pre-release |
+| `release` | Yes | `.env.pro` | `main_pro.dart` | Store distribution |
+
+- **Dev builds** have no obfuscation, no env file, and no special flags — just `flutter run` as you do today. No melos script needed.
+- **Pre builds** enable obfuscation + R8 so QA tests what users will get, but use sandbox AEAT endpoints.
+- **Release builds** are production-ready with obfuscation + production endpoints.
 
 ```yaml
 scripts:
+  # ── Android ────────────────────────────────────────────────
+  build_pre_android:
+    description: Build Android pre-release APK (obfuscated, sandbox)
+    run: >
+      cd app && flutter build apk
+      --release
+      --obfuscate
+      --split-debug-info=build/symbols/android
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
+
   build_release_android:
-    description: Build Android release APK with obfuscation
+    description: Build Android release APK (obfuscated, production)
     run: >
       cd app && flutter build apk
       --release
       --obfuscate
       --split-debug-info=build/symbols/android
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
 
   build_release_android_bundle:
     description: Build Android release AAB for Play Store
@@ -217,86 +258,141 @@ scripts:
       --obfuscate
       --split-debug-info=build/symbols/android
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
+
+  # ── iOS ────────────────────────────────────────────────────
+  build_pre_ios:
+    description: Build iOS pre-release (obfuscated, sandbox)
+    run: >
+      cd app && flutter build ios
+      --release
+      --obfuscate
+      --split-debug-info=build/symbols/ios
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
 
   build_release_ios:
-    description: Build iOS release
+    description: Build iOS release (obfuscated, production)
     run: >
       cd app && flutter build ios
       --release
       --obfuscate
       --split-debug-info=build/symbols/ios
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
+
+  # ── macOS ──────────────────────────────────────────────────
+  build_pre_macos:
+    description: Build macOS pre-release (obfuscated, sandbox)
+    run: >
+      cd app && flutter build macos
+      --release
+      --obfuscate
+      --split-debug-info=build/symbols/macos
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
 
   build_release_macos:
-    description: Build macOS release
+    description: Build macOS release (obfuscated, production)
     run: >
       cd app && flutter build macos
       --release
       --obfuscate
       --split-debug-info=build/symbols/macos
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
+
+  # ── Windows ────────────────────────────────────────────────
+  build_pre_windows:
+    description: Build Windows pre-release (obfuscated, sandbox)
+    run: >
+      cd app && flutter build windows
+      --release
+      --obfuscate
+      --split-debug-info=build/symbols/windows
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
 
   build_release_windows:
-    description: Build Windows release
+    description: Build Windows release (obfuscated, production)
     run: >
       cd app && flutter build windows
       --release
       --obfuscate
       --split-debug-info=build/symbols/windows
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
+
+  # ── Linux ──────────────────────────────────────────────────
+  build_pre_linux:
+    description: Build Linux pre-release (obfuscated, sandbox)
+    run: >
+      cd app && flutter build linux
+      --release
+      --obfuscate
+      --split-debug-info=build/symbols/linux
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
 
   build_release_linux:
-    description: Build Linux release
+    description: Build Linux release (obfuscated, production)
     run: >
       cd app && flutter build linux
       --release
       --obfuscate
       --split-debug-info=build/symbols/linux
       --dart-define-from-file=../.env.pro
+      -t lib/main_pro.dart
 
+  # ── Smoke test ─────────────────────────────────────────────
   smoke_test_release:
-    description: Build macOS release and verify it launches
+    description: Build macOS pre-release and verify it launches
     run: >
       cd app && flutter build macos
       --release
       --obfuscate
       --split-debug-info=build/symbols/macos
-      --dart-define-from-file=../.env.dev
+      --dart-define-from-file=../.env.pre
+      -t lib/main_pre.dart
 ```
-
-Note: `smoke_test_release` uses `.env.dev` because it's for local verification, not production.
 
 ---
 
 ## 6. CI/CD — GitHub Actions
 
-### File: `.github/workflows/release.yml` (new)
+### Two Workflows
 
-Triggered on version tags (`v*`). Builds Android + macOS (the two platforms you actively develop on). Other platforms are added when signing is configured in Spec C.
+**`.github/workflows/pre-release.yml`** — triggered on `pre/*` tags (e.g. `pre/0.1.0`):
 
-**Jobs:**
+- Builds **pre** variant (sandbox endpoints, obfuscated) for Android + macOS
+- Intended for QA testing
+
+**`.github/workflows/release.yml`** — triggered on `v*` tags (e.g. `v0.1.0`):
+
+- Builds **release** variant (production endpoints, obfuscated) for Android + macOS
+- Intended for store distribution
+
+### Shared Job Structure (both workflows)
 
 1. **build-android:**
    - Runs on `ubuntu-latest`
    - Sets up Flutter, Java 17
-   - Runs `melos bootstrap`
-   - Runs `melos run generate` (code generation)
-   - Runs `melos run build_release_android_bundle`
+   - Runs `melos bootstrap && melos run generate`
+   - Runs `melos run build_pre_android` or `melos run build_release_android_bundle`
    - Uploads `build/symbols/android/` as artifact
-   - Uploads `.aab` as artifact
+   - Uploads APK or AAB as artifact
 
 2. **build-macos:**
    - Runs on `macos-latest`
    - Sets up Flutter
-   - Runs `melos bootstrap`
-   - Runs `melos run generate`
-   - Runs `melos run build_release_macos`
+   - Runs `melos bootstrap && melos run generate`
+   - Runs `melos run build_pre_macos` or `melos run build_release_macos`
    - Uploads `build/symbols/macos/` as artifact
    - Uploads `.app` as artifact
 
 **Artifact retention:** 90 days (GitHub Actions default). Symbols are tied to the git tag for traceability.
 
-**Future expansion (Spec C):** Add signing steps, iOS build, Windows build, Linux build, and automatic GitHub Release creation.
+**Future expansion (Spec C):** Add signing steps, iOS/Windows/Linux builds, and automatic GitHub Release creation.
 
 ---
 
@@ -324,7 +420,7 @@ Triggered on version tags (`v*`). Builds Android + macOS (the two platforms you 
 ## Files Changed (Summary)
 
 | Action | File |
-|--------|------|
+| ------ | ---- |
 | Modify | `app/android/app/build.gradle.kts` |
 | Create | `app/android/app/proguard-rules.pro` |
 | Modify | `libraries/mollar_network/lib/src/environment_config.dart` |
@@ -332,4 +428,5 @@ Triggered on version tags (`v*`). Builds Android + macOS (the two platforms you 
 | Create | `.env.example` |
 | Modify | `.gitignore` |
 | Modify | `melos.yaml` |
+| Create | `.github/workflows/pre-release.yml` |
 | Create | `.github/workflows/release.yml` |
