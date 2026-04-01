@@ -92,7 +92,11 @@ class MollarTextField extends StatelessWidget {
                 : null,
             filled: true,
             fillColor: fillColor,
-            errorStyle: const TextStyle(fontSize: 0, height: 0),
+            errorStyle: TextStyle(
+              color: colors.error,
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -131,17 +135,6 @@ class MollarTextField extends StatelessWidget {
             ),
           ),
         ),
-        if (hasError) ...[
-          const SizedBox(height: 4),
-          Text(
-            errorText!,
-            style: TextStyle(
-              color: colors.error,
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ],
     );
   }
