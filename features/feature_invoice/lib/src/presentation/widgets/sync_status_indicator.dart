@@ -22,20 +22,23 @@ class SyncStatusIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<SyncStatusBloc, SyncStatusState>(
       builder: (context, state) {
-        return switch (state) {
-          SyncStatusInitial() || SyncStatusLoading() => const _IndicatorChip(
-              icon: Icons.cloud_queue,
-              color: Colors.grey,
-              label: '...',
-            ),
-          SyncStatusLoaded(:final queueStatus) =>
-            _buildLoaded(context, queueStatus),
-          SyncStatusError() => const _IndicatorChip(
-              icon: Icons.cloud_off,
-              color: Colors.red,
-              label: 'Error',
-            ),
-        };
+        if (state.status == SyncStatusStatus.initial ||
+            state.status == SyncStatusStatus.loading) {
+          return const _IndicatorChip(
+            icon: Icons.cloud_queue,
+            color: Colors.grey,
+            label: '...',
+          );
+        }
+        if (state.status == SyncStatusStatus.failure) {
+          return const _IndicatorChip(
+            icon: Icons.cloud_off,
+            color: Colors.red,
+            label: 'Error',
+          );
+        }
+        // success — queueStatus is guaranteed to be non-null
+        return _buildLoaded(context, state.queueStatus!);
       },
     );
   }
@@ -44,10 +47,10 @@ class SyncStatusIndicator extends StatelessWidget {
     final (icon, color, label) = switch (status) {
       _ when status.allSynced => (Icons.cloud_done, Colors.green, 'AEAT'),
       _ when status.hasIssues => (
-          Icons.warning_amber_rounded,
-          Colors.red,
-          '${status.failedCount + status.rejectedCount}',
-        ),
+        Icons.warning_amber_rounded,
+        Colors.red,
+        '${status.failedCount + status.rejectedCount}',
+      ),
       _ => (Icons.cloud_upload, Colors.orange, '${status.pendingCount}'),
     };
 
@@ -92,8 +95,9 @@ class _IndicatorChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style:
-                Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(color: color),
           ),
         ],
       ),

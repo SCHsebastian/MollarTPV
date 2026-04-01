@@ -5,18 +5,17 @@ import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// BLoC that manages the invoice detail view and lifecycle operations.
-class InvoiceDetailBloc
-    extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
+class InvoiceDetailBloc extends Bloc<InvoiceDetailEvent, InvoiceDetailState> {
   InvoiceDetailBloc({
     required GetInvoiceUseCase getInvoice,
     required VoidInvoiceUseCase voidInvoice,
     required ExportInvoiceUseCase exportInvoice,
     required BusinessConfigRepository configRepository,
-  })  : _getInvoice = getInvoice,
-        _voidInvoice = voidInvoice,
-        _exportInvoice = exportInvoice,
-        _configRepository = configRepository,
-        super(const InvoiceDetailInitial()) {
+  }) : _getInvoice = getInvoice,
+       _voidInvoice = voidInvoice,
+       _exportInvoice = exportInvoice,
+       _configRepository = configRepository,
+       super(const InvoiceDetailState()) {
     on<FetchInvoiceEvent>(_onFetchInvoice);
     on<VoidInvoiceDetailEvent>(_onVoidInvoice);
     on<ExportToPdfEvent>(_onExportToPdf);
@@ -32,19 +31,32 @@ class InvoiceDetailBloc
     FetchInvoiceEvent event,
     Emitter<InvoiceDetailState> emit,
   ) async {
-    emit(const InvoiceDetailLoading());
+    emit(
+      state.copyWith(
+        status: InvoiceDetailStatus.loading,
+        actionStatus: ActionStatus.idle,
+      ),
+    );
 
     final result = await _getInvoice(event.invoiceId);
 
     await result.fold(
-      (failure) async => emit(InvoiceDetailError(failure)),
+      (failure) async => emit(
+        state.copyWith(status: InvoiceDetailStatus.failure, error: failure),
+      ),
       (invoice) async {
         final configResult = await _configRepository.getConfig();
         final nif = configResult.fold(
           (_) => '',
           (config) => config?.nif.value ?? '',
         );
-        emit(InvoiceDetailLoaded(invoice: invoice, nif: nif));
+        emit(
+          state.copyWith(
+            status: InvoiceDetailStatus.success,
+            invoice: invoice,
+            nif: nif,
+          ),
+        );
       },
     );
   }
@@ -53,20 +65,25 @@ class InvoiceDetailBloc
     VoidInvoiceDetailEvent event,
     Emitter<InvoiceDetailState> emit,
   ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailLoaded) return;
+    if (state.status != InvoiceDetailStatus.success || state.invoice == null) {
+      return;
+    }
 
-    final invoice = currentState.invoice;
-    final nif = currentState.nif;
-    emit(InvoiceDetailActionInProgress(invoice: invoice, nif: nif));
+    emit(state.copyWith(actionStatus: ActionStatus.inProgress));
 
-    final result = await _voidInvoice(invoice.id);
+    final result = await _voidInvoice(state.invoice!.id);
 
     result.fold(
-      (failure) => emit(InvoiceDetailError(failure)),
+      (failure) => emit(
+        state.copyWith(
+          status: InvoiceDetailStatus.failure,
+          actionStatus: ActionStatus.idle,
+          error: failure,
+        ),
+      ),
       (_) {
         // Re-fetch to get updated status
-        add(FetchInvoiceEvent(invoice.id));
+        add(FetchInvoiceEvent(state.invoice!.id));
       },
     );
   }
@@ -75,22 +92,26 @@ class InvoiceDetailBloc
     ExportToPdfEvent event,
     Emitter<InvoiceDetailState> emit,
   ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailLoaded) return;
+    if (state.status != InvoiceDetailStatus.success || state.invoice == null) {
+      return;
+    }
 
-    final invoice = currentState.invoice;
-    final nif = currentState.nif;
-    emit(InvoiceDetailActionInProgress(invoice: invoice, nif: nif));
+    emit(state.copyWith(actionStatus: ActionStatus.inProgress));
 
-    final result = await _exportInvoice(invoice.id);
+    final result = await _exportInvoice(state.invoice!.id);
 
     result.fold(
-      (failure) => emit(InvoiceDetailError(failure)),
+      (failure) => emit(
+        state.copyWith(
+          status: InvoiceDetailStatus.failure,
+          actionStatus: ActionStatus.idle,
+          error: failure,
+        ),
+      ),
       (path) => emit(
-        InvoiceDetailActionSuccess(
-          invoice: invoice,
-          message: 'Invoice exported to $path',
-          nif: nif,
+        state.copyWith(
+          actionStatus: ActionStatus.success,
+          actionMessage: 'Invoice exported to $path',
         ),
       ),
     );
@@ -100,23 +121,26 @@ class InvoiceDetailBloc
     ReprintReceiptEvent event,
     Emitter<InvoiceDetailState> emit,
   ) async {
-    final currentState = state;
-    if (currentState is! InvoiceDetailLoaded) return;
+    if (state.status != InvoiceDetailStatus.success || state.invoice == null) {
+      return;
+    }
 
-    final invoice = currentState.invoice;
-    emit(
-      InvoiceDetailActionInProgress(invoice: invoice, nif: currentState.nif),
-    );
+    emit(state.copyWith(actionStatus: ActionStatus.inProgress));
 
-    final result = await _exportInvoice(invoice.id);
+    final result = await _exportInvoice(state.invoice!.id);
 
     result.fold(
-      (failure) => emit(InvoiceDetailError(failure)),
+      (failure) => emit(
+        state.copyWith(
+          status: InvoiceDetailStatus.failure,
+          actionStatus: ActionStatus.idle,
+          error: failure,
+        ),
+      ),
       (path) => emit(
-        InvoiceDetailActionSuccess(
-          invoice: invoice,
-          message: 'Receipt ready: $path',
-          nif: currentState.nif,
+        state.copyWith(
+          actionStatus: ActionStatus.success,
+          actionMessage: 'Receipt ready: $path',
         ),
       ),
     );

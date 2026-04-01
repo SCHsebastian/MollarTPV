@@ -27,10 +27,7 @@ class PaymentBottomSheet extends StatelessWidget {
   final double total;
 
   /// Shows the payment sheet adaptively.
-  static Future<List<PaymentEntry>?> show(
-    BuildContext context,
-    double total,
-  ) {
+  static Future<List<PaymentEntry>?> show(BuildContext context, double total) {
     final screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth > 900) {
       return showDialog<List<PaymentEntry>>(
@@ -173,8 +170,7 @@ class _SingleColumnLayout extends StatelessWidget {
             ),
             _TotalHeader(total: state.total),
             leftPanel,
-            if (state.activeMethod == PaymentMethod.cash ||
-                isSplitMode) ...[
+            if (state.activeMethod == PaymentMethod.cash || isSplitMode) ...[
               const SizedBox(height: 16),
               _NumpadSection(state: state, isSplitMode: isSplitMode),
             ],
@@ -280,10 +276,7 @@ class _TotalHeader extends StatelessWidget {
 
 /// Prominent pill showing cash change, exact, or insufficient-amount state.
 class _ChangePill extends StatelessWidget {
-  const _ChangePill({
-    required this.canConfirm,
-    required this.change,
-  });
+  const _ChangePill({required this.canConfirm, required this.change});
 
   final bool canConfirm;
   final double change;
@@ -320,8 +313,7 @@ class _ChangePill extends StatelessWidget {
     // Exact amount — confirmation indicator.
     if (change.abs() < 0.005) {
       return Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(100),
@@ -329,13 +321,9 @@ class _ChangePill extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.check_circle_outline,
-                size: 16, color: cs.onSurface),
+            Icon(Icons.check_circle_outline, size: 16, color: cs.onSurface),
             const SizedBox(width: 6),
-            Text(
-              context.l10n.paymentExact,
-              style: theme.textTheme.titleMedium,
-            ),
+            Text(context.l10n.paymentExact, style: theme.textTheme.titleMedium),
           ],
         ),
       );
@@ -414,15 +402,11 @@ class _LeftPanel extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        if (activeTab == _PaymentTab.card) ...[
-          _CardModeContent(state: state),
-        ],
+        if (activeTab == _PaymentTab.card) ...[_CardModeContent(state: state)],
         if (activeTab == _PaymentTab.split) ...[
           _SplitModeContent(state: state),
         ],
-        if (activeTab == _PaymentTab.cash) ...[
-          _CashModeContent(state: state),
-        ],
+        if (activeTab == _PaymentTab.cash) ...[_CashModeContent(state: state)],
       ],
     );
   }
@@ -449,16 +433,14 @@ class _CashModeContent extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: canConfirm
-              ? () => context
-                  .read<PaymentBloc>()
-                  .add(const PaymentEvent.confirmPressed())
+              ? () => context.read<PaymentBloc>().add(
+                  const PaymentEvent.confirmPressed(),
+                )
               : null,
           icon: const Icon(Icons.check_circle_outline),
           label: Text(
             canConfirm
-                ? context.l10n.paymentConfirmChange(
-                    change.toStringAsFixed(2),
-                  )
+                ? context.l10n.paymentConfirmChange(change.toStringAsFixed(2))
                 : context.l10n.paymentEnterAmount,
           ),
         ),
@@ -480,13 +462,7 @@ class _CardModeContent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: Icon(
-            Icons.contactless,
-            size: 64,
-            color: cs.primary,
-          ),
-        ),
+        Center(child: Icon(Icons.contactless, size: 64, color: cs.primary)),
         const SizedBox(height: 8),
         Text(
           '${state.total.toStringAsFixed(2)} \u20AC',
@@ -506,9 +482,9 @@ class _CardModeContent extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         FilledButton.icon(
-          onPressed: () => context
-              .read<PaymentBloc>()
-              .add(const PaymentEvent.confirmPressed()),
+          onPressed: () => context.read<PaymentBloc>().add(
+            const PaymentEvent.confirmPressed(),
+          ),
           icon: const Icon(Icons.credit_card),
           label: Text(context.l10n.paymentConfirmCard),
         ),
@@ -580,9 +556,8 @@ class _SplitModeContent extends StatelessWidget {
                     IconButton(
                       icon: const Icon(Icons.remove_circle_outline),
                       color: colorScheme.error,
-                      onPressed: () => bloc.add(
-                        PaymentEvent.splitEntryRemoved(index),
-                      ),
+                      onPressed: () =>
+                          bloc.add(PaymentEvent.splitEntryRemoved(index)),
                     ),
                   ],
                 ),
@@ -670,8 +645,8 @@ class _NumpadSection extends StatelessWidget {
 
     final label = isSplitMode
         ? (state.activeMethod == PaymentMethod.cash
-            ? context.l10n.paymentCashAmount
-            : context.l10n.paymentCardAmount)
+              ? context.l10n.paymentCashAmount
+              : context.l10n.paymentCardAmount)
         : context.l10n.paymentCashTendered;
 
     return PaymentNumpad(

@@ -8,9 +8,9 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
   RectificativaBloc({
     required GetInvoiceUseCase getInvoice,
     required IssueRectificativaUseCase issueRectificativa,
-  })  : _getInvoice = getInvoice,
-        _issueRectificativa = issueRectificativa,
-        super(const RectificativaState.loading()) {
+  }) : _getInvoice = getInvoice,
+       _issueRectificativa = issueRectificativa,
+       super(const RectificativaState()) {
     on<RectificativaLoadOriginal>(_onLoadOriginal);
     on<RectificativaMethodChosen>(_onMethodChosen);
     on<RectificativaLineItemsUpdated>(_onLineItemsUpdated);
@@ -23,23 +23,17 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
   final GetInvoiceUseCase _getInvoice;
   final IssueRectificativaUseCase _issueRectificativa;
 
-  // Intermediate state for back navigation
-  CorrectionMethod? _selectedMethod;
-  List<InvoiceLineItem>? _lineItems;
-  Invoice? _original;
-
   Future<void> _onLoadOriginal(
     RectificativaLoadOriginal event,
     Emitter<RectificativaState> emit,
   ) async {
-    emit(const RectificativaState.loading());
+    emit(state.copyWith(step: RectificativaStep.loading));
     final result = await _getInvoice(event.invoiceId);
     result.fold(
-      (f) => emit(RectificativaState.error(f.message)),
-      (invoice) {
-        _original = invoice;
-        emit(RectificativaState.chooseMethod(original: invoice));
-      },
+      (f) => emit(state.copyWith(step: RectificativaStep.failure, error: f)),
+      (invoice) => emit(
+        state.copyWith(step: RectificativaStep.chooseMethod, original: invoice),
+      ),
     );
   }
 
@@ -47,22 +41,24 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
     RectificativaMethodChosen event,
     Emitter<RectificativaState> emit,
   ) {
-    final original = _original;
+    final original = state.original;
     if (original == null) return;
-    _selectedMethod = event.method;
 
     if (event.method == CorrectionMethod.sustitution) {
-      _lineItems = List.of(original.lineItems);
-      emit(RectificativaState.editItems(
-        original: original,
-        method: event.method,
-        lineItems: _lineItems!,
-      ));
+      emit(
+        state.copyWith(
+          step: RectificativaStep.editItems,
+          method: event.method,
+          lineItems: List.of(original.lineItems),
+        ),
+      );
     } else {
-      emit(RectificativaState.enterAdjustment(
-        original: original,
-        method: event.method,
-      ));
+      emit(
+        state.copyWith(
+          step: RectificativaStep.enterAdjustment,
+          method: event.method,
+        ),
+      );
     }
   }
 
@@ -70,27 +66,24 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
     RectificativaLineItemsUpdated event,
     Emitter<RectificativaState> emit,
   ) {
-    _lineItems = event.items;
-    final original = _original;
-    final method = _selectedMethod;
+    final original = state.original;
+    final method = state.method;
     if (original == null || method == null) return;
-    emit(RectificativaState.editItems(
-      original: original,
-      method: method,
-      lineItems: event.items,
-    ));
+    emit(
+      state.copyWith(step: RectificativaStep.editItems, lineItems: event.items),
+    );
   }
 
   void _onAdjustmentUpdated(
     RectificativaAdjustmentUpdated event,
     Emitter<RectificativaState> emit,
   ) {
-    final original = _original;
-    final method = _selectedMethod;
+    final original = state.original;
+    final method = state.method;
     if (original == null || method == null) return;
 
     // Build a single adjustment line item; quantity sign encodes refund/surcharge.
-    _lineItems = [
+    final lineItems = [
       InvoiceLineItem(
         description: event.description.isEmpty
             ? 'Price correction'
@@ -101,26 +94,25 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
       ),
     ];
 
-    emit(RectificativaState.enterAdjustment(
-      original: original,
-      method: method,
-      description: event.description,
-      amount: event.amount,
-      ivaType: event.ivaType,
-    ));
+    emit(
+      state.copyWith(
+        step: RectificativaStep.enterAdjustment,
+        lineItems: lineItems,
+        description: event.description,
+        adjustmentAmount: event.amount,
+        adjustmentIvaType: event.ivaType,
+      ),
+    );
   }
 
   void _onProceedToConfirm(
     RectificativaProceedToConfirm event,
     Emitter<RectificativaState> emit,
   ) {
-    final original = _original;
-    final method = _selectedMethod;
-    final lineItems = _lineItems;
-    if (original == null ||
-        method == null ||
-        lineItems == null ||
-        lineItems.isEmpty) {
+    final original = state.original;
+    final method = state.method;
+    final lineItems = state.lineItems;
+    if (original == null || method == null || lineItems.isEmpty) {
       return;
     }
 
@@ -130,38 +122,45 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
     const calculator = TaxBreakdownCalculator();
     final taxResult = calculator.calculate(lineItems);
 
-    emit(RectificativaState.confirm(
-      original: original,
-      method: method,
-      lineItems: lineItems,
-      rectificativaType: rectType,
-      seriesPrefix: seriesPrefix,
-      totalAmount: taxResult.totalAmount,
-    ));
+    emit(
+      state.copyWith(
+        step: RectificativaStep.confirm,
+        rectificativaType: rectType,
+        seriesPrefix: seriesPrefix,
+        totalAmount: taxResult.totalAmount,
+      ),
+    );
   }
 
   Future<void> _onConfirmed(
     RectificativaConfirmed event,
     Emitter<RectificativaState> emit,
   ) async {
-    final original = _original;
-    final method = _selectedMethod;
-    final lineItems = _lineItems;
-    if (original == null || method == null || lineItems == null) return;
+    final original = state.original;
+    final method = state.method;
+    final lineItems = state.lineItems;
+    if (original == null || method == null || lineItems.isEmpty) return;
 
-    emit(const RectificativaState.processing());
+    emit(state.copyWith(step: RectificativaStep.processing));
 
-    final result = await _issueRectificativa(IssueRectificativaParams(
-      originalInvoiceId: original.id,
-      correctionMethod: method,
-      lineItems: lineItems,
-      payments: event.payments,
-      clientId: original.clientId,
-    ));
+    final result = await _issueRectificativa(
+      IssueRectificativaParams(
+        originalInvoiceId: original.id,
+        correctionMethod: method,
+        lineItems: lineItems,
+        payments: event.payments,
+        clientId: original.clientId,
+      ),
+    );
 
     result.fold(
-      (f) => emit(RectificativaState.error(f.message)),
-      (r) => emit(RectificativaState.success(rectificativa: r.rectificativa)),
+      (f) => emit(state.copyWith(step: RectificativaStep.failure, error: f)),
+      (r) => emit(
+        state.copyWith(
+          step: RectificativaStep.success,
+          rectificativa: r.rectificativa,
+        ),
+      ),
     );
   }
 
@@ -169,26 +168,19 @@ class RectificativaBloc extends Bloc<RectificativaEvent, RectificativaState> {
     RectificativaBackPressed event,
     Emitter<RectificativaState> emit,
   ) {
-    final original = _original;
+    final original = state.original;
     if (original == null) return;
 
-    final current = state;
-    if (current is RectificativaConfirm) {
-      if (_selectedMethod == CorrectionMethod.sustitution) {
-        emit(RectificativaState.editItems(
-          original: original,
-          method: _selectedMethod!,
-          lineItems: _lineItems ?? original.lineItems,
-        ));
+    final currentStep = state.step;
+    if (currentStep == RectificativaStep.confirm) {
+      if (state.method == CorrectionMethod.sustitution) {
+        emit(state.copyWith(step: RectificativaStep.editItems));
       } else {
-        emit(RectificativaState.enterAdjustment(
-          original: original,
-          method: _selectedMethod!,
-        ));
+        emit(state.copyWith(step: RectificativaStep.enterAdjustment));
       }
-    } else if (current is RectificativaEditItems ||
-        current is RectificativaEnterAdjustment) {
-      emit(RectificativaState.chooseMethod(original: original));
+    } else if (currentStep == RectificativaStep.editItems ||
+        currentStep == RectificativaStep.enterAdjustment) {
+      emit(state.copyWith(step: RectificativaStep.chooseMethod));
     }
   }
 }

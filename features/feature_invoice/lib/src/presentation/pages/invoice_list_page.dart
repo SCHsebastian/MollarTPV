@@ -25,23 +25,27 @@ class InvoiceListPage extends StatelessWidget {
 
             return Scaffold(
               appBar: AppBar(title: Text(context.l10n.invoicesTitle)),
-              body: switch (state) {
-                InvoiceListInitial() ||
-                InvoiceListLoading() =>
-                  const Center(child: CircularProgressIndicator()),
-                InvoiceListError(:final failure) => _ErrorView(
-                    message: failure.message,
-                    onRetry: () => context
-                        .read<InvoiceListBloc>()
-                        .add(const FetchInvoicesEvent()),
-                  ),
-                InvoiceListLoaded(:final invoices) when invoices.isEmpty =>
-                  const _EmptyView(),
-                final InvoiceListLoaded loaded when isWide =>
-                  _TabletLayout(state: loaded),
-                final InvoiceListLoaded loaded =>
-                  _MobileLayout(state: loaded),
-              },
+              body: () {
+                if (state.status == InvoiceListStatus.initial ||
+                    state.status == InvoiceListStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.status == InvoiceListStatus.failure) {
+                  return _ErrorView(
+                    message: state.error?.message ?? '',
+                    onRetry: () => context.read<InvoiceListBloc>().add(
+                      const FetchInvoicesEvent(),
+                    ),
+                  );
+                }
+                if (state.invoices.isEmpty) {
+                  return const _EmptyView();
+                }
+                if (isWide) {
+                  return _TabletLayout(state: state);
+                }
+                return _MobileLayout(state: state);
+              }(),
             );
           },
         );
@@ -85,10 +89,7 @@ class _ErrorView extends StatelessWidget {
         children: [
           Text(context.l10n.errorWithMessage(message)),
           const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: onRetry,
-            child: Text(context.l10n.retry),
-          ),
+          ElevatedButton(onPressed: onRetry, child: Text(context.l10n.retry)),
         ],
       ),
     );
@@ -98,7 +99,7 @@ class _ErrorView extends StatelessWidget {
 class _MobileLayout extends StatelessWidget {
   const _MobileLayout({required this.state});
 
-  final InvoiceListLoaded state;
+  final InvoiceListState state;
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +122,7 @@ class _MobileLayout extends StatelessWidget {
 class _TabletLayout extends StatelessWidget {
   const _TabletLayout({required this.state});
 
-  final InvoiceListLoaded state;
+  final InvoiceListState state;
 
   @override
   Widget build(BuildContext context) {
@@ -136,9 +137,9 @@ class _TabletLayout extends StatelessWidget {
               return _InvoiceListTile(
                 invoice: invoice,
                 isSelected: state.selectedInvoiceId == invoice.id,
-                onTap: () => context
-                    .read<InvoiceListBloc>()
-                    .add(SelectInvoiceEvent(invoice.id)),
+                onTap: () => context.read<InvoiceListBloc>().add(
+                  SelectInvoiceEvent(invoice.id),
+                ),
               );
             },
           ),
@@ -163,8 +164,9 @@ class _InlineDetailPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       key: ValueKey(invoiceId),
-      create: (_) => GetIt.instance<InvoiceDetailBloc>()
-        ..add(FetchInvoiceEvent(invoiceId)),
+      create: (_) =>
+          GetIt.instance<InvoiceDetailBloc>()
+            ..add(FetchInvoiceEvent(invoiceId)),
       child: InvoiceDetailContent(invoiceId: invoiceId),
     );
   }
@@ -199,7 +201,7 @@ class _InvoiceCard extends StatelessWidget {
         title: Text(invoice.displayNumber),
         subtitle: Text(_formatDate(invoice.issuedAt)),
         trailing: Text(
-          '€${invoice.totalAmount.toFixedString()}',
+          '\u20AC${invoice.totalAmount.toFixedString()}',
           style: theme.textTheme.titleMedium,
         ),
         onTap: onTap,
@@ -240,7 +242,7 @@ class _InvoiceListTile extends StatelessWidget {
       title: Text(invoice.displayNumber),
       subtitle: Text(_formatDate(invoice.issuedAt)),
       trailing: Text(
-        '€${invoice.totalAmount.toFixedString()}',
+        '\u20AC${invoice.totalAmount.toFixedString()}',
         style: theme.textTheme.bodySmall,
       ),
       onTap: onTap,

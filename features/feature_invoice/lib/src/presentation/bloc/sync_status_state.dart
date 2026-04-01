@@ -1,19 +1,41 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
-part 'sync_status_state.freezed.dart';
+/// Status enum for [SyncStatusState].
+enum SyncStatusStatus { initial, loading, success, failure }
 
-/// Immutable states emitted by [SyncStatusBloc].
-@freezed
-sealed class SyncStatusState with _$SyncStatusState {
-  const factory SyncStatusState.initial() = SyncStatusInitial;
+/// Single Equatable data class state for [SyncStatusBloc].
+///
+/// Replaces the former sealed class hierarchy. All data fields are always
+/// accessible, which enables the stale-data-while-reloading pattern.
+class SyncStatusState extends Equatable {
+  const SyncStatusState({
+    this.status = SyncStatusStatus.initial,
+    this.queueStatus,
+    this.failedSubmissions = const [],
+    this.error,
+  });
 
-  const factory SyncStatusState.loading() = SyncStatusLoading;
+  final SyncStatusStatus status;
+  final SubmissionQueueStatus? queueStatus;
+  final List<SubmissionEntry> failedSubmissions;
+  final Failure? error;
 
-  const factory SyncStatusState.loaded({
-    required SubmissionQueueStatus queueStatus,
-    @Default([]) List<SubmissionEntry> failedSubmissions,
-  }) = SyncStatusLoaded;
+  bool get isLoading => status == SyncStatusStatus.loading;
 
-  const factory SyncStatusState.error(String message) = SyncStatusError;
+  SyncStatusState copyWith({
+    SyncStatusStatus? status,
+    SubmissionQueueStatus? queueStatus,
+    List<SubmissionEntry>? failedSubmissions,
+    Failure? error,
+  }) => SyncStatusState(
+    status: status ?? this.status,
+    queueStatus: queueStatus ?? this.queueStatus,
+    failedSubmissions: failedSubmissions ?? this.failedSubmissions,
+    error: error ?? this.error,
+  );
+
+  @override
+  List<Object?> get props => [status, queueStatus, failedSubmissions, error];
 }

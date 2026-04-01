@@ -31,7 +31,8 @@ class RectificativaPage extends StatelessWidget {
           onPressed: () {
             final bloc = context.read<RectificativaBloc>();
             final s = bloc.state;
-            if (s is RectificativaLoading || s is RectificativaChooseMethod) {
+            if (s.step == RectificativaStep.loading ||
+                s.step == RectificativaStep.chooseMethod) {
               GoRouter.of(context).pop();
             } else {
               bloc.add(const RectificativaEvent.backPressed());
@@ -41,40 +42,36 @@ class RectificativaPage extends StatelessWidget {
       ),
       body: BlocConsumer<RectificativaBloc, RectificativaState>(
         listener: (context, state) {
-          if (state is RectificativaSuccess) {
+          if (state.step == RectificativaStep.success) {
             GoRouter.of(context).go('/history');
           }
         },
         builder: (context, state) {
-          return switch (state) {
-            RectificativaLoading() =>
+          return switch (state.step) {
+            RectificativaStep.loading || RectificativaStep.processing =>
               const Center(child: CircularProgressIndicator()),
-            RectificativaChooseMethod(:final original) =>
-              _ChooseMethodStep(original: original),
-            RectificativaEditItems(
-              :final original,
-              :final lineItems,
-            ) =>
-              _EditItemsStep(original: original, lineItems: lineItems),
-            RectificativaEnterAdjustment(
-              :final original,
-              :final description,
-              :final amount,
-              :final ivaType,
-            ) =>
-              _AdjustmentStep(
-                original: original,
-                description: description,
-                amount: amount,
-                ivaType: ivaType,
+            RectificativaStep.chooseMethod when state.original != null =>
+              _ChooseMethodStep(original: state.original!),
+            RectificativaStep.editItems when state.original != null =>
+              _EditItemsStep(
+                original: state.original!,
+                lineItems: state.lineItems,
               ),
-            RectificativaConfirm() => _ConfirmStep(state: state),
-            RectificativaProcessing() =>
-              const Center(child: CircularProgressIndicator()),
+            RectificativaStep.enterAdjustment when state.original != null =>
+              _AdjustmentStep(
+                original: state.original!,
+                description: state.description,
+                amount: state.adjustmentAmount,
+                ivaType: state.adjustmentIvaType,
+              ),
+            RectificativaStep.confirm => _ConfirmStep(state: state),
             // Handled by BlocConsumer listener — show nothing while navigating.
-            RectificativaSuccess() => const SizedBox.shrink(),
-            RectificativaError(:final message) =>
-              _ErrorView(message: message),
+            RectificativaStep.success => const SizedBox.shrink(),
+            RectificativaStep.failure => _ErrorView(
+              message: state.error?.message ?? '',
+            ),
+            // Fallback for edge cases where data is not yet loaded.
+            _ => const Center(child: CircularProgressIndicator()),
           };
         },
       ),
@@ -206,9 +203,9 @@ class _MethodCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16, right: 8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context
-            .read<RectificativaBloc>()
-            .add(RectificativaEvent.methodChosen(method)),
+        onTap: () => context.read<RectificativaBloc>().add(
+          RectificativaEvent.methodChosen(method),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -231,9 +228,9 @@ class _MethodCard extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton.tonal(
-                onPressed: () => context
-                    .read<RectificativaBloc>()
-                    .add(RectificativaEvent.methodChosen(method)),
+                onPressed: () => context.read<RectificativaBloc>().add(
+                  RectificativaEvent.methodChosen(method),
+                ),
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
                 ),
@@ -252,10 +249,7 @@ class _MethodCard extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _EditItemsStep extends StatefulWidget {
-  const _EditItemsStep({
-    required this.original,
-    required this.lineItems,
-  });
+  const _EditItemsStep({required this.original, required this.lineItems});
 
   final Invoice original;
   final List<InvoiceLineItem> lineItems;
@@ -283,10 +277,8 @@ class _EditItemsStepState extends State<_EditItemsStep> {
         .toList();
   }
 
-  double get _runningTotal => _items.fold(
-        0.0,
-        (sum, item) => sum + item.quantity * item.unitPrice,
-      );
+  double get _runningTotal =>
+      _items.fold(0.0, (sum, item) => sum + item.quantity * item.unitPrice);
 
   void _commit() {
     final items = _items
@@ -300,12 +292,12 @@ class _EditItemsStepState extends State<_EditItemsStep> {
           ),
         )
         .toList();
-    context
-        .read<RectificativaBloc>()
-        .add(RectificativaEvent.lineItemsUpdated(items));
-    context
-        .read<RectificativaBloc>()
-        .add(const RectificativaEvent.proceedToConfirm());
+    context.read<RectificativaBloc>().add(
+      RectificativaEvent.lineItemsUpdated(items),
+    );
+    context.read<RectificativaBloc>().add(
+      const RectificativaEvent.proceedToConfirm(),
+    );
   }
 
   @override
@@ -337,9 +329,7 @@ class _EditItemsStepState extends State<_EditItemsStep> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: colorScheme.surface,
-            border: Border(
-              top: BorderSide(color: colorScheme.outlineVariant),
-            ),
+            border: Border(top: BorderSide(color: colorScheme.outlineVariant)),
           ),
           child: SafeArea(
             child: Column(
@@ -348,7 +338,10 @@ class _EditItemsStepState extends State<_EditItemsStep> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(context.l10n.rectificativaNewTotal, style: theme.textTheme.titleMedium),
+                    Text(
+                      context.l10n.rectificativaNewTotal,
+                      style: theme.textTheme.titleMedium,
+                    ),
                     Text(
                       '${_runningTotal.toStringAsFixed(2)} \u20AC',
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -426,10 +419,10 @@ class _LineItemEditorState extends State<_LineItemEditor> {
   @override
   void initState() {
     super.initState();
-    _qtyCtrl =
-        TextEditingController(text: widget.item.quantity.toString());
-    _priceCtrl =
-        TextEditingController(text: widget.item.unitPrice.toStringAsFixed(2));
+    _qtyCtrl = TextEditingController(text: widget.item.quantity.toString());
+    _priceCtrl = TextEditingController(
+      text: widget.item.unitPrice.toStringAsFixed(2),
+    );
   }
 
   @override
@@ -443,8 +436,8 @@ class _LineItemEditorState extends State<_LineItemEditor> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final lineTotal =
-        (widget.item.quantity * widget.item.unitPrice).toStringAsFixed(2);
+    final lineTotal = (widget.item.quantity * widget.item.unitPrice)
+        .toStringAsFixed(2);
 
     return Card(
       child: Padding(
@@ -468,9 +461,7 @@ class _LineItemEditorState extends State<_LineItemEditor> {
                     label: context.l10n.rectificativaQty,
                     controller: _qtyCtrl,
                     keyboardType: TextInputType.number,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onChanged: (v) {
                       final qty = int.tryParse(v) ?? widget.item.quantity;
                       widget.onChanged(widget.item.copyWith(quantity: qty));
@@ -487,17 +478,16 @@ class _LineItemEditorState extends State<_LineItemEditor> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: const [
-                      CurrencyInputFormatter(),
-                    ],
+                    inputFormatters: const [CurrencyInputFormatter()],
                     validator: (v) => validateMaxDecimals(
                       v,
                       max: 2,
                       errorMessage: context.l10n.validationMaxDecimals('2'),
                     ),
                     onChanged: (v) {
-                      final price = double.tryParse(v.replaceAll(',', '.'))
-                          ?? widget.item.unitPrice;
+                      final price =
+                          double.tryParse(v.replaceAll(',', '.')) ??
+                          widget.item.unitPrice;
                       widget.onChanged(widget.item.copyWith(unitPrice: price));
                     },
                   ),
@@ -599,19 +589,19 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
 
   void _dispatchUpdate() {
     context.read<RectificativaBloc>().add(
-          RectificativaEvent.adjustmentUpdated(
-            description: _descCtrl.text,
-            amount: _parsedAmount,
-            ivaType: _ivaType,
-          ),
-        );
+      RectificativaEvent.adjustmentUpdated(
+        description: _descCtrl.text,
+        amount: _parsedAmount,
+        ivaType: _ivaType,
+      ),
+    );
   }
 
   void _proceed() {
     _dispatchUpdate();
-    context
-        .read<RectificativaBloc>()
-        .add(const RectificativaEvent.proceedToConfirm());
+    context.read<RectificativaBloc>().add(
+      const RectificativaEvent.proceedToConfirm(),
+    );
   }
 
   @override
@@ -656,7 +646,10 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
           ),
           const SizedBox(height: 24),
 
-          Text(context.l10n.rectificativaEnterAdjustment, style: theme.textTheme.titleLarge),
+          Text(
+            context.l10n.rectificativaEnterAdjustment,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           Text(
             context.l10n.rectificativaAdjustmentDesc,
@@ -702,7 +695,11 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Chip(
-                    label: Text(_isRefund ? context.l10n.rectificativaRefund : context.l10n.rectificativaSurcharge),
+                    label: Text(
+                      _isRefund
+                          ? context.l10n.rectificativaRefund
+                          : context.l10n.rectificativaSurcharge,
+                    ),
                     backgroundColor: _isRefund
                         ? colorScheme.errorContainer
                         : colorScheme.primaryContainer,
@@ -761,20 +758,24 @@ class _AdjustmentStepState extends State<_AdjustmentStep> {
 class _ConfirmStep extends StatelessWidget {
   const _ConfirmStep({required this.state});
 
-  final RectificativaConfirm state;
+  final RectificativaState state;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final isRefund = state.totalAmount.value < 0;
+    final totalAmount = state.totalAmount;
+    final isRefund = totalAmount != null && totalAmount.value < 0;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.rectificativaConfirmTitle, style: theme.textTheme.titleLarge),
+          Text(
+            context.l10n.rectificativaConfirmTitle,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: 8),
           Text(
             context.l10n.rectificativaConfirmDesc,
@@ -792,28 +793,33 @@ class _ConfirmStep extends StatelessWidget {
                 children: [
                   _SummaryRow(
                     label: context.l10n.rectificativaOriginalInvoice,
-                    value: state.original.displayNumber,
+                    value: state.original?.displayNumber ?? '',
                   ),
                   const Divider(height: 24),
                   _SummaryRow(
                     label: context.l10n.rectificativaType,
-                    value: _invoiceTypeLabel(context, state.rectificativaType),
+                    value: state.rectificativaType != null
+                        ? _invoiceTypeLabel(context, state.rectificativaType!)
+                        : '',
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
                     label: context.l10n.rectificativaMethod,
-                    value: _correctionMethodLabel(context, state.method),
+                    value: state.method != null
+                        ? _correctionMethodLabel(context, state.method!)
+                        : '',
                   ),
                   const SizedBox(height: 8),
                   _SummaryRow(
                     label: context.l10n.rectificativaSeriesPrefix,
-                    value: state.seriesPrefix,
+                    value: state.seriesPrefix ?? '',
                   ),
                   const Divider(height: 24),
                   _SummaryRow(
                     label: context.l10n.rectificativaAmount,
-                    value:
-                        '${state.totalAmount.toFixedString()} \u20AC',
+                    value: totalAmount != null
+                        ? '${totalAmount.toFixedString()} \u20AC'
+                        : '',
                     valueStyle: theme.textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: isRefund ? colorScheme.error : colorScheme.primary,
@@ -827,7 +833,10 @@ class _ConfirmStep extends StatelessWidget {
 
           // ── Line items summary ───────────────────────────────────────────
           if (state.lineItems.isNotEmpty) ...[
-            Text(context.l10n.rectificativaLineItems, style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.rectificativaLineItems,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             ...state.lineItems.map(
               (item) => Card(
@@ -852,16 +861,15 @@ class _ConfirmStep extends StatelessWidget {
           // ── Issue button ─────────────────────────────────────────────────
           FilledButton.icon(
             onPressed: () async {
+              final payAmount = totalAmount?.value.abs() ?? 0;
               final payments = await PaymentBottomSheet.show(
                 context,
-                state.totalAmount.value.abs(),
+                payAmount,
               );
-              if (payments != null &&
-                  payments.isNotEmpty &&
-                  context.mounted) {
-                context
-                    .read<RectificativaBloc>()
-                    .add(RectificativaEvent.confirmed(payments));
+              if (payments != null && payments.isNotEmpty && context.mounted) {
+                context.read<RectificativaBloc>().add(
+                  RectificativaEvent.confirmed(payments),
+                );
               }
             },
             icon: const Icon(Icons.check_circle_outline),
@@ -902,9 +910,9 @@ class _SummaryRow extends StatelessWidget {
         ),
         Text(
           value,
-          style: valueStyle ?? theme.textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
+          style:
+              valueStyle ??
+              theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       ],
     );
@@ -948,11 +956,11 @@ class _ErrorView extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 String _ivaLabel(BuildContext context, IvaType type) => switch (type) {
-      IvaType.general => context.l10n.ivaGeneral21,
-      IvaType.reducido => context.l10n.ivaReducido10,
-      IvaType.superreducido => context.l10n.ivaSuperreducido4,
-      IvaType.exento => context.l10n.ivaExento,
-    };
+  IvaType.general => context.l10n.ivaGeneral21,
+  IvaType.reducido => context.l10n.ivaReducido10,
+  IvaType.superreducido => context.l10n.ivaSuperreducido4,
+  IvaType.exento => context.l10n.ivaExento,
+};
 
 String _invoiceTypeLabel(BuildContext context, InvoiceType type) =>
     switch (type) {
@@ -962,10 +970,7 @@ String _invoiceTypeLabel(BuildContext context, InvoiceType type) =>
       InvoiceType.f2 => context.l10n.invoiceTypeF2,
     };
 
-String _correctionMethodLabel(
-  BuildContext context,
-  CorrectionMethod method,
-) =>
+String _correctionMethodLabel(BuildContext context, CorrectionMethod method) =>
     switch (method) {
       CorrectionMethod.sustitution => context.l10n.rectificativaSustitution,
       CorrectionMethod.diferencias => context.l10n.rectificativaDiferencias,
