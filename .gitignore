@@ -51,6 +51,7 @@ app.*.map.json
 
 # Superpowers
 .superpowers/
+.worktrees/
 
 # Melos
 .melos/
