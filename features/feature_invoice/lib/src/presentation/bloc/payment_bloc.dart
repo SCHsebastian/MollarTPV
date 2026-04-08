@@ -21,6 +21,7 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     on<PaymentDigitPressed>(_onDigitPressed);
     on<PaymentBackspacePressed>(_onBackspace);
     on<PaymentClearPressed>(_onClear);
+    on<PaymentSplitModeToggled>(_onSplitModeToggled);
     on<PaymentConfirmPressed>(_onConfirmPressed);
   }
 
@@ -86,6 +87,16 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
     if (event.index < 0 || event.index >= state.entries.length) return;
     final entries = List<PaymentEntry>.of(state.entries)..removeAt(event.index);
     emit(state.copyWith(entries: entries));
+  }
+
+  void _onSplitModeToggled(
+    PaymentSplitModeToggled event,
+    Emitter<PaymentState> emit,
+  ) {
+    emit(state.copyWith(
+      isSplitMode: event.enabled,
+      currentInput: '',
+    ));
   }
 
   /// Creates the final payment entries and signals the UI to pop.

@@ -80,6 +80,8 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
     setState(() => _activeTab = tab);
 
     final bloc = context.read<PaymentBloc>();
+    final isSplit = tab == _PaymentTab.split;
+    bloc.add(PaymentEvent.splitModeToggled(enabled: isSplit));
     switch (tab) {
       case _PaymentTab.cash:
         bloc.add(const PaymentEvent.methodSelected(PaymentMethod.cash));
@@ -89,8 +91,6 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
         bloc.add(const PaymentEvent.methodSelected(PaymentMethod.cash));
     }
   }
-
-  bool get _isSplitMode => _activeTab == _PaymentTab.split;
 
   @override
   Widget build(BuildContext context) {
@@ -108,21 +108,21 @@ class _PaymentSheetContentState extends State<_PaymentSheetContent> {
               final leftPanel = _LeftPanel(
                 state: state,
                 activeTab: _activeTab,
-                isSplitMode: _isSplitMode,
+                isSplitMode: state.isSplitMode,
                 onTabSelected: _selectTab,
               );
 
               if (!isWide) {
                 return _SingleColumnLayout(
                   state: state,
-                  isSplitMode: _isSplitMode,
+                  isSplitMode: state.isSplitMode,
                   leftPanel: leftPanel,
                 );
               }
 
               return _TwoColumnLayout(
                 state: state,
-                isSplitMode: _isSplitMode,
+                isSplitMode: state.isSplitMode,
                 leftPanel: leftPanel,
               );
             },

@@ -39,6 +39,10 @@ sealed class PaymentEvent with _$PaymentEvent {
   /// Numpad clear.
   const factory PaymentEvent.clearPressed() = PaymentClearPressed;
 
+  /// User toggled split payment mode on or off.
+  const factory PaymentEvent.splitModeToggled({required bool enabled}) =
+      PaymentSplitModeToggled;
+
   /// User pressed the confirm button. The Bloc creates the final
   /// entries and emits [PaymentState.confirmedEntries].
   const factory PaymentEvent.confirmPressed() = PaymentConfirmPressed;

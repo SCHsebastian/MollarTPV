@@ -126,6 +126,36 @@ void main() {
     );
   });
 
+  // ─── Split mode toggle ───────────────────────────────────────────────────
+
+  group('PaymentBloc — split mode toggle', () {
+    blocTest<PaymentBloc, PaymentState>(
+      'splitModeToggled(enabled: true) sets isSplitMode and clears input',
+      build: () => PaymentBloc(total: total),
+      seed: () => const PaymentState(total: total, currentInput: '20'),
+      act: (bloc) =>
+          bloc.add(const PaymentEvent.splitModeToggled(enabled: true)),
+      expect: () => const [
+        PaymentState(
+          total: total,
+          isSplitMode: true,
+          currentInput: '',
+        ),
+      ],
+    );
+
+    blocTest<PaymentBloc, PaymentState>(
+      'splitModeToggled(enabled: false) exits split mode',
+      build: () => PaymentBloc(total: total),
+      seed: () => const PaymentState(total: total, isSplitMode: true),
+      act: (bloc) =>
+          bloc.add(const PaymentEvent.splitModeToggled(enabled: false)),
+      expect: () => const [
+        PaymentState(total: total, isSplitMode: false, currentInput: ''),
+      ],
+    );
+  });
+
   // ─── Split mode ──────────────────────────────────────────────────────────
 
   group('PaymentBloc — split mode', () {
