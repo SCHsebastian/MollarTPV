@@ -10,6 +10,7 @@ import 'package:feature_invoice/src/data/services/submission_queue_manager.dart'
 import 'package:feature_invoice/src/data/services/xml_generation_service.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_detail_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/invoice_list_bloc.dart';
+import 'package:feature_invoice/src/presentation/bloc/payment_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/rectificativa_bloc.dart';
 import 'package:feature_invoice/src/presentation/bloc/sync_status_bloc.dart';
 import 'package:feature_invoice/src/services/receipt_pdf_builder.dart';
@@ -49,6 +50,9 @@ void registerInvoiceFeature(GetIt sl) {
         getSubmissions: sl(),
         retrySubmission: sl(),
       ),
+    )
+    ..registerFactoryParam<PaymentBloc, double, void>(
+      (total, _) => PaymentBloc(total: total),
     )
 
     // --- Use Cases ---

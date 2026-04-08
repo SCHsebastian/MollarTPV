@@ -4,6 +4,7 @@ import 'package:feature_invoice/src/presentation/bloc/payment_state.dart';
 import 'package:feature_invoice/src/presentation/widgets/payment_numpad.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
@@ -55,7 +56,7 @@ class PaymentBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => PaymentBloc(total: total),
+      create: (_) => GetIt.instance<PaymentBloc>(param1: total),
       child: const _PaymentSheetContent(),
     );
   }
