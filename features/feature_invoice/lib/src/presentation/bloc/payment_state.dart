@@ -1,24 +1,27 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
-part 'payment_state.freezed.dart';
+enum PaymentStatus { initial, confirmed }
 
-@freezed
-abstract class PaymentState with _$PaymentState {
-  const factory PaymentState({
-    required double total,
-    @Default(PaymentMethod.cash) PaymentMethod activeMethod,
-    @Default([]) List<PaymentEntry> entries,
-    @Default('') String currentInput,
-    @Default(false) bool isSplitMode,
+class PaymentState extends Equatable {
+  const PaymentState({
+    required this.total,
+    this.activeMethod = PaymentMethod.cash,
+    this.entries = const [],
+    this.currentInput = '',
+    this.isSplitMode = false,
+    this.status = PaymentStatus.initial,
+    this.confirmedEntries,
+  });
 
-    /// When non-null the payment has been confirmed and the UI should
-    /// pop with these entries.
-    List<PaymentEntry>? confirmedEntries,
-  }) = _PaymentState;
-
-  const PaymentState._();
+  final double total;
+  final PaymentMethod activeMethod;
+  final List<PaymentEntry> entries;
+  final String currentInput;
+  final bool isSplitMode;
+  final PaymentStatus status;
+  final List<PaymentEntry>? confirmedEntries;
 
   /// Parses [currentInput] to a double. Returns 0 if empty or unparseable.
   double get currentAmount {
@@ -62,4 +65,37 @@ abstract class PaymentState with _$PaymentState {
     final changeAmount = cashTotal - cashOwed;
     return changeAmount < 0 ? 0 : changeAmount;
   }
+
+  PaymentState copyWith({
+    double? total,
+    PaymentMethod? activeMethod,
+    List<PaymentEntry>? entries,
+    String? currentInput,
+    bool? isSplitMode,
+    PaymentStatus? status,
+    List<PaymentEntry>? Function()? confirmedEntries,
+  }) {
+    return PaymentState(
+      total: total ?? this.total,
+      activeMethod: activeMethod ?? this.activeMethod,
+      entries: entries ?? this.entries,
+      currentInput: currentInput ?? this.currentInput,
+      isSplitMode: isSplitMode ?? this.isSplitMode,
+      status: status ?? this.status,
+      confirmedEntries: confirmedEntries != null
+          ? confirmedEntries()
+          : this.confirmedEntries,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        total,
+        activeMethod,
+        entries,
+        currentInput,
+        isSplitMode,
+        status,
+        confirmedEntries,
+      ];
 }

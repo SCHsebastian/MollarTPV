@@ -99,7 +99,10 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
   ) {
     if (state.isSplitMode) {
       if (!state.canConfirmSplit) return;
-      emit(state.copyWith(confirmedEntries: state.entries));
+      emit(state.copyWith(
+        status: PaymentStatus.confirmed,
+        confirmedEntries: () => state.entries,
+      ));
       return;
     }
 
@@ -113,7 +116,10 @@ class PaymentBloc extends Bloc<PaymentEvent, PaymentState> {
       method: state.activeMethod,
       amount: Money.fromTrusted(amount),
     );
-    emit(state.copyWith(confirmedEntries: [entry]));
+    emit(state.copyWith(
+      status: PaymentStatus.confirmed,
+      confirmedEntries: () => [entry],
+    ));
   }
 
   void _onDigitPressed(PaymentDigitPressed event, Emitter<PaymentState> emit) {
