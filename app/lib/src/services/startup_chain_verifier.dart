@@ -1,3 +1,4 @@
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 
 /// Runs hash chain verification on app startup.
@@ -7,14 +8,14 @@ import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 /// to avoid blocking the user.
 class StartupChainVerifier {
   const StartupChainVerifier({
-    required VerifyHashChainUseCase verifyHashChain,
-  }) : _verifyHashChain = verifyHashChain;
+    required VerifyAllHashChainsUseCase verifyAllHashChains,
+  }) : _verifyAllHashChains = verifyAllHashChains;
 
-  final VerifyHashChainUseCase _verifyHashChain;
+  final VerifyAllHashChainsUseCase _verifyAllHashChains;
 
   /// Runs verification and returns only broken chains.
   Future<List<ChainVerificationResult>> verify() async {
-    final result = await _verifyHashChain.verifyAll();
+    final result = await _verifyAllHashChains(const NoParams());
     return result.fold(
       (_) => [],
       (results) => results.where((r) => !r.isValid).toList(),

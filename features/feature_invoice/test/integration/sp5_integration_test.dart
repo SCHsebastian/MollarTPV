@@ -279,7 +279,7 @@ void main() {
 
         // Chain now has 2 links: alta + anulacion.
         final chainResult =
-            await verifyHashChainUseCase.verify(invoice.seriesPrefix);
+            await verifyHashChainUseCase(invoice.seriesPrefix);
         final chain = _unwrap(chainResult, 'verifyChain');
 
         expect(chain.totalLinks, 2);
@@ -385,7 +385,7 @@ void main() {
         );
 
         // Hash chain for the RA series is valid.
-        final chainResult = await verifyHashChainUseCase.verify(
+        final chainResult = await verifyHashChainUseCase(
           rectificativa.rectificativa.seriesPrefix,
         );
         final chain = _unwrap(chainResult, 'verifyChain');
@@ -453,7 +453,7 @@ void main() {
         );
 
         // Hash chain for the RA series is valid.
-        final chainResult = await verifyHashChainUseCase.verify(
+        final chainResult = await verifyHashChainUseCase(
           rectificativa.rectificativa.seriesPrefix,
         );
         final chain = _unwrap(chainResult, 'verifyChain');

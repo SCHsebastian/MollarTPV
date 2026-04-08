@@ -22,6 +22,7 @@ export 'src/usecases/issue_rectificativa_use_case.dart';
 export 'src/usecases/process_sale_use_case.dart';
 export 'src/usecases/retry_submission_use_case.dart';
 export 'src/usecases/submit_invoice_use_case.dart';
+export 'src/usecases/verify_all_hash_chains_use_case.dart';
 export 'src/usecases/verify_hash_chain_use_case.dart';
 export 'src/usecases/void_invoice_use_case.dart';
 export 'src/value_objects/invoice_hash.dart';

@@ -31,10 +31,13 @@ class BrokenLink {
   final String reason;
 }
 
-/// Walks the hash chain for a series, recomputes each hash,
+/// Walks the hash chain for a single series, recomputes each hash,
 /// and confirms integrity.
-class VerifyHashChainUseCase {
-  const VerifyHashChainUseCase({
+///
+/// Extends [UseCase] to gain automatic logging via [call].
+class VerifyHashChainUseCase
+    extends UseCase<ChainVerificationResult, InvoiceSeries> {
+  VerifyHashChainUseCase({
     required InvoiceHashRepository hashRepository,
     required InvoiceHashService hashService,
   })  : _hashRepository = hashRepository,
@@ -43,8 +46,8 @@ class VerifyHashChainUseCase {
   final InvoiceHashRepository _hashRepository;
   final InvoiceHashService _hashService;
 
-  /// Verifies the hash chain for a single [seriesPrefix].
-  Future<Either<Failure, ChainVerificationResult>> verify(
+  @override
+  Future<Either<Failure, ChainVerificationResult>> execute(
     InvoiceSeries seriesPrefix,
   ) async {
     final chainResult =
@@ -119,37 +122,6 @@ class VerifyHashChainUseCase {
           totalLinks: chain.length,
           brokenLinks: brokenLinks,
         ));
-      },
-    );
-  }
-
-  /// Verifies all hash chains across all series.
-  Future<Either<Failure, List<ChainVerificationResult>>> verifyAll() async {
-    final prefixesResult = await _hashRepository.getAllSeriesPrefixes();
-
-    return prefixesResult.fold(
-      Left.new,
-      (prefixes) async {
-        final results = <ChainVerificationResult>[];
-        for (final prefix in prefixes) {
-          final result = await verify(prefix);
-          final verification = result.fold(
-            (failure) => ChainVerificationResult(
-              seriesPrefix: prefix,
-              totalLinks: 0,
-              brokenLinks: [
-                BrokenLink(
-                  invoiceId: '',
-                  sequenceNumber: 0,
-                  reason: 'Failed to load chain: ${failure.message}',
-                ),
-              ],
-            ),
-            (v) => v,
-          );
-          results.add(verification);
-        }
-        return Right(results);
       },
     );
   }

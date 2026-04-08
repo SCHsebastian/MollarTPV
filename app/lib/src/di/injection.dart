@@ -88,7 +88,7 @@ Future<void> initDependencies({
     // --- App: Startup Chain Verifier ---
     ..registerLazySingleton(
       () => StartupChainVerifier(
-        verifyHashChain: sl<VerifyHashChainUseCase>(),
+        verifyAllHashChains: sl<VerifyAllHashChainsUseCase>(),
       ),
     );
 

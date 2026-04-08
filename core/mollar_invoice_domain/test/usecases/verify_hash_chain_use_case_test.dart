@@ -12,6 +12,10 @@ void main() {
   late VerifyHashChainUseCase useCase;
   const hashService = InvoiceHashService();
 
+  setUpAll(() {
+    registerFallbackValue(InvoiceSeries.fromTrusted('A'));
+  });
+
   setUp(() {
     mockRepo = MockInvoiceHashRepository();
     useCase = VerifyHashChainUseCase(
@@ -47,12 +51,12 @@ void main() {
     );
   }
 
-  group('verify', () {
+  group('VerifyHashChainUseCase', () {
     test('returns valid for empty chain', () async {
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => const Right([]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
 
       expect(result.isRight(), true);
       result.fold((_) {}, (verification) {
@@ -73,12 +77,12 @@ void main() {
         generatedAt: '2027-01-15T19:20:30+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash.value),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
 
       expect(result.isRight(), true);
       result.fold((_) {}, (v) => expect(v.isValid, true));
@@ -106,7 +110,7 @@ void main() {
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash1.value),
                 link(
@@ -119,12 +123,12 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) => expect(v.isValid, true));
     });
 
     test('detects tampered hash', () async {
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(
                   seq: 1,
@@ -132,7 +136,7 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) {
         expect(v.isValid, false);
         expect(v.brokenLinks.length, 1);
@@ -163,7 +167,7 @@ void main() {
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash1.value),
                 link(
@@ -176,7 +180,7 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) {
         expect(v.isValid, false);
         expect(
@@ -205,7 +209,7 @@ void main() {
         generatedAt: '2027-01-16T10:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: altaHash.value),
                 link(
@@ -217,7 +221,7 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) => expect(v.isValid, true));
     });
 
@@ -245,7 +249,7 @@ void main() {
         generatedAt: '2027-01-15T20:00:00+01:00',
       );
 
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
+      when(() => mockRepo.getChainForVerification(any()))
           .thenAnswer((_) async => Right([
                 link(seq: 1, hash: hash1.value),
                 link(
@@ -258,33 +262,11 @@ void main() {
                 ),
               ]));
 
-      final result = await useCase.verify(InvoiceSeries.fromTrusted('A'));
+      final result = await useCase(InvoiceSeries.fromTrusted('A'));
       result.fold((_) {}, (v) {
         expect(v.isValid, false);
         expect(v.brokenLinks.length, 1);
         expect(v.brokenLinks.first.sequenceNumber, 2);
-      });
-    });
-  });
-
-  group('verifyAll', () {
-    test('propagates failure message when series fails to load', () async {
-      when(() => mockRepo.getAllSeriesPrefixes()).thenAnswer(
-        (_) async => Right([InvoiceSeries.fromTrusted('A')]),
-      );
-      when(() => mockRepo.getChainForVerification(InvoiceSeries.fromTrusted('A')))
-          .thenAnswer(
-        (_) async => const Left(CacheFailure('DB connection lost')),
-      );
-
-      final result = await useCase.verifyAll();
-      result.fold((_) {}, (results) {
-        expect(results.length, 1);
-        expect(results.first.isValid, false);
-        expect(
-          results.first.brokenLinks.first.reason,
-          contains('DB connection lost'),
-        );
       });
     });
   });

@@ -79,6 +79,10 @@ void registerInvoiceFeature(GetIt sl) {
           hashRepository: sl(),
           hashService: sl(),
         ))
+    ..registerLazySingleton(() => VerifyAllHashChainsUseCase(
+          hashRepository: sl(),
+          verifyHashChain: sl(),
+        ))
     ..registerLazySingleton(() => SubmitInvoiceUseCase(
           submissionRepository: sl(),
         ))
