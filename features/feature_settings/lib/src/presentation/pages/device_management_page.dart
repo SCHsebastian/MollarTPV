@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mollar_device_domain/mollar_device_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Owner-only screen listing registered devices with role management.
 class DeviceManagementPage extends StatelessWidget {
@@ -21,7 +22,7 @@ class DeviceManagementPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Dispositivos')),
+      appBar: AppBar(title: Text(context.l10n.devicesTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -32,7 +33,7 @@ class DeviceManagementPage extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'Codigo de emparejamiento',
+                      context.l10n.devicesPairingCode,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
@@ -49,7 +50,7 @@ class DeviceManagementPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: onRefreshPairingCode,
-                      child: const Text('Generar nuevo codigo'),
+                      child: Text(context.l10n.devicesGenerateCode),
                     ),
                   ],
                 ),
@@ -63,7 +64,9 @@ class DeviceManagementPage extends StatelessWidget {
                 title: Text(device.deviceName),
                 subtitle: Text(
                   '${device.deviceId} · ${device.role.name} · '
-                  'Visto: ${_formatLastSeen(device.lastSeenAt)}',
+                  '${context.l10n.devicesSeenLabel(
+                    _formatLastSeen(context, device.lastSeenAt),
+                  )}',
                 ),
                 trailing: device.role == DeviceRole.owner
                     ? null
@@ -78,20 +81,20 @@ class DeviceManagementPage extends StatelessWidget {
                             );
                           }
                         },
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
+                        itemBuilder: (ctx) => [
+                          PopupMenuItem(
                             value: 'manager',
-                            child: Text('Manager'),
+                            child: Text(ctx.l10n.devicesRoleManager),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'terminal',
-                            child: Text('Terminal'),
+                            child: Text(ctx.l10n.devicesRoleTerminal),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'revoke',
                             child: Text(
-                              'Revocar',
-                              style: TextStyle(color: Colors.red),
+                              ctx.l10n.devicesRevoke,
+                              style: const TextStyle(color: Colors.red),
                             ),
                           ),
                         ],
@@ -114,11 +117,16 @@ class DeviceManagementPage extends StatelessWidget {
     };
   }
 
-  String _formatLastSeen(DateTime lastSeen) {
+  String _formatLastSeen(BuildContext context, DateTime lastSeen) {
+    final l10n = context.l10n;
     final diff = DateTime.now().difference(lastSeen);
-    if (diff.inMinutes < 1) return 'ahora';
-    if (diff.inHours < 1) return 'hace ${diff.inMinutes}m';
-    if (diff.inDays < 1) return 'hace ${diff.inHours}h';
-    return 'hace ${diff.inDays}d';
+    if (diff.inMinutes < 1) return l10n.devicesLastSeenNow;
+    if (diff.inHours < 1) {
+      return l10n.devicesLastSeenMinutes(diff.inMinutes.toString());
+    }
+    if (diff.inDays < 1) {
+      return l10n.devicesLastSeenHours(diff.inHours.toString());
+    }
+    return l10n.devicesLastSeenDays(diff.inDays.toString());
   }
 }

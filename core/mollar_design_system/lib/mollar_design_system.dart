@@ -11,7 +11,6 @@ export 'src/atoms/mollar_button.dart';
 export 'src/atoms/mollar_currency_field.dart';
 export 'src/atoms/mollar_dropdown_field.dart';
 export 'src/atoms/mollar_number_field.dart';
-export 'src/atoms/mollar_search_bar.dart';
 export 'src/atoms/mollar_section_header.dart';
 export 'src/atoms/mollar_text_field.dart';
 // Formatters

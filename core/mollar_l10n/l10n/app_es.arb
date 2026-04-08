@@ -416,5 +416,81 @@
   "hintComplementTicketName": "Ej: TINTE",
   "hintComplementPrice": "Ej: 5,00",
   "hintAdHocName": "Ej: Servicio especial",
-  "hintAdHocPrice": "Ej: 10,00"
+  "hintAdHocPrice": "Ej: 10,00",
+  "syncAeatTitle": "Sincronización AEAT",
+  "syncPending": "Pendiente",
+  "syncFailed": "Fallido",
+  "syncAllSynced": "Todas las facturas sincronizadas con AEAT",
+  "syncSubmissionsPending": "{count} envíos pendientes",
+  "@syncSubmissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncInvoiceLabel": "Factura: {id}",
+  "@syncInvoiceLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRejected": "Rechazado: {error}",
+  "@syncRejected": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailedAttempts": "Fallido tras {count} intentos",
+  "@syncFailedAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncError": "Error",
+  "devicesTitle": "Dispositivos",
+  "devicesPairingCode": "Código de emparejamiento",
+  "devicesGenerateCode": "Generar nuevo código",
+  "devicesLastSeenNow": "ahora",
+  "devicesLastSeenMinutes": "hace {count}m",
+  "@devicesLastSeenMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenHours": "hace {count}h",
+  "@devicesLastSeenHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenDays": "hace {count}d",
+  "@devicesLastSeenDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSeenLabel": "Visto: {time}",
+  "@devicesSeenLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRoleManager": "Manager",
+  "devicesRoleTerminal": "Terminal",
+  "devicesRevoke": "Revocar"
 }

@@ -416,5 +416,81 @@
   "hintComplementTicketName": "Ex: TINT",
   "hintComplementPrice": "Ex: 5,00",
   "hintAdHocName": "Ex: Servei especial",
-  "hintAdHocPrice": "Ex: 10,00"
+  "hintAdHocPrice": "Ex: 10,00",
+  "syncAeatTitle": "Sincronització AEAT",
+  "syncPending": "Pendent",
+  "syncFailed": "Fallat",
+  "syncAllSynced": "Totes les factures sincronitzades amb AEAT",
+  "syncSubmissionsPending": "{count} enviaments pendents",
+  "@syncSubmissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncInvoiceLabel": "Factura: {id}",
+  "@syncInvoiceLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRejected": "Rebutjat: {error}",
+  "@syncRejected": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailedAttempts": "Fallat després de {count} intents",
+  "@syncFailedAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncError": "Error",
+  "devicesTitle": "Dispositius",
+  "devicesPairingCode": "Codi d'aparellament",
+  "devicesGenerateCode": "Generar nou codi",
+  "devicesLastSeenNow": "ara",
+  "devicesLastSeenMinutes": "fa {count}m",
+  "@devicesLastSeenMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenHours": "fa {count}h",
+  "@devicesLastSeenHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenDays": "fa {count}d",
+  "@devicesLastSeenDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSeenLabel": "Vist: {time}",
+  "@devicesSeenLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRoleManager": "Manager",
+  "devicesRoleTerminal": "Terminal",
+  "devicesRevoke": "Revocar"
 }

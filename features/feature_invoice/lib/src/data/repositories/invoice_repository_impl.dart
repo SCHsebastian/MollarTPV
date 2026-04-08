@@ -257,7 +257,7 @@ class InvoiceRepositoryImpl implements InvoiceRepository {
         computeHash: (previousHash) => _hashService.computeAnulacionHash(
           nif: nif,
           seriesPrefix: InvoiceSeries.fromTrusted(invoice.seriesPrefix),
-          issuedAt: invoice.issuedAt,
+          issuedAt: invoice.issuedAt.toLocal(),
           previousHash: previousHash ?? '',
           generatedAt: generatedAt,
         ).value,

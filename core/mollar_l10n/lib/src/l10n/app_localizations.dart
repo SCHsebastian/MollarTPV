@@ -1767,6 +1767,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ej: 10,00'**
   String get hintAdHocPrice;
+
+  /// No description provided for @syncAeatTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronización AEAT'**
+  String get syncAeatTitle;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get syncPending;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallido'**
+  String get syncFailed;
+
+  /// No description provided for @syncAllSynced.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las facturas sincronizadas con AEAT'**
+  String get syncAllSynced;
+
+  /// No description provided for @syncSubmissionsPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} envíos pendientes'**
+  String syncSubmissionsPending(String count);
+
+  /// No description provided for @syncInvoiceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura: {id}'**
+  String syncInvoiceLabel(String id);
+
+  /// No description provided for @syncRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado: {error}'**
+  String syncRejected(String error);
+
+  /// No description provided for @syncFailedAttempts.
+  ///
+  /// In es, this message translates to:
+  /// **'Fallido tras {count} intentos'**
+  String syncFailedAttempts(String count);
+
+  /// No description provided for @syncError.
+  ///
+  /// In es, this message translates to:
+  /// **'Error'**
+  String get syncError;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dispositivos'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesPairingCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de emparejamiento'**
+  String get devicesPairingCode;
+
+  /// No description provided for @devicesGenerateCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar nuevo código'**
+  String get devicesGenerateCode;
+
+  /// No description provided for @devicesLastSeenNow.
+  ///
+  /// In es, this message translates to:
+  /// **'ahora'**
+  String get devicesLastSeenNow;
+
+  /// No description provided for @devicesLastSeenMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {count}m'**
+  String devicesLastSeenMinutes(String count);
+
+  /// No description provided for @devicesLastSeenHours.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {count}h'**
+  String devicesLastSeenHours(String count);
+
+  /// No description provided for @devicesLastSeenDays.
+  ///
+  /// In es, this message translates to:
+  /// **'hace {count}d'**
+  String devicesLastSeenDays(String count);
+
+  /// No description provided for @devicesSeenLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Visto: {time}'**
+  String devicesSeenLabel(String time);
+
+  /// No description provided for @devicesRoleManager.
+  ///
+  /// In es, this message translates to:
+  /// **'Manager'**
+  String get devicesRoleManager;
+
+  /// No description provided for @devicesRoleTerminal.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminal'**
+  String get devicesRoleTerminal;
+
+  /// No description provided for @devicesRevoke.
+  ///
+  /// In es, this message translates to:
+  /// **'Revocar'**
+  String get devicesRevoke;
 }
 
 class _AppLocalizationsDelegate

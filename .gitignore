@@ -62,3 +62,11 @@ app.*.map.json
 **/pubspec.lock
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
+
+# Dart/Flutter code generation
+*.freezed.dart
+*.g.dart
+*.drift.dart
+
+# Environment files
+.env*

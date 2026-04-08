@@ -889,4 +889,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintAdHocPrice => 'e.g. 10.00';
+
+  @override
+  String get syncAeatTitle => 'AEAT Sync';
+
+  @override
+  String get syncPending => 'Pending';
+
+  @override
+  String get syncFailed => 'Failed';
+
+  @override
+  String get syncAllSynced => 'All invoices synced with AEAT';
+
+  @override
+  String syncSubmissionsPending(String count) {
+    return '$count submissions pending';
+  }
+
+  @override
+  String syncInvoiceLabel(String id) {
+    return 'Invoice: $id';
+  }
+
+  @override
+  String syncRejected(String error) {
+    return 'Rejected: $error';
+  }
+
+  @override
+  String syncFailedAttempts(String count) {
+    return 'Failed after $count attempts';
+  }
+
+  @override
+  String get syncError => 'Error';
+
+  @override
+  String get devicesTitle => 'Devices';
+
+  @override
+  String get devicesPairingCode => 'Pairing code';
+
+  @override
+  String get devicesGenerateCode => 'Generate new code';
+
+  @override
+  String get devicesLastSeenNow => 'now';
+
+  @override
+  String devicesLastSeenMinutes(String count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String devicesLastSeenHours(String count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String devicesLastSeenDays(String count) {
+    return '${count}d ago';
+  }
+
+  @override
+  String devicesSeenLabel(String time) {
+    return 'Seen: $time';
+  }
+
+  @override
+  String get devicesRoleManager => 'Manager';
+
+  @override
+  String get devicesRoleTerminal => 'Terminal';
+
+  @override
+  String get devicesRevoke => 'Revoke';
 }

@@ -416,5 +416,81 @@
   "hintComplementTicketName": "e.g. DYE",
   "hintComplementPrice": "e.g. 5.00",
   "hintAdHocName": "e.g. Special service",
-  "hintAdHocPrice": "e.g. 10.00"
+  "hintAdHocPrice": "e.g. 10.00",
+  "syncAeatTitle": "AEAT Sync",
+  "syncPending": "Pending",
+  "syncFailed": "Failed",
+  "syncAllSynced": "All invoices synced with AEAT",
+  "syncSubmissionsPending": "{count} submissions pending",
+  "@syncSubmissionsPending": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncInvoiceLabel": "Invoice: {id}",
+  "@syncInvoiceLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "syncRejected": "Rejected: {error}",
+  "@syncRejected": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailedAttempts": "Failed after {count} attempts",
+  "@syncFailedAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncError": "Error",
+  "devicesTitle": "Devices",
+  "devicesPairingCode": "Pairing code",
+  "devicesGenerateCode": "Generate new code",
+  "devicesLastSeenNow": "now",
+  "devicesLastSeenMinutes": "{count}m ago",
+  "@devicesLastSeenMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenHours": "{count}h ago",
+  "@devicesLastSeenHours": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesLastSeenDays": "{count}d ago",
+  "@devicesLastSeenDays": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesSeenLabel": "Seen: {time}",
+  "@devicesSeenLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRoleManager": "Manager",
+  "devicesRoleTerminal": "Terminal",
+  "devicesRevoke": "Revoke"
 }

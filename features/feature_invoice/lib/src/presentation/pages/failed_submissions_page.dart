@@ -4,6 +4,7 @@ import 'package:feature_invoice/src/presentation/bloc/sync_status_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
+import 'package:mollar_l10n/mollar_l10n.dart';
 
 /// Bottom sheet showing AEAT submission queue details.
 ///
@@ -63,16 +64,19 @@ class FailedSubmissionsSheet extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Row(
             children: [
-              Text('AEAT Sync', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                context.l10n.syncAeatTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const Spacer(),
               _StatusBadge(
-                label: 'Pending',
+                label: context.l10n.syncPending,
                 count: status.pendingCount,
                 color: Colors.orange,
               ),
               const SizedBox(width: 8),
               _StatusBadge(
-                label: 'Failed',
+                label: context.l10n.syncFailed,
                 count: status.failedCount,
                 color: Colors.red,
               ),
@@ -97,8 +101,10 @@ class FailedSubmissionsSheet extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         status.allSynced
-                            ? 'All invoices synced with AEAT'
-                            : '${status.pendingCount} submissions pending',
+                            ? context.l10n.syncAllSynced
+                            : context.l10n.syncSubmissionsPending(
+                                status.pendingCount.toString(),
+                              ),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -150,9 +156,9 @@ class _SubmissionTile extends StatelessWidget {
 
   final SubmissionEntry entry;
 
-  String _invoiceLabel(String id) {
+  String _invoiceLabel(BuildContext context, String id) {
     final short = id.length > 8 ? '${id.substring(0, 8)}...' : id;
-    return 'Invoice: $short';
+    return context.l10n.syncInvoiceLabel(short);
   }
 
   @override
@@ -164,11 +170,11 @@ class _SubmissionTile extends StatelessWidget {
         isRejected ? Icons.error_outline : Icons.replay,
         color: isRejected ? Colors.red : Colors.orange,
       ),
-      title: Text(_invoiceLabel(entry.invoiceId)),
+      title: Text(_invoiceLabel(context, entry.invoiceId)),
       subtitle: Text(
         isRejected
-            ? 'Rejected: ${entry.errorCode ?? "unknown error"}'
-            : 'Failed after ${entry.attempts} attempts',
+            ? context.l10n.syncRejected(entry.errorCode ?? 'unknown')
+            : context.l10n.syncFailedAttempts(entry.attempts.toString()),
       ),
       trailing: FilledButton.tonal(
         onPressed: () {
@@ -176,7 +182,7 @@ class _SubmissionTile extends StatelessWidget {
             SyncStatusEvent.retrySubmission(entry.id),
           );
         },
-        child: const Text('Retry'),
+        child: Text(context.l10n.retry),
       ),
     );
   }

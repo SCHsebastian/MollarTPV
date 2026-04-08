@@ -277,3 +277,23 @@ hintComplementTicketName,Ej: TINTE,e.g. DYE,Ex: TINT
 hintComplementPrice,"Ej: 5,00","e.g. 5.00","Ex: 5,00"
 hintAdHocName,Ej: Servicio especial,e.g. Special service,Ex: Servei especial
 hintAdHocPrice,"Ej: 10,00","e.g. 10.00","Ex: 10,00"
+syncAeatTitle,Sincronización AEAT,AEAT Sync,Sincronització AEAT
+syncPending,Pendiente,Pending,Pendent
+syncFailed,Fallido,Failed,Fallat
+syncAllSynced,Todas las facturas sincronizadas con AEAT,All invoices synced with AEAT,Totes les factures sincronitzades amb AEAT
+syncSubmissionsPending,{count} envíos pendientes,{count} submissions pending,{count} enviaments pendents
+syncInvoiceLabel,Factura: {id},Invoice: {id},Factura: {id}
+syncRejected,Rechazado: {error},Rejected: {error},Rebutjat: {error}
+syncFailedAttempts,Fallido tras {count} intentos,Failed after {count} attempts,Fallat després de {count} intents
+syncError,Error,Error,Error
+devicesTitle,Dispositivos,Devices,Dispositius
+devicesPairingCode,Código de emparejamiento,Pairing code,Codi d'aparellament
+devicesGenerateCode,Generar nuevo código,Generate new code,Generar nou codi
+devicesLastSeenNow,ahora,now,ara
+devicesLastSeenMinutes,hace {count}m,{count}m ago,fa {count}m
+devicesLastSeenHours,hace {count}h,{count}h ago,fa {count}h
+devicesLastSeenDays,hace {count}d,{count}d ago,fa {count}d
+devicesSeenLabel,Visto: {time},Seen: {time},Vist: {time}
+devicesRoleManager,Manager,Manager,Manager
+devicesRoleTerminal,Terminal,Terminal,Terminal
+devicesRevoke,Revocar,Revoke,Revocar
