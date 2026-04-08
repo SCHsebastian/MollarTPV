@@ -6,7 +6,7 @@ import 'package:get_it/get_it.dart';
 /// CartBloc depends on ProcessSaleUseCase, which is registered by
 /// the invoice feature. No new data-layer dependencies needed.
 void registerPosFeature(GetIt sl) {
-  sl.registerLazySingleton(
+  sl.registerFactory(
     () => CartBloc(processSaleUseCase: sl()),
   );
 }

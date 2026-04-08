@@ -4,7 +4,7 @@ import 'package:mollar_design_system/src/organisms/mollar_summary_card.dart';
 import 'package:mollar_design_system/src/theme/app_theme.dart';
 
 Widget buildTestable(Widget child) => MaterialApp(
-  theme: AppTheme.light,
+  theme: AppTheme.light(),
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 
@@ -19,6 +19,8 @@ void main() {
               (label: 'IVA 21%', amount: '€2.39'),
             ],
             total: '€22.30',
+            totalLabel: 'TOTAL TO PAY',
+            subtotalLabel: 'Subtotal',
             actionLabel: 'FINALIZAR VENTA',
             onAction: () {},
           ),
@@ -41,6 +43,8 @@ void main() {
               (label: 'IVA 10%', amount: '€3.00'),
             ],
             total: '€118.00',
+            totalLabel: 'TOTAL TO PAY',
+            subtotalLabel: 'Subtotal',
             actionLabel: 'COBRAR',
             onAction: () {},
           ),
@@ -60,6 +64,8 @@ void main() {
             subtotal: '€10',
             taxLines: const [(label: 'IVA', amount: '€2')],
             total: '€12',
+            totalLabel: 'TOTAL',
+            subtotalLabel: 'Subtotal',
             actionLabel: 'PAY',
             onAction: () => tapped = true,
           ),

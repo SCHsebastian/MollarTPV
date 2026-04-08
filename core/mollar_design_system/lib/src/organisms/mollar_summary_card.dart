@@ -9,6 +9,8 @@ class MollarSummaryCard extends StatelessWidget {
     required this.taxLines,
     required this.total,
     required this.actionLabel,
+    required this.totalLabel,
+    required this.subtotalLabel,
     this.onAction,
     super.key,
   });
@@ -17,6 +19,8 @@ class MollarSummaryCard extends StatelessWidget {
   final List<TaxLine> taxLines;
   final String total;
   final String actionLabel;
+  final String totalLabel;
+  final String subtotalLabel;
   final VoidCallback? onAction;
 
   @override
@@ -43,7 +47,7 @@ class MollarSummaryCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'TOTAL A PAGAR',
+            totalLabel,
             style: textTheme.labelSmall?.copyWith(
               color: colors.primaryFixed,
               fontWeight: FontWeight.w700,
@@ -59,7 +63,7 @@ class MollarSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          _buildRow('Subtotal', subtotal, dimOnPrimary, textTheme),
+          _buildRow(subtotalLabel, subtotal, dimOnPrimary, textTheme),
           ...taxLines.map(
             (line) => _buildRow(
               line.label, line.amount, dimOnPrimary, textTheme,

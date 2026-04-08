@@ -1,150 +1,387 @@
 # Full Code Review Report — MollarTPV
 
-**Date:** 2026-04-05
-**Scope:** 15 categories, 58 review items, ~324 Dart files across 17 packages
+> **Date:** 2026-04-08
+> **Branch:** `feat/mvp-polish-empty-states-confirmations-snackbars`
+> **Reviewed against:** `docs/FULL_CODE_REVIEW_CHECKLIST.md`
 
 ---
 
-## Executive Summary
+## Scorecard
 
-| Category | Result | Critical Issues |
-|----------|--------|----------------|
-| 1. Architecture & Dependencies | PARTIAL FAIL | `mollar_sync` imports `mollar_core`; 4/5 barrel files over-export |
-| 2. State Management | PARTIAL FAIL | 2 states use freezed instead of Equatable; 1 discarded Either result |
-| 3. Dependency Injection | PARTIAL FAIL | `CartBloc` singleton; `PaymentBloc` not in DI |
-| 4. Database (Drift) | FAIL | 34 generated files tracked in git |
-| 5. Error Handling | PASS (1 minor) | `VerifyHashChainUseCase` doesn't extend `UseCase` base |
-| 6. Verifactu Hash Chain | **FAIL (BUG)** | **Missing `.toLocal()` in voidInvoice — legally non-compliant** |
-| 7. Value Objects & Domain | PASS | Clean implementation |
-| 8. Routing | PARTIAL FAIL | Client & Settings routes defined inline in app_router |
-| 9. Localization | FAIL | ~31 hardcoded strings across 3 features |
-| 10. Testing | FAIL | 6 repos untested; 3 packages with 0 tests |
-| 11. Code Quality | PASS (1 minor) | 2 unused production imports |
-| 12. Design System | FAIL | `MollarButton` is dead code; ~40+ raw Material buttons |
-| 13. Environment & Secrets | PASS | Minor: add `.env*` to .gitignore |
-| 14. Event System & DDD | PASS | Fully aligned with DDD_RULES.md |
-| 15. Sync & Network | FAIL | No soft-delete propagation; no retry/error interceptors |
+| # | Section | Result | Issues |
+|---|---------|--------|--------|
+| 1 | Architecture & Dependency Rules | **FAIL** | `mollar_sync` imports core; barrel files over-export |
+| 2 | State Management Patterns | **FAIL** | `PaymentState` and `CartState` use freezed instead of Equatable+Status |
+| 3 | Dependency Injection | **FAIL** | `CartBloc` is lazySingleton; `PaymentBloc` not in DI |
+| 4 | Database (Drift) | **PASS** | All tables registered, DAOs use GeneratedDatabase, UTC correct |
+| 5 | Error Handling | **FAIL** | `VerifyHashChainUseCase` doesn't extend `UseCase` base |
+| 6 | Verifactu Hash Chain | **PASS** | SHA-256, date format, per-series chain, integrity verification — all correct |
+| 7 | Value Objects & Domain Validation | **PASS** | All VOs use `create()` pattern, FormzInputs delegate properly |
+| 8 | Routing | **PASS** | URI paths, BlocProviders in builders, routes composed in app |
+| 9 | Localization | **FAIL** | Hardcoded strings in invoice list, sync indicator, design system |
+| 10 | Testing | **FAIL** | 3 packages have zero tests; significant BLoC/repo test gaps |
+| 11 | Code Quality & Dart Idioms | **PASS** | Lints enabled, const constructors, no print(), Equatable props complete |
+| 12 | Design System Consistency | **FAIL** | Raw TextField/ElevatedButton in 5+ locations |
+| 13 | Environment & Configuration | **PASS** | No secrets in source, env configs consistent, .env gitignored |
+| 14 | Event System | **PASS** | DDD 3-layer events implemented, EventStore persists + replays |
+| 15 | Sync & Network | **FAIL** | MollarDio lacks retry interceptor and Failure mapping |
 
-**Pass: 4 | Partial Fail: 4 | Fail: 7**
-
----
-
-## CRITICAL — Fix Immediately
-
-### BUG: Missing `.toLocal()` in voidInvoice hash computation
-- **File:** `features/feature_invoice/lib/src/data/repositories/invoice_repository_impl.dart:260`
-- **Impact:** Voiding an invoice issued between midnight and 2 AM CET/CEST produces a wrong hash. The anulacion hash uses UTC date (from Drift) instead of local date, causing a date boundary mismatch. This makes the hash **legally non-compliant** with Orden HAC/1177/2024.
-- **Fix:** Change `issuedAt: invoice.issuedAt` to `issuedAt: invoice.issuedAt.toLocal()`
+**Overall: 7 PASS / 8 FAIL**
 
 ---
 
-## HIGH Priority
+## Section 1: Architecture & Dependency Rules
 
-### H1. Generated files tracked in git (34 files)
-- **Issue:** `.gitignore` does not contain `*.freezed.dart`, `*.g.dart`, or `*.drift.dart` patterns, contradicting CLAUDE.md.
-- **Fix:** Add patterns to `.gitignore` and run `git rm --cached` for the 34 affected files.
+### 1.1 Feature-to-Feature imports (FORBIDDEN)
+**PASS**
 
-### H2. Design system adoption is near-zero
-- `MollarButton` has **0 usages** across all features — it is dead code.
-- `MollarSearchBar` has **0 usages**.
-- ~40+ instances of raw `ElevatedButton`, `FilledButton`, `OutlinedButton` across all features.
-- Raw `TextField` used in 6 places where `MollarTextField` exists.
-- ~25 instances of hardcoded `Colors.*` constants; ~16 hardcoded hex `Color(0xFF...)` values.
-- **Only `business_settings_page` and the catalog category form** use design system components consistently.
+All five feature packages scanned. No forbidden cross-feature imports. `feature_pos` only imports `feature_catalog` (documented tech debt).
 
-### H3. Sync layer has no soft-delete propagation
-- `DeltaBuilder` and `MergeStrategy` in `libraries/mollar_sync/` have no tombstone/`deletedAt` handling.
-- Hard-deleted rows will reappear on other devices after the next pull sync.
+### 1.2 Core packages must not import features or app
+**PASS**
 
-### H4. Network layer missing error handling
-- `MollarDio` has no retry interceptor and no `DioException` → `Failure` mapping interceptor.
-- Production AEAT QR URL (`environment_config.dart:57`) points to `prewww2.aeat.es` (pre-production sandbox), not production.
+All 9 core packages clean — no imports of `features/*` or `app/`.
 
-### H5. `failed_submissions_page.dart` and `device_management_page.dart` are entirely unlocalised
-- `failed_submissions_page.dart`: 9 hardcoded English strings
-- `device_management_page.dart`: 11 hardcoded Spanish strings
-- `invoice_detail_content.dart:118`: exposes raw enum names (`ISSUED`, `PAID`, `ANNULLED`) to users
+### 1.3 Libraries must not import core, features, or app
+**FAIL**
 
----
+`libraries/mollar_sync` imports core packages in 7+ files:
+- `sync_scheduler.dart:3` — `mollar_core`
+- `hub_elector.dart:3` — `mollar_core`
+- `device_registry.dart:3` — `mollar_device_domain`
+- `device_info.dart:1` — `mollar_device_domain`
+- `sync_server.dart:4-5` — both `mollar_core` and `mollar_device_domain`
+- `permission_guard.dart:1` — `mollar_device_domain`
+- `sync_engine.dart:3` — `mollar_core`
 
-## MEDIUM Priority
+**Recommendation:** `mollar_sync` should be reclassified as a `core/` package, or its dependencies on `mollar_core`/`mollar_device_domain` need to be abstracted behind interfaces.
 
-### M1. Barrel files over-export (4/5 features)
-Barrel files export pages, widgets, and data services beyond the allowed set (DI, routes, Drift tables, BLoCs):
-- `feature_client`: exports `ClientListPage`, `ClientPickerPage`
-- `feature_invoice`: exports `PaymentBottomSheet`, `SyncStatusIndicator`, `AeatCertificateService`, `SubmissionQueueManager`
-- `feature_settings`: exports `BusinessSettingsPage`, `DeviceManagementPage`, `SettingsHubPage`
-- `feature_pos`: exports `PosPage`, `AdhocItemSheet`, `ComplementSelectionSheet`
-- Only `feature_catalog` passes.
+### 1.4 Barrel file exports are minimal
+**FAIL** (low severity)
 
-### M2. State management pattern violations
-- `payment_state.dart` and `cart_state.dart` use `@freezed` sealed class instead of single `Equatable` data class + `Status` enum.
-- `sync_status_bloc.dart:57`: `_onRetry` discards the `Either` result from `_retrySubmission` — no error feedback to user.
-- `product_bloc.dart:59-83`: mixes `isLeft()`/`getOrElse` with `fold()` pattern.
+All feature barrel files except `feature_catalog` export presentation pages/widgets beyond the "only DI, routes, tables, BLoC" rule:
+- **feature_client** — exports `ClientListPage`, `ClientPickerPage`
+- **feature_invoice** — exports `AeatCertificateService`, `SubmissionQueueManager`, `PaymentBottomSheet`, `SyncStatusIndicator`
+- **feature_pos** — exports `PosPage`, `AdhocItemSheet`, `ComplementSelectionSheet`
+- **feature_settings** — exports `BusinessSettingsPage`, `DeviceManagementPage`, `SettingsHubPage`
 
-### M3. Client & Settings routes defined in app_router
-- `app/lib/src/router/app_router.dart:120-143`: Client routes should be in `feature_client`.
-- `app/lib/src/router/app_router.dart:146-203`: Settings routes should be in `feature_settings`.
-- Catalog and Invoice features follow the correct pattern (spread from feature routes).
-
-### M4. `mollar_sync` imports `mollar_core` (violates library dependency rule)
-- 4 files in `libraries/mollar_sync/lib/src/` import `package:mollar_core/mollar_core.dart`.
-
-### M5. `VerifyHashChainUseCase` doesn't extend `UseCase` base class
-- `core/mollar_invoice_domain/lib/src/usecases/verify_hash_chain_use_case.dart:36`
-- Misses automatic logging and standardized `call()` invocation.
-
-### M6. DI violations
-- `CartBloc` at `pos_injection.dart:9` registered as `registerLazySingleton` (should be factory per convention).
-- `PaymentBloc` constructed directly at `payment_bottom_sheet.dart:58`, not registered in DI at all.
+Root cause: client, settings, and pos route files only export path constants — the actual `GoRoute` builders live in `app_router.dart`, which needs page classes. This is a structural inconsistency (catalog and invoice define complete route builders in their feature packages).
 
 ---
 
-## LOW Priority
+## Section 2: State Management Patterns
 
-### L1. Test coverage gaps
-**Packages with 0 tests:**
-- `core/mollar_device_domain/` — no test directory exists
-- `core/mollar_l10n/` — no test directory exists
-- `libraries/mollar_network/` — no test directory exists
+### 2.1 Screen BLoCs use single data class (not sealed)
+**FAIL**
 
-**Repository implementations without tests (6):**
-- `client_repository_impl.dart`
-- `business_config_repository_impl.dart`
-- `complement_repository_impl.dart`
-- `invoice_repository_impl.dart`
-- `submission_repository_impl.dart`
-- `invoice_hash_repository_impl.dart`
+9/11 state classes follow the Equatable + Status enum pattern correctly. Two deviations:
 
-**Other test gaps:**
-- `ClientFormCubit` has no test file.
+- `payment_state.dart` — uses `@freezed` instead of Equatable + Status enum. No `PaymentStatus` enum exists.
+- `cart_state.dart` — uses `@freezed` with boolean flags (`isProcessing`) instead of Equatable + `CartStatus` enum.
 
-### L2. Unused imports in production code
-- `app/lib/src/di/injection.dart:19` — unused import of `event_deserializer_registry.dart`
-- `core/mollar_event_store/lib/src/drift_event_store.dart:8` — unused import of `domain_events_table.dart`
+**Note:** Per CLAUDE.md migration rule, these should be migrated during dedicated cleanup passes, not during feature work.
 
-### L3. Hardcoded strings in client feature
-- `client_form_dialog.dart:151` — `'Correo electronico'`
-- `client_form_dialog.dart:166` — `'Telefono'`
+### 2.2 Screen BLoCs use freezed events
+**PASS**
 
-### L4. Minor sync issues
-- `hub_elector.dart:47-52`: `advertiseHub()` is a no-op stub (only logs, doesn't register mDNS).
-- `sync_engine.dart:96,106`: `_readAllTables()` called redundantly twice per cycle.
-- `sync_server.dart:83-102`: Pull endpoint has no authentication.
+All 10 `*_event.dart` files use `@freezed`.
 
-### L5. Add `.env*` to .gitignore
-- `.env.pre` exists untracked; no `.env*` pattern in `.gitignore` to prevent accidental commits.
+### 2.3 Form Cubits use Cubit (not Bloc) + Formz
+**PASS**
+
+`ClientFormCubit` correctly uses `Cubit<ClientFormState>` with `FormzInput` fields, `FormzSubmissionStatus`, and delegates validation to domain VOs.
+
+### 2.4 BLoC fold pattern
+**PASS**
+
+All BLoCs use `fold()` on `Either<Failure, T>`. No raw `.right`/`.left` access found.
+
+Minor notes:
+- `SyncStatusBloc._onRetry` discards the retry result (swallowed error), but immediately reloads status with proper `fold()`.
+- `ProductBloc._onCreate` uses `isLeft()` guard before `fold()` — functionally correct but stylistically inconsistent.
 
 ---
 
-## What's Clean (PASS highlights)
+## Section 3: Dependency Injection
 
-- **Value Objects** — All 10 VOs use private constructors + `create()` factory returning `Either`. FormzInputs delegate 100% to domain VOs.
-- **Event System** — All 16 domain events across 4 bounded contexts fully implemented. 3-layer architecture (DomainEvent → EventStore → EventBus) is clean. Outbox pattern with crash recovery works.
-- **Error Handling** — All 8 repository implementations consistently wrap in `Either<Failure, T>`. Failure sealed class used correctly everywhere.
-- **Equatable props** — All 9 state classes have complete `props` lists. No missing fields.
-- **Environment security** — No secrets in source code. Dev tools properly gated behind `AppEnvironment.dev`. AEAT cert password injected via `--dart-define`.
-- **Hash chain (mostly)** — SHA-256 computation, field names, monetary formatting, date formatting, per-series scoping, and chain verification are all correct. Only the `.toLocal()` bug in void path needs fixing.
-- **Freezed events** — All 10 event files correctly use `@freezed`.
-- **No `print()` in production** — Logger used correctly everywhere.
-- **`const` constructors** — Design system widgets all use `const` + modern `super.key`.
+### 3.1 BLoCs and Cubits registered as factories
+**FAIL**
+
+- `pos_injection.dart:9` — `CartBloc` registered as `registerLazySingleton` instead of `registerFactory`. This means state persists across navigations and is never disposed.
+- All other BLoCs/Cubits correctly use `registerFactory`.
+
+### 3.2 DI wiring completeness
+**PASS**
+
+All 5 features registered in correct order in `injection.dart`: settings (line 66) → client (69) → invoice (72) → catalog (75) → pos (78).
+
+### 3.3 No direct instantiation of BLoCs outside DI
+**FAIL**
+
+- `payment_bottom_sheet.dart:58` — `PaymentBloc(total: total)` directly instantiated in widget. Not registered in DI at all. Takes a runtime parameter (`total`), which complicates factory registration.
+- All other BLoCs obtained via `GetIt.instance<XxxBloc>()`.
+
+---
+
+## Section 4: Database (Drift)
+
+### 4.1 All feature tables registered in AppDatabase
+**PASS**
+
+All 13 tables from all features + event store registered in `app_database.dart`.
+
+### 4.2 DAOs typed against GeneratedDatabase
+**PASS**
+
+All 7 DAOs use `GeneratedDatabase` — none reference `AppDatabase` directly.
+
+### 4.3 UTC storage and local-time conversion
+**PASS**
+
+Drift stores UTC by default. `.toLocal()` correctly applied before hash computation in:
+- `invoice_repository_impl.dart:260`
+- `invoice_hash_repository_impl.dart:35`
+- `verifactu_timestamp.dart:17`
+
+### 4.4 Generated files are gitignored
+**PASS**
+
+`.gitignore` includes `*.freezed.dart`, `*.g.dart`, `*.drift.dart`.
+
+---
+
+## Section 5: Error Handling
+
+### 5.1 Either<Failure, T> used consistently
+**PASS**
+
+All 8 repository implementations return `Either<Failure, T>`. All exceptions caught and wrapped in `CacheFailure` or `ValidationFailure`.
+
+### 5.2 Use case signatures
+**FAIL**
+
+- `verify_hash_chain_use_case.dart:36` — `VerifyHashChainUseCase` does NOT extend `UseCase<Output, Params>`. It's a plain class with `verify()` and `verifyAll()` methods. Likely because it has two public methods (single-series and all-series), which doesn't fit the single `call()` contract.
+- All other 21 use cases correctly extend `UseCase<Output, Params>`.
+
+### 5.3 Failure sealed class usage
+**PASS**
+
+`Failure` is a sealed class with 3 subtypes: `ServerFailure`, `CacheFailure`, `ValidationFailure`. No ad-hoc failure types anywhere. Feature validation errors passed as `Enum code` to `ValidationFailure`.
+
+---
+
+## Section 6: Verifactu Invoice Hash Chain (Security-Critical)
+
+### 6.1 SHA-256 hash computation correctness
+**PASS**
+
+Verified in `invoice_hash_service.dart`:
+- SHA-256 via `crypto` package
+- Monetary values use canonical 2-decimal formatting
+- Dates use `DD-MM-YYYY` zero-padded format
+- Hash chain references previous hash via `&Huella=$previousHash`
+- Alta and Anulacion formulas match Orden HAC/1177/2024
+
+### 6.2 DateTime handling in hash input
+**PASS**
+
+- At issuance: `DateTime.now()` (already local) — correct
+- At void/verification: `.toLocal()` applied before hash — correct
+- `VerifactuTimestamp.format()` calls `.toLocal()` explicitly
+
+### 6.3 Hash chain integrity
+**PASS**
+
+`VerifyHashChainUseCase` detects: sequence gaps, previousHash discontinuity, and hash recomputation mismatches. Iterates in `sequenceNumber` ascending order. `verifyAll()` verifies each series independently.
+
+### 6.4 Hash chain is per-series
+**PASS**
+
+Composite primary key `{seriesPrefix, sequenceNumber}` in InvoiceHashes table. All hash lookups, insertions, and verifications scoped by `seriesPrefix`.
+
+---
+
+## Section 7: Value Objects & Domain Validation
+
+### 7.1 Value Objects use factory create() pattern
+**PASS**
+
+All VOs across all 4 domain packages use `create()` (or `parse()` for `SpanishTaxId`) returning `Either<ValidationFailure, VO>` with private constructors and `fromTrusted()` for DB reads.
+
+### 7.2 FormzInputs delegate to domain VOs
+**PASS**
+
+All 4 FormzInput classes (`NifInput`, `NameInput`, `EmailInput`, `PhoneInput`) delegate to their corresponding VO's `create().fold(...)` with zero local validation logic.
+
+---
+
+## Section 8: Routing
+
+### 8.1 Routes use URI paths
+**PASS**
+
+All route paths are URI-style. BLoCs initialized via `BlocProvider` with `GetIt.instance` inside route builders.
+
+**Note:** `feature_client` and `feature_settings` route files export only path constants (not GoRoute builders), creating a structural inconsistency with `feature_catalog` and `feature_invoice` which export complete route builders.
+
+### 8.2 Route composition in app
+**PASS**
+
+`app_router.dart` composes routes from all features. No feature-owned route defined exclusively in the app.
+
+---
+
+## Section 9: Localization
+
+### 9.1 No hardcoded user-facing strings
+**FAIL**
+
+Most strings use `context.l10n`. Hardcoded violations found:
+
+| File | Line | String | Severity |
+|------|------|--------|----------|
+| `invoice_list_page.dart` | 235 | `'F1'` / `'F2'` | Medium |
+| `sync_status_indicator.dart` | 36 | `'Error'` | Medium |
+| `mollar_summary_card.dart` | 46, 62 | `'TOTAL A PAGAR'`, `'Subtotal'` | High (design system) |
+
+Borderline (acceptable): `'AEAT'` (institutional acronym), language endonyms in `_localeLabel`.
+
+---
+
+## Section 10: Testing
+
+### 10.1 BLoC tests mock use cases, not repositories
+**PASS** (with gaps)
+
+All existing BLoC tests correctly mock use cases. **Missing tests:**
+- `InvoiceDetailBloc`, `InvoiceListBloc`, `RectificativaBloc`, `SyncStatusBloc` — no test files
+- `ClientFormCubit` — no test file
+
+### 10.2 Repository tests use real in-memory Drift DB
+**PASS** (with gaps)
+
+Existing tests use `NativeDatabase.memory()`. **Missing tests:**
+- `ClientRepositoryImpl`, `BusinessConfigRepositoryImpl`, `InvoiceRepositoryImpl` (only hash integration test), `SubmissionRepositoryImpl`, `InvoiceHashRepositoryImpl`
+
+### 10.3 Domain tests are pure unit tests
+**PASS**
+
+All domain tests in `core/*/test/` are pure — no mocks, no DB, no DI. Use case tests appropriately mock repository interfaces (ports).
+
+### 10.4 Test coverage gaps
+**FAIL**
+
+| Package | Source files | Tests |
+|---------|-------------|-------|
+| `core/mollar_device_domain` | 2 entities + 1 repo interface | **NONE** |
+| `core/mollar_l10n` | 1 extension + 4 generated files | **NONE** |
+| `libraries/mollar_network` | 3 source files | **NONE** |
+
+---
+
+## Section 11: Code Quality & Dart Idioms
+
+### 11.1 No unused imports
+**PASS** — `very_good_analysis` enables `unused_import` by default. Active project-wide.
+
+### 11.2 Consistent use of const constructors
+**PASS** — All 5 spot-checked design system widgets use `const` constructors.
+
+### 11.3 No print() statements in production code
+**PASS** — Only `print()` calls are in `ConsoleLogger` (the project's logger implementation).
+
+### 11.4 Equatable props completeness
+**PASS** — All 9 Equatable state classes have complete props lists matching their fields.
+
+---
+
+## Section 12: Design System Consistency
+
+### 12.1 Features use design system atoms/molecules
+**FAIL**
+
+Raw Material widgets used instead of design system wrappers:
+
+| Widget | Locations |
+|--------|-----------|
+| `TextField` | client_list_page:127, client_picker_page:79, rectificativa_page:663/678, adhoc_item_sheet:83/94 |
+| `ElevatedButton` | invoice_list_page:68/93, invoice_detail_content:49/364/373/415/425 |
+
+`MollarSummaryCard` organism exists but is unused (cart builds its own `_CartSummary`).
+
+### 12.2 Theme usage
+**PASS**
+
+Theme well-defined with Material 3 ColorScheme + custom typography. Feature pages consistently use `Theme.of(context)`. Minor exceptions for semantic status colors (`Colors.green/red/orange` in sync indicators) are acceptable.
+
+---
+
+## Section 13: Environment & Configuration
+
+### 13.1 No secrets in source code
+**PASS** — Certificate password uses `String.fromEnvironment('AEAT_CERT_PASSWORD')`. Cert assets gitignored.
+
+### 13.2 Environment configs are consistent
+**PASS** — All 5 entry points pass correct `AppEnvironment`. Dev-only tools properly gated. Prod logging disabled.
+
+**Advisory:** Production `aeatQrBaseUrl` still points to pre-production URL (`prewww2.aeat.es`) — must be updated before go-live.
+
+### 13.3 .env files not committed
+**PASS** — `.env*` in `.gitignore`. None tracked.
+
+---
+
+## Section 14: Event System
+
+### 14.1 Domain events follow DDD_RULES.md patterns
+**PASS** — 3-layer architecture implemented: DomainEvent base class, concrete events with `toPayload()` + `reconstruct()`, EventStore persistence, EventBus pub/sub.
+
+### 14.2 Event store implementation
+**PASS** — `DriftEventStore` persists, serializes, orders by `occurredAt`, supports replay via `getUndispatched()` + `markDispatched()`.
+
+---
+
+## Section 15: Sync & Network
+
+### 15.1 Offline-first data flow
+**PASS** — LAN P2P sync via `mollar_sync`: local DB is source of truth, delta-based transfer, last-write-wins merge, hub/client discovery, 15-second sync cycle.
+
+### 15.2 Network error handling
+**FAIL**
+
+`mollar_dio.dart` is a minimal wrapper:
+- **Timeouts:** present (30s connect/receive/send) — OK
+- **Retry logic:** MISSING — no retry interceptor
+- **Error mapping:** MISSING — no interceptor to catch `DioException` and map to `Failure`
+- Only a `LogInterceptor` is configured (non-prod)
+
+---
+
+## Priority Summary
+
+### High Priority
+| # | Issue | Location |
+|---|-------|----------|
+| 1 | `CartBloc` registered as lazySingleton (stale state risk) | `pos_injection.dart:9` |
+| 2 | `MollarDio` lacks retry + Failure mapping interceptors | `mollar_dio.dart` |
+| 3 | Hardcoded Spanish in design system organism | `mollar_summary_card.dart:46` |
+
+### Medium Priority
+| # | Issue | Location |
+|---|-------|----------|
+| 4 | `mollar_sync` violates library dependency rules | `libraries/mollar_sync/lib/` |
+| 5 | `PaymentBloc` not in DI, directly instantiated | `payment_bottom_sheet.dart:58` |
+| 6 | `PaymentState`/`CartState` use freezed, not Equatable+Status | Section 2.1 |
+| 7 | `VerifyHashChainUseCase` doesn't extend `UseCase` base | `verify_hash_chain_use_case.dart:36` |
+| 8 | Hardcoded strings in invoice UI | Section 9.1 |
+| 9 | Raw TextField/ElevatedButton instead of design system | Section 12.1 |
+| 10 | Production AEAT URL still points to pre-production | `environment_config.dart` |
+
+### Low Priority (Test Gaps)
+| # | Issue |
+|---|-------|
+| 11 | Zero tests: `mollar_device_domain`, `mollar_l10n`, `mollar_network` |
+| 12 | Missing BLoC tests: 4 invoice BLoCs + ClientFormCubit |
+| 13 | Missing repo tests: 5 repository implementations |
+| 14 | Barrel files over-export pages/widgets (structural) |
+| 15 | Inconsistent route definition pattern (constants vs full GoRoute) |
