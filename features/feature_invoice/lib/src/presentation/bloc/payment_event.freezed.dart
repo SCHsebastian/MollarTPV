@@ -55,7 +55,7 @@ extension PaymentEventPatterns on PaymentEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PaymentMethodSelected value)?  methodSelected,TResult Function( PaymentAmountUpdated value)?  amountUpdated,TResult Function( PaymentQuickAmountPressed value)?  quickAmountPressed,TResult Function( PaymentExactAmountPressed value)?  exactAmountPressed,TResult Function( PaymentSplitEntryConfirmed value)?  splitEntryConfirmed,TResult Function( PaymentSplitEntryRemoved value)?  splitEntryRemoved,TResult Function( PaymentRestAmountPressed value)?  restAmountPressed,TResult Function( PaymentDigitPressed value)?  digitPressed,TResult Function( PaymentBackspacePressed value)?  backspacePressed,TResult Function( PaymentClearPressed value)?  clearPressed,TResult Function( PaymentConfirmPressed value)?  confirmPressed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( PaymentMethodSelected value)?  methodSelected,TResult Function( PaymentAmountUpdated value)?  amountUpdated,TResult Function( PaymentQuickAmountPressed value)?  quickAmountPressed,TResult Function( PaymentExactAmountPressed value)?  exactAmountPressed,TResult Function( PaymentSplitEntryConfirmed value)?  splitEntryConfirmed,TResult Function( PaymentSplitEntryRemoved value)?  splitEntryRemoved,TResult Function( PaymentRestAmountPressed value)?  restAmountPressed,TResult Function( PaymentDigitPressed value)?  digitPressed,TResult Function( PaymentBackspacePressed value)?  backspacePressed,TResult Function( PaymentClearPressed value)?  clearPressed,TResult Function( PaymentSplitModeToggled value)?  splitModeToggled,TResult Function( PaymentConfirmPressed value)?  confirmPressed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case PaymentMethodSelected() when methodSelected != null:
@@ -68,7 +68,8 @@ return splitEntryRemoved(_that);case PaymentRestAmountPressed() when restAmountP
 return restAmountPressed(_that);case PaymentDigitPressed() when digitPressed != null:
 return digitPressed(_that);case PaymentBackspacePressed() when backspacePressed != null:
 return backspacePressed(_that);case PaymentClearPressed() when clearPressed != null:
-return clearPressed(_that);case PaymentConfirmPressed() when confirmPressed != null:
+return clearPressed(_that);case PaymentSplitModeToggled() when splitModeToggled != null:
+return splitModeToggled(_that);case PaymentConfirmPressed() when confirmPressed != null:
 return confirmPressed(_that);case _:
   return orElse();
 
@@ -87,7 +88,7 @@ return confirmPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PaymentMethodSelected value)  methodSelected,required TResult Function( PaymentAmountUpdated value)  amountUpdated,required TResult Function( PaymentQuickAmountPressed value)  quickAmountPressed,required TResult Function( PaymentExactAmountPressed value)  exactAmountPressed,required TResult Function( PaymentSplitEntryConfirmed value)  splitEntryConfirmed,required TResult Function( PaymentSplitEntryRemoved value)  splitEntryRemoved,required TResult Function( PaymentRestAmountPressed value)  restAmountPressed,required TResult Function( PaymentDigitPressed value)  digitPressed,required TResult Function( PaymentBackspacePressed value)  backspacePressed,required TResult Function( PaymentClearPressed value)  clearPressed,required TResult Function( PaymentConfirmPressed value)  confirmPressed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( PaymentMethodSelected value)  methodSelected,required TResult Function( PaymentAmountUpdated value)  amountUpdated,required TResult Function( PaymentQuickAmountPressed value)  quickAmountPressed,required TResult Function( PaymentExactAmountPressed value)  exactAmountPressed,required TResult Function( PaymentSplitEntryConfirmed value)  splitEntryConfirmed,required TResult Function( PaymentSplitEntryRemoved value)  splitEntryRemoved,required TResult Function( PaymentRestAmountPressed value)  restAmountPressed,required TResult Function( PaymentDigitPressed value)  digitPressed,required TResult Function( PaymentBackspacePressed value)  backspacePressed,required TResult Function( PaymentClearPressed value)  clearPressed,required TResult Function( PaymentSplitModeToggled value)  splitModeToggled,required TResult Function( PaymentConfirmPressed value)  confirmPressed,}){
 final _that = this;
 switch (_that) {
 case PaymentMethodSelected():
@@ -100,7 +101,8 @@ return splitEntryRemoved(_that);case PaymentRestAmountPressed():
 return restAmountPressed(_that);case PaymentDigitPressed():
 return digitPressed(_that);case PaymentBackspacePressed():
 return backspacePressed(_that);case PaymentClearPressed():
-return clearPressed(_that);case PaymentConfirmPressed():
+return clearPressed(_that);case PaymentSplitModeToggled():
+return splitModeToggled(_that);case PaymentConfirmPressed():
 return confirmPressed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -115,7 +117,7 @@ return confirmPressed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PaymentMethodSelected value)?  methodSelected,TResult? Function( PaymentAmountUpdated value)?  amountUpdated,TResult? Function( PaymentQuickAmountPressed value)?  quickAmountPressed,TResult? Function( PaymentExactAmountPressed value)?  exactAmountPressed,TResult? Function( PaymentSplitEntryConfirmed value)?  splitEntryConfirmed,TResult? Function( PaymentSplitEntryRemoved value)?  splitEntryRemoved,TResult? Function( PaymentRestAmountPressed value)?  restAmountPressed,TResult? Function( PaymentDigitPressed value)?  digitPressed,TResult? Function( PaymentBackspacePressed value)?  backspacePressed,TResult? Function( PaymentClearPressed value)?  clearPressed,TResult? Function( PaymentConfirmPressed value)?  confirmPressed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( PaymentMethodSelected value)?  methodSelected,TResult? Function( PaymentAmountUpdated value)?  amountUpdated,TResult? Function( PaymentQuickAmountPressed value)?  quickAmountPressed,TResult? Function( PaymentExactAmountPressed value)?  exactAmountPressed,TResult? Function( PaymentSplitEntryConfirmed value)?  splitEntryConfirmed,TResult? Function( PaymentSplitEntryRemoved value)?  splitEntryRemoved,TResult? Function( PaymentRestAmountPressed value)?  restAmountPressed,TResult? Function( PaymentDigitPressed value)?  digitPressed,TResult? Function( PaymentBackspacePressed value)?  backspacePressed,TResult? Function( PaymentClearPressed value)?  clearPressed,TResult? Function( PaymentSplitModeToggled value)?  splitModeToggled,TResult? Function( PaymentConfirmPressed value)?  confirmPressed,}){
 final _that = this;
 switch (_that) {
 case PaymentMethodSelected() when methodSelected != null:
@@ -128,7 +130,8 @@ return splitEntryRemoved(_that);case PaymentRestAmountPressed() when restAmountP
 return restAmountPressed(_that);case PaymentDigitPressed() when digitPressed != null:
 return digitPressed(_that);case PaymentBackspacePressed() when backspacePressed != null:
 return backspacePressed(_that);case PaymentClearPressed() when clearPressed != null:
-return clearPressed(_that);case PaymentConfirmPressed() when confirmPressed != null:
+return clearPressed(_that);case PaymentSplitModeToggled() when splitModeToggled != null:
+return splitModeToggled(_that);case PaymentConfirmPressed() when confirmPressed != null:
 return confirmPressed(_that);case _:
   return null;
 
@@ -146,7 +149,7 @@ return confirmPressed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaymentMethod method)?  methodSelected,TResult Function( double amount)?  amountUpdated,TResult Function( double amount)?  quickAmountPressed,TResult Function()?  exactAmountPressed,TResult Function()?  splitEntryConfirmed,TResult Function( int index)?  splitEntryRemoved,TResult Function()?  restAmountPressed,TResult Function( String digit)?  digitPressed,TResult Function()?  backspacePressed,TResult Function()?  clearPressed,TResult Function()?  confirmPressed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaymentMethod method)?  methodSelected,TResult Function( double amount)?  amountUpdated,TResult Function( double amount)?  quickAmountPressed,TResult Function()?  exactAmountPressed,TResult Function()?  splitEntryConfirmed,TResult Function( int index)?  splitEntryRemoved,TResult Function()?  restAmountPressed,TResult Function( String digit)?  digitPressed,TResult Function()?  backspacePressed,TResult Function()?  clearPressed,TResult Function( bool enabled)?  splitModeToggled,TResult Function()?  confirmPressed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PaymentMethodSelected() when methodSelected != null:
 return methodSelected(_that.method);case PaymentAmountUpdated() when amountUpdated != null:
@@ -158,7 +161,8 @@ return splitEntryRemoved(_that.index);case PaymentRestAmountPressed() when restA
 return restAmountPressed();case PaymentDigitPressed() when digitPressed != null:
 return digitPressed(_that.digit);case PaymentBackspacePressed() when backspacePressed != null:
 return backspacePressed();case PaymentClearPressed() when clearPressed != null:
-return clearPressed();case PaymentConfirmPressed() when confirmPressed != null:
+return clearPressed();case PaymentSplitModeToggled() when splitModeToggled != null:
+return splitModeToggled(_that.enabled);case PaymentConfirmPressed() when confirmPressed != null:
 return confirmPressed();case _:
   return orElse();
 
@@ -177,7 +181,7 @@ return confirmPressed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaymentMethod method)  methodSelected,required TResult Function( double amount)  amountUpdated,required TResult Function( double amount)  quickAmountPressed,required TResult Function()  exactAmountPressed,required TResult Function()  splitEntryConfirmed,required TResult Function( int index)  splitEntryRemoved,required TResult Function()  restAmountPressed,required TResult Function( String digit)  digitPressed,required TResult Function()  backspacePressed,required TResult Function()  clearPressed,required TResult Function()  confirmPressed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaymentMethod method)  methodSelected,required TResult Function( double amount)  amountUpdated,required TResult Function( double amount)  quickAmountPressed,required TResult Function()  exactAmountPressed,required TResult Function()  splitEntryConfirmed,required TResult Function( int index)  splitEntryRemoved,required TResult Function()  restAmountPressed,required TResult Function( String digit)  digitPressed,required TResult Function()  backspacePressed,required TResult Function()  clearPressed,required TResult Function( bool enabled)  splitModeToggled,required TResult Function()  confirmPressed,}) {final _that = this;
 switch (_that) {
 case PaymentMethodSelected():
 return methodSelected(_that.method);case PaymentAmountUpdated():
@@ -189,7 +193,8 @@ return splitEntryRemoved(_that.index);case PaymentRestAmountPressed():
 return restAmountPressed();case PaymentDigitPressed():
 return digitPressed(_that.digit);case PaymentBackspacePressed():
 return backspacePressed();case PaymentClearPressed():
-return clearPressed();case PaymentConfirmPressed():
+return clearPressed();case PaymentSplitModeToggled():
+return splitModeToggled(_that.enabled);case PaymentConfirmPressed():
 return confirmPressed();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -204,7 +209,7 @@ return confirmPressed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaymentMethod method)?  methodSelected,TResult? Function( double amount)?  amountUpdated,TResult? Function( double amount)?  quickAmountPressed,TResult? Function()?  exactAmountPressed,TResult? Function()?  splitEntryConfirmed,TResult? Function( int index)?  splitEntryRemoved,TResult? Function()?  restAmountPressed,TResult? Function( String digit)?  digitPressed,TResult? Function()?  backspacePressed,TResult? Function()?  clearPressed,TResult? Function()?  confirmPressed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaymentMethod method)?  methodSelected,TResult? Function( double amount)?  amountUpdated,TResult? Function( double amount)?  quickAmountPressed,TResult? Function()?  exactAmountPressed,TResult? Function()?  splitEntryConfirmed,TResult? Function( int index)?  splitEntryRemoved,TResult? Function()?  restAmountPressed,TResult? Function( String digit)?  digitPressed,TResult? Function()?  backspacePressed,TResult? Function()?  clearPressed,TResult? Function( bool enabled)?  splitModeToggled,TResult? Function()?  confirmPressed,}) {final _that = this;
 switch (_that) {
 case PaymentMethodSelected() when methodSelected != null:
 return methodSelected(_that.method);case PaymentAmountUpdated() when amountUpdated != null:
@@ -216,7 +221,8 @@ return splitEntryRemoved(_that.index);case PaymentRestAmountPressed() when restA
 return restAmountPressed();case PaymentDigitPressed() when digitPressed != null:
 return digitPressed(_that.digit);case PaymentBackspacePressed() when backspacePressed != null:
 return backspacePressed();case PaymentClearPressed() when clearPressed != null:
-return clearPressed();case PaymentConfirmPressed() when confirmPressed != null:
+return clearPressed();case PaymentSplitModeToggled() when splitModeToggled != null:
+return splitModeToggled(_that.enabled);case PaymentConfirmPressed() when confirmPressed != null:
 return confirmPressed();case _:
   return null;
 
@@ -714,6 +720,72 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class PaymentSplitModeToggled implements PaymentEvent {
+  const PaymentSplitModeToggled({required this.enabled});
+  
+
+ final  bool enabled;
+
+/// Create a copy of PaymentEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PaymentSplitModeToggledCopyWith<PaymentSplitModeToggled> get copyWith => _$PaymentSplitModeToggledCopyWithImpl<PaymentSplitModeToggled>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSplitModeToggled&&(identical(other.enabled, enabled) || other.enabled == enabled));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,enabled);
+
+@override
+String toString() {
+  return 'PaymentEvent.splitModeToggled(enabled: $enabled)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PaymentSplitModeToggledCopyWith<$Res> implements $PaymentEventCopyWith<$Res> {
+  factory $PaymentSplitModeToggledCopyWith(PaymentSplitModeToggled value, $Res Function(PaymentSplitModeToggled) _then) = _$PaymentSplitModeToggledCopyWithImpl;
+@useResult
+$Res call({
+ bool enabled
+});
+
+
+
+
+}
+/// @nodoc
+class _$PaymentSplitModeToggledCopyWithImpl<$Res>
+    implements $PaymentSplitModeToggledCopyWith<$Res> {
+  _$PaymentSplitModeToggledCopyWithImpl(this._self, this._then);
+
+  final PaymentSplitModeToggled _self;
+  final $Res Function(PaymentSplitModeToggled) _then;
+
+/// Create a copy of PaymentEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? enabled = null,}) {
+  return _then(PaymentSplitModeToggled(
+enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
