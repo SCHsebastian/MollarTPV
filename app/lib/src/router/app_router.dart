@@ -117,90 +117,25 @@ abstract final class AppRouter {
         ...CatalogRoutes.routes,
 
         // --- Feature: Client ---
-        GoRoute(
-          path: ClientRoutes.basePath,
-          name: ClientRoutes.baseName,
-          pageBuilder: (context, state) => _noTransition(
-            state,
-            BlocProvider(
-              create: (_) => GetIt.instance<ClientBloc>()
-                ..add(const ClientsLoadRequested()),
-              child: const ClientListPage(),
-            ),
-          ),
-        ),
-        GoRoute(
-          path: ClientRoutes.selectPath,
-          name: ClientRoutes.selectName,
-          pageBuilder: (context, state) => _noTransition(
-            state,
-            BlocProvider(
-              create: (_) => GetIt.instance<ClientBloc>()
-                ..add(const ClientsLoadRequested()),
-              child: const ClientPickerPage(),
-            ),
-          ),
-        ),
+        ...ClientRoutes.routes,
 
         // --- Feature: Settings ---
-        GoRoute(
-          path: SettingsRoutes.basePath,
-          name: SettingsRoutes.settingsName,
-          pageBuilder: (context, state) {
+        ...SettingsRoutes.routes(
+          hubBuilder: (context) {
             final prefs = context.read<AppPreferences>();
-            return _noTransition(
-              state,
-              ListenableBuilder(
-                listenable: prefs,
-                builder: (context, _) => SettingsHubPage(
-                  themeMode: prefs.themeMode,
-                  locale: prefs.locale,
-                  onThemeModeChanged: prefs.setThemeMode,
-                  onLocaleChanged: prefs.setLocale,
-                  supportedLocales:
-                      AppLocalizations.supportedLocales.toList(),
-                ),
+            return ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => SettingsHubPage(
+                themeMode: prefs.themeMode,
+                locale: prefs.locale,
+                onThemeModeChanged: prefs.setThemeMode,
+                onLocaleChanged: prefs.setLocale,
+                supportedLocales: AppLocalizations.supportedLocales.toList(),
               ),
             );
           },
-          routes: [
-            GoRoute(
-              path: SettingsRoutes.businessPath,
-              name: SettingsRoutes.businessName,
-              pageBuilder: (context, state) => _noTransition(
-                state,
-                BlocProvider(
-                  create: (_) => GetIt.instance<BusinessSettingsBloc>()
-                    ..add(const BusinessSettingsLoadRequested()),
-                  child: BlocListener<BusinessSettingsBloc,
-                      BusinessSettingsState>(
-                    listenWhen: (previous, current) =>
-                        current.justSaved,
-                    listener: (context, state) {
-                      GetIt.instance<OnboardingGuard>().markConfigured();
-                    },
-                    child: const BusinessSettingsPage(),
-                  ),
-                ),
-              ),
-            ),
-
-            // TODO(multi-device): re-enable when LAN sync is ready
-            // GoRoute(
-            //   path: 'devices',
-            //   name: 'settings-devices',
-            //   pageBuilder: (context, state) => _noTransition(
-            //     state,
-            //     DeviceManagementPage(
-            //       devices: const [],
-            //       pairingCode: null,
-            //       onRoleChanged: (_, __) {},
-            //       onRevoke: (_) {},
-            //       onRefreshPairingCode: () {},
-            //     ),
-            //   ),
-            // ),
-          ],
+          onBusinessSaved: () =>
+              GetIt.instance<OnboardingGuard>().markConfigured(),
         ),
       ],
     );

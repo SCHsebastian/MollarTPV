@@ -6,5 +6,4 @@ export 'src/di/invoice_injection.dart';
 export 'src/presentation/bloc/sync_status_bloc.dart';
 export 'src/presentation/bloc/sync_status_event.dart';
 export 'src/presentation/widgets/payment_bottom_sheet.dart';
-export 'src/presentation/widgets/sync_status_indicator.dart';
 export 'src/routes/invoice_routes.dart';
