@@ -275,7 +275,7 @@ void main() {
       expect: () => [
         isA<CartState>()
             .having((s) => s.showPaymentSheet, 'showPaymentSheet', true)
-            .having((s) => s.isProcessing, 'isProcessing', false),
+            .having((s) => s.isLoading, 'isLoading', false),
       ],
     );
 
@@ -345,7 +345,7 @@ void main() {
       ),
       expect: () => [
         isA<CartState>()
-            .having((s) => s.isProcessing, 'isProcessing', true)
+            .having((s) => s.isLoading, 'isLoading', true)
             .having((s) => s.showPaymentSheet, 'showPaymentSheet', false),
         isA<CartState>()
             .having((s) => s.items, 'items', isEmpty)
@@ -359,7 +359,7 @@ void main() {
               'change',
               closeTo(4.75, 0.001),
             )
-            .having((s) => s.isProcessing, 'isProcessing', false)
+            .having((s) => s.isLoading, 'isLoading', false)
             .having(
               (s) => s.orders.containsKey(1),
               'old order removed',
@@ -392,10 +392,10 @@ void main() {
       ),
       expect: () => [
         isA<CartState>()
-            .having((s) => s.isProcessing, 'isProcessing', true),
+            .having((s) => s.isLoading, 'isLoading', true),
         isA<CartState>()
             .having((s) => s.checkoutError, 'error', 'DB error')
-            .having((s) => s.isProcessing, 'isProcessing', false)
+            .having((s) => s.isLoading, 'isLoading', false)
             .having((s) => s.items, 'items', isNotEmpty),
       ],
     );

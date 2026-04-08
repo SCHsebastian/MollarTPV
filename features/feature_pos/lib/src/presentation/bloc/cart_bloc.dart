@@ -58,8 +58,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
     emit(state.copyWith(
       orders: _updatedOrders(items),
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 
@@ -75,8 +75,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       ));
     emit(state.copyWith(
       orders: _updatedOrders(items),
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 
@@ -93,8 +93,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       ));
     emit(state.copyWith(
       orders: _updatedOrders(items),
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 
@@ -226,7 +226,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(state.copyWith(
         navigateToClientPicker: true,
         f1Required: true,
-        checkoutError: null,
+        checkoutError: () => null,
       ));
       return;
     }
@@ -234,8 +234,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     // Show payment bottom sheet for F2 checkout.
     emit(state.copyWith(
       showPaymentSheet: true,
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 
@@ -247,7 +247,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(state.copyWith(
       navigateToClientPicker: true,
       f1Required: false,
-      checkoutError: null,
+      checkoutError: () => null,
     ));
   }
 
@@ -258,9 +258,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     // Store the client ID and open the payment sheet.
     emit(state.copyWith(
       navigateToClientPicker: false,
-      pendingClientId: event.clientId,
+      pendingClientId: () => event.clientId,
       showPaymentSheet: true,
-      checkoutError: null,
+      checkoutError: () => null,
     ));
   }
 
@@ -270,7 +270,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   ) {
     emit(state.copyWith(
       navigateToClientPicker: false,
-      checkoutError: state.f1Required
+      checkoutError: () => state.f1Required
           ? 'El total supera 3.000 €. Se requiere un cliente para factura F1.'
           : null,
     ));
@@ -281,9 +281,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     emit(state.copyWith(
-      isProcessing: true,
+      status: CartStatus.loading,
       showPaymentSheet: false,
-      checkoutError: null,
+      checkoutError: () => null,
     ));
 
     final lineItems = <InvoiceLineItem>[];
@@ -319,8 +319,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
     result.fold(
       (Failure failure) => emit(state.copyWith(
-        isProcessing: false,
-        checkoutError: failure.message,
+        status: CartStatus.failure,
+        checkoutError: () => failure.message,
       )),
       (SaleResult sale) {
         // Remove the paid order, switch to a fresh empty order.
@@ -332,11 +332,11 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           orders: orders,
           activeOrderId: newId,
           nextOrderId: newId + 1,
-          isProcessing: false,
-          checkoutInvoiceId: sale.invoice.id,
+          status: CartStatus.success,
+          checkoutInvoiceId: () => sale.invoice.id,
           checkoutChange: sale.change.value,
           f1Required: false,
-          pendingClientId: null,
+          pendingClientId: () => null,
         ));
       },
     );
@@ -360,8 +360,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (existingEmpty != null) {
       emit(state.copyWith(
         activeOrderId: existingEmpty,
-        checkoutError: null,
-        checkoutInvoiceId: null,
+        checkoutError: () => null,
+        checkoutInvoiceId: () => null,
       ));
       return;
     }
@@ -371,8 +371,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       orders: {...state.orders, newId: []},
       activeOrderId: newId,
       nextOrderId: newId + 1,
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 
@@ -383,8 +383,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     if (!state.orders.containsKey(event.orderId)) return;
     emit(state.copyWith(
       activeOrderId: event.orderId,
-      checkoutError: null,
-      checkoutInvoiceId: null,
+      checkoutError: () => null,
+      checkoutInvoiceId: () => null,
     ));
   }
 

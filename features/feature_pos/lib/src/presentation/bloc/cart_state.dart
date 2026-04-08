@@ -1,47 +1,40 @@
+import 'package:equatable/equatable.dart';
 import 'package:feature_pos/src/domain/entities/cart_item.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mollar_core/mollar_core.dart';
 
-part 'cart_state.freezed.dart';
+enum CartStatus { initial, loading, success, failure }
 
-@freezed
-abstract class CartState with _$CartState {
-  const factory CartState({
-    /// All pending orders keyed by order number.
-    @Default({1: <CartItem>[]}) Map<int, List<CartItem>> orders,
+class CartState extends Equatable {
+  const CartState({
+    this.orders = const {1: <CartItem>[]},
+    this.activeOrderId = 1,
+    this.nextOrderId = 2,
+    this.status = CartStatus.initial,
+    this.checkoutError,
+    this.checkoutInvoiceId,
+    this.navigateToClientPicker = false,
+    this.f1Required = false,
+    this.showPaymentSheet = false,
+    this.checkoutChange = 0.0,
+    this.pendingClientId,
+  });
 
-    /// Currently active order number.
-    @Default(1) int activeOrderId,
+  final Map<int, List<CartItem>> orders;
+  final int activeOrderId;
+  final int nextOrderId;
+  final CartStatus status;
+  final String? checkoutError;
+  final String? checkoutInvoiceId;
+  final bool navigateToClientPicker;
+  final bool f1Required;
+  final bool showPaymentSheet;
+  final double checkoutChange;
+  final String? pendingClientId;
 
-    /// Next order number to assign.
-    @Default(2) int nextOrderId,
+  bool get isLoading => status == CartStatus.loading;
 
-    @Default(false) bool isProcessing,
-    String? checkoutError,
-    String? checkoutInvoiceId,
-
-    /// When true, the UI should navigate to the client picker.
-    @Default(false) bool navigateToClientPicker,
-
-    /// When true, checkout was blocked because F1 is required (> 3,000€).
-    @Default(false) bool f1Required,
-
-    /// When true, the UI should show the payment bottom sheet.
-    @Default(false) bool showPaymentSheet,
-
-    /// Change amount from the last successful checkout.
-    @Default(0.0) double checkoutChange,
-
-    /// Client ID stored while waiting for payment confirmation (F1 flow).
-    String? pendingClientId,
-  }) = _CartState;
-
-  const CartState._();
-
-  /// Items of the currently active order.
   List<CartItem> get items => orders[activeOrderId] ?? const [];
 
-  /// All order IDs that have items (non-empty orders).
   List<int> get pendingOrderIds =>
       orders.entries
           .where((e) => e.value.isNotEmpty)
@@ -49,8 +42,7 @@ abstract class CartState with _$CartState {
           .toList()
         ..sort();
 
-  int get totalItems =>
-      items.fold<int>(0, (sum, i) => sum + i.quantity);
+  int get totalItems => items.fold<int>(0, (sum, i) => sum + i.quantity);
 
   Money get subtotal {
     return items.fold<Money>(
@@ -78,4 +70,52 @@ abstract class CartState with _$CartState {
   }
 
   bool get isEmpty => items.isEmpty;
+
+  CartState copyWith({
+    Map<int, List<CartItem>>? orders,
+    int? activeOrderId,
+    int? nextOrderId,
+    CartStatus? status,
+    String? Function()? checkoutError,
+    String? Function()? checkoutInvoiceId,
+    bool? navigateToClientPicker,
+    bool? f1Required,
+    bool? showPaymentSheet,
+    double? checkoutChange,
+    String? Function()? pendingClientId,
+  }) {
+    return CartState(
+      orders: orders ?? this.orders,
+      activeOrderId: activeOrderId ?? this.activeOrderId,
+      nextOrderId: nextOrderId ?? this.nextOrderId,
+      status: status ?? this.status,
+      checkoutError:
+          checkoutError != null ? checkoutError() : this.checkoutError,
+      checkoutInvoiceId: checkoutInvoiceId != null
+          ? checkoutInvoiceId()
+          : this.checkoutInvoiceId,
+      navigateToClientPicker:
+          navigateToClientPicker ?? this.navigateToClientPicker,
+      f1Required: f1Required ?? this.f1Required,
+      showPaymentSheet: showPaymentSheet ?? this.showPaymentSheet,
+      checkoutChange: checkoutChange ?? this.checkoutChange,
+      pendingClientId:
+          pendingClientId != null ? pendingClientId() : this.pendingClientId,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+        orders,
+        activeOrderId,
+        nextOrderId,
+        status,
+        checkoutError,
+        checkoutInvoiceId,
+        navigateToClientPicker,
+        f1Required,
+        showPaymentSheet,
+        checkoutChange,
+        pendingClientId,
+      ];
 }

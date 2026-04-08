@@ -384,7 +384,7 @@ class _CartSummary extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: TextButton.icon(
-              onPressed: state.isProcessing
+              onPressed: state.isLoading
                   ? null
                   : () => context
                       .read<CartBloc>()
@@ -398,12 +398,12 @@ class _CartSummary extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: state.isProcessing
+              onPressed: state.isLoading
                   ? null
                   : () => context
                       .read<CartBloc>()
                       .add(const CartCheckoutPressed()),
-              icon: state.isProcessing
+              icon: state.isLoading
                   ? const SizedBox(
                       width: 18,
                       height: 18,
@@ -413,7 +413,7 @@ class _CartSummary extends StatelessWidget {
                     )
                   : const Icon(Icons.payment),
               label: Text(
-                state.isProcessing
+                state.isLoading
                     ? context.l10n.posProcessing
                     : context.l10n.posPayAmount(
                         state.total.toFixedString(),
