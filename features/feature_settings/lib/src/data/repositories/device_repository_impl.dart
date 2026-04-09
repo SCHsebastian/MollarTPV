@@ -38,6 +38,7 @@ class DeviceRepositoryImpl implements DeviceRepository {
     required String appVersion,
   }) async {
     try {
+      final existing = await dao.getById(deviceId);
       await dao.upsert(
         DevicesCompanion(
           deviceId: Value(deviceId),
@@ -46,7 +47,7 @@ class DeviceRepositoryImpl implements DeviceRepository {
           platform: Value(platform),
           appVersion: Value(appVersion),
           lastSeenAt: Value(DateTime.now()),
-          registeredAt: Value(DateTime.now()),
+          registeredAt: Value(existing?.registeredAt ?? DateTime.now()),
         ),
       );
       return const Right(null);
@@ -101,8 +102,8 @@ class DeviceRepositoryImpl implements DeviceRepository {
   }
 
   Device _toEntity(DeviceRecord r) => Device(
-        deviceId: r.deviceId,
-        deviceName: r.deviceName,
+        deviceId: DeviceId.fromTrusted(r.deviceId),
+        deviceName: DeviceName.fromTrusted(r.deviceName),
         role: DeviceRole.values.byName(r.role),
         platform: r.platform,
         appVersion: r.appVersion,

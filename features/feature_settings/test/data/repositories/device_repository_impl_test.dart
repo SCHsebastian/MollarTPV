@@ -41,8 +41,50 @@ void main() {
       (f) => fail(f.toString()),
       (devices) {
         expect(devices.length, 1);
-        expect(devices.first.deviceId, 'D02');
+        expect(devices.first.deviceId.value, 'D02');
         expect(devices.first.role, DeviceRole.terminal);
+      },
+    );
+  });
+
+  test('registerDevice twice preserves original registeredAt', () async {
+    await repository.registerDevice(
+      deviceId: 'D02',
+      deviceName: 'Samsung Caja',
+      role: DeviceRole.terminal,
+      platform: 'android',
+      appVersion: '1.0.0',
+    );
+
+    // Read the original registeredAt.
+    final first = await repository.getDeviceById('D02');
+    final originalRegisteredAt = first.fold(
+      (f) => throw Exception('Expected Right: $f'),
+      (d) => d!.registeredAt,
+    );
+
+    // Wait a moment to ensure DateTime.now() would differ.
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    // Register again with the same ID (e.g. app restart / re-registration).
+    await repository.registerDevice(
+      deviceId: 'D02',
+      deviceName: 'Samsung Caja v2',
+      role: DeviceRole.manager,
+      platform: 'android',
+      appVersion: '1.0.1',
+    );
+
+    final second = await repository.getDeviceById('D02');
+    second.fold(
+      (f) => fail(f.toString()),
+      (d) {
+        expect(d, isNotNull);
+        // registeredAt must not have changed.
+        expect(d!.registeredAt, originalRegisteredAt);
+        // Other fields are updated.
+        expect(d.deviceName.value, 'Samsung Caja v2');
+        expect(d.role, DeviceRole.manager);
       },
     );
   });

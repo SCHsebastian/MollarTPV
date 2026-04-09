@@ -1,4 +1,3 @@
-export 'src/data/daos/device_dao.dart';
 export 'src/data/datasources/settings_database.dart';
 export 'src/data/tables/business_config_tables.dart';
 export 'src/data/tables/devices_table.dart';

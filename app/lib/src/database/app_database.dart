@@ -86,10 +86,9 @@ class AppDatabase extends GeneratedDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (migrator) => migrator.createAll(),
         onUpgrade: (migrator, from, to) async {
-          // Dev-only: destructive recreation on schema bump.
-          await migrator.recreateAllViews();
-          for (final table in allTables) {
-            await migrator.createTable(table);
+          if (from < 8) {
+            // v7 → v8: added the registered_devices table for LAN sync.
+            await migrator.createTable(registeredDevices);
           }
         },
       );

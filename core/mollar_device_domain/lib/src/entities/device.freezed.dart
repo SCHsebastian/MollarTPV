@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Device {
 
- String get deviceId; String get deviceName; DeviceRole get role; String get platform; String get appVersion; DateTime get lastSeenAt; DateTime get registeredAt;
+ DeviceId get deviceId; DeviceName get deviceName; DeviceRole get role; String get platform; String get appVersion; DateTime get lastSeenAt; DateTime get registeredAt;
 /// Create a copy of Device
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -45,11 +45,11 @@ abstract mixin class $DeviceCopyWith<$Res>  {
   factory $DeviceCopyWith(Device value, $Res Function(Device) _then) = _$DeviceCopyWithImpl;
 @useResult
 $Res call({
- String deviceId, String deviceName, DeviceRole role, String platform, String appVersion, DateTime lastSeenAt, DateTime registeredAt
+ DeviceId deviceId, DeviceName deviceName, DeviceRole role, String platform, String appVersion, DateTime lastSeenAt, DateTime registeredAt
 });
 
 
-
+$DeviceIdCopyWith<$Res> get deviceId;$DeviceNameCopyWith<$Res> get deviceName;
 
 }
 /// @nodoc
@@ -65,8 +65,8 @@ class _$DeviceCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? deviceId = null,Object? deviceName = null,Object? role = null,Object? platform = null,Object? appVersion = null,Object? lastSeenAt = null,Object? registeredAt = null,}) {
   return _then(_self.copyWith(
 deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
-as String,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
-as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as DeviceId,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as DeviceName,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as DeviceRole,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
 as String,appVersion: null == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
 as String,lastSeenAt: null == lastSeenAt ? _self.lastSeenAt : lastSeenAt // ignore: cast_nullable_to_non_nullable
@@ -74,7 +74,25 @@ as DateTime,registeredAt: null == registeredAt ? _self.registeredAt : registered
 as DateTime,
   ));
 }
-
+/// Create a copy of Device
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceIdCopyWith<$Res> get deviceId {
+  
+  return $DeviceIdCopyWith<$Res>(_self.deviceId, (value) {
+    return _then(_self.copyWith(deviceId: value));
+  });
+}/// Create a copy of Device
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceNameCopyWith<$Res> get deviceName {
+  
+  return $DeviceNameCopyWith<$Res>(_self.deviceName, (value) {
+    return _then(_self.copyWith(deviceName: value));
+  });
+}
 }
 
 
@@ -156,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String deviceId,  String deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeviceId deviceId,  DeviceName deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Device() when $default != null:
 return $default(_that.deviceId,_that.deviceName,_that.role,_that.platform,_that.appVersion,_that.lastSeenAt,_that.registeredAt);case _:
@@ -177,7 +195,7 @@ return $default(_that.deviceId,_that.deviceName,_that.role,_that.platform,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String deviceId,  String deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeviceId deviceId,  DeviceName deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)  $default,) {final _that = this;
 switch (_that) {
 case _Device():
 return $default(_that.deviceId,_that.deviceName,_that.role,_that.platform,_that.appVersion,_that.lastSeenAt,_that.registeredAt);case _:
@@ -197,7 +215,7 @@ return $default(_that.deviceId,_that.deviceName,_that.role,_that.platform,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String deviceId,  String deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeviceId deviceId,  DeviceName deviceName,  DeviceRole role,  String platform,  String appVersion,  DateTime lastSeenAt,  DateTime registeredAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Device() when $default != null:
 return $default(_that.deviceId,_that.deviceName,_that.role,_that.platform,_that.appVersion,_that.lastSeenAt,_that.registeredAt);case _:
@@ -215,8 +233,8 @@ class _Device implements Device {
   const _Device({required this.deviceId, required this.deviceName, required this.role, required this.platform, required this.appVersion, required this.lastSeenAt, required this.registeredAt});
   
 
-@override final  String deviceId;
-@override final  String deviceName;
+@override final  DeviceId deviceId;
+@override final  DeviceName deviceName;
 @override final  DeviceRole role;
 @override final  String platform;
 @override final  String appVersion;
@@ -253,11 +271,11 @@ abstract mixin class _$DeviceCopyWith<$Res> implements $DeviceCopyWith<$Res> {
   factory _$DeviceCopyWith(_Device value, $Res Function(_Device) _then) = __$DeviceCopyWithImpl;
 @override @useResult
 $Res call({
- String deviceId, String deviceName, DeviceRole role, String platform, String appVersion, DateTime lastSeenAt, DateTime registeredAt
+ DeviceId deviceId, DeviceName deviceName, DeviceRole role, String platform, String appVersion, DateTime lastSeenAt, DateTime registeredAt
 });
 
 
-
+@override $DeviceIdCopyWith<$Res> get deviceId;@override $DeviceNameCopyWith<$Res> get deviceName;
 
 }
 /// @nodoc
@@ -273,8 +291,8 @@ class __$DeviceCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? deviceId = null,Object? deviceName = null,Object? role = null,Object? platform = null,Object? appVersion = null,Object? lastSeenAt = null,Object? registeredAt = null,}) {
   return _then(_Device(
 deviceId: null == deviceId ? _self.deviceId : deviceId // ignore: cast_nullable_to_non_nullable
-as String,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
-as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
+as DeviceId,deviceName: null == deviceName ? _self.deviceName : deviceName // ignore: cast_nullable_to_non_nullable
+as DeviceName,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as DeviceRole,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
 as String,appVersion: null == appVersion ? _self.appVersion : appVersion // ignore: cast_nullable_to_non_nullable
 as String,lastSeenAt: null == lastSeenAt ? _self.lastSeenAt : lastSeenAt // ignore: cast_nullable_to_non_nullable
@@ -283,7 +301,25 @@ as DateTime,
   ));
 }
 
-
+/// Create a copy of Device
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceIdCopyWith<$Res> get deviceId {
+  
+  return $DeviceIdCopyWith<$Res>(_self.deviceId, (value) {
+    return _then(_self.copyWith(deviceId: value));
+  });
+}/// Create a copy of Device
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DeviceNameCopyWith<$Res> get deviceName {
+  
+  return $DeviceNameCopyWith<$Res>(_self.deviceName, (value) {
+    return _then(_self.copyWith(deviceName: value));
+  });
+}
 }
 
 // dart format on
