@@ -492,5 +492,20 @@
   },
   "devicesRoleManager": "Manager",
   "devicesRoleTerminal": "Terminal",
-  "devicesRevoke": "Revocar"
+  "devicesRevoke": "Revocar",
+  "pairingTitle": "Unir-se a la xarxa",
+  "pairingSearchingHub": "Cercant el terminal principal...",
+  "pairingHubFound": "Trobat: {host}",
+  "@pairingHubFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingHubNotFound": "No s'ha trobat cap TPV actiu a la xarxa",
+  "pairingCodeHint": "Codi (6 dígits)",
+  "pairingConnect": "Connectar",
+  "pairingRetry": "Tornar a intentar",
+  "pairingInvalidCode": "Codi incorrecte o expirat"
 }

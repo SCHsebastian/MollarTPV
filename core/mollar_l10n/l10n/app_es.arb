@@ -492,5 +492,20 @@
   },
   "devicesRoleManager": "Manager",
   "devicesRoleTerminal": "Terminal",
-  "devicesRevoke": "Revocar"
+  "devicesRevoke": "Revocar",
+  "pairingTitle": "Unirse a la red",
+  "pairingSearchingHub": "Buscando el punto de venta principal...",
+  "pairingHubFound": "Encontrado: {host}",
+  "@pairingHubFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingHubNotFound": "No se encontró ningún TPV activo en la red",
+  "pairingCodeHint": "Código (6 dígitos)",
+  "pairingConnect": "Conectar",
+  "pairingRetry": "Reintentar",
+  "pairingInvalidCode": "Código incorrecto o expirado"
 }

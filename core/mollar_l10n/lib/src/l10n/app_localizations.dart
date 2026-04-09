@@ -1887,6 +1887,54 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Revocar'**
   String get devicesRevoke;
+
+  /// No description provided for @pairingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Unirse a la red'**
+  String get pairingTitle;
+
+  /// No description provided for @pairingSearchingHub.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando el punto de venta principal...'**
+  String get pairingSearchingHub;
+
+  /// No description provided for @pairingHubFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Encontrado: {host}'**
+  String pairingHubFound(String host);
+
+  /// No description provided for @pairingHubNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró ningún TPV activo en la red'**
+  String get pairingHubNotFound;
+
+  /// No description provided for @pairingCodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Código (6 dígitos)'**
+  String get pairingCodeHint;
+
+  /// No description provided for @pairingConnect.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectar'**
+  String get pairingConnect;
+
+  /// No description provided for @pairingRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get pairingRetry;
+
+  /// No description provided for @pairingInvalidCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Código incorrecto o expirado'**
+  String get pairingInvalidCode;
 }
 
 class _AppLocalizationsDelegate

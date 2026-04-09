@@ -123,6 +123,20 @@ class SettingsHubPage extends StatelessWidget {
           //     onTap: () => context.goNamed('settings-devices'),
           //   ),
           // ),
+          const SizedBox(height: 16),
+
+          // --- Join network (client pairing) ---
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.wifi_find),
+              title: Text(l10n.pairingTitle),
+              subtitle: const Text(
+                'Conectar este dispositivo a un TPV existente',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.goNamed('settings-pairing'),
+            ),
+          ),
         ],
       ),
     );

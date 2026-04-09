@@ -492,5 +492,20 @@
   },
   "devicesRoleManager": "Manager",
   "devicesRoleTerminal": "Terminal",
-  "devicesRevoke": "Revoke"
+  "devicesRevoke": "Revoke",
+  "pairingTitle": "Join network",
+  "pairingSearchingHub": "Searching for main terminal...",
+  "pairingHubFound": "Found: {host}",
+  "@pairingHubFound": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingHubNotFound": "No active POS found on the network",
+  "pairingCodeHint": "Code (6 digits)",
+  "pairingConnect": "Connect",
+  "pairingRetry": "Retry",
+  "pairingInvalidCode": "Invalid or expired code"
 }

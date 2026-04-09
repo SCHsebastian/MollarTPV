@@ -14,6 +14,7 @@ import 'package:mollar_tpv/src/dev/dev_seed_page.dart';
 import 'package:mollar_tpv/src/logger/logging_navigator_observer.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
+import 'package:mollar_tpv/src/sync/device_id_service.dart';
 
 /// Wraps a widget in a [NoTransitionPage] to disable route animations.
 Page<void> _noTransition(GoRouterState state, Widget child) {
@@ -136,6 +137,10 @@ abstract final class AppRouter {
           },
           onBusinessSaved: () =>
               GetIt.instance<OnboardingGuard>().markConfigured(),
+          onPaired: (deviceInfo) async {
+            final idService = GetIt.instance<DeviceIdService>();
+            await idService.save(deviceInfo.deviceId);
+          },
         ),
       ],
     );

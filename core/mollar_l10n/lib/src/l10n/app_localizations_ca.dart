@@ -970,4 +970,30 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get devicesRevoke => 'Revocar';
+
+  @override
+  String get pairingTitle => 'Unir-se a la xarxa';
+
+  @override
+  String get pairingSearchingHub => 'Cercant el terminal principal...';
+
+  @override
+  String pairingHubFound(String host) {
+    return 'Trobat: $host';
+  }
+
+  @override
+  String get pairingHubNotFound => 'No s\'ha trobat cap TPV actiu a la xarxa';
+
+  @override
+  String get pairingCodeHint => 'Codi (6 dígits)';
+
+  @override
+  String get pairingConnect => 'Connectar';
+
+  @override
+  String get pairingRetry => 'Tornar a intentar';
+
+  @override
+  String get pairingInvalidCode => 'Codi incorrecte o expirat';
 }
