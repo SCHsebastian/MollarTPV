@@ -105,6 +105,7 @@ Future<void> initDependencies({
           tableReader: (_) async => [],
           tableWriter: (_, __) async {},
           roleLookup: (_) async => DeviceRole.owner,
+          pairDevice: ({code, deviceName, platform, appVersion}) async => null,
         ),
         clientFactory: (host, port) => SyncClient(
           hubHost: host,

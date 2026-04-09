@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:mollar_sync/src/models/device_info.dart';
 import 'package:mollar_sync/src/models/sync_delta.dart';
 
 class SyncClient {
@@ -50,6 +51,38 @@ class SyncClient {
     }
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     return json['accepted'] as int;
+  }
+
+  /// Registers this device with the hub using a 6-digit [pairingCode].
+  ///
+  /// Returns the [DeviceInfo] assigned by the hub on success.
+  /// Throws [SyncPermissionException] if the code is invalid or expired.
+  Future<DeviceInfo> pair({
+    required String pairingCode,
+    required String deviceName,
+    required String platform,
+    required String appVersion,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/sync/pair');
+    final body = jsonEncode({
+      'code': pairingCode,
+      'deviceName': deviceName,
+      'platform': platform,
+      'appVersion': appVersion,
+    });
+    final response = await _httpClient.post(
+      uri,
+      headers: {'content-type': 'application/json'},
+      body: body,
+    );
+    if (response.statusCode == 403) {
+      throw const SyncPermissionException('Invalid or expired pairing code');
+    }
+    if (response.statusCode != 200) {
+      throw SyncException('Pairing failed: ${response.statusCode}');
+    }
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    return DeviceInfo.fromJson(json);
   }
 
   Future<bool> checkHealth() async {
