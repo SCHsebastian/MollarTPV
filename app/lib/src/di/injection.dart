@@ -5,23 +5,23 @@ import 'package:feature_invoice/feature_invoice.dart';
 import 'package:feature_pos/feature_pos.dart';
 import 'package:feature_settings/feature_settings.dart';
 import 'package:get_it/get_it.dart';
-import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_event_store/mollar_event_store.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
-import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
-import 'package:mollar_event_store/mollar_event_store.dart';
+import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/events/event_deserializer_registry.dart';
 import 'package:mollar_tpv/src/events/persistent_event_bus.dart';
 import 'package:mollar_tpv/src/events/register_domain_events.dart';
-import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
+import 'package:mollar_tpv/src/sync/app_table_sync_adapter.dart';
 import 'package:mollar_tpv/src/sync/device_id_service.dart';
 
 /// Global service locator instance.
@@ -49,6 +49,8 @@ Future<void> initDependencies({
     ..registerLazySingleton(() => db);
 
   // --- Core: Event Store & Event Bus ---
+  // NOTE: DeviceRegistry is registered here early because Settings feature
+  // DI requires it at registration time.
   sl
     ..registerLazySingleton<EventStore>(() => DriftEventStore(db))
     ..registerLazySingleton<EventDeserializer>(
@@ -60,10 +62,10 @@ Future<void> initDependencies({
         eventDeserializer: sl<EventDeserializer>(),
       ),
       dispose: (bus) => (bus as PersistentEventBus).dispose(),
-    );
+    )
 
-  // --- Sync: DeviceRegistry (registered early — required by Settings feature) ---
-  sl.registerLazySingleton<DeviceRegistry>(() => DeviceRegistry());
+    // --- Sync (partial — DeviceRegistry required by Settings feature) ---
+    ..registerLazySingleton<DeviceRegistry>(DeviceRegistry.new);
 
   // --- Feature: Settings ---
   // Must be registered before Invoice: provides BusinessConfigRepository.
@@ -81,42 +83,26 @@ Future<void> initDependencies({
   // --- Feature: POS ---
   registerPosFeature(sl);
 
-  // --- App: Onboarding Guard ---
+  // --- App: Onboarding Guard, Startup Chain Verifier ---
+  // --- Sync (remainder): HubElector, DeviceIdService, AppTableSyncAdapter ---
+  // NOTE: SyncEngine is NOT registered here.
+  // It is built and registered in AppScaffold._initSyncEngine()
+  // after the real deviceId is loaded from DeviceIdService.
   sl
     ..registerLazySingleton(
       () => OnboardingGuard(
         repository: sl<BusinessConfigRepository>(),
       ),
     )
-
-    // --- App: Startup Chain Verifier ---
     ..registerLazySingleton(
       () => StartupChainVerifier(
         verifyAllHashChains: sl<VerifyAllHashChainsUseCase>(),
       ),
-    );
-
-  // --- Sync ---
-  sl
-    ..registerLazySingleton(() => DeviceIdService())
-    ..registerLazySingleton<HubElector>(() => HubElector())
-    ..registerLazySingleton<SyncEngine>(
-      () => SyncEngine(
-        deviceId: 'D01',
-        serverFactory: () => SyncServer(
-          tableReader: (_) async => [],
-          tableWriter: (_, __) async {},
-          roleLookup: (_) async => DeviceRole.owner,
-          pairDevice: ({code, deviceName, platform, appVersion}) async => null,
-        ),
-        clientFactory: (host, port) => SyncClient(
-          hubHost: host,
-          hubPort: port,
-          deviceId: 'D01',
-        ),
-        readAllTables: () async => {},
-        writeTable: (_, __) async {},
-      ),
+    )
+    ..registerLazySingleton<HubElector>(HubElector.new)
+    ..registerLazySingleton<DeviceIdService>(DeviceIdService.new)
+    ..registerLazySingleton<AppTableSyncAdapter>(
+      () => AppTableSyncAdapter(sl<AppDatabase>()),
     );
 
   // --- Dev: Seed Service (dev mode only) ---
