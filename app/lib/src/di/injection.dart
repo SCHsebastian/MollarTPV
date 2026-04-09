@@ -22,6 +22,7 @@ import 'package:mollar_tpv/src/events/register_domain_events.dart';
 import 'package:mollar_tpv/src/dev/seed_service.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
+import 'package:mollar_tpv/src/sync/device_id_service.dart';
 
 /// Global service locator instance.
 final GetIt sl = GetIt.instance;
@@ -94,6 +95,7 @@ Future<void> initDependencies({
 
   // --- Sync ---
   sl
+    ..registerLazySingleton(() => DeviceIdService())
     ..registerLazySingleton<DeviceRegistry>(() => DeviceRegistry())
     ..registerLazySingleton<HubElector>(() => HubElector())
     ..registerLazySingleton<SyncEngine>(
