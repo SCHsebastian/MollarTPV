@@ -34,7 +34,7 @@ class HubElector {
         if (event.type == BonsoirDiscoveryEventType.discoveryServiceFound) {
           // In bonsoir 5.x, found services must be explicitly resolved
           // to obtain host and port.
-          discovery.resolveService(event.service!);
+          discovery.serviceResolver.resolveService(event.service!);
         } else if (event.type ==
             BonsoirDiscoveryEventType.discoveryServiceResolved) {
           final service = event.service as ResolvedBonsoirService?;
