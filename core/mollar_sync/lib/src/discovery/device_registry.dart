@@ -28,7 +28,7 @@ class DeviceRegistry {
 
   String nextDeviceId(List<Device> existingDevices) {
     final existingIds = existingDevices
-        .map((d) => d.deviceId)
+        .map((d) => d.deviceId.value)
         .where((id) => id.startsWith('D'))
         .map((id) => int.tryParse(id.substring(1)) ?? 0)
         .toList();

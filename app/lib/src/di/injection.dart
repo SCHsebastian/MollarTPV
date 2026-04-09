@@ -62,9 +62,12 @@ Future<void> initDependencies({
       dispose: (bus) => (bus as PersistentEventBus).dispose(),
     );
 
+  // --- Sync: DeviceRegistry (registered early — required by Settings feature) ---
+  sl.registerLazySingleton<DeviceRegistry>(() => DeviceRegistry());
+
   // --- Feature: Settings ---
   // Must be registered before Invoice: provides BusinessConfigRepository.
-  registerSettingsFeature(sl);
+  registerSettingsFeature(sl, deviceRegistry: sl<DeviceRegistry>());
 
   // --- Feature: Client ---
   registerClientFeature(sl);
@@ -96,7 +99,6 @@ Future<void> initDependencies({
   // --- Sync ---
   sl
     ..registerLazySingleton(() => DeviceIdService())
-    ..registerLazySingleton<DeviceRegistry>(() => DeviceRegistry())
     ..registerLazySingleton<HubElector>(() => HubElector())
     ..registerLazySingleton<SyncEngine>(
       () => SyncEngine(

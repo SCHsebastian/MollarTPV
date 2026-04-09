@@ -1,7 +1,11 @@
 import 'package:feature_settings/src/presentation/bloc/business_settings_bloc.dart';
 import 'package:feature_settings/src/presentation/bloc/business_settings_event.dart';
 import 'package:feature_settings/src/presentation/bloc/business_settings_state.dart';
+import 'package:feature_settings/src/presentation/bloc/device_management_bloc.dart';
+import 'package:feature_settings/src/presentation/bloc/device_management_event.dart';
+import 'package:feature_settings/src/presentation/bloc/device_management_state.dart';
 import 'package:feature_settings/src/presentation/pages/business_settings_page.dart';
+import 'package:feature_settings/src/presentation/pages/device_management_page.dart';
 import 'package:feature_settings/src/presentation/pages/pairing_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,6 +22,9 @@ abstract final class SettingsRoutes {
 
   static const String pairingPath = 'pairing';
   static const String pairingName = 'settings-pairing';
+
+  static const String devicesPath = 'devices';
+  static const String devicesName = 'settings-devices';
 
   /// Builds the settings route tree.
   ///
@@ -63,6 +70,33 @@ abstract final class SettingsRoutes {
               pageBuilder: (context, state) => NoTransitionPage<void>(
                 key: state.pageKey,
                 child: PairingPage(onPaired: onPaired),
+              ),
+            ),
+            GoRoute(
+              path: devicesPath,
+              name: devicesName,
+              pageBuilder: (context, state) => NoTransitionPage<void>(
+                key: state.pageKey,
+                child: BlocProvider(
+                  create: (_) => GetIt.instance<DeviceManagementBloc>()
+                    ..add(const DevicesLoadRequested()),
+                  child: BlocBuilder<DeviceManagementBloc,
+                      DeviceManagementState>(
+                    builder: (context, s) => DeviceManagementPage(
+                      devices: s.devices,
+                      pairingCode: s.pairingCode,
+                      onRoleChanged: (id, role) => context
+                          .read<DeviceManagementBloc>()
+                          .add(DeviceRoleChanged(deviceId: id, role: role)),
+                      onRevoke: (id) => context
+                          .read<DeviceManagementBloc>()
+                          .add(DeviceRevoked(deviceId: id)),
+                      onRefreshPairingCode: () => context
+                          .read<DeviceManagementBloc>()
+                          .add(const PairingCodeRefreshRequested()),
+                    ),
+                  ),
+                ),
               ),
             ),
           ],
