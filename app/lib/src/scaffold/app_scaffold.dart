@@ -59,9 +59,16 @@ class _AppScaffoldState extends State<AppScaffold> {
   }
 
   Future<void> _initAeatAndVerify() async {
-    // 1. Configure Dio with AEAT TLS client certificate.
-    final certService = sl<AeatCertificateService>();
-    await certService.configureDio(sl<MollarDio>().dio);
+    // 1. Configure Dio with AEAT TLS client certificate (optional in dev).
+    try {
+      final certService = sl<AeatCertificateService>();
+      await certService.configureDio(sl<MollarDio>().dio);
+    } on Exception catch (e) {
+      AppLogger.instance.warning(
+        'AEAT cert not loaded (dev/test): $e',
+        tag: 'AppScaffold',
+      );
+    }
 
     // 2. Start the submission queue (now with cert-configured Dio).
     sl<SubmissionQueueManager>().start();
