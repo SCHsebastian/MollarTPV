@@ -136,6 +136,7 @@ class SyncEngine {
     _scheduler?.stop();
     _client?.dispose();
     await _server?.stop();
+    await _hubElector.stopAdvertising();
     _role = SyncRole.standalone;
     _roleController.add(_role);
   }

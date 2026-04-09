@@ -1,41 +1,54 @@
 import 'dart:async';
 
+import 'package:bonsoir/bonsoir.dart';
 import 'package:mollar_core/mollar_core.dart';
-import 'package:multicast_dns/multicast_dns.dart';
 
+/// Discovers and advertises the hub device via mDNS (Bonjour/Avahi).
+///
+/// On startup, each device calls [discoverHub]. If a hub is found,
+/// the device joins as a client. If none is found within the timeout,
+/// it calls [advertiseHub] to announce itself as the hub.
 class HubElector {
-  HubElector({this.serviceName = '_mollar-hub._tcp.local'});
+  HubElector({
+    this.serviceType = '_mollar-hub._tcp',
+    this.serviceName = 'MollarTPV Hub',
+  });
 
+  final String serviceType;
   final String serviceName;
 
+  BonsoirBroadcast? _broadcast;
+
+  /// Scans the LAN for an existing hub.
+  ///
+  /// Returns `(host, port)` if found within [timeout], otherwise null.
   Future<({String host, int port})?> discoverHub({
-    Duration timeout = const Duration(seconds: 3),
+    Duration timeout = const Duration(seconds: 4),
   }) async {
-    final client = MDnsClient();
+    final discovery = BonsoirDiscovery(type: serviceType);
     try {
-      await client.start();
+      await discovery.ready;
       final completer = Completer<({String host, int port})?>();
 
-      final subscription = client
-          .lookup<SrvResourceRecord>(
-            ResourceRecordQuery.serverPointer(serviceName),
-          )
-          .listen((record) {
-        if (!completer.isCompleted) {
-          completer.complete((host: record.target, port: record.port));
+      discovery.eventStream!.listen((event) {
+        if (event.type == BonsoirDiscoveryEventType.discoveryServiceResolved) {
+          final service = event.service as ResolvedBonsoirService?;
+          if (service != null && !completer.isCompleted) {
+            completer.complete((host: service.host!, port: service.port));
+          }
         }
       });
 
+      await discovery.start();
       Timer(timeout, () {
         if (!completer.isCompleted) completer.complete(null);
       });
 
       final result = await completer.future;
-      await subscription.cancel();
-      client.stop();
+      await discovery.stop();
       return result;
     } on Exception catch (e) {
-      client.stop();
+      await discovery.stop();
       AppLogger.instance.warning(
         'mDNS discovery failed: $e',
         tag: 'HubElector',
@@ -44,10 +57,27 @@ class HubElector {
     }
   }
 
+  /// Broadcasts this device as the hub via mDNS.
+  ///
+  /// Call this when no existing hub was found. Keeps broadcasting until
+  /// [stopAdvertising] is called.
   Future<void> advertiseHub({required int port}) async {
+    final service = BonsoirService(
+      name: serviceName,
+      type: serviceType,
+      port: port,
+    );
+    _broadcast = BonsoirBroadcast(service: service);
+    await _broadcast!.ready;
+    await _broadcast!.start();
     AppLogger.instance.info(
-      'Hub advertised on port $port',
+      'Hub advertised on port $port via mDNS',
       tag: 'HubElector',
     );
+  }
+
+  Future<void> stopAdvertising() async {
+    await _broadcast?.stop();
+    _broadcast = null;
   }
 }
