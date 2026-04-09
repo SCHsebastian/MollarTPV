@@ -63,7 +63,7 @@ class _AppScaffoldState extends State<AppScaffold> {
     try {
       final certService = sl<AeatCertificateService>();
       await certService.configureDio(sl<MollarDio>().dio);
-    } on Exception catch (e) {
+    } catch (e) {
       AppLogger.instance.warning(
         'AEAT cert not loaded (dev/test): $e',
         tag: 'AppScaffold',
