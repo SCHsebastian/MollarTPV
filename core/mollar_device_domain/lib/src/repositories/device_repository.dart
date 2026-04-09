@@ -6,7 +6,8 @@ import 'package:mollar_device_domain/src/entities/device.dart';
 abstract class DeviceRepository {
   Future<Either<Failure, List<Device>>> getDevices();
   Future<Either<Failure, Device?>> getDeviceById(String deviceId);
-  Future<Either<Failure, String>> registerDevice({
+  Future<Either<Failure, void>> registerDevice({
+    required String deviceId,
     required String deviceName,
     required DeviceRole role,
     required String platform,
