@@ -31,9 +31,16 @@ class HubElector {
       final completer = Completer<({String host, int port})?>();
 
       discovery.eventStream!.listen((event) {
-        if (event.type == BonsoirDiscoveryEventType.discoveryServiceResolved) {
+        if (event.type == BonsoirDiscoveryEventType.discoveryServiceFound) {
+          // In bonsoir 5.x, found services must be explicitly resolved
+          // to obtain host and port.
+          discovery.resolveService(event.service!);
+        } else if (event.type ==
+            BonsoirDiscoveryEventType.discoveryServiceResolved) {
           final service = event.service as ResolvedBonsoirService?;
-          if (service != null && !completer.isCompleted) {
+          if (service != null &&
+              service.host != null &&
+              !completer.isCompleted) {
             completer.complete((host: service.host!, port: service.port));
           }
         }
