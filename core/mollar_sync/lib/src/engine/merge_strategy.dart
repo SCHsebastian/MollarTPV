@@ -11,8 +11,8 @@ class MergeStrategy {
     if (remoteTs > localTs) return remote;
     if (localTs > remoteTs) return local;
 
-    final localDevice = local['deviceOrigin'] as String;
-    final remoteDevice = remote['deviceOrigin'] as String;
+    final localDevice = (local['deviceOrigin'] as String?) ?? '';
+    final remoteDevice = (remote['deviceOrigin'] as String?) ?? '';
     return localDevice.compareTo(remoteDevice) <= 0 ? local : remote;
   }
 
