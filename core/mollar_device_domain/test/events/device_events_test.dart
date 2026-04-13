@@ -63,5 +63,19 @@ void main() {
       expect(payload['deviceId'], 'D02');
       expect(payload['deviceName'], 'Caja 2');
     });
+
+    test('reconstruct round-trips correctly', () {
+      final original = TerminalPaired(deviceId: terminalId, deviceName: terminalName);
+      final reconstructed = TerminalPaired.reconstruct(
+        eventId: original.eventId,
+        aggregateId: original.aggregateId,
+        aggregateType: original.aggregateType,
+        occurredAt: original.occurredAt,
+        rawDeviceId: 'D02',
+        rawDeviceName: 'Caja 2',
+      );
+      expect(reconstructed.eventId, original.eventId);
+      expect(reconstructed.deviceId.value, 'D02');
+    });
   });
 }

@@ -2,6 +2,7 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_device_domain/src/value_objects/device_id.dart';
 import 'package:mollar_device_domain/src/value_objects/device_name.dart';
 
+/// Emitted when this device is registered as the hub for the first time.
 class HubRegistered extends DomainEvent {
   HubRegistered({
     required this.deviceId,
