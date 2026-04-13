@@ -21,6 +21,7 @@ class SyncEngineInitializer {
   final GetIt _sl;
 
   Future<void> initialize(DeviceId deviceId) async {
+    if (_sl.isRegistered<SyncEngine>()) return;
     final engine = _build(deviceId.value);
     _sl.registerSingleton<SyncEngine>(engine);
     await engine.start();

@@ -7,8 +7,7 @@ class PairingCodeInput extends FormzInput<String, PairingCodeValidationError> {
 
   @override
   PairingCodeValidationError? validator(String value) {
-    // Empty values are valid for pure/untouched inputs; validate non-empty dirty values.
-    if (value.isEmpty) return null;
+    if (isPure) return null;
     return PairingCode.create(value).fold(
       (f) => f.code as PairingCodeValidationError,
       (_) => null,

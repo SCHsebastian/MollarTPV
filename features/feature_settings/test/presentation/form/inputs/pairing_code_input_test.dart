@@ -30,5 +30,9 @@ void main() {
     test('dirty valid input returns null error', () {
       expect(const PairingCodeInput.dirty('999999').error, isNull);
     });
+
+    test('dirty with empty string is invalid', () {
+      expect(const PairingCodeInput.dirty('').isValid, isFalse);
+    });
   });
 }
