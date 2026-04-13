@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:feature_settings/src/presentation/form/inputs/pairing_code_input.dart';
 import 'package:flutter/material.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_sync/mollar_sync.dart';
@@ -51,7 +52,7 @@ class _PairingPageState extends State<PairingPage> {
     final hub = _hub;
     if (hub == null) return;
     final code = _codeController.text.trim();
-    if (code.length != 6) return;
+    if (PairingCodeInput.dirty(code).isNotValid) return;
 
     setState(() {
       _pairing = true;
@@ -60,6 +61,7 @@ class _PairingPageState extends State<PairingPage> {
 
     try {
       final client = SyncClient(
+        // 'unassigned' is intentional: the hub assigns the real device ID during pairing.
         hubHost: hub.host,
         hubPort: hub.port,
         deviceId: 'unassigned',
