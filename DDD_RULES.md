@@ -67,6 +67,18 @@ Every bounded context maintains a glossary of terms. Code names MUST match domai
 | Negocio configurado | `BusinessConfigured` | Domain event: first-time business setup — ✅ DONE |
 | Configuración actualizada | `BusinessConfigUpdated` | Domain event: subsequent config updates — ✅ DONE |
 
+### Device Context (mollar_device_domain)
+| Domain Term | Code Name | Definition |
+|---|---|---|
+| Dispositivo | `Device` | Physical device registered in the TPV network |
+| Identificador de dispositivo | `DeviceId` | Non-empty device identifier (D01, D02…) — ✅ exists |
+| Nombre del dispositivo | `DeviceName` | Human-readable display name — ✅ exists |
+| Rol del dispositivo | `DeviceRole` | Permissions tier: `owner`, `manager`, `terminal` — ✅ exists |
+| Código de emparejamiento | `PairingCode` | 6-digit numeric one-time code for terminal registration — ✅ added |
+| TPV Principal | `DeviceRole.owner` | The device running the sync server and acting as hub |
+| Terminal | `DeviceRole.terminal` | A checkout-only device syncing from the hub |
+| Enrolamiento | enrollment | The first-launch process of giving a device its identity in the network |
+
 ### Rules
 - When adding a new concept, add it to the glossary FIRST, then write code.
 - If a stakeholder uses a different word for an existing concept, update the glossary and rename in code.
@@ -474,6 +486,7 @@ abstract class EventBus {
 | Catalog | `CategoryCreated`, `CategoryUpdated`, `CategoryDeleted`, `ProductCreated`, `ProductUpdated`, `ProductDeleted` |
 | Invoice | `InvoiceIssued`, `InvoiceVoided`, `RectificativaIssued`, `PaymentApplied` |
 | Settings | `BusinessConfigured`, `BusinessConfigUpdated` |
+| Device | `HubRegistered`, `TerminalPaired` |
 
 ---
 
