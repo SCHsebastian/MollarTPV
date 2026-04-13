@@ -1384,6 +1384,12 @@ abstract class AppLocalizations {
   /// **'NIF/CIF/NIE no válido'**
   String get validationInvalidNif;
 
+  /// No description provided for @validationInvalidInvoiceSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie de factura no válida'**
+  String get validationInvalidInvoiceSeries;
+
   /// No description provided for @validationInvalidPostalCode.
   ///
   /// In es, this message translates to:

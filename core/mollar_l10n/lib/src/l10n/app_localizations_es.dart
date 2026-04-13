@@ -693,6 +693,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get validationInvalidNif => 'NIF/CIF/NIE no válido';
 
   @override
+  String get validationInvalidInvoiceSeries => 'Serie de factura no válida';
+
+  @override
   String get validationInvalidPostalCode => 'Código postal no válido';
 
   @override
