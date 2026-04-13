@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
@@ -55,8 +56,21 @@ class _AppScaffoldState extends State<AppScaffold> {
 
   Future<void> _initAeatAndVerify() async {
     // 1. Configure Dio with AEAT TLS client certificate.
-    final certService = sl<AeatCertificateService>();
-    await certService.configureDio(sl<MollarDio>().dio);
+    //
+    // The cert asset is only bundled in production builds. In dev/stage/pre
+    // environments it is expected to be absent — skip configuration and log a
+    // warning so startup is not blocked.
+    final config = sl<EnvironmentConfig>();
+    if (config.isProduction) {
+      final certService = sl<AeatCertificateService>();
+      await certService.configureDio(sl<MollarDio>().dio);
+    } else {
+      AppLogger.instance.warning(
+        'AEAT certificate configuration skipped in ${config.environment.name} '
+        'environment — cert asset is only present in production builds.',
+        tag: 'AeatCert',
+      );
+    }
 
     // 2. Start the submission queue (now with cert-configured Dio).
     sl<SubmissionQueueManager>().start();

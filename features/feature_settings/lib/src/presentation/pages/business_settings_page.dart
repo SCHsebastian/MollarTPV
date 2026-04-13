@@ -30,6 +30,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
   late final TextEditingController _postalCodeController;
   late final TextEditingController _cityController;
   late final TextEditingController _installationNumberController;
+  late final TextEditingController _seriesPrefixController;
 
   late final FocusNode _nifFocus;
   late final FocusNode _nombreRazonFocus;
@@ -53,6 +54,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _postalCodeController = TextEditingController();
     _cityController = TextEditingController();
     _installationNumberController = TextEditingController();
+    _seriesPrefixController = TextEditingController(text: _seriesPrefix);
 
     _nifFocus = FocusNode();
     _nombreRazonFocus = FocusNode();
@@ -72,6 +74,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
     _postalCodeController.dispose();
     _cityController.dispose();
     _installationNumberController.dispose();
+    _seriesPrefixController.dispose();
 
     _nifFocus.dispose();
     _nombreRazonFocus.dispose();
@@ -96,6 +99,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
       _seriesPrefix = config.invoiceSeriesPrefix.value;
       _selectedProvince = config.province;
     });
+    _seriesPrefixController.text = _seriesPrefix;
   }
 
   void _onSave() {
@@ -113,7 +117,7 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
             postalCode: _postalCodeController.text.trim(),
             city: _cityController.text.trim(),
             province: _selectedProvince!,
-            invoiceSeriesPrefix: _seriesPrefix,
+            invoiceSeriesPrefix: _seriesPrefixController.text.trim().toUpperCase(),
             installationNumber:
                 _installationNumberController.text.trim(),
           ),
@@ -331,23 +335,25 @@ class _BusinessSettingsPageState extends State<BusinessSettingsPage> {
                         const SizedBox(height: 32),
                         MollarSectionHeader(l10n.sectionBilling),
                         const SizedBox(height: 12),
-                        MollarDropdownField<String>(
+                        MollarTextField(
                           label: l10n.fieldInvoiceSeries,
-                          value: _seriesPrefix,
+                          controller: _seriesPrefixController,
                           prefixIcon: Icons.format_list_numbered,
-                          items: List.generate(26, (i) {
-                            final letter = String.fromCharCode(
-                              'A'.codeUnitAt(0) + i,
+                          textCapitalization: TextCapitalization.characters,
+                          inputFormatters: [UpperCaseFormatter()],
+                          hintText: 'A, AF2, RA…',
+                          validator: (v) {
+                            final result = InvoiceSeries.create(v ?? '');
+                            return result.fold(
+                              (failure) {
+                                if (failure.code ==
+                                    InvoiceSeriesValidationError.empty) {
+                                  return l10n.validationRequired;
+                                }
+                                return l10n.validationInvalidInvoiceSeries;
+                              },
+                              (_) => null,
                             );
-                            return DropdownMenuItem(
-                              value: letter,
-                              child: Text(l10n.seriesLabel(letter)),
-                            );
-                          }),
-                          onChanged: (v) {
-                            if (v != null) {
-                              setState(() => _seriesPrefix = v);
-                            }
                           },
                         ),
                         const SizedBox(height: 16),

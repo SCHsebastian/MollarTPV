@@ -696,6 +696,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get validationInvalidPostalCode => 'Código postal no válido';
 
   @override
+  String get validationInvalidInvoiceSeries =>
+      'Serie no válida: usa solo letras mayúsculas y números';
+
+  @override
   String get validationPostalCodeProvinceMismatch =>
       'El CP no coincide con la provincia';
 

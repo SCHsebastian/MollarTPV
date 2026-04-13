@@ -2,10 +2,12 @@ import 'package:feature_settings/src/presentation/bloc/business_settings_bloc.da
 import 'package:feature_settings/src/presentation/bloc/business_settings_event.dart';
 import 'package:feature_settings/src/presentation/bloc/business_settings_state.dart';
 import 'package:feature_settings/src/presentation/pages/business_settings_page.dart';
+import 'package:feature_settings/src/presentation/pages/device_management_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
 
 abstract final class SettingsRoutes {
   static const String basePath = '/settings';
@@ -13,6 +15,9 @@ abstract final class SettingsRoutes {
 
   static const String businessPath = 'business';
   static const String businessName = 'settings-business';
+
+  static const String devicesPath = 'devices';
+  static const String devicesName = 'settings-devices';
 
   /// Builds the settings route tree.
   ///
@@ -47,6 +52,20 @@ abstract final class SettingsRoutes {
                     listener: (context, state) => onBusinessSaved(),
                     child: const BusinessSettingsPage(),
                   ),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: devicesPath,
+              name: devicesName,
+              pageBuilder: (context, state) => NoTransitionPage<void>(
+                key: state.pageKey,
+                child: DeviceManagementPage(
+                  devices: const [],
+                  pairingCode: 'DEMO-01',
+                  onRoleChanged: (_, __) {},
+                  onRevoke: (_) {},
+                  onRefreshPairingCode: () {},
                 ),
               ),
             ),

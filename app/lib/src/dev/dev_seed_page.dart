@@ -72,89 +72,95 @@ class DevSeedPage extends StatelessWidget {
                   final loadingState =
                       state is DevSeedLoading ? state : null;
                   final isLoading = loadingState != null;
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Icon(
-                        Icons.developer_mode,
-                        size: 48,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Dev Seed Setup',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Populate the app with sample data',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Icon(
+                            Icons.developer_mode,
+                            size: 48,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Dev Seed Setup',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Populate the app with sample data',
+                            style:
+                                Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 32),
+
+                          // --- Templates ---
+                          Text(
+                            'Templates',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          for (final template in SeedTemplate.values) ...[
+                            _TemplateCard(
+                              template: template,
+                              enabled: !isLoading,
+                              onTap: () => context.read<DevSeedBloc>().add(
+                                    TemplateSeedRequested(template.assetPath),
+                                  ),
                             ),
-                        textAlign: TextAlign.center,
+                            const SizedBox(height: 8),
+                          ],
+
+                          const SizedBox(height: 16),
+
+                          // --- Custom JSON ---
+                          Text(
+                            'Custom',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed:
+                                isLoading ? null : () => _importJson(context),
+                            icon: const Icon(Icons.file_open),
+                            label: const Text('Import from JSON'),
+                          ),
+
+                          const SizedBox(height: 24),
+                          const Divider(),
+                          const SizedBox(height: 16),
+
+                          // --- Skip ---
+                          TextButton(
+                            onPressed: isLoading
+                                ? null
+                                : () => context.go('/settings/business'),
+                            child: const Text('Skip — start empty'),
+                          ),
+
+                          // --- Loading indicator ---
+                          if (isLoading) ...[
+                            const SizedBox(height: 24),
+                            const Center(child: CircularProgressIndicator()),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Seeding ${loadingState.templateName}...',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(height: 32),
-
-                      // --- Templates ---
-                      Text(
-                        'Templates',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      for (final template in SeedTemplate.values) ...[
-                        _TemplateCard(
-                          template: template,
-                          enabled: !isLoading,
-                          onTap: () => context.read<DevSeedBloc>().add(
-                                TemplateSeedRequested(template.assetPath),
-                              ),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-
-                      const SizedBox(height: 16),
-
-                      // --- Custom JSON ---
-                      Text(
-                        'Custom',
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        onPressed:
-                            isLoading ? null : () => _importJson(context),
-                        icon: const Icon(Icons.file_open),
-                        label: const Text('Import from JSON'),
-                      ),
-
-                      const SizedBox(height: 24),
-                      const Divider(),
-                      const SizedBox(height: 16),
-
-                      // --- Skip ---
-                      TextButton(
-                        onPressed: isLoading
-                            ? null
-                            : () => context.go('/settings/business'),
-                        child: const Text('Skip — start empty'),
-                      ),
-
-                      // --- Loading indicator ---
-                      if (isLoading) ...[
-                        const SizedBox(height: 24),
-                        const Center(child: CircularProgressIndicator()),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Seeding ${loadingState.templateName}...',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ],
+                    ),
                   );
                 },
               ),

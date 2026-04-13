@@ -694,6 +694,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationInvalidPostalCode => 'Invalid postal code';
 
   @override
+  String get validationInvalidInvoiceSeries =>
+      'Invalid series: use uppercase letters and digits only';
+
+  @override
   String get validationPostalCodeProvinceMismatch =>
       'Postal code doesn\'t match province';
 

@@ -1390,6 +1390,12 @@ abstract class AppLocalizations {
   /// **'Código postal no válido'**
   String get validationInvalidPostalCode;
 
+  /// No description provided for @validationInvalidInvoiceSeries.
+  ///
+  /// In es, this message translates to:
+  /// **'Serie no válida: usa solo letras mayúsculas y números'**
+  String get validationInvalidInvoiceSeries;
+
   /// No description provided for @validationPostalCodeProvinceMismatch.
   ///
   /// In es, this message translates to:
