@@ -5,8 +5,8 @@ class MergeStrategy {
     required Map<String, dynamic> local,
     required Map<String, dynamic> remote,
   }) {
-    final localTs = local['updatedAt'] as int;
-    final remoteTs = remote['updatedAt'] as int;
+    final localTs = (local['updatedAt'] as int?) ?? 0;
+    final remoteTs = (remote['updatedAt'] as int?) ?? 0;
 
     if (remoteTs > localTs) return remote;
     if (localTs > remoteTs) return local;

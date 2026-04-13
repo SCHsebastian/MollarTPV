@@ -12,7 +12,10 @@ class DeltaBuilder {
 
     for (final entry in allRows.entries) {
       final changedRows = entry.value
-          .where((row) => (row['updatedAt'] as int) > sinceMs)
+          .where((row) {
+            final updatedAt = row['updatedAt'] as int?;
+            return updatedAt == null || updatedAt > sinceMs;
+          })
           .toList();
       if (changedRows.isNotEmpty) {
         deltas[entry.key] = changedRows;
