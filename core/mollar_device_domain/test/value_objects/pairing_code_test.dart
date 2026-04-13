@@ -8,7 +8,8 @@ void main() {
     });
 
     test('preserves the raw value on success', () {
-      final code = PairingCode.create('654321').getOrElse((_) => throw Exception());
+      final code =
+          PairingCode.create('654321').getOrElse((_) => throw Exception());
       expect(code.value, '654321');
     });
 
