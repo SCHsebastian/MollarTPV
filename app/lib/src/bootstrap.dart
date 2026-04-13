@@ -8,6 +8,7 @@ import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/logger/logging_bloc_observer.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
+import 'package:mollar_tpv/src/router/device_enrollment_guard.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,9 +38,17 @@ Future<void> bootstrap(AppEnvironment environment) async {
     prefs: await SharedPreferences.getInstance(),
   );
 
-  final guard = sl<OnboardingGuard>();
-  await guard.check();
-  AppRouter.init(guard, config: sl<EnvironmentConfig>());
+  final deviceEnrollmentGuard = sl<DeviceEnrollmentGuard>();
+  final onboardingGuard = sl<OnboardingGuard>();
+  await Future.wait([
+    deviceEnrollmentGuard.check(),
+    onboardingGuard.check(),
+  ]);
+  AppRouter.init(
+    onboardingGuard,
+    deviceEnrollmentGuard,
+    config: sl<EnvironmentConfig>(),
+  );
 
   runApp(App(preferences: prefs));
 }

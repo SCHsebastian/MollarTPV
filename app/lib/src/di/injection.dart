@@ -9,6 +9,7 @@ import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_event_store/mollar_event_store.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_network/mollar_network.dart';
@@ -16,13 +17,16 @@ import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
 import 'package:mollar_tpv/src/dev/seed_service.dart';
-import 'package:mollar_tpv/src/events/event_deserializer_registry.dart';
+import 'package:mollar_tpv/src/device_enrollment/use_cases/enroll_as_terminal_use_case.dart';
+import 'package:mollar_tpv/src/device_enrollment/use_cases/register_hub_use_case.dart';
 import 'package:mollar_tpv/src/events/persistent_event_bus.dart';
 import 'package:mollar_tpv/src/events/register_domain_events.dart';
+import 'package:mollar_tpv/src/router/device_enrollment_guard.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
 import 'package:mollar_tpv/src/sync/app_table_sync_adapter.dart';
 import 'package:mollar_tpv/src/sync/device_id_service.dart';
+import 'package:mollar_tpv/src/sync/sync_engine_initializer.dart';
 
 /// Global service locator instance.
 final GetIt sl = GetIt.instance;
@@ -44,14 +48,12 @@ Future<void> initDependencies({
 
   // --- Core: Database ---
   final db = AppDatabase();
-  sl
-    ..registerLazySingleton<GeneratedDatabase>(() => db)
-    ..registerLazySingleton(() => db);
-
   // --- Core: Event Store & Event Bus ---
   // NOTE: DeviceRegistry is registered here early because Settings feature
   // DI requires it at registration time.
   sl
+    ..registerLazySingleton<GeneratedDatabase>(() => db)
+    ..registerLazySingleton(() => db)
     ..registerLazySingleton<EventStore>(() => DriftEventStore(db))
     ..registerLazySingleton<EventDeserializer>(
       buildEventDeserializerRegistry,
@@ -86,7 +88,7 @@ Future<void> initDependencies({
   // --- App: Onboarding Guard, Startup Chain Verifier ---
   // --- Sync (remainder): HubElector, DeviceIdService, AppTableSyncAdapter ---
   // NOTE: SyncEngine is NOT registered here.
-  // It is built and registered in AppScaffold._initSyncEngine()
+  // It is built and registered in SyncEngineInitializer.initialize()
   // after the real deviceId is loaded from DeviceIdService.
   sl
     ..registerLazySingleton(
@@ -103,6 +105,30 @@ Future<void> initDependencies({
     ..registerLazySingleton<DeviceIdService>(DeviceIdService.new)
     ..registerLazySingleton<AppTableSyncAdapter>(
       () => AppTableSyncAdapter(sl<AppDatabase>()),
+    )
+    ..registerLazySingleton<SyncEngineInitializer>(
+      () => SyncEngineInitializer(
+        adapter: sl<AppTableSyncAdapter>(),
+        deviceRegistry: sl<DeviceRegistry>(),
+        deviceRepository: sl<DeviceRepository>(),
+        sl: sl,
+      ),
+    )
+    ..registerLazySingleton<RegisterHubUseCase>(
+      () => RegisterHubUseCase(
+        deviceRepository: sl<DeviceRepository>(),
+        deviceIdService: sl<DeviceIdService>(),
+        eventBus: sl<EventBus>(),
+      ),
+    )
+    ..registerLazySingleton<EnrollAsTerminalUseCase>(
+      () => EnrollAsTerminalUseCase(
+        deviceIdService: sl<DeviceIdService>(),
+        eventBus: sl<EventBus>(),
+      ),
+    )
+    ..registerSingleton<DeviceEnrollmentGuard>(
+      DeviceEnrollmentGuard(deviceIdService: sl<DeviceIdService>()),
     );
 
   // --- Dev: Seed Service (dev mode only) ---
