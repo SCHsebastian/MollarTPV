@@ -507,5 +507,14 @@
   "pairingCodeHint": "Codi (6 dígits)",
   "pairingConnect": "Connectar",
   "pairingRetry": "Tornar a intentar",
-  "pairingInvalidCode": "Codi incorrecte o expirat"
+  "pairingInvalidCode": "Codi incorrecte o expirat",
+  "enrollmentTitle": "Com és aquest dispositiu?",
+  "enrollmentHubTitle": "Aquest és el TPV principal",
+  "enrollmentHubSubtitle": "Gestiona el catàleg i la sincronització",
+  "enrollmentTerminalTitle": "Connectar a un TPV existent",
+  "enrollmentTerminalSubtitle": "Utilitza les dades del TPV principal",
+  "initialSyncTitle": "Sincronitzant...",
+  "initialSyncMessage": "Descarregant dades del TPV principal...",
+  "initialSyncTimeout": "No s'ha pogut connectar al TPV principal",
+  "initialSyncRetry": "Tornar a intentar"
 }

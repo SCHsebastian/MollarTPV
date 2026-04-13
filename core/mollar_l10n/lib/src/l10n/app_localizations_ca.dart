@@ -697,10 +697,6 @@ class AppLocalizationsCa extends AppLocalizations {
   String get validationInvalidPostalCode => 'Codi postal no vàlid';
 
   @override
-  String get validationInvalidInvoiceSeries =>
-      'Sèrie no vàlida: utilitza només lletres majúscules i números';
-
-  @override
   String get validationPostalCodeProvinceMismatch =>
       'El CP no coincideix amb la província';
 
@@ -1000,4 +996,32 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get pairingInvalidCode => 'Codi incorrecte o expirat';
+
+  @override
+  String get enrollmentTitle => 'Com és aquest dispositiu?';
+
+  @override
+  String get enrollmentHubTitle => 'Aquest és el TPV principal';
+
+  @override
+  String get enrollmentHubSubtitle => 'Gestiona el catàleg i la sincronització';
+
+  @override
+  String get enrollmentTerminalTitle => 'Connectar a un TPV existent';
+
+  @override
+  String get enrollmentTerminalSubtitle =>
+      'Utilitza les dades del TPV principal';
+
+  @override
+  String get initialSyncTitle => 'Sincronitzant...';
+
+  @override
+  String get initialSyncMessage => 'Descarregant dades del TPV principal...';
+
+  @override
+  String get initialSyncTimeout => 'No s\'ha pogut connectar al TPV principal';
+
+  @override
+  String get initialSyncRetry => 'Tornar a intentar';
 }

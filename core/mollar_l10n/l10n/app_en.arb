@@ -507,5 +507,14 @@
   "pairingCodeHint": "Code (6 digits)",
   "pairingConnect": "Connect",
   "pairingRetry": "Retry",
-  "pairingInvalidCode": "Invalid or expired code"
+  "pairingInvalidCode": "Invalid or expired code",
+  "enrollmentTitle": "How is this device?",
+  "enrollmentHubTitle": "This is the main POS",
+  "enrollmentHubSubtitle": "Manages catalog and sync",
+  "enrollmentTerminalTitle": "Connect to an existing POS",
+  "enrollmentTerminalSubtitle": "Uses data from the main POS",
+  "initialSyncTitle": "Syncing...",
+  "initialSyncMessage": "Downloading data from main POS...",
+  "initialSyncTimeout": "Could not connect to main POS",
+  "initialSyncRetry": "Retry"
 }

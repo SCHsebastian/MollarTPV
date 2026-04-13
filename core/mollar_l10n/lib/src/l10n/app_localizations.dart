@@ -1390,12 +1390,6 @@ abstract class AppLocalizations {
   /// **'Código postal no válido'**
   String get validationInvalidPostalCode;
 
-  /// No description provided for @validationInvalidInvoiceSeries.
-  ///
-  /// In es, this message translates to:
-  /// **'Serie no válida: usa solo letras mayúsculas y números'**
-  String get validationInvalidInvoiceSeries;
-
   /// No description provided for @validationPostalCodeProvinceMismatch.
   ///
   /// In es, this message translates to:
@@ -1941,6 +1935,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Código incorrecto o expirado'**
   String get pairingInvalidCode;
+
+  /// No description provided for @enrollmentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo es este dispositivo?'**
+  String get enrollmentTitle;
+
+  /// No description provided for @enrollmentHubTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este es el TPV principal'**
+  String get enrollmentHubTitle;
+
+  /// No description provided for @enrollmentHubSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestiona el catálogo y la sincronización'**
+  String get enrollmentHubSubtitle;
+
+  /// No description provided for @enrollmentTerminalTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Conectar a un TPV existente'**
+  String get enrollmentTerminalTitle;
+
+  /// No description provided for @enrollmentTerminalSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa los datos del TPV principal'**
+  String get enrollmentTerminalSubtitle;
+
+  /// No description provided for @initialSyncTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sincronizando...'**
+  String get initialSyncTitle;
+
+  /// No description provided for @initialSyncMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargando datos del TPV principal...'**
+  String get initialSyncMessage;
+
+  /// No description provided for @initialSyncTimeout.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar al TPV principal'**
+  String get initialSyncTimeout;
+
+  /// No description provided for @initialSyncRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get initialSyncRetry;
 }
 
 class _AppLocalizationsDelegate

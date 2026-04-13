@@ -507,5 +507,14 @@
   "pairingCodeHint": "Código (6 dígitos)",
   "pairingConnect": "Conectar",
   "pairingRetry": "Reintentar",
-  "pairingInvalidCode": "Código incorrecto o expirado"
+  "pairingInvalidCode": "Código incorrecto o expirado",
+  "enrollmentTitle": "¿Cómo es este dispositivo?",
+  "enrollmentHubTitle": "Este es el TPV principal",
+  "enrollmentHubSubtitle": "Gestiona el catálogo y la sincronización",
+  "enrollmentTerminalTitle": "Conectar a un TPV existente",
+  "enrollmentTerminalSubtitle": "Usa los datos del TPV principal",
+  "initialSyncTitle": "Sincronizando...",
+  "initialSyncMessage": "Descargando datos del TPV principal...",
+  "initialSyncTimeout": "No se pudo conectar al TPV principal",
+  "initialSyncRetry": "Reintentar"
 }

@@ -694,10 +694,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationInvalidPostalCode => 'Invalid postal code';
 
   @override
-  String get validationInvalidInvoiceSeries =>
-      'Invalid series: use uppercase letters and digits only';
-
-  @override
   String get validationPostalCodeProvinceMismatch =>
       'Postal code doesn\'t match province';
 
@@ -995,4 +991,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pairingInvalidCode => 'Invalid or expired code';
+
+  @override
+  String get enrollmentTitle => 'How is this device?';
+
+  @override
+  String get enrollmentHubTitle => 'This is the main POS';
+
+  @override
+  String get enrollmentHubSubtitle => 'Manages catalog and sync';
+
+  @override
+  String get enrollmentTerminalTitle => 'Connect to an existing POS';
+
+  @override
+  String get enrollmentTerminalSubtitle => 'Uses data from the main POS';
+
+  @override
+  String get initialSyncTitle => 'Syncing...';
+
+  @override
+  String get initialSyncMessage => 'Downloading data from main POS...';
+
+  @override
+  String get initialSyncTimeout => 'Could not connect to main POS';
+
+  @override
+  String get initialSyncRetry => 'Retry';
 }

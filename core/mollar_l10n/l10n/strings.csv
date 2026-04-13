@@ -305,3 +305,12 @@ pairingCodeHint,Código (6 dígitos),Code (6 digits),Codi (6 dígits)
 pairingConnect,Conectar,Connect,Connectar
 pairingRetry,Reintentar,Retry,Tornar a intentar
 pairingInvalidCode,Código incorrecto o expirado,Invalid or expired code,Codi incorrecte o expirat
+enrollmentTitle,¿Cómo es este dispositivo?,How is this device?,Com és aquest dispositiu?
+enrollmentHubTitle,Este es el TPV principal,This is the main POS,Aquest és el TPV principal
+enrollmentHubSubtitle,Gestiona el catálogo y la sincronización,Manages catalog and sync,Gestiona el catàleg i la sincronització
+enrollmentTerminalTitle,Conectar a un TPV existente,Connect to an existing POS,Connectar a un TPV existent
+enrollmentTerminalSubtitle,Usa los datos del TPV principal,Uses data from the main POS,Utilitza les dades del TPV principal
+initialSyncTitle,Sincronizando...,Syncing...,Sincronitzant...
+initialSyncMessage,Descargando datos del TPV principal...,Downloading data from main POS...,Descarregant dades del TPV principal...
+initialSyncTimeout,No se pudo conectar al TPV principal,Could not connect to main POS,No s'ha pogut connectar al TPV principal
+initialSyncRetry,Reintentar,Retry,Tornar a intentar

@@ -696,10 +696,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get validationInvalidPostalCode => 'Código postal no válido';
 
   @override
-  String get validationInvalidInvoiceSeries =>
-      'Serie no válida: usa solo letras mayúsculas y números';
-
-  @override
   String get validationPostalCodeProvinceMismatch =>
       'El CP no coincide con la provincia';
 
@@ -998,4 +994,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pairingInvalidCode => 'Código incorrecto o expirado';
+
+  @override
+  String get enrollmentTitle => '¿Cómo es este dispositivo?';
+
+  @override
+  String get enrollmentHubTitle => 'Este es el TPV principal';
+
+  @override
+  String get enrollmentHubSubtitle =>
+      'Gestiona el catálogo y la sincronización';
+
+  @override
+  String get enrollmentTerminalTitle => 'Conectar a un TPV existente';
+
+  @override
+  String get enrollmentTerminalSubtitle => 'Usa los datos del TPV principal';
+
+  @override
+  String get initialSyncTitle => 'Sincronizando...';
+
+  @override
+  String get initialSyncMessage => 'Descargando datos del TPV principal...';
+
+  @override
+  String get initialSyncTimeout => 'No se pudo conectar al TPV principal';
+
+  @override
+  String get initialSyncRetry => 'Reintentar';
 }
