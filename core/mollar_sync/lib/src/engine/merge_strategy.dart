@@ -22,11 +22,11 @@ class MergeStrategy {
     required String primaryKey,
   }) {
     final localIndex = {
-      for (final row in localRows) row[primaryKey] as String: row,
+      for (final row in localRows) row[primaryKey].toString(): row,
     };
 
     for (final remoteRow in remoteRows) {
-      final key = remoteRow[primaryKey] as String;
+      final key = remoteRow[primaryKey].toString();
       final localRow = localIndex[key];
 
       if (localRow == null) {

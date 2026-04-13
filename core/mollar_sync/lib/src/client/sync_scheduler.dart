@@ -33,7 +33,7 @@ class SyncScheduler {
     try {
       await _onSync();
       _consecutiveFailures = 0;
-    } on Exception catch (e) {
+    } catch (e) {
       _consecutiveFailures++;
       AppLogger.instance.warning(
         'Sync failed (attempt $_consecutiveFailures): $e',
