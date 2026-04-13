@@ -30,6 +30,8 @@ class _InitialSyncPageState extends State<InitialSyncPage> {
   }
 
   void _startSync() {
+    _pollTimer?.cancel();
+    _timeoutTimer?.cancel();
     setState(() => _isTimedOut = false);
 
     // Trigger an immediate pull instead of waiting for the 15-second scheduler.
