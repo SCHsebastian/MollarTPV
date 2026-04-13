@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:mollar_device_domain/src/value_objects/device_id.dart';
+import 'package:mollar_device_domain/src/value_objects/device_name.dart';
 
 part 'device.freezed.dart';
 
@@ -15,8 +17,8 @@ enum DeviceRole { owner, manager, terminal }
 @freezed
 abstract class Device with _$Device {
   const factory Device({
-    required String deviceId,
-    required String deviceName,
+    required DeviceId deviceId,
+    required DeviceName deviceName,
     required DeviceRole role,
     required String platform,
     required String appVersion,

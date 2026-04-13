@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_sync/src/engine/delta_builder.dart';
+import 'package:mollar_sync/src/models/device_info.dart';
 import 'package:mollar_sync/src/engine/merge_strategy.dart';
 import 'package:mollar_sync/src/server/permission_guard.dart';
 import 'package:shelf/shelf.dart';
@@ -17,20 +18,29 @@ typedef TableWriter = Future<void> Function(
   List<Map<String, dynamic>> rows,
 );
 typedef RoleLookup = Future<DeviceRole?> Function(String deviceId);
+typedef PairDevice = Future<DeviceInfo?> Function({
+  required String code,
+  required String deviceName,
+  required String platform,
+  required String appVersion,
+});
 
 class SyncServer {
   SyncServer({
     required TableReader tableReader,
     required TableWriter tableWriter,
     required RoleLookup roleLookup,
+    required PairDevice pairDevice,
     this.port = 8642,
   })  : _tableReader = tableReader,
         _tableWriter = tableWriter,
-        _roleLookup = roleLookup;
+        _roleLookup = roleLookup,
+        _pairDevice = pairDevice;
 
   final TableReader _tableReader;
   final TableWriter _tableWriter;
   final RoleLookup _roleLookup;
+  final PairDevice _pairDevice;
   final int port;
 
   final _deltaBuilder = const DeltaBuilder();
@@ -57,6 +67,7 @@ class SyncServer {
     final router = Router()
       ..get('/sync/delta', _handleDelta)
       ..post('/sync/push', _handlePush)
+      ..post('/sync/pair', _handlePair)
       ..get('/sync/health', _handleHealth);
 
     final handler = const Pipeline()
@@ -136,6 +147,38 @@ class SyncServer {
           tables.values.fold(0, (s, r) => s + r.length) - accepted;
       return Response.ok(
         jsonEncode({'accepted': accepted, 'rejected': rejected}),
+        headers: {'content-type': 'application/json'},
+      );
+    } on Exception catch (e) {
+      return Response.internalServerError(body: '{"error": "$e"}');
+    }
+  }
+
+  Future<Response> _handlePair(Request request) async {
+    try {
+      final body = await request.readAsString();
+      final json = jsonDecode(body) as Map<String, dynamic>;
+      final code = json['code'] as String;
+      final deviceName = json['deviceName'] as String;
+      final platform = json['platform'] as String;
+      final appVersion = json['appVersion'] as String;
+
+      final deviceInfo = await _pairDevice(
+        code: code,
+        deviceName: deviceName,
+        platform: platform,
+        appVersion: appVersion,
+      );
+
+      if (deviceInfo == null) {
+        return Response.forbidden(
+          jsonEncode({'error': 'invalid or expired pairing code'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+
+      return Response.ok(
+        jsonEncode(deviceInfo.toJson()),
         headers: {'content-type': 'application/json'},
       );
     } on Exception catch (e) {

@@ -969,4 +969,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get devicesRevoke => 'Revoke';
+
+  @override
+  String get pairingTitle => 'Join network';
+
+  @override
+  String get pairingSearchingHub => 'Searching for main terminal...';
+
+  @override
+  String pairingHubFound(String host) {
+    return 'Found: $host';
+  }
+
+  @override
+  String get pairingHubNotFound => 'No active POS found on the network';
+
+  @override
+  String get pairingCodeHint => 'Code (6 digits)';
+
+  @override
+  String get pairingConnect => 'Connect';
+
+  @override
+  String get pairingRetry => 'Retry';
+
+  @override
+  String get pairingInvalidCode => 'Invalid or expired code';
 }

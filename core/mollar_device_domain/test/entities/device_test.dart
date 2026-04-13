@@ -9,8 +9,8 @@ void main() {
     String name = 'iPad Register',
     DeviceRole role = DeviceRole.terminal,
   }) => Device(
-        deviceId: id,
-        deviceName: name,
+        deviceId: DeviceId.fromTrusted(id),
+        deviceName: DeviceName.fromTrusted(name),
         role: role,
         platform: 'iOS',
         appVersion: '1.0.0',
@@ -39,9 +39,9 @@ void main() {
 
     test('copyWith returns new instance with updated fields', () {
       final original = _device();
-      final updated = original.copyWith(deviceName: 'New Name');
+      final updated = original.copyWith(deviceName: DeviceName.fromTrusted('New Name'));
 
-      expect(updated.deviceName, 'New Name');
+      expect(updated.deviceName, DeviceName.fromTrusted('New Name'));
       expect(updated.deviceId, original.deviceId);
       expect(updated.role, original.role);
       expect(updated, isNot(same(original)));

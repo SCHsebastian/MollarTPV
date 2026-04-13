@@ -61,9 +61,9 @@ class DeviceManagementPage extends StatelessWidget {
             (device) => Card(
               child: ListTile(
                 leading: Icon(_platformIcon(device.platform)),
-                title: Text(device.deviceName),
+                title: Text(device.deviceName.value),
                 subtitle: Text(
-                  '${device.deviceId} · ${device.role.name} · '
+                  '${device.deviceId.value} · ${device.role.name} · '
                   '${context.l10n.devicesSeenLabel(
                     _formatLastSeen(context, device.lastSeenAt),
                   )}',
@@ -73,10 +73,10 @@ class DeviceManagementPage extends StatelessWidget {
                     : PopupMenuButton<String>(
                         onSelected: (action) {
                           if (action == 'revoke') {
-                            onRevoke(device.deviceId);
+                            onRevoke(device.deviceId.value);
                           } else {
                             onRoleChanged(
-                              device.deviceId,
+                              device.deviceId.value,
                               DeviceRole.values.byName(action),
                             );
                           }

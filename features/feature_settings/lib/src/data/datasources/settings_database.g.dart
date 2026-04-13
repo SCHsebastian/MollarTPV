@@ -989,17 +989,502 @@ class BusinessConfigsCompanion extends UpdateCompanion<BusinessConfigRecord> {
   }
 }
 
+class $DevicesTable extends Devices
+    with TableInfo<$DevicesTable, DeviceRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DevicesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceNameMeta = const VerificationMeta(
+    'deviceName',
+  );
+  @override
+  late final GeneratedColumn<String> deviceName = GeneratedColumn<String>(
+    'device_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _platformMeta = const VerificationMeta(
+    'platform',
+  );
+  @override
+  late final GeneratedColumn<String> platform = GeneratedColumn<String>(
+    'platform',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appVersionMeta = const VerificationMeta(
+    'appVersion',
+  );
+  @override
+  late final GeneratedColumn<String> appVersion = GeneratedColumn<String>(
+    'app_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSeenAtMeta = const VerificationMeta(
+    'lastSeenAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSeenAt = GeneratedColumn<DateTime>(
+    'last_seen_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _registeredAtMeta = const VerificationMeta(
+    'registeredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> registeredAt = GeneratedColumn<DateTime>(
+    'registered_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    deviceId,
+    deviceName,
+    role,
+    platform,
+    appVersion,
+    lastSeenAt,
+    registeredAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'devices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DeviceRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('device_name')) {
+      context.handle(
+        _deviceNameMeta,
+        deviceName.isAcceptableOrUnknown(data['device_name']!, _deviceNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceNameMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    if (data.containsKey('platform')) {
+      context.handle(
+        _platformMeta,
+        platform.isAcceptableOrUnknown(data['platform']!, _platformMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_platformMeta);
+    }
+    if (data.containsKey('app_version')) {
+      context.handle(
+        _appVersionMeta,
+        appVersion.isAcceptableOrUnknown(data['app_version']!, _appVersionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_appVersionMeta);
+    }
+    if (data.containsKey('last_seen_at')) {
+      context.handle(
+        _lastSeenAtMeta,
+        lastSeenAt.isAcceptableOrUnknown(
+          data['last_seen_at']!,
+          _lastSeenAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastSeenAtMeta);
+    }
+    if (data.containsKey('registered_at')) {
+      context.handle(
+        _registeredAtMeta,
+        registeredAt.isAcceptableOrUnknown(
+          data['registered_at']!,
+          _registeredAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_registeredAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId};
+  @override
+  DeviceRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DeviceRecord(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      deviceName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_name'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      platform: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}platform'],
+      )!,
+      appVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}app_version'],
+      )!,
+      lastSeenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_seen_at'],
+      )!,
+      registeredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}registered_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DevicesTable createAlias(String alias) {
+    return $DevicesTable(attachedDatabase, alias);
+  }
+}
+
+class DeviceRecord extends DataClass implements Insertable<DeviceRecord> {
+  final String deviceId;
+  final String deviceName;
+  final String role;
+  final String platform;
+  final String appVersion;
+  final DateTime lastSeenAt;
+  final DateTime registeredAt;
+  const DeviceRecord({
+    required this.deviceId,
+    required this.deviceName,
+    required this.role,
+    required this.platform,
+    required this.appVersion,
+    required this.lastSeenAt,
+    required this.registeredAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    map['device_name'] = Variable<String>(deviceName);
+    map['role'] = Variable<String>(role);
+    map['platform'] = Variable<String>(platform);
+    map['app_version'] = Variable<String>(appVersion);
+    map['last_seen_at'] = Variable<DateTime>(lastSeenAt);
+    map['registered_at'] = Variable<DateTime>(registeredAt);
+    return map;
+  }
+
+  DevicesCompanion toCompanion(bool nullToAbsent) {
+    return DevicesCompanion(
+      deviceId: Value(deviceId),
+      deviceName: Value(deviceName),
+      role: Value(role),
+      platform: Value(platform),
+      appVersion: Value(appVersion),
+      lastSeenAt: Value(lastSeenAt),
+      registeredAt: Value(registeredAt),
+    );
+  }
+
+  factory DeviceRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DeviceRecord(
+      deviceId: serializer.fromJson<String>(json['deviceId']),
+      deviceName: serializer.fromJson<String>(json['deviceName']),
+      role: serializer.fromJson<String>(json['role']),
+      platform: serializer.fromJson<String>(json['platform']),
+      appVersion: serializer.fromJson<String>(json['appVersion']),
+      lastSeenAt: serializer.fromJson<DateTime>(json['lastSeenAt']),
+      registeredAt: serializer.fromJson<DateTime>(json['registeredAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'deviceId': serializer.toJson<String>(deviceId),
+      'deviceName': serializer.toJson<String>(deviceName),
+      'role': serializer.toJson<String>(role),
+      'platform': serializer.toJson<String>(platform),
+      'appVersion': serializer.toJson<String>(appVersion),
+      'lastSeenAt': serializer.toJson<DateTime>(lastSeenAt),
+      'registeredAt': serializer.toJson<DateTime>(registeredAt),
+    };
+  }
+
+  DeviceRecord copyWith({
+    String? deviceId,
+    String? deviceName,
+    String? role,
+    String? platform,
+    String? appVersion,
+    DateTime? lastSeenAt,
+    DateTime? registeredAt,
+  }) => DeviceRecord(
+    deviceId: deviceId ?? this.deviceId,
+    deviceName: deviceName ?? this.deviceName,
+    role: role ?? this.role,
+    platform: platform ?? this.platform,
+    appVersion: appVersion ?? this.appVersion,
+    lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+    registeredAt: registeredAt ?? this.registeredAt,
+  );
+  DeviceRecord copyWithCompanion(DevicesCompanion data) {
+    return DeviceRecord(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      deviceName: data.deviceName.present
+          ? data.deviceName.value
+          : this.deviceName,
+      role: data.role.present ? data.role.value : this.role,
+      platform: data.platform.present ? data.platform.value : this.platform,
+      appVersion: data.appVersion.present
+          ? data.appVersion.value
+          : this.appVersion,
+      lastSeenAt: data.lastSeenAt.present
+          ? data.lastSeenAt.value
+          : this.lastSeenAt,
+      registeredAt: data.registeredAt.present
+          ? data.registeredAt.value
+          : this.registeredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DeviceRecord(')
+          ..write('deviceId: $deviceId, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('role: $role, ')
+          ..write('platform: $platform, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('registeredAt: $registeredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    deviceId,
+    deviceName,
+    role,
+    platform,
+    appVersion,
+    lastSeenAt,
+    registeredAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DeviceRecord &&
+          other.deviceId == this.deviceId &&
+          other.deviceName == this.deviceName &&
+          other.role == this.role &&
+          other.platform == this.platform &&
+          other.appVersion == this.appVersion &&
+          other.lastSeenAt == this.lastSeenAt &&
+          other.registeredAt == this.registeredAt);
+}
+
+class DevicesCompanion extends UpdateCompanion<DeviceRecord> {
+  final Value<String> deviceId;
+  final Value<String> deviceName;
+  final Value<String> role;
+  final Value<String> platform;
+  final Value<String> appVersion;
+  final Value<DateTime> lastSeenAt;
+  final Value<DateTime> registeredAt;
+  final Value<int> rowid;
+  const DevicesCompanion({
+    this.deviceId = const Value.absent(),
+    this.deviceName = const Value.absent(),
+    this.role = const Value.absent(),
+    this.platform = const Value.absent(),
+    this.appVersion = const Value.absent(),
+    this.lastSeenAt = const Value.absent(),
+    this.registeredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DevicesCompanion.insert({
+    required String deviceId,
+    required String deviceName,
+    required String role,
+    required String platform,
+    required String appVersion,
+    required DateTime lastSeenAt,
+    required DateTime registeredAt,
+    this.rowid = const Value.absent(),
+  }) : deviceId = Value(deviceId),
+       deviceName = Value(deviceName),
+       role = Value(role),
+       platform = Value(platform),
+       appVersion = Value(appVersion),
+       lastSeenAt = Value(lastSeenAt),
+       registeredAt = Value(registeredAt);
+  static Insertable<DeviceRecord> custom({
+    Expression<String>? deviceId,
+    Expression<String>? deviceName,
+    Expression<String>? role,
+    Expression<String>? platform,
+    Expression<String>? appVersion,
+    Expression<DateTime>? lastSeenAt,
+    Expression<DateTime>? registeredAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (deviceName != null) 'device_name': deviceName,
+      if (role != null) 'role': role,
+      if (platform != null) 'platform': platform,
+      if (appVersion != null) 'app_version': appVersion,
+      if (lastSeenAt != null) 'last_seen_at': lastSeenAt,
+      if (registeredAt != null) 'registered_at': registeredAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DevicesCompanion copyWith({
+    Value<String>? deviceId,
+    Value<String>? deviceName,
+    Value<String>? role,
+    Value<String>? platform,
+    Value<String>? appVersion,
+    Value<DateTime>? lastSeenAt,
+    Value<DateTime>? registeredAt,
+    Value<int>? rowid,
+  }) {
+    return DevicesCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      deviceName: deviceName ?? this.deviceName,
+      role: role ?? this.role,
+      platform: platform ?? this.platform,
+      appVersion: appVersion ?? this.appVersion,
+      lastSeenAt: lastSeenAt ?? this.lastSeenAt,
+      registeredAt: registeredAt ?? this.registeredAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (deviceName.present) {
+      map['device_name'] = Variable<String>(deviceName.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (platform.present) {
+      map['platform'] = Variable<String>(platform.value);
+    }
+    if (appVersion.present) {
+      map['app_version'] = Variable<String>(appVersion.value);
+    }
+    if (lastSeenAt.present) {
+      map['last_seen_at'] = Variable<DateTime>(lastSeenAt.value);
+    }
+    if (registeredAt.present) {
+      map['registered_at'] = Variable<DateTime>(registeredAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DevicesCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('deviceName: $deviceName, ')
+          ..write('role: $role, ')
+          ..write('platform: $platform, ')
+          ..write('appVersion: $appVersion, ')
+          ..write('lastSeenAt: $lastSeenAt, ')
+          ..write('registeredAt: $registeredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$SettingsDatabase extends GeneratedDatabase {
   _$SettingsDatabase(QueryExecutor e) : super(e);
   $SettingsDatabaseManager get managers => $SettingsDatabaseManager(this);
   late final $BusinessConfigsTable businessConfigs = $BusinessConfigsTable(
     this,
   );
+  late final $DevicesTable devices = $DevicesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [businessConfigs];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    businessConfigs,
+    devices,
+  ];
 }
 
 typedef $$BusinessConfigsTableCreateCompanionBuilder =
@@ -1460,10 +1945,258 @@ typedef $$BusinessConfigsTableProcessedTableManager =
       BusinessConfigRecord,
       PrefetchHooks Function()
     >;
+typedef $$DevicesTableCreateCompanionBuilder =
+    DevicesCompanion Function({
+      required String deviceId,
+      required String deviceName,
+      required String role,
+      required String platform,
+      required String appVersion,
+      required DateTime lastSeenAt,
+      required DateTime registeredAt,
+      Value<int> rowid,
+    });
+typedef $$DevicesTableUpdateCompanionBuilder =
+    DevicesCompanion Function({
+      Value<String> deviceId,
+      Value<String> deviceName,
+      Value<String> role,
+      Value<String> platform,
+      Value<String> appVersion,
+      Value<DateTime> lastSeenAt,
+      Value<DateTime> registeredAt,
+      Value<int> rowid,
+    });
+
+class $$DevicesTableFilterComposer
+    extends Composer<_$SettingsDatabase, $DevicesTable> {
+  $$DevicesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get registeredAt => $composableBuilder(
+    column: $table.registeredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DevicesTableOrderingComposer
+    extends Composer<_$SettingsDatabase, $DevicesTable> {
+  $$DevicesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get platform => $composableBuilder(
+    column: $table.platform,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get registeredAt => $composableBuilder(
+    column: $table.registeredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DevicesTableAnnotationComposer
+    extends Composer<_$SettingsDatabase, $DevicesTable> {
+  $$DevicesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceName => $composableBuilder(
+    column: $table.deviceName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get platform =>
+      $composableBuilder(column: $table.platform, builder: (column) => column);
+
+  GeneratedColumn<String> get appVersion => $composableBuilder(
+    column: $table.appVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSeenAt => $composableBuilder(
+    column: $table.lastSeenAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get registeredAt => $composableBuilder(
+    column: $table.registeredAt,
+    builder: (column) => column,
+  );
+}
+
+class $$DevicesTableTableManager
+    extends
+        RootTableManager<
+          _$SettingsDatabase,
+          $DevicesTable,
+          DeviceRecord,
+          $$DevicesTableFilterComposer,
+          $$DevicesTableOrderingComposer,
+          $$DevicesTableAnnotationComposer,
+          $$DevicesTableCreateCompanionBuilder,
+          $$DevicesTableUpdateCompanionBuilder,
+          (
+            DeviceRecord,
+            BaseReferences<_$SettingsDatabase, $DevicesTable, DeviceRecord>,
+          ),
+          DeviceRecord,
+          PrefetchHooks Function()
+        > {
+  $$DevicesTableTableManager(_$SettingsDatabase db, $DevicesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DevicesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DevicesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DevicesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> deviceId = const Value.absent(),
+                Value<String> deviceName = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> platform = const Value.absent(),
+                Value<String> appVersion = const Value.absent(),
+                Value<DateTime> lastSeenAt = const Value.absent(),
+                Value<DateTime> registeredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DevicesCompanion(
+                deviceId: deviceId,
+                deviceName: deviceName,
+                role: role,
+                platform: platform,
+                appVersion: appVersion,
+                lastSeenAt: lastSeenAt,
+                registeredAt: registeredAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String deviceId,
+                required String deviceName,
+                required String role,
+                required String platform,
+                required String appVersion,
+                required DateTime lastSeenAt,
+                required DateTime registeredAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DevicesCompanion.insert(
+                deviceId: deviceId,
+                deviceName: deviceName,
+                role: role,
+                platform: platform,
+                appVersion: appVersion,
+                lastSeenAt: lastSeenAt,
+                registeredAt: registeredAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DevicesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$SettingsDatabase,
+      $DevicesTable,
+      DeviceRecord,
+      $$DevicesTableFilterComposer,
+      $$DevicesTableOrderingComposer,
+      $$DevicesTableAnnotationComposer,
+      $$DevicesTableCreateCompanionBuilder,
+      $$DevicesTableUpdateCompanionBuilder,
+      (
+        DeviceRecord,
+        BaseReferences<_$SettingsDatabase, $DevicesTable, DeviceRecord>,
+      ),
+      DeviceRecord,
+      PrefetchHooks Function()
+    >;
 
 class $SettingsDatabaseManager {
   final _$SettingsDatabase _db;
   $SettingsDatabaseManager(this._db);
   $$BusinessConfigsTableTableManager get businessConfigs =>
       $$BusinessConfigsTableTableManager(_db, _db.businessConfigs);
+  $$DevicesTableTableManager get devices =>
+      $$DevicesTableTableManager(_db, _db.devices);
 }

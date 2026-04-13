@@ -297,3 +297,11 @@ devicesSeenLabel,Visto: {time},Seen: {time},Vist: {time}
 devicesRoleManager,Manager,Manager,Manager
 devicesRoleTerminal,Terminal,Terminal,Terminal
 devicesRevoke,Revocar,Revoke,Revocar
+pairingTitle,Unirse a la red,Join network,Unir-se a la xarxa
+pairingSearchingHub,Buscando el punto de venta principal...,Searching for main terminal...,Cercant el terminal principal...
+pairingHubFound,Encontrado: {host},Found: {host},Trobat: {host}
+pairingHubNotFound,No se encontró ningún TPV activo en la red,No active POS found on the network,No s'ha trobat cap TPV actiu a la xarxa
+pairingCodeHint,Código (6 dígitos),Code (6 digits),Codi (6 dígits)
+pairingConnect,Conectar,Connect,Connectar
+pairingRetry,Reintentar,Retry,Tornar a intentar
+pairingInvalidCode,Código incorrecto o expirado,Invalid or expired code,Codi incorrecte o expirat

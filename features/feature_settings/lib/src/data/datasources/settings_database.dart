@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:feature_settings/src/data/tables/business_config_tables.dart';
+import 'package:feature_settings/src/data/tables/devices_table.dart';
 
 part 'settings_database.g.dart';
 
@@ -19,7 +20,7 @@ part 'settings_database.g.dart';
 /// ```dart
 /// final db = SettingsDatabase(NativeDatabase.memory());
 /// ```
-@DriftDatabase(tables: [BusinessConfigs])
+@DriftDatabase(tables: [BusinessConfigs, Devices])
 class SettingsDatabase extends _$SettingsDatabase {
   SettingsDatabase(super.e);
 

@@ -972,4 +972,30 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get devicesRevoke => 'Revocar';
+
+  @override
+  String get pairingTitle => 'Unirse a la red';
+
+  @override
+  String get pairingSearchingHub => 'Buscando el punto de venta principal...';
+
+  @override
+  String pairingHubFound(String host) {
+    return 'Encontrado: $host';
+  }
+
+  @override
+  String get pairingHubNotFound => 'No se encontró ningún TPV activo en la red';
+
+  @override
+  String get pairingCodeHint => 'Código (6 dígitos)';
+
+  @override
+  String get pairingConnect => 'Conectar';
+
+  @override
+  String get pairingRetry => 'Reintentar';
+
+  @override
+  String get pairingInvalidCode => 'Código incorrecto o expirado';
 }

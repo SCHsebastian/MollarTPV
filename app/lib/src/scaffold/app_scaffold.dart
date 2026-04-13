@@ -1,18 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:feature_invoice/feature_invoice.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_design_system/mollar_design_system.dart';
-import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
+import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_sync/mollar_sync.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
 import 'package:mollar_tpv/src/router/app_router.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
 import 'package:mollar_tpv/src/scaffold/navigation_config.dart';
 import 'package:mollar_tpv/src/scaffold/navigation_state.dart';
 import 'package:mollar_tpv/src/services/startup_chain_verifier.dart';
+import 'package:mollar_tpv/src/sync/app_table_sync_adapter.dart';
+import 'package:mollar_tpv/src/sync/device_id_service.dart';
 import 'package:provider/provider.dart';
 
 /// App-level scaffold wrapping content with side rail navigation.
@@ -55,20 +59,14 @@ class _AppScaffoldState extends State<AppScaffold> {
   }
 
   Future<void> _initAeatAndVerify() async {
-    // 1. Configure Dio with AEAT TLS client certificate.
-    //
-    // The cert asset is only bundled in production builds. In dev/stage/pre
-    // environments it is expected to be absent — skip configuration and log a
-    // warning so startup is not blocked.
-    final config = sl<EnvironmentConfig>();
-    if (config.isProduction) {
+    // 1. Configure Dio with AEAT TLS client certificate (optional in dev).
+    try {
       final certService = sl<AeatCertificateService>();
       await certService.configureDio(sl<MollarDio>().dio);
-    } else {
+    } catch (e) {
       AppLogger.instance.warning(
-        'AEAT certificate configuration skipped in ${config.environment.name} '
-        'environment — cert asset is only present in production builds.',
-        tag: 'AeatCert',
+        'AEAT cert not loaded (dev/test): $e',
+        tag: 'AppScaffold',
       );
     }
 
@@ -78,8 +76,98 @@ class _AppScaffoldState extends State<AppScaffold> {
     // 3. Verify hash chains.
     await _verifyHashChains();
 
-    // TODO(multi-device): re-enable when LAN sync is ready
-    // unawaited(sl<SyncEngine>().start());
+    // 4. Load device ID and start sync engine.
+    await _initSyncEngine();
+  }
+
+  Future<void> _initSyncEngine() async {
+    final idService = sl<DeviceIdService>();
+    var deviceId = await idService.load();
+
+    if (deviceId == null) {
+      // First launch — become hub D01.
+      deviceId = 'D01';
+      await idService.save(deviceId);
+
+      // Register self as owner device.
+      final deviceRepository = sl<DeviceRepository>();
+      await deviceRepository.registerDevice(
+        deviceId: deviceId,
+        deviceName: 'Principal',
+        role: DeviceRole.owner,
+        platform: _currentPlatform(),
+        appVersion: '1.0.0',
+      );
+    }
+
+    // Build SyncEngine with the real deviceId and register it.
+    final engine = _buildSyncEngine(deviceId: deviceId);
+    sl.registerSingleton<SyncEngine>(engine);
+
+    await engine.start();
+    AppLogger.instance.info(
+      'SyncEngine started as device $deviceId',
+      tag: 'AppScaffold',
+    );
+  }
+
+  SyncEngine _buildSyncEngine({required String deviceId}) {
+    final adapter = sl<AppTableSyncAdapter>();
+    final deviceRegistry = sl<DeviceRegistry>();
+    final deviceRepository = sl<DeviceRepository>();
+
+    return SyncEngine(
+      deviceId: deviceId,
+      serverFactory: () => SyncServer(
+        tableReader: adapter.readTable,
+        tableWriter: adapter.writeTable,
+        roleLookup: (id) async {
+          final result = await deviceRepository.getDeviceById(id);
+          return result.fold((_) => null, (d) => d?.role);
+        },
+        pairDevice: ({
+          required String code,
+          required String deviceName,
+          required String platform,
+          required String appVersion,
+        }) async {
+          if (!deviceRegistry.validatePairingCode(code)) return null;
+          final existingDevices =
+              (await deviceRepository.getDevices()).getOrElse((_) => []);
+          final newId = deviceRegistry.nextDeviceId(existingDevices);
+          await deviceRepository.registerDevice(
+            deviceId: newId,
+            deviceName: deviceName,
+            role: DeviceRole.terminal,
+            platform: platform,
+            appVersion: appVersion,
+          );
+          return DeviceInfo(
+            deviceId: newId,
+            deviceName: deviceName,
+            role: DeviceRole.terminal,
+            platform: platform,
+            appVersion: appVersion,
+          );
+        },
+      ),
+      clientFactory: (host, port) => SyncClient(
+        hubHost: host,
+        hubPort: port,
+        deviceId: deviceId,
+      ),
+      readAllTables: adapter.readAllSyncableTables,
+      writeTable: adapter.writeTable,
+    );
+  }
+
+  String _currentPlatform() {
+    if (Platform.isAndroid) return 'android';
+    if (Platform.isIOS) return 'ios';
+    if (Platform.isMacOS) return 'macos';
+    if (Platform.isWindows) return 'windows';
+    if (Platform.isLinux) return 'linux';
+    return 'unknown';
   }
 
   Future<void> _verifyHashChains() async {

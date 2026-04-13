@@ -7,18 +7,21 @@ environment:
   sdk: ^3.11.0
 
 dependencies:
+  flutter:
+    sdk: flutter
+  bonsoir: ^5.1.0
   http: ^1.3.0
   mollar_core:
     path: ../mollar_core
   mollar_device_domain:
     path: ../mollar_device_domain
-  multicast_dns: ^0.3.2+9
   shelf: ^1.4.2
   shelf_router: ^1.1.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  http: ^1.3.0
   very_good_analysis: any
 
 resolution: workspace

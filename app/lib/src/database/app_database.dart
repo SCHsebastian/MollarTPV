@@ -48,6 +48,7 @@ class AppDatabase extends GeneratedDatabase {
   // --- Settings tables ---
   late final $BusinessConfigsTable businessConfigs =
       $BusinessConfigsTable(this);
+  late final $DevicesTable registeredDevices = $DevicesTable(this);
 
   // --- Invoice: Submission queue ---
   late final $PendingSubmissionsTable pendingSubmissions =
@@ -57,7 +58,7 @@ class AppDatabase extends GeneratedDatabase {
   late final $DomainEventsTable domainEvents = $DomainEventsTable(this);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -76,6 +77,7 @@ class AppDatabase extends GeneratedDatabase {
         invoiceHashes,
         invoicePayments,
         businessConfigs,
+        registeredDevices,
         pendingSubmissions,
         domainEvents,
       ];
@@ -84,10 +86,9 @@ class AppDatabase extends GeneratedDatabase {
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (migrator) => migrator.createAll(),
         onUpgrade: (migrator, from, to) async {
-          // Dev-only: destructive recreation on schema bump.
-          await migrator.recreateAllViews();
-          for (final table in allTables) {
-            await migrator.createTable(table);
+          if (from < 8) {
+            // v7 → v8: added the registered_devices table for LAN sync.
+            await migrator.createTable(registeredDevices);
           }
         },
       );
