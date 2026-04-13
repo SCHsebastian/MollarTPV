@@ -103,19 +103,19 @@ class SyncEngine {
       }
     }
 
+    // Drift stores DateTime as Unix seconds; compare in the same unit.
+    final lastSyncedSeconds = _lastSyncedAt.millisecondsSinceEpoch ~/ 1000;
     final localData = await _readAllTables();
     final localDelta = SyncDelta(
       tableDeltas: {
         for (final entry in localData.entries)
           if (entry.value.any((row) {
             final ts = row['updatedAt'] as int?;
-            return ts != null &&
-                ts > _lastSyncedAt.millisecondsSinceEpoch;
+            return ts != null && ts > lastSyncedSeconds;
           }))
             entry.key: entry.value.where((row) {
               final ts = row['updatedAt'] as int?;
-              return ts != null &&
-                  ts > _lastSyncedAt.millisecondsSinceEpoch;
+              return ts != null && ts > lastSyncedSeconds;
             }).toList(),
       },
     );
