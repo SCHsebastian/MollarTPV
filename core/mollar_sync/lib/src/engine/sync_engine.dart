@@ -141,6 +141,13 @@ class SyncEngine {
     _roleController.add(_role);
   }
 
+  /// Triggers an immediate sync cycle outside the scheduler interval.
+  ///
+  /// Used by InitialSyncPage on mount so the first pull from the hub
+  /// happens immediately instead of waiting for the 15-second timer.
+  /// No-op if this device is not in client role (scheduler is null).
+  Future<void> syncNow() async => _scheduler?.syncNow();
+
   void dispose() {
     _roleController.close();
   }
