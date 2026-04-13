@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:mollar_business_domain/mollar_business_domain.dart';
 import 'package:mollar_catalog_domain/mollar_catalog_domain.dart';
 import 'package:mollar_client_domain/mollar_client_domain.dart';
+import 'package:mollar_device_domain/mollar_device_domain.dart';
 import 'package:mollar_event_store/mollar_event_store.dart';
 import 'package:mollar_invoice_domain/mollar_invoice_domain.dart';
 import 'package:mollar_tpv/src/events/event_deserializer_registry.dart';
@@ -21,6 +22,7 @@ EventDeserializerRegistry buildEventDeserializerRegistry() {
   _registerCatalogEvents(registry);
   _registerClientEvents(registry);
   _registerInvoiceEvents(registry);
+  _registerDeviceEvents(registry);
   return registry;
 }
 
@@ -221,6 +223,36 @@ void _registerInvoiceEvents(EventDeserializerRegistry registry) {
         rectificativaId: p['rectificativaId'] as String,
         originalInvoiceId: p['originalInvoiceId'] as String,
         correctionMethod: p['correctionMethod'] as String,
+      );
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Device Context
+// ---------------------------------------------------------------------------
+
+void _registerDeviceEvents(EventDeserializerRegistry registry) {
+  registry
+    ..register('HubRegistered', (stored) {
+      final p = _decodePayload(stored);
+      return HubRegistered.reconstruct(
+        eventId: stored.eventId,
+        aggregateId: stored.aggregateId,
+        aggregateType: stored.aggregateType,
+        occurredAt: stored.occurredAt,
+        rawDeviceId: p['deviceId'] as String,
+        rawDeviceName: p['deviceName'] as String,
+      );
+    })
+    ..register('TerminalPaired', (stored) {
+      final p = _decodePayload(stored);
+      return TerminalPaired.reconstruct(
+        eventId: stored.eventId,
+        aggregateId: stored.aggregateId,
+        aggregateType: stored.aggregateType,
+        occurredAt: stored.occurredAt,
+        rawDeviceId: p['deviceId'] as String,
+        rawDeviceName: p['deviceName'] as String,
       );
     });
 }
