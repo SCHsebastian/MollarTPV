@@ -7,14 +7,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_l10n/mollar_l10n.dart';
 import 'package:mollar_network/mollar_network.dart';
+import 'package:mollar_sync/mollar_sync.dart' show DeviceInfo;
 import 'package:mollar_tpv/src/dev/dev_seed_bloc.dart';
 import 'package:mollar_tpv/src/dev/dev_seed_page.dart';
+import 'package:mollar_tpv/src/device_enrollment/device_enrollment_page.dart';
+import 'package:mollar_tpv/src/device_enrollment/initial_sync_page.dart';
+import 'package:mollar_tpv/src/device_enrollment/use_cases/enroll_as_terminal_use_case.dart';
 import 'package:mollar_tpv/src/logger/logging_navigator_observer.dart';
 import 'package:mollar_tpv/src/preferences/app_preferences.dart';
+import 'package:mollar_tpv/src/router/device_enrollment_guard.dart';
 import 'package:mollar_tpv/src/router/onboarding_guard.dart';
-import 'package:mollar_tpv/src/sync/device_id_service.dart';
+import 'package:mollar_tpv/src/sync/sync_engine_initializer.dart';
 
 /// Wraps a widget in a [NoTransitionPage] to disable route animations.
 Page<void> _noTransition(GoRouterState state, Widget child) {
@@ -27,22 +33,34 @@ abstract final class AppRouter {
   /// Initializes the router with the [OnboardingGuard].
   ///
   /// Must be called after [initDependencies] and [guard.check()].
-  static void init(OnboardingGuard guard, {required EnvironmentConfig config}) {
+  static void init(
+    OnboardingGuard guard,
+    DeviceEnrollmentGuard deviceEnrollmentGuard, {
+    required EnvironmentConfig config,
+  }) {
     router = GoRouter(
       initialLocation: '/',
-      refreshListenable: guard,
+      refreshListenable: Listenable.merge([deviceEnrollmentGuard, guard]),
       observers: [LoggingNavigatorObserver()],
       redirect: (context, state) {
         final location = state.matchedLocation;
+        final onEnrollment = location.startsWith('/device-enrollment');
         final onSettings = location.startsWith(SettingsRoutes.basePath);
         final onDevSeed = location == '/dev-seed';
 
-        if (!guard.isConfigured && !onSettings && !onDevSeed) {
+        // Step 1: device must choose a role before anything else.
+        if (!deviceEnrollmentGuard.isEnrolled && !onEnrollment && !onDevSeed) {
+          return '/device-enrollment';
+        }
+
+        // Step 2: business config must be saved (existing onboarding logic).
+        if (!guard.isConfigured && !onSettings && !onDevSeed && !onEnrollment) {
           if (config.environment == AppEnvironment.dev) {
             return '/dev-seed';
           }
           return '${SettingsRoutes.basePath}/${SettingsRoutes.businessPath}';
         }
+
         return null;
       },
       routes: [
@@ -120,6 +138,52 @@ abstract final class AppRouter {
         // --- Feature: Client ---
         ...ClientRoutes.routes,
 
+        // --- Device Enrollment (first-launch only) ---
+        GoRoute(
+          path: '/device-enrollment',
+          name: 'deviceEnrollment',
+          pageBuilder: (context, state) => _noTransition(
+            state,
+            const DeviceEnrollmentPage(),
+          ),
+          routes: [
+            GoRoute(
+              path: 'pairing',
+              name: 'deviceEnrollmentPairing',
+              pageBuilder: (context, state) => _noTransition(
+                state,
+                PairingPage(
+                  onPaired: (DeviceInfo deviceInfo) async {
+                    final result =
+                        await GetIt.instance<EnrollAsTerminalUseCase>()(
+                      deviceInfo,
+                    );
+                    await result.fold(
+                      (failure) async => AppLogger.instance.warning(
+                        'Terminal enrolment failed: $failure',
+                        tag: 'AppRouter',
+                      ),
+                      (deviceId) async {
+                        await GetIt.instance<SyncEngineInitializer>()
+                            .initialize(deviceId);
+                        AppRouter.router.go('/device-enrollment/syncing');
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+            GoRoute(
+              path: 'syncing',
+              name: 'deviceEnrollmentSyncing',
+              pageBuilder: (context, state) => _noTransition(
+                state,
+                const InitialSyncPage(),
+              ),
+            ),
+          ],
+        ),
+
         // --- Feature: Settings ---
         ...SettingsRoutes.routes(
           hubBuilder: (context) {
@@ -137,9 +201,9 @@ abstract final class AppRouter {
           },
           onBusinessSaved: () =>
               GetIt.instance<OnboardingGuard>().markConfigured(),
-          onPaired: (deviceInfo) async {
-            final idService = GetIt.instance<DeviceIdService>();
-            await idService.save(deviceInfo.deviceId);
+          onPaired: (_) {
+            // Pairing from Settings (device already enrolled) — no-op.
+            // First-launch pairing is handled by /device-enrollment/pairing.
           },
         ),
       ],
