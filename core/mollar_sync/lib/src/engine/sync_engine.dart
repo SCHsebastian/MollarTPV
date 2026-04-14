@@ -60,7 +60,21 @@ class SyncEngine {
     );
     final hub = await _hubElector.discoverHub();
     if (hub != null) {
-      await _becomeClient(hub.host, hub.port);
+      // Verify the discovered hub is actually reachable before committing to
+      // client role — stale mDNS records persist after a dirty process kill.
+      final probe = _clientFactory(hub.host, hub.port);
+      final alive = await probe.checkHealth();
+      probe.dispose();
+      if (alive) {
+        await _becomeClient(hub.host, hub.port);
+      } else {
+        AppLogger.instance.info(
+          'Discovered hub at ${hub.host}:${hub.port} is unreachable — '
+          'becoming hub instead',
+          tag: 'SyncEngine',
+        );
+        await _becomeHub();
+      }
     } else {
       await _becomeHub();
     }
