@@ -3,6 +3,14 @@
 **Date:** 2026-04-29
 **Status:** Draft — pending review
 
+## Revision History
+
+| Date | Change | Findings addressed |
+| --- | --- | --- |
+| 2026-04-29 | Initial draft | — |
+| 2026-04-29 | Drop `DriftTransaction tx` parameter on `EventHandler.apply`; transactions propagate via Dart Zones (matches existing project pattern in `invoice_dao.dart`). Remove dispatcher's `_currentTx` field. | F-001 (CRITICAL) |
+| 2026-04-29 | Introduce `SyncCoordinator` as the sole entry point for `tick`, `drain`, and `bootstrap`. Serializes all sync writes via `package:synchronized` `Lock`; coalesces concurrent trigger requests. | F-003 (CRITICAL) |
+
 ---
 
 ## 1. Problem Statement
@@ -31,6 +39,7 @@ This spec defines the integration architecture, the new packages and infrastruct
 4. First-time tablet setup pulls a full snapshot rather than replaying the entire event stream from event 0.
 5. Sync is crash-safe, replay-safe, and idempotent — applying the same event twice produces the same DB state.
 6. Verifactu legal data (hash chain, QR payload) is owned by the backend and merely *received* and persisted by the tablet.
+7. **Single sync-writer invariant**: at most one sync operation (`tick`, `drain`, or `bootstrap`) may write to projection tables, the cursor, or the outbox at any given moment. All entry points funnel through `SyncCoordinator`. Concurrent trigger requests are coalesced, not interleaved.
 
 ### Non-Goals
 
@@ -69,7 +78,11 @@ This spec defines the integration architecture, the new packages and infrastruct
 │                      │ writes (event-driven)              │
 │  ┌───────────────────┴───────────────────────────────┐   │
 │  │  Sync Layer (mollar_sync, repurposed)              │   │
-│  │  EventConsumer · EventDispatcher · OutboxDispatcher│   │
+│  │  SyncCoordinator  (mutex — single writer)          │   │
+│  │    ├─ EventConsumer                                │   │
+│  │    ├─ OutboxDispatcher                             │   │
+│  │    ├─ BootstrapService                             │   │
+│  │    └─ EventDispatcher (transaction-scoped, shared) │   │
 │  └───────────────────┬───────────────────────────────┘   │
 │                      │                                    │
 │  ┌───────────────────▼───────────────────────────────┐   │
@@ -115,9 +128,10 @@ Add the following table to `DDD_RULES.md` under a new **Sync Context** heading:
 | Instantánea | `Snapshot` | Full DB state at a point in time, used for initial bootstrap |
 | Bandeja de salida | `OutboxEvent` | A locally-generated event durably queued for delivery to the backend |
 | Clave de idempotencia | `IdempotencyKey` | Client-generated UUID guaranteeing safe retry of an outbox event |
-| Manejador de evento | `EventHandler` | Pure function `(event, transaction) → unit` mutating local DB |
-| Despachador | `EventDispatcher` | Registry routing events to their handlers |
-| Consumidor | `EventConsumer` | Background worker polling the backend's event stream |
+| Manejador de evento | `EventHandler` | `(event) → Future<void>` that mutates local DB inside the active Drift transaction (Zone-propagated); must be idempotent |
+| Despachador | `EventDispatcher` | Registry routing events to their handlers; called only from within an open transaction |
+| Consumidor | `EventConsumer` | Worker that polls the backend's event stream; invoked exclusively by `SyncCoordinator` |
+| Coordinador de sincronización | `SyncCoordinator` | Sole entry point for `tick`/`drain`/`bootstrap`. Holds a `Lock` (mutex) so at most one sync operation writes at a time; coalesces concurrent trigger requests |
 | Replay | replay | Re-applying events from a known cursor (e.g., after re-bootstrap) |
 
 ---
@@ -207,33 +221,42 @@ The existing `mollar_sync` package's `DeltaBuilder` is repurposed; `MergeStrateg
 
 ```
 core/mollar_sync/lib/src/
+├── coordinator/
+│   ├── sync_coordinator.dart       # sole entry point: tick / drain / bootstrap (mutex)
+│   └── sync_trigger.dart           # enum: periodic | foreground | manual | outboxNudge | boot
 ├── consumer/
-│   ├── event_consumer.dart         # the polling worker
-│   ├── consumer_scheduler.dart     # Timer.periodic + foreground triggers
+│   ├── event_consumer.dart         # the polling worker (invoked only by coordinator)
+│   ├── consumer_scheduler.dart     # Timer.periodic + foreground triggers → coordinator
 │   └── consumer_state.dart         # idle | running | backoff | halted
 ├── dispatcher/
 │   ├── event_dispatcher.dart       # Map<EventType, EventHandler>
 │   └── event_handler.dart          # abstract EventHandler<E extends DomainEvent>
 ├── outbox/
-│   ├── outbox_dispatcher.dart      # picks pending rows, calls OutboxApi
+│   ├── outbox_dispatcher.dart      # picks pending rows, calls OutboxApi (invoked only by coordinator)
 │   └── outbox_table.dart           # Drift table definition
 ├── cursor/
 │   ├── sync_cursor_dao.dart
 │   └── sync_cursor_table.dart
 ├── bootstrap/
-│   └── bootstrap_service.dart      # snapshot fetch + apply + cursor init
+│   └── bootstrap_service.dart      # snapshot fetch + apply + cursor init (invoked only by coordinator)
 └── (existing dormant: hub_elector.dart, merge_strategy.dart, ...)
 ```
 
+`pubspec.yaml` adds: `synchronized: ^3.x` (pub.dev, tekartik) — see §6.6.
+
 ### 6.2 `EventConsumer` lifecycle
+
+`EventConsumer.tick()` is **never called directly** — only `SyncCoordinator` invokes it. External triggers (timer, foreground, manual pull-to-refresh, app boot) call `SyncCoordinator.requestSync(...)`, which serializes and coalesces them (see §6.6).
 
 ```dart
 class EventConsumer {
-  // Triggered by:
-  //  - app boot (after auth session restored)
-  //  - app foreground (resumed from background)
-  //  - Timer.periodic (default 30s; configurable in BusinessConfig)
-  //  - manual user pull-to-refresh
+  EventConsumer(this._db, this._eventStreamApi, this._dispatcher, this._cursorDao);
+  final AppDatabase _db;
+  final EventStreamApi _eventStreamApi;
+  final EventDispatcher _dispatcher;
+  final SyncCursorDao _cursorDao;
+
+  /// Invoked exclusively by [SyncCoordinator] while holding the sync lock.
   Future<void> tick() async {
     final cursor = await _cursorDao.current();
     final result = await _eventStreamApi.fetchSince(cursor);
@@ -245,9 +268,15 @@ class EventConsumer {
 
   Future<void> _applyPage(EventStreamPage page) async {
     for (final event in page.events) {
+      // Drift's `transaction` binds the active transaction to the current Dart
+      // Zone. DAO calls made inside the closure (whether directly here or
+      // nested via `_dispatcher.dispatch` → `EventHandler.apply` → DAO methods)
+      // automatically join this transaction. No transaction handle is passed
+      // around. This matches the project's existing pattern (see
+      // `invoice_dao.dart:62`).
       await _db.transaction(() async {
-        await _dispatcher.dispatch(event); // mutates local tables
-        await _cursorDao.advanceTo(event.sequence); // monotonic
+        await _dispatcher.dispatch(event); // handler DAO calls inherit this tx
+        await _cursorDao.advanceTo(event.cursor); // monotonic
       });
     }
   }
@@ -256,33 +285,55 @@ class EventConsumer {
 
 **Key invariants:**
 
-1. Every `(handler.apply + cursor.advance)` runs in a single Drift transaction. Crash mid-way leaves cursor unchanged → event is reapplied on next tick.
-2. The consumer applies events strictly in stream order. If event N fails to apply (e.g., handler throws), the cursor halts at N-1 and a `ConsumerHalted` state is emitted to the UI sync indicator. No skipping.
-3. Backoff on network failures: exponential, capped at 5 minutes between attempts. Stays in `backoff` state.
+1. **Atomic per-event:** every `(handler.apply + cursor.advance)` pair runs in a single Drift transaction. A crash mid-way leaves the cursor unchanged → event is reapplied on next tick. Idempotent handlers (§6.3) make replay safe.
+2. **Transaction propagation is Zone-based, not parameter-based.** No `DriftTransaction` object is passed to handlers. Calling code MUST be inside `_db.transaction(() async {...})` when invoking `_dispatcher.dispatch(...)`. The dispatcher asserts this precondition at its boundary (§6.3).
+3. **Strict ordering:** events are applied in stream order. If event N's handler throws, the cursor halts at N-1 and a `ConsumerHalted` state is emitted to the UI. No skipping (unknown event types are a separate case — see F-002 future revision).
+4. **Single writer:** because the coordinator (§6.6) serializes `tick`/`drain`/`bootstrap`, no other code path can advance the cursor or mutate projection tables concurrently. Two overlapping timer fires are coalesced into one rerun by the coordinator, not into two parallel `tick()` calls.
+5. **Backoff** on network failures: exponential, capped at 5 minutes between attempts. The coordinator stays in `backoff` state (visible to UI).
 
 ### 6.3 `EventDispatcher` and handlers
+
+Handlers do NOT receive a transaction object. Drift propagates the active transaction through the Dart Zone — any DAO call made inside the enclosing `_db.transaction(() async {...})` block automatically joins it. The dispatcher's only job is event-type → handler lookup.
 
 ```dart
 abstract class EventHandler<E extends DomainEvent> {
   Type get eventType;
-  Future<void> apply(E event, DriftTransaction tx);
+
+  /// Called inside an open Drift transaction (Zone-propagated).
+  /// Implementations call DAO methods directly; they MUST NOT call
+  /// `_db.transaction(...)` (would create a nested transaction).
+  /// Implementations MUST be idempotent: applying the same event twice
+  /// produces the same DB state.
+  Future<void> apply(E event);
 }
 
 class EventDispatcher {
-  EventDispatcher(this._handlers);
+  EventDispatcher(this._handlers, this._logger);
   final Map<Type, EventHandler> _handlers;
+  final AppLogger _logger;
 
+  /// Dispatches an event to its handler. Caller MUST be inside an open
+  /// Drift transaction (`_db.transaction(() async {...})`); this is enforced
+  /// by convention — only [EventConsumer], [OutboxDispatcher], and
+  /// [BootstrapService] call `dispatch`, and each does so from inside a
+  /// transaction owned by the [SyncCoordinator]'s lock.
   Future<void> dispatch(DomainEvent event) async {
     final handler = _handlers[event.runtimeType];
     if (handler == null) {
-      // P1 forward-compatibility: log + skip (do NOT halt)
+      // Forward-compatibility for unknown event types.
+      // NOTE: F-002 (the policy contradiction with §6.2's "no skipping")
+      // is tracked as a future revision. The chosen resolution will likely
+      // persist unknown events to a `DeferredEvents` table rather than
+      // simply skipping; this stub matches the original draft for now.
       _logger.warn('No handler for ${event.runtimeType} — skipping');
       return;
     }
-    await handler.apply(event, _currentTx);
+    await handler.apply(event);
   }
 }
 ```
+
+**Why no `tx` parameter?** Drift's `_db.transaction(() async {...})` does not expose a `DriftTransaction` handle. The transaction is bound to `Zone.current` for the duration of the closure; all DAO method calls inside automatically participate. Passing a fake `tx` around would (a) not compile against Drift's actual API, and (b) create a shared-state bug if stored on the dispatcher instance — two concurrent ticks would mutate the same field. The single-writer invariant from §6.6 plus Zone propagation eliminates both problems.
 
 **Handlers live alongside the feature whose tables they mutate.** For example:
 
@@ -290,15 +341,32 @@ class EventDispatcher {
 - `feature_client/lib/src/data/sync/client_event_handlers.dart` — handles `ClientCreated` etc.
 - `feature_invoice/lib/src/data/sync/invoice_event_handlers.dart` — handles `InvoiceIssued`, `InvoiceVoided`, `RectificativaIssued` (writing hash + QR into existing tables)
 
-DI registers all handlers into the `EventDispatcher` map at app boot.
+Each handler implementation imports its feature's existing DAOs and calls them as normal — the active transaction is invisible-but-bound by Drift's Zone machinery.
 
-**Idempotency requirement:** every handler must be idempotent. If `ProductPriceChanged{productId: P, newPrice: 10.00}` is applied twice, the price stays 10.00. This is naturally true for upsert-by-id mutations; handlers writing logs or counters need explicit guards.
+DI registers all handlers into the `EventDispatcher` map at app boot. The map key is the concrete `DomainEvent` subclass `Type` from the relevant `mollar_*_domain` package. `mollar_sync` itself does not import domain packages — it only knows the abstract `DomainEvent` base type. (Wire-DTO-to-`DomainEvent` decoding happens inside `mollar_pos_api`, which does import the domain packages — see §5.3.)
+
+**Idempotency requirement:** every handler must be idempotent. If `ProductPriceChanged{productId: P, newPrice: 10.00}` is applied twice, the price stays 10.00. This is naturally true for upsert-by-id mutations; handlers writing logs or counters need explicit guards (e.g., `WHERE NOT EXISTS source_event_id`).
 
 ### 6.4 `OutboxDispatcher`
 
+`OutboxDispatcher.drain()` is invoked exclusively by `SyncCoordinator` (see §6.6). External triggers (outbox row inserted, connectivity restored, periodic) call `SyncCoordinator.requestSync(...)`, which decides when to invoke `drain()` relative to `tick()`. This guarantees that no two dispatchers — outbox or consumer — mutate the cursor concurrently.
+
 ```dart
 class OutboxDispatcher {
-  // Triggered after every outbox insert + on connectivity-restored.
+  OutboxDispatcher(
+    this._db,
+    this._outboxDao,
+    this._outboxApi,
+    this._dispatcher,
+    this._cursorDao,
+  );
+  final AppDatabase _db;
+  final OutboxDao _outboxDao;
+  final OutboxApi _outboxApi;
+  final EventDispatcher _dispatcher;
+  final SyncCursorDao _cursorDao;
+
+  /// Invoked exclusively by [SyncCoordinator] while holding the sync lock.
   Future<void> drain() async {
     while (true) {
       final pending = await _outboxDao.nextBatch(size: 10);
@@ -309,14 +377,21 @@ class OutboxDispatcher {
       );
 
       await result.fold(
-        (failure) => _markRetry(pending, failure),
+        (failure) async => _markRetry(pending, failure),
         (resultEvents) async {
+          // Apply each returned event in its own per-event transaction.
+          // The dispatcher's handler DAO calls inherit this transaction
+          // via Drift's Zone-propagation (same pattern as §6.2).
           for (final event in resultEvents) {
             await _db.transaction(() async {
               await _dispatcher.dispatch(event); // e.g. InvoiceIssued
-              await _cursorDao.advanceTo(event.sequence);
+              await _cursorDao.advanceTo(event.cursor);
             });
           }
+          // NOTE: F-006 (markAcked outside the dispatch transaction creates a
+          // crash window) is a separate MAJOR finding tracked for a future
+          // revision; the resolution is to move markAcked INTO the same
+          // per-event transaction along with dispatch + cursor advance.
           await _outboxDao.markAcked(pending.map((r) => r.id).toList());
         },
       );
@@ -355,10 +430,111 @@ class BootstrapService {
 ```
 
 Triggered when:
+
 - User logs in and no `SyncCursor` exists yet (first-time setup), OR
 - User triggers "factory reset and re-sync" from settings (P2)
 
+In either case, the call MUST go through `SyncCoordinator.bootstrap()` (§6.6), never directly to `BootstrapService.bootstrap()`. The coordinator's lock guarantees no `tick` or `drain` can interleave with the snapshot apply.
+
 UX: a full-screen progress page (replaces the current `InitialSyncPage`).
+
+### 6.6 `SyncCoordinator` — the single-writer mutex
+
+All sync writes funnel through `SyncCoordinator`. It is the only object that may invoke `EventConsumer.tick`, `OutboxDispatcher.drain`, or `BootstrapService.bootstrap`. It holds a `Lock` (from `package:synchronized`) that serializes those three operations. The single-writer invariant from §2 goal #7 is enforced here.
+
+**Trigger sources** (all call into the coordinator, never into the underlying services):
+
+| Source | Method | Behavior on contention |
+| --- | --- | --- |
+| App boot (after auth restored) | `requestSync(SyncTrigger.boot)` | Awaited |
+| App foreground (resumed from background) | `requestSync(SyncTrigger.foreground)` | Coalesced |
+| `Timer.periodic` (configurable, default 30 s) | `requestSync(SyncTrigger.periodic)` | Coalesced |
+| Manual pull-to-refresh | `requestSync(SyncTrigger.manual)` | Coalesced (returns same Future) |
+| Outbox row inserted | `requestSync(SyncTrigger.outboxNudge)` | Coalesced |
+| Connectivity restored | `requestSync(SyncTrigger.outboxNudge)` | Coalesced |
+| First-time login, factory reset | `bootstrap()` | Awaited; takes lock exclusively |
+
+```dart
+class SyncCoordinator {
+  SyncCoordinator(this._consumer, this._outbox, this._bootstrap, this._state);
+  final EventConsumer _consumer;
+  final OutboxDispatcher _outbox;
+  final BootstrapService _bootstrap;
+  final SyncStateController _state; // exposes Stream<SyncState> to UI
+
+  final Lock _lock = Lock(); // package:synchronized
+  bool _rerunRequested = false;
+  Completer<void>? _inFlight;
+
+  /// Run a sync cycle: fetch & apply new events, then drain the outbox.
+  /// Concurrent requests during an in-flight cycle are coalesced:
+  /// at most one extra rerun is scheduled (any number of triggers fold
+  /// into the same single rerun). All callers get the same Future.
+  Future<void> requestSync(SyncTrigger trigger) {
+    final existing = _inFlight;
+    if (existing != null) {
+      _rerunRequested = true;
+      return existing.future;
+    }
+    final completer = Completer<void>();
+    _inFlight = completer;
+
+    // Schedule the locked section but return the completer immediately,
+    // so concurrent callers can latch onto the same Future.
+    unawaited(_runLocked(trigger).whenComplete(() {
+      _inFlight = null;
+      completer.complete();
+    }));
+    return completer.future;
+  }
+
+  Future<void> _runLocked(SyncTrigger trigger) async {
+    await _lock.synchronized(() async {
+      do {
+        _rerunRequested = false;
+        _state.emit(SyncState.running(trigger));
+        try {
+          await _consumer.tick();
+          await _outbox.drain();
+          _state.emit(SyncState.idle(lastSyncedAt: DateTime.now()));
+        } on Object catch (e, st) {
+          _state.emit(SyncState.error(e, st));
+          break; // do not loop on error; backoff handled by scheduler
+        }
+      } while (_rerunRequested);
+    });
+  }
+
+  /// Exclusive bootstrap. Blocks all sync activity until snapshot apply
+  /// completes. Throws StateError if a SyncCursor already exists (caller
+  /// should clear state first for factory-reset semantics).
+  Future<Either<Failure, Unit>> bootstrap() {
+    return _lock.synchronized(() => _bootstrap.bootstrap());
+  }
+}
+```
+
+**Invariants enforced by `SyncCoordinator`:**
+
+1. **Single writer.** Any two of `tick`, `drain`, `bootstrap` are mutually exclusive over their full execution. Drift's internal write serialization is a lower-level safety net, but the coordinator's lock is the layer that lets the application reason about "exactly one sync cycle in flight."
+2. **Coalescing, not queuing.** N concurrent trigger calls (e.g., 5 timer fires during a long network round-trip) produce at most one rerun after the current cycle, not 5 enqueued cycles. This prevents unbounded backlog when a slow tick competes with a fast timer.
+3. **Shared Future for concurrent callers.** Manual pull-to-refresh and a coincident periodic tick get the same `Future`. The UI's pull-to-refresh spinner stops when the in-flight (possibly already-running) cycle completes.
+4. **Bootstrap is exclusive.** While bootstrap holds the lock, no `requestSync` calls progress (they queue behind the lock). The UI displays the bootstrap progress page; once released, normal sync resumes.
+5. **Error fail-fast.** If `tick` or `drain` throws, the cycle ends; the coordinator does NOT loop on `_rerunRequested`. The scheduler's exponential backoff (§6.2 invariant 5) is responsible for retry timing.
+
+**Why a coordinator instead of just locking each method?**
+
+- A per-method `Lock` would prevent overlapping `tick`s, but `tick` + `drain` could still interleave with each other — exactly the F-003 failure mode.
+- A coordinator centralizes the *policy* (tick then drain, coalesce concurrent calls, expose unified state) in one place. Underlying services stay focused on their single responsibility (consume / drain / bootstrap), satisfying SRP.
+- The coordinator is the only object that knows the order tick → drain matters. Underlying services don't need to coordinate with each other.
+
+**DI wiring** (in `app/lib/src/di/injection.dart`): register `SyncCoordinator` as a singleton. Features and the scheduler resolve `SyncCoordinator`, not the underlying `EventConsumer`/`OutboxDispatcher` directly. The underlying services are package-private inside `mollar_sync` if possible, or registered as internal singletons used only by the coordinator's constructor.
+
+**Testing the coordinator** (adds to §11.2):
+
+- **Concurrency test**: invoke `requestSync` 100× simultaneously from 100 timers; assert exactly one cycle runs to completion at a time, and at most one additional rerun happens after the first cycle (i.e., 100 calls produce 2 cycles maximum, not 100).
+- **Bootstrap-during-sync test**: start `requestSync`, immediately call `bootstrap`; assert bootstrap waits for the in-flight sync to finish, then runs exclusively.
+- **Manual + periodic shared Future**: start a slow `requestSync(periodic)`, then call `requestSync(manual)` while it's running; assert both Futures complete at the same time with the same result.
 
 ---
 
