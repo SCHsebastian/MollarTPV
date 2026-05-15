@@ -8,10 +8,12 @@
     "postalCode": "07003",
     "city": "Palma",
     "province": "Illes Balears",
+    "countryCode": "ES",
     "invoiceSeriesPrefix": "AF2",
     "installationNumber": "DEV-001",
     "softwareId": "MOLLAR-TPV-001",
-    "softwareVersion": "1.0.0"
+    "softwareVersion": "1.0.0",
+    "softwareName": "Mollar TPV"
   },
   "categories": [
     { "id": "cat-cortes", "name": "Cortes", "color": 4282339765 },
@@ -25,6 +27,7 @@
     { "id": "p-corte-sra", "name": "Corte señora", "ticketName": "Corte sra.", "pvp": 25.00, "ivaType": "general", "categoryId": "cat-cortes" },
     { "id": "p-tinte", "name": "Tinte raíz", "ticketName": "Tinte", "pvp": 35.00, "ivaType": "general", "categoryId": "cat-color" },
     { "id": "p-mechas", "name": "Mechas completas", "ticketName": "Mechas", "pvp": 60.00, "ivaType": "general", "categoryId": "cat-color" },
+    { "id": "p-extensiones-vip", "name": "Extensiones cabello natural premium", "ticketName": "Ext. premium", "pvp": 3000.00, "ivaType": "general", "categoryId": "cat-color" },
     { "id": "p-cafe-solo", "name": "Café solo", "ticketName": "Café solo", "pvp": 1.20, "ivaType": "reducido", "categoryId": "cat-cafes" },
     { "id": "p-cafe-leche", "name": "Café con leche", "ticketName": "Café c/leche", "pvp": 1.60, "ivaType": "reducido", "categoryId": "cat-cafes" },
     { "id": "p-cortado", "name": "Cortado", "ticketName": "Cortado", "pvp": 1.40, "ivaType": "reducido", "categoryId": "cat-cafes" },
@@ -37,9 +40,22 @@
     { "id": "p-tostada", "name": "Tostada con tomate", "ticketName": "Tostada tom.", "pvp": 2.50, "ivaType": "reducido", "categoryId": "cat-otros" },
     { "id": "p-croissant", "name": "Croissant", "ticketName": "Croissant", "pvp": 2.00, "ivaType": "reducido", "categoryId": "cat-otros" }
   ],
+  "complements": [
+    { "id": "c-corte-lavado", "name": "Lavado incluido", "ticketName": "+Lavado", "price": 0.00, "categoryId": "cat-cortes", "sortOrder": 0 },
+    { "id": "c-corte-secado-difusor", "name": "Secado con difusor", "ticketName": "Difusor", "price": 3.00, "categoryId": "cat-cortes", "sortOrder": 1 },
+    { "id": "c-color-aclarado", "name": "Aclarado profesional", "ticketName": "Aclar. prof.", "price": 8.00, "categoryId": "cat-color", "sortOrder": 0 },
+    { "id": "c-color-mascarilla", "name": "Mascarilla de color", "ticketName": "Masc. color", "price": 6.00, "categoryId": "cat-color", "sortOrder": 1 },
+    { "id": "c-leche-avena", "name": "Leche de avena", "ticketName": "L. avena", "price": 0.30, "categoryId": "cat-cafes", "sortOrder": 0 },
+    { "id": "c-descafeinado", "name": "Descafeinado", "ticketName": "Decaf", "price": 0.00, "categoryId": "cat-cafes", "sortOrder": 1 },
+    { "id": "c-doble-shot", "name": "Doble shot", "ticketName": "2x shot", "price": 0.50, "categoryId": "cat-cafes", "sortOrder": 2 },
+    { "id": "c-bebida-hielo", "name": "Con hielo", "ticketName": "c/hielo", "price": 0.00, "categoryId": "cat-bebidas", "sortOrder": 0 },
+    { "id": "c-bebida-limon", "name": "Con limón", "ticketName": "c/limón", "price": 0.20, "categoryId": "cat-bebidas", "sortOrder": 1 },
+    { "id": "c-otros-llevar", "name": "Para llevar", "ticketName": "Llevar", "price": 0.10, "categoryId": "cat-otros", "sortOrder": 0 }
+  ],
   "clients": [
-    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
-    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "city": "Palma", "province": "Illes Balears" },
-    { "id": "cli-ana", "nif": "11111111H", "name": "Ana Pérez Soler", "street": "Avinguda Gabriel Alomar 20", "postalCode": "07006", "city": "Palma", "province": "Illes Balears" }
+    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "email": "maria.garcia@example.com", "phone": "+34666111222", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "email": "carlos.ruiz@example.com", "phone": "+34666333444", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-ana", "nif": "11111111H", "name": "Ana Pérez Soler", "email": "ana.perez@example.com", "phone": "+34677555666", "street": "Avinguda Gabriel Alomar 20", "postalCode": "07006", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-empresa", "nif": "44444444A", "name": "Servicios Globales Mediterráneo S.L.", "email": "facturacion@globalmed.example.com", "phone": "+34911223344", "street": "Polígon Son Castelló, Carrer 30", "postalCode": "07009", "city": "Palma", "province": "Illes Balears" }
   ]
 }

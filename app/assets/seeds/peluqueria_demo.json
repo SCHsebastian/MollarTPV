@@ -8,10 +8,12 @@
     "postalCode": "07002",
     "city": "Palma",
     "province": "Illes Balears",
+    "countryCode": "ES",
     "invoiceSeriesPrefix": "AF2",
     "installationNumber": "DEV-001",
     "softwareId": "MOLLAR-TPV-001",
-    "softwareVersion": "1.0.0"
+    "softwareVersion": "1.0.0",
+    "softwareName": "Mollar TPV"
   },
   "categories": [
     { "id": "cat-cortes", "name": "Cortes", "color": 4282339765 },
@@ -29,12 +31,26 @@
     { "id": "p-keratina", "name": "Tratamiento keratina", "ticketName": "Keratina", "pvp": 45.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
     { "id": "p-hidratacion", "name": "Hidratación profunda", "ticketName": "Hidratación", "pvp": 20.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
     { "id": "p-lavado-peinado", "name": "Lavado y peinado", "ticketName": "Lav+peinado", "pvp": 18.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
+    { "id": "p-extensiones-vip", "name": "Extensiones cabello natural premium", "ticketName": "Ext. premium", "pvp": 3000.00, "ivaType": "general", "categoryId": "cat-tratamientos" },
     { "id": "p-champu", "name": "Champú profesional", "ticketName": "Champú", "pvp": 12.50, "ivaType": "reducido", "categoryId": "cat-productos" },
     { "id": "p-mascarilla", "name": "Mascarilla capilar", "ticketName": "Mascarilla", "pvp": 15.90, "ivaType": "reducido", "categoryId": "cat-productos" },
     { "id": "p-aceite", "name": "Aceite argán", "ticketName": "Aceite", "pvp": 22.00, "ivaType": "reducido", "categoryId": "cat-productos" }
   ],
+  "complements": [
+    { "id": "c-corte-lavado", "name": "Lavado incluido", "ticketName": "+Lavado", "price": 0.00, "categoryId": "cat-cortes", "sortOrder": 0 },
+    { "id": "c-corte-secado-difusor", "name": "Secado con difusor", "ticketName": "Difusor", "price": 3.00, "categoryId": "cat-cortes", "sortOrder": 1 },
+    { "id": "c-corte-modelado", "name": "Modelado con plancha", "ticketName": "Plancha", "price": 5.00, "categoryId": "cat-cortes", "sortOrder": 2 },
+    { "id": "c-corte-sin-secado", "name": "Sin secado", "ticketName": "s/secado", "price": 0.00, "categoryId": "cat-cortes", "sortOrder": 3 },
+    { "id": "c-color-aclarado", "name": "Aclarado profesional", "ticketName": "Aclar. prof.", "price": 8.00, "categoryId": "cat-color", "sortOrder": 0 },
+    { "id": "c-color-mascarilla", "name": "Mascarilla de color", "ticketName": "Masc. color", "price": 6.00, "categoryId": "cat-color", "sortOrder": 1 },
+    { "id": "c-color-sellado", "name": "Sellado de color", "ticketName": "Sellado", "price": 10.00, "categoryId": "cat-color", "sortOrder": 2 },
+    { "id": "c-trat-sesion-extra", "name": "Sesión adicional", "ticketName": "+Sesión", "price": 15.00, "categoryId": "cat-tratamientos", "sortOrder": 0 },
+    { "id": "c-trat-mascarilla-intensiva", "name": "Mascarilla intensiva", "ticketName": "Masc. int.", "price": 8.00, "categoryId": "cat-tratamientos", "sortOrder": 1 }
+  ],
   "clients": [
-    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
-    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "city": "Palma", "province": "Illes Balears" }
+    { "id": "cli-maria", "nif": "12345678Z", "name": "María García López", "email": "maria.garcia@example.com", "phone": "+34666111222", "street": "Carrer de Jaume III, 15", "postalCode": "07012", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-carlos", "nif": "87654321X", "name": "Carlos Ruiz Martín", "email": "carlos.ruiz@example.com", "phone": "+34666333444", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-elena", "nif": "22222222J", "name": "Elena Sánchez Vidal", "email": "elena.sanchez@example.com", "phone": "+34677555666", "street": "Avinguda d'Alemanya 8", "postalCode": "07003", "city": "Palma", "province": "Illes Balears" },
+    { "id": "cli-jordi", "nif": "33333333P", "name": "Jordi Pons Ferrer", "phone": "+34699777888", "city": "Palma", "province": "Illes Balears" }
   ]
 }
