@@ -6,9 +6,19 @@ import 'package:google_fonts/google_fonts.dart';
 /// - Headlines/Titles: Plus Jakarta Sans
 /// - Body/Labels: Manrope
 ///
-/// Uses google_fonts so fonts are fetched automatically at runtime
-/// (similar to how Compose downloads from fonts.google.com).
+/// Fonts are bundled in `app/assets/fonts/` so the package resolves them
+/// locally; runtime fetching stays disabled (see [configureOfflineFonts])
+/// because the POS must operate without internet.
 abstract final class AppTypography {
+  /// Disables `google_fonts` runtime HTTP fetching. The bundled TTFs in
+  /// `app/assets/fonts/` are picked up automatically; missing weights fall
+  /// back to the platform default rather than blocking on the network.
+  ///
+  /// Call once at startup (before [textTheme] is read).
+  static void configureOfflineFonts() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  }
+
   static TextTheme get textTheme {
     // Use GoogleFonts.xxxTextTheme() with no base to avoid baking in
     // light-mode text colors. By leaving color null, Material 3 will

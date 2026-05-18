@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mollar_core/mollar_core.dart';
+import 'package:mollar_design_system/mollar_design_system.dart';
 import 'package:mollar_network/mollar_network.dart';
 import 'package:mollar_tpv/src/app.dart';
 import 'package:mollar_tpv/src/di/injection.dart';
@@ -17,6 +18,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Each `main_*.dart` calls this with the appropriate [AppEnvironment].
 Future<void> bootstrap(AppEnvironment environment) async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  AppTypography.configureOfflineFonts();
 
   // Initialize logger — ConsoleLogger for debug builds, silent for release.
   if (kDebugMode) {
