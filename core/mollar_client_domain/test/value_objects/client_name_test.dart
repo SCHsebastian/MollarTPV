@@ -17,7 +17,7 @@ void main() {
       ClientName.create('').fold(
         (f) {
           expect(f, isA<ValidationFailure>());
-          expect((f as ValidationFailure).code, ClientNameValidationError.empty);
+          expect(f.code, ClientNameValidationError.empty);
         },
         (_) => fail('Expected Left'),
       );

@@ -1698,14 +1698,14 @@ class _ImagePickerAvatar extends StatelessWidget {
   const _ImagePickerAvatar({
     required this.imagePath,
     required this.onImagePicked,
-    this.radius = 40,
     this.placeholderIcon = Icons.add_a_photo,
     this.backgroundColor,
   });
 
+  static const double _radius = 40;
+
   final String? imagePath;
   final ValueChanged<String?> onImagePicked;
-  final double radius;
   final IconData placeholderIcon;
   final Color? backgroundColor;
 
@@ -1717,7 +1717,7 @@ class _ImagePickerAvatar extends StatelessWidget {
     return GestureDetector(
       onTap: () => _showPickerSheet(context),
       child: CircleAvatar(
-        radius: radius,
+        radius: _radius,
         backgroundColor:
             backgroundColor ?? theme.colorScheme.surfaceContainerHighest,
         backgroundImage: hasImage ? FileImage(File(imagePath!)) : null,
@@ -1725,7 +1725,7 @@ class _ImagePickerAvatar extends StatelessWidget {
             ? null
             : Icon(
                 placeholderIcon,
-                size: radius * 0.7,
+                size: _radius * 0.7,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
       ),

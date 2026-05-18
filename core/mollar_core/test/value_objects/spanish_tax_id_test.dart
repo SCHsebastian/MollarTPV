@@ -29,7 +29,7 @@ void main() {
 
     test('NIF with wrong control letter returns Left', () {
       SpanishTaxId.parse('12345678A').fold(
-        (f) => expect((f as ValidationFailure).code, SpanishTaxIdValidationError.invalidNif),
+        (f) => expect(f.code, SpanishTaxIdValidationError.invalidNif),
         (_) => fail('Expected Left'),
       );
     });
@@ -93,7 +93,7 @@ void main() {
 
     test('NIE with wrong control letter returns Left', () {
       SpanishTaxId.parse('X0000000A').fold(
-        (f) => expect((f as ValidationFailure).code, SpanishTaxIdValidationError.invalidNie),
+        (f) => expect(f.code, SpanishTaxIdValidationError.invalidNie),
         (_) => fail('Expected Left'),
       );
     });
@@ -148,14 +148,14 @@ void main() {
     // B00000018 is valid (control=8), so B00000019 should fail
     test('CIF with wrong control character returns Left', () {
       SpanishTaxId.parse('B00000019').fold(
-        (f) => expect((f as ValidationFailure).code, SpanishTaxIdValidationError.invalidCif),
+        (f) => expect(f.code, SpanishTaxIdValidationError.invalidCif),
         (_) => fail('Expected Left'),
       );
     });
 
     test('CIF with invalid format returns Left', () {
       SpanishTaxId.parse('B2879048').fold( // too short
-        (f) => expect((f as ValidationFailure).code, SpanishTaxIdValidationError.invalidCif),
+        (f) => expect(f.code, SpanishTaxIdValidationError.invalidCif),
         (_) => fail('Expected Left'),
       );
     });

@@ -15,7 +15,7 @@ void main() {
 
     test('rejects empty string with EmailValidationError.empty', () {
       Email.create('').fold(
-        (f) => expect((f as ValidationFailure).code, EmailValidationError.empty),
+        (f) => expect(f.code, EmailValidationError.empty),
         (_) => fail('Expected Left'),
       );
     });
@@ -23,7 +23,7 @@ void main() {
     test('rejects invalid format with EmailValidationError.invalidFormat', () {
       Email.create('juangmail.com').fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           EmailValidationError.invalidFormat,
         ),
         (_) => fail('Expected Left'),

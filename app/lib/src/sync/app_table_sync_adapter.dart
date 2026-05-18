@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:mollar_tpv/src/database/app_database.dart';
 
 /// Bridges [AppDatabase] to the raw-map I/O expected by [SyncEngine].

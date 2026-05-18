@@ -16,7 +16,7 @@ void main() {
     test('rejects empty string with PhoneNumberValidationError.empty', () {
       PhoneNumber.create('').fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           PhoneNumberValidationError.empty,
         ),
         (_) => fail('Expected Left'),
@@ -26,7 +26,7 @@ void main() {
     test('rejects invalid format with PhoneNumberValidationError.invalidFormat', () {
       PhoneNumber.create('12345').fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           PhoneNumberValidationError.invalidFormat,
         ),
         (_) => fail('Expected Left'),

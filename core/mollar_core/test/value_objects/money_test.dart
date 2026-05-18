@@ -27,7 +27,7 @@ void main() {
     test('returns Left for NaN', () {
       Money.create(double.nan).fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           MoneyValidationError.invalidFormat,
         ),
         (_) => fail('Expected Left'),
@@ -37,7 +37,7 @@ void main() {
     test('returns Left for infinity', () {
       Money.create(double.infinity).fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           MoneyValidationError.invalidFormat,
         ),
         (_) => fail('Expected Left'),
@@ -56,7 +56,7 @@ void main() {
     test('returns Left for negative amount', () {
       Money.createPositive(-1.0).fold(
         (f) => expect(
-          (f as ValidationFailure).code,
+          f.code,
           MoneyValidationError.negative,
         ),
         (_) => fail('Expected Left'),

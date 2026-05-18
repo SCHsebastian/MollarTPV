@@ -5,7 +5,6 @@ import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_event_store/src/event_store.dart';
 import 'package:mollar_event_store/src/stored_event.dart';
 import 'package:mollar_event_store/src/event_store_database.dart';
-import 'package:mollar_event_store/src/tables/domain_events_table.dart';
 
 class DriftEventStore implements EventStore {
   DriftEventStore(this._db);

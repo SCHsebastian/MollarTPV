@@ -1,8 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
-import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_tpv/src/dev/seed_parser.dart';
 
 void main() {

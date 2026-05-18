@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mollar_core/mollar_core.dart';
 import 'package:mollar_device_domain/mollar_device_domain.dart';
