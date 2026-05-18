@@ -16,7 +16,7 @@ errorWithMessage,Error: {message},Error: {message},Error: {message}
 validationRequired,Campo obligatorio,Required field,Camp obligatori
 validationShortRequired,Obligatorio,Required,Obligatori
 fieldNifCifNie,NIF / CIF / NIE *,NIF / CIF / NIE *,NIF / CIF / NIE *
-fieldNifCifNieHint,Ej: B12345678,e.g. B12345678,Ex: B12345678
+fieldNifCifNieHint,Ej: B00000018,e.g. B00000018,Ex: B00000018
 fieldRazonSocial,Razón social *,Legal name *,Raó social *
 fieldNombreComercial,Nombre comercial,Trade name,Nom comercial
 fieldStreet,Calle y número *,Street and number *,Carrer i número *
@@ -213,6 +213,7 @@ ok,OK,OK,OK
 catalogCategoryPreview,Categoría,Category,Categoria
 posF1ClientRequired,"El total supera 3.000 €. Se requiere un cliente para factura F1.","Total exceeds €3,000. A client is required for F1 invoice.","El total supera 3.000 €. Es requereix un client per a factura F1."
 validationInvalidNif,NIF/CIF/NIE no válido,Invalid NIF/CIF/NIE,NIF/CIF/NIE no vàlid
+validationInvalidInvoiceSeries,Serie de factura no válida,Invalid invoice series,Sèrie de factura no vàlida
 validationInvalidPostalCode,Código postal no válido,Invalid postal code,Codi postal no vàlid
 validationPostalCodeProvinceMismatch,El CP no coincide con la provincia,Postal code doesn't match province,El CP no coincideix amb la província
 validationMaxLength,Máximo {max} caracteres,Maximum {max} characters,Màxim {max} caràcters

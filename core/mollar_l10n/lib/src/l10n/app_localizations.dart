@@ -205,7 +205,7 @@ abstract class AppLocalizations {
   /// No description provided for @fieldNifCifNieHint.
   ///
   /// In es, this message translates to:
-  /// **'Ej: B12345678'**
+  /// **'Ej: B00000018'**
   String get fieldNifCifNieHint;
 
   /// No description provided for @fieldRazonSocial.

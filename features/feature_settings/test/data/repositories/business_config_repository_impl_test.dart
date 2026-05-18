@@ -11,7 +11,7 @@ void main() {
   late BusinessConfigDao dao;
   late BusinessConfigRepositoryImpl repository;
 
-  final testNif = SpanishTaxId.parse('B12345678').getOrElse(
+  final testNif = SpanishTaxId.parse('B00000018').getOrElse(
     (_) => throw StateError('invalid test NIF'),
   );
 

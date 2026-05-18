@@ -62,7 +62,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldNifCifNie => 'NIF / CIF / NIE *';
 
   @override
-  String get fieldNifCifNieHint => 'Ej: B12345678';
+  String get fieldNifCifNieHint => 'Ej: B00000018';
 
   @override
   String get fieldRazonSocial => 'Razón social *';
