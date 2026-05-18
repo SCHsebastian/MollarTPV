@@ -1,6 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mollar_sync/src/engine/delta_builder.dart';
 
+// Drift stores DateTime columns as Unix seconds, so test rows must use the
+// same unit as the production DAOs. See DeltaBuilder.buildDelta.
+int _unixSeconds(DateTime dt) => dt.millisecondsSinceEpoch ~/ 1000;
+
 void main() {
   late DeltaBuilder builder;
 
@@ -16,12 +20,12 @@ void main() {
           {
             'id': 'p1',
             'name': 'Old',
-            'updatedAt': DateTime(2026, 3, 26, 9).millisecondsSinceEpoch,
+            'updatedAt': _unixSeconds(DateTime(2026, 3, 26, 9)),
           },
           {
             'id': 'p2',
             'name': 'New',
-            'updatedAt': DateTime(2026, 3, 26, 11).millisecondsSinceEpoch,
+            'updatedAt': _unixSeconds(DateTime(2026, 3, 26, 11)),
           },
         ],
       };
@@ -36,7 +40,7 @@ void main() {
         'products': [
           {
             'id': 'p1',
-            'updatedAt': DateTime(2026, 3, 26, 9).millisecondsSinceEpoch,
+            'updatedAt': _unixSeconds(DateTime(2026, 3, 26, 9)),
           },
         ],
       };
@@ -46,7 +50,7 @@ void main() {
 
     test('includes rows from multiple tables', () {
       final since = DateTime(2026, 3, 26, 10);
-      final ts = DateTime(2026, 3, 26, 11).millisecondsSinceEpoch;
+      final ts = _unixSeconds(DateTime(2026, 3, 26, 11));
       final allRows = {
         'products': [
           {'id': 'p1', 'updatedAt': ts},
@@ -69,13 +73,13 @@ void main() {
         'products': [
           {
             'id': 'p1',
-            'updatedAt': DateTime(2026, 3, 26, 11).millisecondsSinceEpoch,
+            'updatedAt': _unixSeconds(DateTime(2026, 3, 26, 11)),
           },
         ],
         'clients': [
           {
             'id': 'c1',
-            'updatedAt': DateTime(2026, 3, 26, 9).millisecondsSinceEpoch,
+            'updatedAt': _unixSeconds(DateTime(2026, 3, 26, 9)),
           },
         ],
       };

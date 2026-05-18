@@ -18,4 +18,12 @@ class RetrySubmissionUseCase extends UseCase<void, RetrySubmissionParams> {
 class RetrySubmissionParams {
   const RetrySubmissionParams({required this.submissionId});
   final String submissionId;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RetrySubmissionParams && other.submissionId == submissionId;
+
+  @override
+  int get hashCode => submissionId.hashCode;
 }
