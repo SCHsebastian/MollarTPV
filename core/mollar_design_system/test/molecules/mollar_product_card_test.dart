@@ -4,7 +4,7 @@ import 'package:mollar_design_system/src/molecules/mollar_product_card.dart';
 import 'package:mollar_design_system/src/theme/app_theme.dart';
 
 Widget buildTestable(Widget child) => MaterialApp(
-  theme: AppTheme.light,
+  theme: AppTheme.light(),
   home: Scaffold(
     body: SizedBox(width: 200, height: 300, child: child),
   ),

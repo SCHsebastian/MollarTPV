@@ -4,7 +4,7 @@ import 'package:mollar_design_system/src/molecules/mollar_order_line_item.dart';
 import 'package:mollar_design_system/src/theme/app_theme.dart';
 
 Widget buildTestable(Widget child) => MaterialApp(
-  theme: AppTheme.light,
+  theme: AppTheme.light(),
   home: Scaffold(body: child),
 );
 

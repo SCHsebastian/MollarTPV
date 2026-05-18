@@ -34,8 +34,8 @@ final class AppPreview extends MultiPreview {
 
   static PreviewThemeData _themeBuilder() {
     return PreviewThemeData(
-      materialLight: AppTheme.light,
-      materialDark: AppTheme.dark,
+      materialLight: AppTheme.light(),
+      materialDark: AppTheme.dark(),
     );
   }
 }

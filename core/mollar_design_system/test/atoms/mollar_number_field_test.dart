@@ -4,7 +4,7 @@ import 'package:mollar_design_system/src/atoms/mollar_number_field.dart';
 import 'package:mollar_design_system/src/theme/app_theme.dart';
 
 Widget buildTestable(Widget child) => MaterialApp(
-  theme: AppTheme.light,
+  theme: AppTheme.light(),
   home: Scaffold(
     body: Center(child: SizedBox(width: 300, child: child)),
   ),
