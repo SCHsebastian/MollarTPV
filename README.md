@@ -1,6 +1,12 @@
 # Mollar TPV
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Flutter](https://img.shields.io/badge/Flutter-3.11%2B-02569B?logo=flutter)](https://flutter.dev)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#contributing)
+
 Multi-platform Point of Sale system for small businesses in Spain. Tablet-first, offline-first, compliant with the Spanish **Veri\*factu** law (2027).
+
+> **Open source & free to use.** Licensed under [MIT](LICENSE) — you may use, copy, modify, sell, and redistribute this software for any purpose, commercial or not. The only condition is keeping the attribution notice (see [License](#license)).
 
 ## Requirements
 
@@ -14,8 +20,8 @@ Multi-platform Point of Sale system for small businesses in Spain. Tablet-first,
 
 ```bash
 # 1. Clone and enter the project
-git clone <repo-url>
-cd mollar_tpv
+git clone https://github.com/SCHsebastian/MollarTPV.git
+cd MollarTPV
 
 # 2. Bootstrap the monorepo (resolves all workspace dependencies)
 melos bootstrap
@@ -127,3 +133,23 @@ Supported locales: Spanish (es), English (en), Catalan (ca).
 | Networking | dio |
 | Testing | flutter_test, bloc_test, mocktail |
 | Monorepo | melos |
+
+## Contributing
+
+Contributions are welcome — anyone is free to fork, edit, and reuse this project as they wish. To propose changes:
+
+1. Fork the repository and create a branch (`git checkout -b my-change`).
+2. Run `melos run analyze` and `melos run test` before committing.
+3. Open a pull request describing the change.
+
+There are no restrictions on what you build from this code (see [License](#license)).
+
+## License
+
+Released under the **[MIT License](LICENSE)**.
+
+You may use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of this software — for any purpose, commercial or non-commercial — with no royalties or permission required. The **only** condition is that the copyright/attribution notice below is preserved in copies or substantial portions of the software:
+
+> Copyright (c) 2026 Sebastián Cardona Henao — [chsumiapps.com](https://chsumiapps.com)
+
+The software is provided "as is", without warranty of any kind.
